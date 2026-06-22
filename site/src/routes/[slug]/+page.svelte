@@ -1,21 +1,98 @@
 <script lang="ts">
+	import Filenav from '$lib/components/Filenav.svelte';
+	import Toc from '$lib/components/Toc.svelte';
+	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
+
 	let { data } = $props();
 	let Note = $derived(data.component);
-	let title = $derived((data.meta.title as string) ?? '');
+	let title = $derived((data.meta.title as string) ?? data.slug);
+	let updated = $derived((data.meta.updated as string) ?? '');
+	let tags = $derived((data.meta.tags as string[]) ?? []);
+	let kgTitle = $state('');
+
+	let article = $state<HTMLElement>();
+	let readMin = $state(0);
+	let sizeBytes = $state(0);
+
+	$effect(() => {
+		Note; // recompute when navigating between notes
+		const text = article?.textContent ?? '';
+		sizeBytes = text.length;
+		readMin = Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length / 200));
+	});
+
+	const swiss = (n: number) => n.toLocaleString('en-US').replace(/,/g, "'");
 </script>
 
 <svelte:head>
 	<title>{title}</title>
 </svelte:head>
 
-<main>
-	<article class="note">
+<main class="with-toc">
+	<Filenav current={data.slug} />
+
+	<article class="note" bind:this={article}>
+		<div class="crumb"><span class="p">$</span> cd <a href="/">index</a> / {data.slug}</div>
+		<h1>{title}</h1>
+		<div class="meta">
+			{#if updated}<span>updated: {updated}</span>{/if}
+			<span>read: ~{readMin} min</span>
+			<span>size: {swiss(sizeBytes)} B</span>
+			{#if tags.length}
+				<span>tags: [{#each tags as t, i (t)}<span class="tag">{t}</span>{#if i < tags.length - 1}, {/if}{/each}]</span>
+			{/if}
+		</div>
 		<Note />
 	</article>
+
+	<aside class="side">
+		<Toc headings={data.headings} slug={data.slug} />
+		<div class="kg">
+			<div class="toc-h"><span class="p">$</span> wiki graph</div>
+			<div class="kg-title">{kgTitle}</div>
+			<div class="kg-stage"><KnowledgeGraph current={data.slug} bind:title={kgTitle} /></div>
+		</div>
+	</aside>
 </main>
 
 <style>
-	main {
-		padding: 28px 20px 90px;
+	.with-toc {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr) 210px;
+		gap: 34px;
+		max-width: var(--page-max);
+		margin: 0 auto;
+		padding: 28px 24px 90px;
+		align-items: start;
+	}
+	.side {
+		position: sticky;
+		top: 84px;
+	}
+	.kg {
+		margin-top: 30px;
+	}
+	.kg :global(.toc-h) {
+		margin-bottom: 6px;
+	}
+	.kg-stage {
+		height: 210px;
+	}
+	@media (max-width: 1280px) {
+		.with-toc {
+			grid-template-columns: minmax(0, 1fr) 210px;
+		}
+		.with-toc :global(.ft) {
+			display: none;
+		}
+	}
+	@media (max-width: 940px) {
+		.with-toc {
+			grid-template-columns: 1fr;
+		}
+		.with-toc :global(.ft),
+		.side {
+			display: none;
+		}
 	}
 </style>
