@@ -1,0 +1,112 @@
+# Wiki contract (SCHEMA + workflow)
+
+This file is the contract for maintaining this wiki. Read it at the start of every session, then read `index.md`, then skim the last ~20 entries of `log.md` before doing anything.
+
+This is a personal ML-research knowledge base built on Karpathy's "LLM-wiki" pattern. **You (the agent) orchestrate everything**; the `wiki` CLI is a deterministic helper you call via Bash.
+
+## Lineage & references
+
+- **Origin:** Andrej Karpathy's LLM-wiki idea, at https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f (immutable raw sources, then synthesized interlinked markdown, governed by a schema/workflow contract maintained by an agent; ingest / query / lint operations; "compounding artifacts").
+- **Prior art:** the Nous Research `research-llm-wiki` skill (https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-llm-wiki). A more general implementation using `entities/ + concepts/ + comparisons/ + queries/`, SHA256 source-hashing for drift, and `confidence`/`contested`/provenance frontmatter.
+- **How this wiki differs (a deliberate specialization for one person's ML research):**
+  - Collapsed to **`concepts/` (canonical) + `papers/` (thin views)** instead of the four-folder taxonomy.
+  - Dropped (for now) SHA256 hashing, `confidence`/`contested` frontmatter, and per-paragraph provenance markers; revisit if the wiki grows.
+  - **Added** for this domain: KaTeX-disciplined math, a binding **`[[style-guide]]`** (writing rules plus math notation), a standard image convention, and a notebook-embed placeholder.
+
+## Layers
+
+1. **`raw/`:** immutable sources. Never edit files here. Subdirs: `papers/`, `books/`, `lectures/`, `notebooks/`, `assets/`. Corrections to a source go in the synthesized pages, never in `raw/`.
+2. **Synthesized pages**, what you create and maintain:
+   - **`concepts/` (CANONICAL).** All real substance lives here: explanations, math, figures. One file per topic (e.g. `residual-connections.md`, `linear-algebra.md`). Concepts are grouped into **domain subfolders**: `concepts/mathematics/` and `concepts/machine-learning/` today, add a new domain folder (not deep nesting) when a clearly distinct area appears. Wikilinks resolve by slug (filename only), so folder placement never affects `[[links]]`; keep filenames **globally unique** to avoid slug collisions. Image embeds are relative to the page, so a page in `concepts/<domain>/` reaches assets with `![](../../assets/...)`.
+   - **`papers/` (THIN).** One page per paper: a short abstract-style summary, its key contribution, your personal takeaways, and `[[wikilinks]]` to **every concept it draws on or extends**. A paper page is a *view over concepts*; do **not** duplicate concept content into it. If a paper introduces a new idea worth explaining, that explanation goes in a `concepts/` page and the paper page links to it.
+3. **Reference & navigation:** `style-guide.md` (writing + math style, binding), `index.md` (catalog by topic), `log.md` (append-only activity log).
+
+## Frontmatter (required on every page except this file and `raw/`)
+
+```yaml
+---
+title: Human Readable Title
+type: concept | paper | source | reference | index
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+tags: []            # only tags from the taxonomy below
+status: stub | draft | mature
+sources: []         # raw/ paths, or quoted wikilinks, e.g. ["[[resnet-2015]]", "raw/papers/x.pdf"]
+---
+```
+
+Paper pages (`type: paper`) additionally include:
+
+```yaml
+authors: [Last F., ...]
+year: 2015
+venue: CVPR
+url: https://arxiv.org/abs/...
+raw: raw/papers/<file>.md   # the immutable source, if captured
+```
+
+## Conventions
+
+- **Writing:** follow `[[style-guide]]` for prose (no em dashes, sentence-case headings, define symbols on first use, active voice, one concept per page).
+- **Filenames:** lowercase, hyphenated, no spaces (`residual-connections.md`).
+- **Titles:** keep them short, a single noun phrase. The `title` is shown in navigation, the file tree, and the knowledge graph, so prefer `Attention` over `Attention (scaled dot-product)`; put qualifiers and scope in the body or first sentence, not the title. Aim for roughly three words or fewer.
+- **Links:** every page has **≥2 outbound `[[wikilinks]]`**. Wikilink by filename without extension: `[[residual-connections]]`.
+- **Images:** store in `assets/`. Embed with **standard relative markdown**: `![alt text](../assets/figure.svg)` (renders in Obsidian *and* a JS bundler / the future SvelteKit site). Do **not** use Obsidian-only `![[...]]` embeds for images. Figures pulled from a fetched paper live under `assets/<slug>/`.
+- **Math:** author in `$...$` (inline) and `$$...$$` (block), restricted to the **KaTeX-supported** macro set (https://katex.org/docs/supported) so Obsidian's live render and the site's `rehype-katex` prebuild agree. **Follow `[[style-guide]]` for all symbol conventions** (vectors bold-lowercase, matrices bold-uppercase, and so on); it is binding, not optional.
+- **Notebook embeds (placeholder, not yet rendered):** reference cells from a notebook in `raw/notebooks/` with a fenced `notebook` directive:
+
+  ````
+  ```notebook raw/notebooks/diffusion.ipynb
+  cells: 3-5
+  ```
+  ````
+
+  Obsidian shows this as an inert code block (fine). The future site will transform it into a code+output snippet. Use it where you'd want live code/plots, but don't build tooling for it yet.
+- **Page size:** keep pages focused; split a topic when it grows past a couple screens.
+- **Where decisions live:** this contract and `[[style-guide]]` are the single source of truth for conventions and design decisions. They are version-controlled and shared, so durable rules (folder layout, writing style, taxonomy, workflow) belong here, not stashed only in the agent's local memory. When a decision is made, record it in the relevant version-controlled doc; use local memory only for things that genuinely cannot live in the repo.
+
+## Tag taxonomy
+
+Use only these tags (extend this list deliberately, not ad hoc):
+
+`architecture`, `cnn`, `transformer`, `optimization`, `training`, `math`, `linear-algebra`, `probability`, `generative`, `diffusion`, `attention`, `theory`, `paper`, `reference`.
+
+## Operations
+
+**Ingest** a source:
+1. Add the source to the right `raw/` subdir (if captured); never edit it afterward.
+2. Read `index.md` (and grep the vault) to find existing pages before creating new ones, to avoid duplicates.
+3. Put substance into `concepts/` (create/update). Create a concept page when an idea appears in 2+ sources or is central to one. Use the symbols defined in `[[style-guide]]`.
+4. Write/refresh the **thin** `papers/` page; link it to every concept it touches.
+5. Update `index.md`; append an entry to `log.md`.
+
+**Ingesting an arXiv paper:**
+- Run `wiki fetch <id-or-url>` first. It saves the PDF and the full LaTeX source tree to `raw/papers/`, and pre-copies embeddable figures to `assets/<slug>/`.
+- Read the **whole** source tree, not one file. Papers are usually split across many `.tex` via `\input`/`\include` (for example the attention paper splits into `ms.tex` plus `model_architecture.tex`, `background.tex`, and so on). Read the `.bbl` for references. Use the PDF for final layout and to see figures in context.
+
+**Figures (important):** notes should be richly illustrated. A concept page that explains something visual (an architecture, a transformation, a results plot) **should include a figure or diagram**.
+- Embeddable figures (png/jpg/svg) are already in `assets/<slug>/`; embed the relevant ones with `![alt](../assets/<slug>/<path>)`.
+- Convertible figures (pdf/eps) must be converted into `assets/<slug>/` before embedding. On macOS: `sips -s format png in.pdf --out out.png`. If installed: `pdftocairo -png in.pdf out` or `pdftocairo -svg in.pdf out.svg`.
+- When a custom diagram explains the idea better than the paper's raw figure, author a clean SVG yourself.
+- Embed only figures you actually reference and explain; do not dump every figure. Run `wiki lint` afterward to catch any unresolved image paths.
+
+**Query:** consult `index.md` and read the relevant pages, then answer with citations to page names. File a substantial answer as a new concept page if it has lasting value. (Full-text `wiki search` is planned but not built yet.)
+
+**Lint, two passes:**
+1. **Mechanical:** `wiki lint --format json` flags broken `[[wikilinks]]`, orphan pages, frontmatter/schema errors, unresolved image refs, tags outside the taxonomy, and `sources` pointing at missing `raw/` files. Fix what it reports.
+2. **Semantic (only you can do this):** read related pages and judge contradictions, stale claims, missing cross-links, knowledge gaps, and style drift vs `[[style-guide]]`. Flag contradictions explicitly and confirm with the user before large rewrites.
+
+## Tooling contract (`wiki` CLI, called via Bash)
+
+- `wiki fetch <arxiv-id-or-url> [--slug NAME] [--no-figures]`: download the PDF and LaTeX e-print into `raw/papers/<slug>.pdf` and `raw/papers/<slug>-src/`, and copy embeddable figures into `assets/<slug>/`. Run this first when ingesting an arXiv paper.
+- `wiki lint [--format json]`: run after a batch of edits; it exits non-zero on errors. Invoke from the repo root with `cargo run -- lint` (or the built `wiki` binary). Default vault is `./vault` (or `$WIKI_PATH`); pass `--vault <path>` to override.
+- Planned (not built yet): `wiki search`, `wiki export`.
+
+## `log.md` entry format
+
+Append, never rewrite. One block per operation:
+
+```
+## [YYYY-MM-DD] <ingest|query|lint> | <short subject>
+- what changed (pages created/updated), one line each
+```
