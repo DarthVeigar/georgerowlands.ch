@@ -242,7 +242,8 @@
 			const dx = P[wTo].x - P[wFrom].x,
 				dy = P[wTo].y - P[wFrom].y;
 			const dist = Math.max(1, Math.hypot(dx, dy));
-			wP += jumping ? 0.1 : 1.4 / dist; // jumps cross fast; edge crawls keep constant pixel speed
+			// crawl speed scales with the layout size L, so a small sidebar graph isn't faster than the big one
+			wP += jumping ? 0.1 : (L * 0.012) / dist;
 			if (wP >= 1) {
 				wFrom = wTo;
 				wTo = -1;
