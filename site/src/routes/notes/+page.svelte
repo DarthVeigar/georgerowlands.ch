@@ -2,15 +2,24 @@
 	import Filenav from '$lib/components/Filenav.svelte';
 	import Toc from '$lib/components/Toc.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
+	import { initConstellation } from '$lib/constellation';
 	import { fileTree, type TreeDir, type Heading } from '$lib/vault';
 
 	let kgTitle = $state('');
+	let article = $state<HTMLElement>();
 
 	const headings: Heading[] = [
 		{ depth: 2, text: 'What this is', id: 'what-this-is' },
 		{ depth: 2, text: 'Concepts and papers', id: 'concepts-and-papers' },
 		{ depth: 2, text: 'All notes', id: 'all-notes' }
 	];
+
+	$effect(() => {
+		if (!article) return;
+		const canvases = article.querySelectorAll<HTMLCanvasElement>('canvas.sep-graph');
+		const stops = [...canvases].map(initConstellation);
+		return () => stops.forEach((stop) => stop());
+	});
 </script>
 
 <svelte:head>
@@ -20,7 +29,7 @@
 <main class="with-toc">
 	<Filenav current="" />
 
-	<article class="note">
+	<article class="note" bind:this={article}>
 		<div class="crumb"><span class="p">$</span> cd <a href="/">index</a> / notes</div>
 		<h1>Notes</h1>
 		<p>
@@ -35,12 +44,16 @@
 			is written in LaTeX and rendered inline; figures come straight from the source papers.
 		</p>
 
+		<div class="sep"><canvas class="sep-graph" aria-hidden="true"></canvas></div>
+
 		<h2 id="concepts-and-papers">Concepts and papers</h2>
 		<p>
 			Concept notes are canonical: they carry the explanations, the maths, and the figures. Paper
 			notes are deliberately thin, a short summary that stitches together the concepts a paper
 			introduces or uses, linking into them rather than duplicating them.
 		</p>
+
+		<div class="sep"><canvas class="sep-graph" aria-hidden="true"></canvas></div>
 
 		<h2 id="all-notes">All notes</h2>
 		<div class="tree">
