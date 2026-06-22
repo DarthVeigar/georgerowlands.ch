@@ -3,6 +3,7 @@ import { mdsvex } from 'mdsvex';
 import remarkMath from 'remark-math';
 import rehypeKatexSvelte from 'rehype-katex-svelte';
 import { remarkWikilinks } from './src/lib/markdown/wikilinks.js';
+import { rehypeVaultAssets } from './src/lib/markdown/vault-assets.js';
 
 // mdsvex is pinned to the old unified ecosystem, so math needs remark-math@3 and
 // rehype-katex-svelte, which escapes KaTeX's `{ }` output so Svelte won't read it
@@ -10,7 +11,7 @@ import { remarkWikilinks } from './src/lib/markdown/wikilinks.js';
 const mdsvexConfig = {
 	extensions: ['.svx', '.md'],
 	remarkPlugins: [remarkMath, remarkWikilinks],
-	rehypePlugins: [rehypeKatexSvelte]
+	rehypePlugins: [rehypeKatexSvelte, rehypeVaultAssets]
 };
 
 /** @type {import('@sveltejs/kit').Config} */

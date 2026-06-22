@@ -8,6 +8,9 @@ node_modules
 /.svelte-kit
 /build
 
+# copied from ../vault/assets by scripts/sync-assets.mjs
+/static/assets
+
 # OS
 .DS_Store
 Thumbs.db
