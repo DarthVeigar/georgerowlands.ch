@@ -318,6 +318,45 @@ kbd {
 	border-left-width: 1px;
 }
 
+/* per-figure matte flip (button attached client-side) */
+.note .fig-flip {
+	position: absolute;
+	top: 5px;
+	right: 7px;
+	z-index: 3;
+	display: inline-flex;
+	padding: 2px;
+	background: transparent;
+	border: none;
+	color: var(--faint);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.12s;
+}
+.note .fig:hover .fig-flip {
+	opacity: 1;
+}
+.note .fig-flip:hover {
+	color: var(--accent);
+}
+.note .fig-flip svg {
+	display: block;
+}
+.note .fig-flip .i-sun,
+.note .fig-flip .i-moon {
+	display: none;
+}
+.note .fig:not(.flip) .fig-flip .i-moon {
+	display: block;
+}
+.note .fig.flip .fig-flip .i-sun {
+	display: block;
+}
+.note .fig.flip > .fig-img img {
+	background: var(--fig-ink);
+	border-color: var(--line);
+}
+
 @keyframes blink {
 	50% {
 		opacity: 0;

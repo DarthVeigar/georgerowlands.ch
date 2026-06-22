@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 
-	let path = $derived(page.url.pathname);
+	let route = $derived(page.route.id ?? '');
+	let onNotes = $derived(route === '/[slug]' || route === '/notes');
 
 	function toggleTheme() {
 		const root = document.documentElement;
@@ -18,7 +19,10 @@
 			<span class="label">// personal system</span>
 		</span>
 		<nav class="nav">
-			<a href="/" class:on={path === '/'}>root</a>
+			<a href="/" class:on={route === '/'}>root</a>
+			<a href="/notes" class:on={onNotes}>notes</a>
+			<a href="/lab" class:on={route === '/lab'}>lab</a>
+			<a href="/user" class:on={route === '/user'}>user</a>
 		</nav>
 		<button class="toggle" onclick={toggleTheme} aria-label="toggle light or dark">
 			<svg class="i-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M4.9 19.1l1.4-1.4" /></svg>

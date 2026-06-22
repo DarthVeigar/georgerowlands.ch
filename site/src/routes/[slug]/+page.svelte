@@ -3,6 +3,7 @@
 	import Toc from '$lib/components/Toc.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
 	import { initConstellation } from '$lib/constellation';
+	import { enhanceFigures } from '$lib/figure-flip';
 
 	let { data } = $props();
 	let Note = $derived(data.component);
@@ -23,11 +24,17 @@
 	});
 
 	$effect(() => {
-		Note; // re-init the separator graphs after the note (re)renders
+		Note; // re-run after the note (re)renders
 		if (!article) return;
-		const canvases = article.querySelectorAll<HTMLCanvasElement>('canvas.sep-graph');
+		const canvases = article.querySelectorAll<HTMLCanvasElement>(
+			'canvas.head-graph, canvas.sep-graph'
+		);
 		const stops = [...canvases].map(initConstellation);
-		return () => stops.forEach((stop) => stop());
+		const unflip = enhanceFigures(article);
+		return () => {
+			stops.forEach((stop) => stop());
+			unflip();
+		};
 	});
 
 	const swiss = (n: number) => n.toLocaleString('en-US').replace(/,/g, "'");
@@ -41,8 +48,13 @@
 	<Filenav current={data.slug} />
 
 	<article class="note" bind:this={article}>
-		<div class="crumb"><span class="p">$</span> cd <a href="/">index</a> / {data.slug}</div>
-		<h1>{title}</h1>
+		<div class="note-head">
+			<div class="head-text">
+				<div class="crumb"><span class="p">$</span> cd <a href="/">index</a> / {data.slug}</div>
+				<h1>{title}</h1>
+			</div>
+			<canvas class="head-graph" aria-hidden="true"></canvas>
+		</div>
 		<div class="meta">
 			{#if updated}<span>updated: {updated}</span>{/if}
 			<span>read: ~{readMin} min</span>
@@ -74,6 +86,28 @@
 		padding: 28px 24px 90px;
 		align-items: start;
 	}
+	.note-head {
+		display: flex;
+		align-items: flex-end;
+		gap: 28px;
+		margin-bottom: 6px;
+	}
+	.head-text {
+		flex: none;
+		min-width: 0;
+	}
+	.note-head :global(.crumb) {
+		margin-bottom: 14px;
+	}
+	.note-head :global(h1) {
+		margin-bottom: 0;
+	}
+	.head-graph {
+		display: block;
+		flex: 1;
+		height: 64px;
+		min-width: 0;
+	}
 	.side {
 		position: sticky;
 		top: 84px;
@@ -86,6 +120,11 @@
 	}
 	.kg-stage {
 		height: 210px;
+	}
+	@media (max-width: 760px) {
+		.head-graph {
+			display: none;
+		}
 	}
 	@media (max-width: 1280px) {
 		.with-toc {
