@@ -223,16 +223,105 @@ kbd {
 	outline-offset: -1px;
 }
 
-/* figures: vault images are transparent line-art, shown on a soft paper matte */
-.note img {
+/* figure plate (rehypeFigures wraps each standalone image) */
+.note figure.fig {
+	position: relative;
+	max-width: 430px;
+	margin: 24px auto 30px;
+	border: 1px solid var(--line);
+	background: var(--bg);
+}
+.note .fig-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 11px;
+	border-bottom: 1px solid var(--line);
+	font-size: 11px;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+}
+.note .fig-bar .p {
+	color: var(--accent);
+}
+.note .fig-bar .cur {
+	display: inline-block;
+	width: 7px;
+	height: 1.05em;
+	margin-left: 1px;
+	background: var(--accent);
+	vertical-align: -0.16em;
+	animation: blink 1.1s steps(1) infinite;
+}
+.note .fig-img {
+	padding: 13px;
+}
+.note .fig-img img {
 	display: block;
-	max-width: 440px;
 	width: 100%;
 	height: auto;
-	margin: 24px auto;
-	padding: 12px;
 	border: 1px solid var(--line);
 	background: var(--fig-paper);
+}
+.note figure.fig figcaption {
+	border-top: 1px solid var(--line);
+	padding: 9px 12px;
+	font-size: 11px;
+	line-height: 1.5;
+	color: var(--muted);
+	overflow: hidden;
+}
+.note figure.fig figcaption .ix {
+	color: var(--accent);
+	margin-right: 4px;
+}
+.note figure.fig figcaption .src {
+	float: right;
+	margin-left: 18px;
+	white-space: nowrap;
+}
+/* v1 corner registration marks, one at each corner of the plate */
+.note .fig.v1::before,
+.note .fig.v1::after,
+.note .fig.v1 .fig-img::before,
+.note .fig.v1 .fig-img::after {
+	content: '';
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	pointer-events: none;
+	border: 0 solid var(--muted);
+}
+.note .fig.v1::before {
+	top: -4px;
+	left: -4px;
+	border-top-width: 1px;
+	border-left-width: 1px;
+}
+.note .fig.v1::after {
+	bottom: -4px;
+	right: -4px;
+	border-bottom-width: 1px;
+	border-right-width: 1px;
+}
+.note .fig.v1 .fig-img::before {
+	top: -4px;
+	right: -4px;
+	border-top-width: 1px;
+	border-right-width: 1px;
+}
+.note .fig.v1 .fig-img::after {
+	bottom: -4px;
+	left: -4px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+}
+
+@keyframes blink {
+	50% {
+		opacity: 0;
+	}
 }
 
 .note .katex-display {
