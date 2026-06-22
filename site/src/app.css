@@ -330,6 +330,28 @@ kbd {
 	overflow-y: hidden;
 }
 
+/* prose links read clearly; unresolved wikilinks are marked, not clickable */
+.note a {
+	border-bottom-color: var(--muted);
+}
+.wikilink.broken {
+	color: var(--muted);
+	border-bottom: 1px dotted var(--muted);
+	cursor: help;
+}
+
+/* drifting-graph section separators */
+.note .sep {
+	margin: 20px 0;
+}
+.note canvas.sep-graph {
+	display: block;
+	width: 100%;
+	max-width: 480px;
+	height: 30px;
+	margin: 0 auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	* {
 		animation: none !important;

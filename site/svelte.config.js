@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import adapter from '@sveltejs/adapter-static';
 import { mdsvex } from 'mdsvex';
 import remarkMath from 'remark-math';
@@ -6,14 +8,38 @@ import { remarkWikilinks } from './src/lib/markdown/wikilinks.js';
 import { rehypeVaultAssets } from './src/lib/markdown/vault-assets.js';
 import { rehypeHeadingIds, rehypeDropTitle } from './src/lib/markdown/headings.js';
 import { rehypeFigures } from './src/lib/markdown/figures.js';
+import { rehypeSeparators } from './src/lib/markdown/separators.js';
+
+// the slugs that have a note page, so wikilinks to anything else render as unresolved
+function vaultNoteSlugs() {
+	const slugs = new Set();
+	const walk = (/** @type {string} */ dir) => {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			if (entry.isDirectory()) walk(`${dir}/${entry.name}`);
+			else if (entry.name.endsWith('.md')) slugs.add(entry.name.replace(/\.md$/, ''));
+		}
+	};
+	for (const sub of ['concepts', 'papers']) {
+		walk(fileURLToPath(new URL(`../vault/${sub}`, import.meta.url)));
+	}
+	return slugs;
+}
+const noteSlugs = vaultNoteSlugs();
 
 // mdsvex is pinned to the old unified ecosystem, so math needs remark-math@3 and
 // rehype-katex-svelte, which escapes KaTeX's `{ }` output so Svelte won't read it
 // as expressions. KaTeX CSS is imported in +layout.svelte.
 const mdsvexConfig = {
 	extensions: ['.svx', '.md'],
-	remarkPlugins: [remarkMath, remarkWikilinks],
-	rehypePlugins: [rehypeKatexSvelte, rehypeVaultAssets, rehypeFigures, rehypeHeadingIds, rehypeDropTitle]
+	remarkPlugins: [remarkMath, [remarkWikilinks, { exists: (slug) => noteSlugs.has(slug) }]],
+	rehypePlugins: [
+		rehypeKatexSvelte,
+		rehypeVaultAssets,
+		rehypeFigures,
+		rehypeSeparators,
+		rehypeHeadingIds,
+		rehypeDropTitle
+	]
 };
 
 /** @type {import('@sveltejs/kit').Config} */

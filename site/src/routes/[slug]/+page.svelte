@@ -2,6 +2,7 @@
 	import Filenav from '$lib/components/Filenav.svelte';
 	import Toc from '$lib/components/Toc.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
+	import { initConstellation } from '$lib/constellation';
 
 	let { data } = $props();
 	let Note = $derived(data.component);
@@ -19,6 +20,14 @@
 		const text = article?.textContent ?? '';
 		sizeBytes = text.length;
 		readMin = Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length / 200));
+	});
+
+	$effect(() => {
+		Note; // re-init the separator graphs after the note (re)renders
+		if (!article) return;
+		const canvases = article.querySelectorAll<HTMLCanvasElement>('canvas.sep-graph');
+		const stops = [...canvases].map(initConstellation);
+		return () => stops.forEach((stop) => stop());
 	});
 
 	const swiss = (n: number) => n.toLocaleString('en-US').replace(/,/g, "'");

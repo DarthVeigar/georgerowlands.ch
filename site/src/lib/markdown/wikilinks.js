@@ -10,9 +10,14 @@
  * }} AstNode
  */
 
-/** @param {{ resolve?: (slug: string) => string }} [options] */
+/**
+ * @param {{ resolve?: (slug: string) => string; exists?: (slug: string) => boolean }} [options]
+ *   `exists` reports whether a slug has a note; unresolved links render as a
+ *   marked, non-clickable span instead of a 404.
+ */
 export function remarkWikilinks(options = {}) {
 	const resolve = options.resolve ?? ((slug) => `/${slug.trim()}`);
+	const exists = options.exists ?? (() => true);
 
 	/** @param {AstNode} tree */
 	function transform(tree) {
@@ -53,7 +58,8 @@ export function remarkWikilinks(options = {}) {
 				prev.value = (prev.value ?? '').slice(0, -1);
 				if (!prev.value) out.pop();
 				const [slug, alias] = splitLabel(node.label ?? '');
-				out.push(linkNode(resolve(slug), alias ?? slug));
+				const label = (alias ?? slug).trim();
+				out.push(exists(slug) ? linkNode(resolve(slug), label) : brokenNode(label));
 				stripClosingBracket = true;
 			} else if (!(node.type === 'text' && node.value === '')) {
 				out.push(node);
@@ -75,6 +81,15 @@ export function remarkWikilinks(options = {}) {
 			type: 'link',
 			url,
 			data: { hProperties: { className: ['wikilink'] } },
+			children: [{ type: 'text', value: text.trim() }]
+		};
+	}
+
+	/** @param {string} text @returns {AstNode} */
+	function brokenNode(text) {
+		return {
+			type: 'wikilinkBroken',
+			data: { hName: 'span', hProperties: { className: ['wikilink', 'broken'], title: 'unresolved link' } },
 			children: [{ type: 'text', value: text.trim() }]
 		};
 	}
