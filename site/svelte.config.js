@@ -1,0 +1,27 @@
+import adapter from '@sveltejs/adapter-static';
+import { mdsvex } from 'mdsvex';
+import remarkMath from 'remark-math';
+import rehypeKatexSvelte from 'rehype-katex-svelte';
+import { remarkWikilinks } from './src/lib/markdown/wikilinks.js';
+
+// mdsvex is pinned to the old unified ecosystem, so math needs remark-math@3 and
+// rehype-katex-svelte, which escapes KaTeX's `{ }` output so Svelte won't read it
+// as expressions. KaTeX CSS is imported in +layout.svelte.
+const mdsvexConfig = {
+	extensions: ['.svx', '.md'],
+	remarkPlugins: [remarkMath, remarkWikilinks],
+	rehypePlugins: [rehypeKatexSvelte]
+};
+
+/** @type {import('@sveltejs/kit').Config} */
+const config = {
+	extensions: ['.svelte', '.svx', '.md'],
+	preprocess: [mdsvex(mdsvexConfig)],
+	kit: {
+		adapter: adapter(),
+		// a wiki has dangling [[wikilinks]] to unwritten pages; warn instead of failing the build
+		prerender: { handleHttpError: 'warn' }
+	}
+};
+
+export default config;
