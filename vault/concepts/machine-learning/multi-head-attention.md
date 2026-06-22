@@ -1,0 +1,39 @@
+---
+title: Multi-head attention
+type: concept
+created: 2026-06-19
+updated: 2026-06-19
+tags: [attention, transformer, architecture]
+status: draft
+sources: ["[[attention-2017]]"]
+---
+
+# Multi-head attention
+
+A single [[attention]] layer mixes information by averaging over positions, and that averaging can wash out distinct relationships. Multi-head attention runs several attention functions in parallel so the model can attend to different kinds of information at once, then combines their outputs.
+
+## Parallel projections
+
+Instead of attending once in the full model dimension $d_{\text{model}}$, the layer linearly projects the queries, keys, and values $h$ times with separate learned matrices, into smaller dimensions $d_k$ and $d_v$. It applies attention to each projected version in parallel, yielding $h$ output vectors of dimension $d_v$. These are concatenated and projected once more:
+
+$$
+\mathrm{MultiHead}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)\,\mathbf{W}^O,
+$$
+
+$$
+\text{where}\quad \mathrm{head}_i = \mathrm{Attention}(\mathbf{Q}\mathbf{W}^Q_i,\ \mathbf{K}\mathbf{W}^K_i,\ \mathbf{V}\mathbf{W}^V_i).
+$$
+
+The projection matrices are $\mathbf{W}^Q_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^K_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^V_i \in \mathbb{R}^{d_{\text{model}} \times d_v}$, and the output projection is $\mathbf{W}^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$.
+
+![Multi-head attention: queries, keys, and values are linearly projected h times, each fed through scaled dot-product attention in parallel, then concatenated and projected.](../../assets/attention-2017/multi-head-attention.png)
+
+## Why several heads cost no more
+
+Each head works in a reduced dimension. The original Transformer uses $h = 8$ heads with $d_k = d_v = d_{\text{model}} / h = 64$. Because the per-head dimension shrinks in proportion to the number of heads, the total computation is close to that of a single attention layer at full dimension. The model gets several distinct "views" of the sequence for roughly the same cost.
+
+## What the heads learn
+
+Multi-head attention lets the model jointly attend to information from different representation subspaces at different positions. Inspection of trained models shows individual heads specializing, with some tracking syntactic relations and others resolving references across a sentence.
+
+This is the attention variant used everywhere in [[transformer]]: encoder self-attention, decoder masked self-attention, and encoder-decoder cross-attention. Decoder-only models such as [[gpt2-2019]] use the masked form throughout. See [[attention]] for the scaled dot-product function each head computes.
