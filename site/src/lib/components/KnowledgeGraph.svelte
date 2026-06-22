@@ -242,7 +242,7 @@
 			const dx = P[wTo].x - P[wFrom].x,
 				dy = P[wTo].y - P[wFrom].y;
 			const dist = Math.max(1, Math.hypot(dx, dy));
-			wP += jumping ? 0.1 : 0.85 / dist; // jumps cross fast; edge crawls keep constant pixel speed
+			wP += jumping ? 0.1 : 1.4 / dist; // jumps cross fast; edge crawls keep constant pixel speed
 			if (wP >= 1) {
 				wFrom = wTo;
 				wTo = -1;
