@@ -1,0 +1,27 @@
+# Rust
+/target
+
+# Search index (rebuildable via `wiki index`)
+/.wiki-index/
+vault/.wiki-index/
+
+# Obsidian volatile state (keep the rest of .obsidian/ if you commit config)
+vault/.obsidian/workspace*
+vault/.obsidian/cache
+# stray Obsidian state if the repo root is opened as a vault (the real vault is vault/)
+/.obsidian/
+
+# Website (future Track C)
+site/node_modules
+site/.svelte-kit
+site/build
+
+# OS
+.DS_Store
+
+
+# Added by cargo
+#
+# already existing elements were commented out
+
+#/target
