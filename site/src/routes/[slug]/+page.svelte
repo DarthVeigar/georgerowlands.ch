@@ -77,15 +77,6 @@
 </main>
 
 <style>
-	.with-toc {
-		display: grid;
-		grid-template-columns: 220px minmax(0, 1fr) 210px;
-		gap: 34px;
-		max-width: var(--page-max);
-		margin: 0 auto;
-		padding: 28px 24px 90px;
-		align-items: start;
-	}
 	.note-head {
 		display: flex;
 		align-items: flex-end;
@@ -108,38 +99,8 @@
 		height: 64px;
 		min-width: 0;
 	}
-	.side {
-		position: sticky;
-		top: 84px;
-	}
-	.kg {
-		margin-top: 30px;
-	}
-	.kg :global(.toc-h) {
-		margin-bottom: 6px;
-	}
-	.kg-stage {
-		height: 210px;
-	}
 	@media (max-width: 760px) {
 		.head-graph {
-			display: none;
-		}
-	}
-	@media (max-width: 1280px) {
-		.with-toc {
-			grid-template-columns: minmax(0, 1fr) 210px;
-		}
-		.with-toc :global(.ft) {
-			display: none;
-		}
-	}
-	@media (max-width: 940px) {
-		.with-toc {
-			grid-template-columns: 1fr;
-		}
-		.with-toc :global(.ft),
-		.side {
 			display: none;
 		}
 	}

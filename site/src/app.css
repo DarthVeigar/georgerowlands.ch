@@ -6,7 +6,6 @@
 	--muted: #777777;
 	--faint: #aaaaaa;
 	--line: #333333;
-	--grid: #17171a;
 	--accent: #8b5cf6;
 	--fig-paper: #f6f6f4; /* matte behind transparent figures = the light page bg, both themes */
 	--fig-ink: #0e0e10;
@@ -18,7 +17,6 @@ html[data-theme='light'] {
 	--muted: #666666;
 	--faint: #444444;
 	--line: #d8d8d8;
-	--grid: #ececea;
 	--accent: #7c3aed;
 }
 
@@ -84,6 +82,47 @@ html[data-theme='light'] {
 	color: var(--muted);
 }
 
+/* three-column layout shared by note pages and the notes index */
+.with-toc {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr) 210px;
+	gap: 34px;
+	max-width: var(--page-max);
+	margin: 0 auto;
+	padding: 28px 24px 90px;
+	align-items: start;
+}
+.with-toc .side {
+	position: sticky;
+	top: 84px;
+}
+.with-toc .kg {
+	margin-top: 30px;
+}
+.with-toc .kg .toc-h {
+	margin-bottom: 6px;
+}
+.with-toc .kg-stage {
+	height: 210px;
+}
+@media (max-width: 1280px) {
+	.with-toc {
+		grid-template-columns: minmax(0, 1fr) 210px;
+	}
+	.with-toc .ft {
+		display: none;
+	}
+}
+@media (max-width: 940px) {
+	.with-toc {
+		grid-template-columns: 1fr;
+	}
+	.with-toc .ft,
+	.with-toc .side {
+		display: none;
+	}
+}
+
 html {
 	background: var(--bg);
 	color: var(--fg);
@@ -98,18 +137,6 @@ body {
 	font-size: 14px;
 	line-height: 1.55;
 	-webkit-font-smoothing: antialiased;
-}
-
-body::before {
-	content: '';
-	position: fixed;
-	inset: 0;
-	z-index: -1;
-	pointer-events: none;
-	background-image:
-		linear-gradient(var(--grid) 1px, transparent 1px),
-		linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-	background-size: 24px 24px;
 }
 
 a {

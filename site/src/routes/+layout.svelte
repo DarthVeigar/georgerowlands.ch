@@ -6,7 +6,11 @@
 
 	let { children } = $props();
 	let routeKind = $derived(
-		page.route.id === '/' ? 'home' : page.route.id === '/[slug]' ? 'note' : 'default'
+		page.route.id === '/'
+			? 'home'
+			: page.route.id === '/[slug]' || page.route.id === '/notes'
+				? 'note'
+				: 'default'
 	);
 </script>
 
