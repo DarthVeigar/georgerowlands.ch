@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	let { cols = 38, rows = 11 }: { cols?: number; rows?: number } = $props();
+	const cols = 38;
+	const rows = 11;
 
 	let field = $state('');
 	let msg = $state('indexing graph');

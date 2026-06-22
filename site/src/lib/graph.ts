@@ -1,7 +1,7 @@
 // The knowledge graph derived from the vault: a node per note, an edge per
 // [[wikilink]] between two notes. Built once at module load from the raw markdown.
 
-export type GraphNode = { slug: string; title: string; url: string };
+type GraphNode = { slug: string; title: string; url: string };
 
 const raw = import.meta.glob('../../../vault/{concepts,papers}/**/*.md', {
 	query: '?raw',

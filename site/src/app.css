@@ -7,7 +7,6 @@
 	--faint: #aaaaaa;
 	--line: #333333;
 	--grid: #17171a;
-	--panel: #161619;
 	--accent: #8b5cf6;
 	--fig-paper: #f6f6f4; /* matte behind transparent figures = the light page bg, both themes */
 	--fig-ink: #0e0e10;
@@ -20,7 +19,6 @@ html[data-theme='light'] {
 	--faint: #444444;
 	--line: #d8d8d8;
 	--grid: #ececea;
-	--panel: #fdfdfb;
 	--accent: #7c3aed;
 }
 
