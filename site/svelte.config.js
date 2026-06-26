@@ -9,6 +9,9 @@ import { rehypeVaultAssets } from './src/lib/markdown/vault-assets.js';
 import { rehypeHeadingIds, rehypeDropTitle } from './src/lib/markdown/headings.js';
 import { rehypeFigures } from './src/lib/markdown/figures.js';
 import { rehypeSeparators } from './src/lib/markdown/separators.js';
+import { rehypeCallouts } from './src/lib/markdown/callouts.js';
+import { remarkCodeMeta, rehypeCodeplate } from './src/lib/markdown/codeplate.js';
+import { calloutSyntax } from './src/lib/markdown/callout-syntax.js';
 
 // the slugs that have a note page, so wikilinks to anything else render as unresolved
 function vaultNoteSlugs() {
@@ -31,11 +34,13 @@ const noteSlugs = vaultNoteSlugs();
 // as expressions. KaTeX CSS is imported in +layout.svelte.
 const mdsvexConfig = {
 	extensions: ['.svx', '.md'],
-	remarkPlugins: [remarkMath, [remarkWikilinks, { exists: (slug) => noteSlugs.has(slug) }]],
+	remarkPlugins: [remarkMath, [remarkWikilinks, { exists: (slug) => noteSlugs.has(slug) }], remarkCodeMeta],
 	rehypePlugins: [
 		rehypeKatexSvelte,
 		rehypeVaultAssets,
+		rehypeCallouts,
 		rehypeFigures,
+		rehypeCodeplate,
 		rehypeSeparators,
 		rehypeHeadingIds,
 		rehypeDropTitle
@@ -45,7 +50,7 @@ const mdsvexConfig = {
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	extensions: ['.svelte', '.svx', '.md'],
-	preprocess: [mdsvex(mdsvexConfig)],
+	preprocess: [calloutSyntax(), mdsvex(mdsvexConfig)],
 	kit: {
 		adapter: adapter(),
 		// a wiki has dangling [[wikilinks]] to unwritten pages; warn instead of failing the build

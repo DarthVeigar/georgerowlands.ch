@@ -9,6 +9,17 @@
 	--accent: #8b5cf6;
 	--fig-paper: #f6f6f4; /* matte behind transparent figures = the light page bg, both themes */
 	--fig-ink: #0e0e10;
+	/* code highlighting: One Dark (token text only; panel uses the site background) */
+	--code-fg: #abb2bf;
+	--t-comment: #5c6370;
+	--t-keyword: #c678dd;
+	--t-string: #98c379;
+	--t-number: #d19a66;
+	--t-func: #61afef;
+	--t-class: #e5c07b;
+	--t-op: #56b6c2;
+	--t-var: #e06c75;
+	--t-punc: #abb2bf;
 }
 
 html[data-theme='light'] {
@@ -18,6 +29,17 @@ html[data-theme='light'] {
 	--faint: #444444;
 	--line: #d8d8d8;
 	--accent: #7c3aed;
+	/* code highlighting: One Light (token text only; panel uses the site background) */
+	--code-fg: #383a42;
+	--t-comment: #a0a1a7;
+	--t-keyword: #a626a4;
+	--t-string: #50a14f;
+	--t-number: #986801;
+	--t-func: #4078f2;
+	--t-class: #c18401;
+	--t-op: #0184bc;
+	--t-var: #e45649;
+	--t-punc: #383a42;
 }
 
 * {
@@ -176,8 +198,6 @@ kbd {
 	margin: 50px 0 16px;
 	font-size: 17px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
 }
 .note h2::before {
 	content: '// ';
@@ -238,8 +258,6 @@ kbd {
 }
 .note thead th {
 	color: var(--faint);
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
 	font-size: 11px;
 	font-weight: 600;
 }
@@ -421,4 +439,264 @@ kbd {
 		animation: none !important;
 		transition: none !important;
 	}
+}
+
+/* ---- code plates (rehypeCodeplate wraps each fenced block, like the figure plates) ---- */
+.note figure.code {
+	position: relative;
+	margin: 0 0 22px;
+	border: 1px solid var(--line);
+	background: var(--bg);
+}
+.note .code-bar {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 11px;
+	border-bottom: 1px solid var(--line);
+	font-size: 11px;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+}
+.note .code-bar .p {
+	color: var(--accent);
+}
+.note .code-bar .cur {
+	display: inline-block;
+	width: 7px;
+	height: 1.05em;
+	background: var(--accent);
+	vertical-align: -0.16em;
+	animation: blink 1.1s steps(1) infinite;
+}
+.note figure.code pre[class*='language-'] {
+	margin: 0;
+	padding: 13px 15px;
+	overflow-x: auto;
+	background: var(--bg);
+	color: var(--code-fg);
+	font-size: 13px;
+	line-height: 1.6;
+	tab-size: 4;
+}
+.note figure.code pre code {
+	color: inherit; /* block code: tokens carry colour, not the inline-code accent */
+}
+/* figure-style L corner marks; code-body has no overflow, so its corners aren't clipped */
+.note figure.code::before,
+.note figure.code::after,
+.note figure.code .code-body::before,
+.note figure.code .code-body::after {
+	content: '';
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	pointer-events: none;
+	border: 0 solid var(--muted);
+}
+.note figure.code::before {
+	top: -4px;
+	left: -4px;
+	border-top-width: 1px;
+	border-left-width: 1px;
+}
+.note figure.code::after {
+	bottom: -4px;
+	right: -4px;
+	border-bottom-width: 1px;
+	border-right-width: 1px;
+}
+.note figure.code .code-body::before {
+	top: -4px;
+	right: -4px;
+	border-top-width: 1px;
+	border-right-width: 1px;
+}
+.note figure.code .code-body::after {
+	bottom: -4px;
+	left: -4px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+}
+
+/* ---- code theme: One Dark (dark) / One Light (light); token colours via CSS vars ---- */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+	color: var(--t-comment);
+	font-style: italic;
+}
+.token.punctuation {
+	color: var(--t-punc);
+}
+.token.operator,
+.token.entity,
+.token.url {
+	color: var(--t-op);
+}
+.token.keyword,
+.token.atrule,
+.token.important,
+.token.rule {
+	color: var(--t-keyword);
+}
+.token.boolean,
+.token.number,
+.token.constant {
+	color: var(--t-number);
+}
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.inserted {
+	color: var(--t-string);
+}
+.token.function {
+	color: var(--t-func);
+}
+.token.class-name,
+.token.builtin {
+	color: var(--t-class);
+}
+.token.variable,
+.token.tag,
+.token.property,
+.token.attr-name,
+.token.symbol,
+.token.deleted {
+	color: var(--t-var);
+}
+
+/* ---- callouts (`:::type` containers, rendered by rehypeCallouts) ---- */
+.note .callout {
+	--c: var(--accent);
+	position: relative;
+	margin: 0 0 22px;
+	border: 1px solid var(--line);
+	border-left: 3px solid var(--c);
+	background: var(--bg);
+}
+.note .callout-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 14px;
+	border-bottom: 1px solid var(--line);
+	background: color-mix(in srgb, var(--c) 10%, var(--bg));
+	color: var(--c);
+	font-size: 13px;
+	font-weight: 700;
+}
+.note .callout-title::before {
+	content: '◈';
+	font-size: 12px;
+	line-height: 1;
+}
+.note .callout-content {
+	padding: 12px 14px;
+}
+.note .callout-content:empty {
+	display: none;
+}
+.note .callout-content > :first-child {
+	margin-top: 0;
+}
+.note .callout-content > :last-child {
+	margin-bottom: 0;
+}
+/* per-type signal colour + glyph; custom types (example, proof) included.
+   any unknown type falls back to the accent + ◈ above. */
+.note .callout-note {
+	--c: #5b9bd5;
+}
+.note .callout-note .callout-title::before {
+	content: '✎';
+}
+.note .callout-info,
+.note .callout-tip,
+.note .callout-hint {
+	--c: #4f9dba;
+}
+.note .callout-info .callout-title::before,
+.note .callout-tip .callout-title::before,
+.note .callout-hint .callout-title::before {
+	content: '➤';
+}
+.note .callout-success,
+.note .callout-check,
+.note .callout-done {
+	--c: #4f9d72;
+}
+.note .callout-success .callout-title::before,
+.note .callout-check .callout-title::before,
+.note .callout-done .callout-title::before {
+	content: '✓';
+}
+.note .callout-warning,
+.note .callout-caution,
+.note .callout-attention {
+	--c: #c9972f;
+}
+.note .callout-warning .callout-title::before,
+.note .callout-caution .callout-title::before,
+.note .callout-attention .callout-title::before {
+	content: '⚠';
+}
+.note .callout-danger,
+.note .callout-error,
+.note .callout-failure,
+.note .callout-bug {
+	--c: #c2596a;
+}
+.note .callout-danger .callout-title::before,
+.note .callout-error .callout-title::before,
+.note .callout-failure .callout-title::before,
+.note .callout-bug .callout-title::before {
+	content: '⊘';
+}
+.note .callout-example {
+	--c: var(--accent);
+}
+.note .callout-example .callout-title::before {
+	content: '❯';
+}
+.note .callout-proof {
+	--c: #4f9d72;
+}
+.note .callout-proof .callout-title::before {
+	content: '∎';
+}
+.note .callout-quote,
+.note .callout-cite,
+.note .callout-abstract,
+.note .callout-summary {
+	--c: var(--muted);
+}
+.note .callout-quote .callout-title::before,
+.note .callout-cite .callout-title::before {
+	content: '❝';
+}
+.note .callout-question,
+.note .callout-faq,
+.note .callout-help {
+	--c: #8f73c9;
+}
+.note .callout-question .callout-title::before,
+.note .callout-faq .callout-title::before,
+.note .callout-help .callout-title::before {
+	content: '?';
+}
+
+/* plain blockquotes (no [!type] marker) */
+.note blockquote {
+	margin: 0 0 22px;
+	padding: 2px 15px;
+	border-left: 3px solid var(--line);
+	color: var(--faint);
+}
+.note blockquote > :last-child {
+	margin-bottom: 0;
 }

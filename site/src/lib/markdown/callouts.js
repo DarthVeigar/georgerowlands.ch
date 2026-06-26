@@ -1,0 +1,104 @@
+// Render callouts. A blockquote whose first line is `[!type] Optional title` becomes a
+// styled callout box. Notes normally use the `:::type … :::` container syntax (rewritten
+// to this blockquote form by the callout-syntax preprocessor), but the `> [!type]`
+// Obsidian form is accepted too. Any type works; known types get a colour and glyph from
+// app.css, unknown ones fall back to a default style with the type name as the title.
+// Runs on hast, after wikilinks/math/code are already resolved.
+
+/** @typedef {{ type: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[]; value?: string }} HastNode */
+
+const MARKER = /^\s*\[!(\w+)\]([+-]?)[ \t]*/;
+
+/** @param {string} t */
+const titleCase = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** @param {string} cls @param {HastNode[]} children @param {Record<string, unknown>} [props] @returns {HastNode} */
+const div = (cls, children, props = {}) => ({
+	type: 'element',
+	tagName: 'div',
+	properties: { className: cls.split(' '), ...props },
+	children
+});
+
+/** Turn a blockquote into a callout, or return null if it has no `[!type]` marker. */
+function toCallout(/** @type {HastNode} */ bq) {
+	const kids = bq.children ?? [];
+	const pIndex = kids.findIndex((c) => c.tagName === 'p');
+	if (pIndex === -1) return null;
+	const p = kids[pIndex];
+	const children = p.children ?? [];
+	const first = children[0];
+	if (!first || first.type !== 'text') return null;
+	const m = first.value.match(MARKER);
+	if (!m) return null;
+	const type = m[1].toLowerCase();
+
+	// Strip the marker, then split the first line (the title) from the body. The title is
+	// plain text but may span the marker's text node and the next one, because some
+	// parsers break the text right after `[!type]`. So collect text up to the first
+	// newline as the title, and keep everything after it as the body's inline nodes.
+	const rest = [{ ...first, value: first.value.slice(m[0].length) }, ...children.slice(1)];
+	let title = '';
+	let inBody = false;
+	/** @type {HastNode[]} */
+	const bodyInline = [];
+	for (const node of rest) {
+		if (inBody) {
+			bodyInline.push(node);
+		} else if (node.type === 'text') {
+			const nl = node.value.indexOf('\n');
+			if (nl === -1) {
+				title += node.value;
+			} else {
+				title += node.value.slice(0, nl);
+				inBody = true;
+				const after = node.value.slice(nl + 1);
+				if (after !== '') bodyInline.push({ ...node, value: after });
+			}
+		} else {
+			inBody = true;
+			bodyInline.push(node);
+		}
+	}
+	title = title.trim();
+
+	/** @type {HastNode[]} */
+	const content = [];
+	if (bodyInline.length) content.push({ ...p, children: bodyInline });
+	content.push(...kids.slice(pIndex + 1));
+
+	return div(`callout callout-${type}`, [
+		div('callout-title', [
+			{
+				type: 'element',
+				tagName: 'span',
+				properties: { className: ['callout-title-text'] },
+				children: [{ type: 'text', value: title || titleCase(type) }]
+			}
+		]),
+		div('callout-content', content)
+	], { 'data-callout': type });
+}
+
+export function rehypeCallouts() {
+	/** @param {HastNode} tree */
+	return function transform(tree) {
+		/** @param {HastNode} node */
+		const visit = (node) => {
+			if (!node.children) return;
+			for (let i = 0; i < node.children.length; i++) {
+				const child = node.children[i];
+				if (child.tagName === 'blockquote') {
+					const callout = toCallout(child);
+					if (callout) {
+						node.children[i] = callout;
+						visit(callout); // allow nested callouts inside the content
+						continue;
+					}
+				}
+				visit(child);
+			}
+		};
+		visit(tree);
+	};
+}
