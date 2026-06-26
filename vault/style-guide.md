@@ -24,6 +24,30 @@ Binding conventions for everything written in this wiki: prose style first, then
 - **Illustrate visual ideas.** A concept that is fundamentally visual (an architecture, a transformation, a results plot) should include a figure or diagram. See the figure workflow in `CLAUDE.md`.
 - **Build intuition and show the work.** The goal of a page is understanding, not just a correct statement of facts. Where it aids understanding, give a concrete worked example, and show how a result follows rather than asserting it: derive it step by step from the underlying math, or from another concept (link that concept with `[[wikilinks]]`). Prefer "here is why, and here is how it follows" over "here is the fact". Lead with the intuition, then make it precise.
 
+## Callouts
+
+Use callouts for examples, proofs, warnings, and other asides. Open with `:::type` and an optional title, write plain markdown, and close with `:::` (no `>` prefixes):
+
+```md
+:::example Optional title
+Body markdown: **bold**, `code`, inline $math$, [[wikilinks]], and lists:
+
+- first
+- second
+:::
+```
+
+The site renders these as titled, colour-coded boxes (see `byte-pair-encoding` and `pointwise-mutual-information`). Styled types are `note`, `info`/`tip`/`hint`, `success`/`check`, `warning`/`caution`, `danger`/`error`/`bug`, `question`, `quote`/`abstract`, and the custom `example` and `proof`. Any other type still works, falling back to the accent colour with the type name as its title. Callout bodies are ordinary markdown: bold, inline `$math$` and display `$$…$$` blocks, lists, and fenced code all render. (The Obsidian `> [!type]` blockquote form is also accepted, but it does not support display math, so prefer `:::`.)
+
+## Code blocks
+
+A fenced code block renders as a plate with a terminal-style header and One Dark / One Light syntax highlighting. After the language you may add a filename, which appears in the `$ vi …` header (for example `` ```python train.py ``); with no filename the header falls back to `example.<ext>`.
+
+Comment style in snippets:
+
+- Never pad comments with tabs or spaces to align them. Put a comment on its own line above the code it describes, or inline with a single space after the code.
+- Do not number or enumerate comments (`# 1. …`, `# 2. …`) unless the enumeration genuinely belongs there, such as a docstring describing ordered steps.
+
 ## Math notation
 
 Adapted from the notation section of the *Deep Learning* book (Goodfellow, Bengio & Courville), restricted to the [KaTeX-supported](https://katex.org/docs/supported) macro set so symbols render identically in Obsidian and the future site. When a page needs a symbol not covered here, prefer the closest convention below over inventing a new one; if you must extend, add it to this page.
