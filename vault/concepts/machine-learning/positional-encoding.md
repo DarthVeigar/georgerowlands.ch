@@ -27,6 +27,10 @@ The design goal is relative position: for any fixed offset $k$, $PE_{pos+k}$ is 
 
 ## Learned alternatives
 
-Position can instead be a learned embedding, one trainable vector per index. The original Transformer found learned and sinusoidal encodings produced nearly identical quality, and chose sinusoids for the possible extrapolation benefit. Many later models, including [[gpt2-2019]], use learned positional embeddings, which limits them to a fixed maximum context length.
+Position can instead be a learned embedding, one trainable vector per index. The original Transformer found learned and sinusoidal encodings produced nearly identical quality, and chose sinusoids for the possible extrapolation benefit. Many later models, including [[gpt2-2019]], use learned positional embeddings.
+
+:::warning Learned positions cap the context length
+A model with a learned positional embedding has a trained vector only for each index it saw, so it cannot process a sequence longer than that maximum. Sinusoids are defined for every position, so they can in principle extrapolate past the training length.
+:::
 
 This is one of the components added on top of [[transformer]]'s attention and feed-forward sub-layers to make a working sequence model.

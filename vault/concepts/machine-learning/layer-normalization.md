@@ -25,4 +25,8 @@ Where the normalization sits relative to the [[residual-connections]] matters fo
 - **Post-norm**, used in the original [[transformer]], normalizes the residual sum: $\mathrm{LayerNorm}(\mathbf{x} + \mathrm{Sublayer}(\mathbf{x}))$.
 - **Pre-norm** normalizes the input first and leaves the residual path clean: $\mathbf{x} + \mathrm{Sublayer}(\mathrm{LayerNorm}(\mathbf{x}))$.
 
+:::note Pre-norm is the modern default
+Almost every large model since [[gpt2-2019]] uses pre-norm. The clean identity path keeps gradients stable as the stack deepens, which is what lets very deep models train without the careful learning-rate warmup that post-norm needs.
+:::
+
 Pre-norm keeps an unnormalized identity path from input to output, which yields better-behaved gradients in deep stacks. [[gpt2-2019]] moved layer normalization to the input of each sub-block and added one more after the final self-attention block, a pre-norm design that helped train its deeper models. This is one of the few architectural changes that separate GPT-2 from the original Transformer decoder.

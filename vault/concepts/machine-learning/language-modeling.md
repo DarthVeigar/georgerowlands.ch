@@ -26,7 +26,11 @@ $$
 \mathrm{PPL} = \exp\!\left(-\frac{1}{n}\sum_{i=1}^{n} \log p(s_i \mid s_{<i})\right).
 $$
 
-Lower is better. Perplexity is roughly the model's average branching factor: how many equally likely tokens it is effectively choosing among at each step.
+Lower is better.
+
+:::note Perplexity as a branching factor
+Perplexity is roughly the model's average branching factor: how many equally likely tokens it is effectively choosing among at each step. A perplexity of 20 means the model is, on average, as uncertain as if it were guessing uniformly among 20 words.
+:::
 
 ## Tasks as conditional language modeling
 

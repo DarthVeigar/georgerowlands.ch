@@ -30,7 +30,17 @@ The product $\mathbf{Q}\mathbf{K}^\top \in \mathbb{R}^{n \times m}$ holds a raw 
 
 Dot-product attention is faster and more memory-efficient than the additive attention of earlier work, since it reduces to highly optimized matrix multiplication. But without scaling it degrades as $d_k$ grows.
 
-Assume the entries of a query $\mathbf{q}$ and a key $\mathbf{k}$ are independent with mean $0$ and variance $1$. Their dot product $\mathbf{q}^\top\mathbf{k} = \sum_{i=1}^{d_k} q_i k_i$ then has mean $0$ and variance $d_k$. Large $d_k$ makes the scores large in magnitude, which pushes $\mathrm{softmax}$ into regions where its gradient is almost zero. Dividing by $\sqrt{d_k}$ rescales the variance back to $1$ and keeps gradients healthy.
+Large $d_k$ makes the scores large in magnitude, which pushes $\mathrm{softmax}$ into regions where its gradient is almost zero. Dividing by $\sqrt{d_k}$ rescales the scores back to unit variance and keeps gradients healthy.
+
+:::proof Why the scores grow with the key dimension
+Take the entries of a query $\mathbf{q}$ and key $\mathbf{k}$ as independent with mean $0$ and variance $1$. The dot product is a sum of $d_k$ independent products, so
+
+$$
+\mathrm{Var}\big(\mathbf{q}^\top \mathbf{k}\big) = \sum_{i=1}^{d_k} \mathrm{Var}(q_i k_i) = d_k.
+$$
+
+Its standard deviation is $\sqrt{d_k}$, which is exactly the factor the scaling divides out.
+:::
 
 ## Self-attention and cross-attention
 
