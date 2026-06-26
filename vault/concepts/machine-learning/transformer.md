@@ -45,7 +45,7 @@ The inner layer is wider than the model, $d_{\text{ff}} = 2048$. Attention mixes
 
 ### Embeddings and order
 
-Learned embeddings map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer plus $\mathrm{softmax}$ turns decoder outputs into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]] added to the embeddings.
+Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer plus $\mathrm{softmax}$ turns decoder outputs into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]] added to the embeddings.
 
 ## Why attention instead of recurrence
 

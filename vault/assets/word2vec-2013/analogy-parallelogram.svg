@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="560" height="380" fill="#ffffff"/>
+
+  <!-- shared "royal" direction: man->king and woman->queen (thin, structural) -->
+  <g stroke="#94a3b8" stroke-width="1.5" fill="#94a3b8">
+    <line x1="130" y1="278" x2="130" y2="124"/>
+    <polygon points="130,114 124,127 136,127"/>
+    <line x1="350" y1="278" x2="350" y2="124"/>
+    <polygon points="350,114 344,127 356,127"/>
+  </g>
+
+  <!-- shared "gender" offset: man->woman and king->queen (the analogy direction) -->
+  <g stroke="#2563eb" stroke-width="2.5" fill="#2563eb">
+    <line x1="142" y1="290" x2="332" y2="290"/>
+    <polygon points="344,290 332,284 332,296"/>
+    <line x1="142" y1="110" x2="332" y2="110"/>
+    <polygon points="344,110 332,104 332,116"/>
+  </g>
+
+  <!-- word points -->
+  <g fill="#0f172a">
+    <circle cx="130" cy="290" r="5"/>
+    <circle cx="350" cy="290" r="5"/>
+    <circle cx="130" cy="110" r="5"/>
+    <circle cx="350" cy="110" r="5"/>
+  </g>
+
+  <!-- word labels -->
+  <g fill="#0f172a" font-size="18">
+    <text x="118" y="296" text-anchor="end">man</text>
+    <text x="362" y="296" text-anchor="start">woman</text>
+    <text x="118" y="116" text-anchor="end">king</text>
+    <text x="362" y="116" text-anchor="start">queen</text>
+  </g>
+
+  <!-- offset labels -->
+  <g fill="#2563eb" font-size="14" text-anchor="middle">
+    <text x="237" y="100">woman − man</text>
+    <text x="237" y="306">woman − man</text>
+  </g>
+
+  <!-- caption equation -->
+  <text x="280" y="356" text-anchor="middle" fill="#0f172a" font-size="17">vec(king) − vec(man) + vec(woman) ≈ vec(queen)</text>
+</svg>
