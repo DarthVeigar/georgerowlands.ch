@@ -69,7 +69,9 @@ raw: raw/papers/<file>.md   # the immutable source, if captured
 
 Use only these tags (extend this list deliberately, not ad hoc):
 
-`architecture`, `cnn`, `transformer`, `optimization`, `training`, `math`, `linear-algebra`, `probability`, `generative`, `diffusion`, `attention`, `theory`, `paper`, `reference`.
+`architecture`, `cnn`, `transformer`, `optimization`, `training`, `math`, `linear-algebra`, `probability`, `generative`, `diffusion`, `attention`, `embeddings`, `theory`, `paper`, `reference`.
+
+**Extending the taxonomy is a two-place change.** The allowed set is also enforced mechanically by the `TAXONOMY` constant in `src/lint.rs`, which mirrors this list. To add a tag, edit **both** this list and that constant in the same change, then record the addition with a one-line reason in `log.md`. An out-of-taxonomy tag is a lint *warning*, not an error, so this list is the source of truth; prefer an existing tag before adding a new one, and keep the list tight. (History: `embeddings` was added on 2026-06-24 when the wiki began an embeddings/representations track.)
 
 ## Operations
 
