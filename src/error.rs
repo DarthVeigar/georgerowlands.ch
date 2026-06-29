@@ -1,7 +1,7 @@
 //! Explicit, typed error handling for the wiki tooling.
 //!
 //! We deliberately avoid `anyhow`: defining our own error enum shows how Rust's
-//! error model actually works — `Display` + `std::error::Error` for the trait
+//! error model actually works: `Display` + `std::error::Error` for the trait
 //! object chain, and `From` impls so the `?` operator can convert foreign errors
 //! into ours automatically.
 

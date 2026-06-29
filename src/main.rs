@@ -1,4 +1,4 @@
-//! `wiki` — the CLI shim over the library core. Thin on purpose: parse args,
+//! `wiki`: the CLI shim over the library core. Thin on purpose: parse args,
 //! load the vault, dispatch, print (human or JSON). All logic lives in `wiki::*`.
 
 use std::path::PathBuf;

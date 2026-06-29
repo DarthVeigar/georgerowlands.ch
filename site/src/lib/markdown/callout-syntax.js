@@ -1,7 +1,7 @@
 // A Svelte markup preprocessor for callouts. Notes write:
 //
 //     :::proof Optional title
-//     Plain markdown body — **bold**, `code`, lists, fenced code, and display math:
+//     Plain markdown body: **bold**, `code`, lists, fenced code, and display math:
 //
 //     $$ a = b $$
 //     :::
