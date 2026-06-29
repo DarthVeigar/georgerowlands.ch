@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-06-19
+updated: 2026-06-28
 tags: [reference, math]
 status: mature
 sources: []
@@ -47,6 +47,20 @@ Comment style in snippets:
 
 - Never pad comments with tabs or spaces to align them. Put a comment on its own line above the code it describes, or inline with a single space after the code.
 - Do not number or enumerate comments (`# 1. …`, `# 2. …`) unless the enumeration genuinely belongs there, such as a docstring describing ordered steps.
+
+## Notebook embeds
+
+When the **output** is the payoff (a printed result that confirms a worked example, a plot that comes out of real computation, a table), embed an executed notebook cell rather than pasting a static block. Author the notebook in the repo-level `notebooks/` uv workspace, tag the cells, and reference them by tag:
+
+````
+```notebook byte-pair-encoding/explore.ipynb
+cells: merge-loop, vocab-growth
+```
+````
+
+Keep a hand-written `` ```python `` block for short, illustrative snippets that need not run (pseudocode, an API sketch, a few lines making a point). Reach for an embed when you want code and its result shown together and kept honest as the code changes. The tagging workflow and the `wiki lint` checks live in `CLAUDE.md`.
+
+Use an **`interactive`** cell (a real ipywidget the reader can drive live, opt-in) only when *manipulating* a parameter is the insight, like a slider over the number of BPE merges. It is a deliberate, heavier choice (it loads an in-browser Python kernel on demand); a static embed is the default. Mechanics are in `CLAUDE.md`.
 
 ## Math notation
 

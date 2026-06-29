@@ -1,0 +1,220 @@
+// A Svelte markup preprocessor for notebook embeds. A concept page writes:
+//
+//     ```notebook byte-pair-encoding/explore.ipynb
+//     cells: merge-loop, vocab-growth
+//     ```
+//
+// and this expands it, at build time, into one block per referenced cell: a fenced
+// ```python source block (which flows through the normal Prism + code-plate pipeline,
+// see codeplate.js) followed by a <div class="nb-output"> rendering the cell's stored
+// outputs (stdout, matplotlib PNGs, HTML tables, tracebacks).
+//
+// Cells are addressed by TAG (the cell's metadata.tags), never by index, so reordering
+// or inserting cells never silently changes what a page shows. The notebook is the
+// executed .ipynb under <repo>/notebooks/; its outputs are read straight from the JSON,
+// so the site builds with no Python runtime. Mirrors callout-syntax.js: runs before
+// mdsvex, only on .md/.svx, and leaves directives inside outer fenced blocks alone.
+
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const FENCE_OPEN = /^([ \t]*)(`{3,}|~{3,})[ \t]*(.*)$/;
+const isClose = (/** @type {string} */ line, /** @type {string} */ ch) =>
+	new RegExp(`^[ \\t]*${ch === '~' ? '~{3,}' : '`{3,}'}[ \\t]*$`).test(line);
+
+const ANSI = /\x1b\[[0-9;]*m/g;
+const asText = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.join('') : String(v ?? ''));
+
+// Escape for raw HTML that Svelte will also parse: &,<,> as usual, plus { } (Svelte reads
+// them as expressions) via named entities. Newlines are kept: Svelte preserves real
+// newlines inside <pre> (entities like &#10; get collapsed instead).
+const esc = (/** @type {string} */ s) =>
+	s
+		.replace(ANSI, '')
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/\{/g, '&lbrace;')
+		.replace(/\}/g, '&rbrace;');
+
+// Content for a <pre>: keep real newlines (so the block renders multi-line), but turn any
+// blank line into a zero-width entity. A genuinely blank line would otherwise terminate the
+// surrounding markdown HTML block early. One trailing newline is dropped to avoid a dangling
+// blank line at the end.
+const preText = (/** @type {string} */ s) =>
+	esc(s.replace(/\n$/, ''))
+		.split('\n')
+		.map((line) => (/^\s*$/.test(line) ? '&#8203;' : line))
+		.join('\n');
+
+// Attribute values: no newlines, and escape quotes.
+const escAttr = (/** @type {string} */ s) => esc(s).replace(/\r?\n/g, ' ').replace(/"/g, '&quot;');
+
+/** Resolve a directive path against <repo>/notebooks/, from the .md's filename. */
+function resolveNotebook(/** @type {string | undefined} */ filename, /** @type {string} */ rel) {
+	const norm = (filename ?? '').replace(/\\/g, '/');
+	const vaultIdx = norm.indexOf('/vault/');
+	const repoRoot =
+		vaultIdx >= 0 ? norm.slice(0, vaultIdx) : path.resolve(process.cwd(), '..').replace(/\\/g, '/');
+	return path.join(repoRoot, 'notebooks', rel);
+}
+
+/** Render one cell's stored outputs into a single-line raw-HTML string (no blank lines). */
+function renderOutputs(/** @type {any} */ cell) {
+	/** @type {string[]} */
+	const parts = [];
+	for (const out of cell.outputs ?? []) {
+		const type = out.output_type;
+		if (type === 'stream') {
+			const cls = out.name === 'stderr' ? 'nb-stream nb-stderr' : 'nb-stream';
+			parts.push(`<pre class="${cls}">${preText(asText(out.text))}</pre>`);
+		} else if (type === 'error') {
+			parts.push(`<pre class="nb-error">${preText((out.traceback ?? []).join('\n'))}</pre>`);
+		} else if (type === 'execute_result' || type === 'display_data') {
+			const data = out.data ?? {};
+			if (data['image/png']) {
+				const b64 = asText(data['image/png']).replace(/\s+/g, '');
+				const alt = escAttr(asText(data['text/plain']) || 'notebook output');
+				parts.push(`<img class="nb-img" alt="${alt}" src="data:image/png;base64,${b64}" />`);
+			} else if (data['text/html']) {
+				// real HTML (e.g. a pandas table). Drop any notebook-supplied <style> (pandas
+				// ships a scoped block; we theme tables ourselves and its CSS braces would
+				// otherwise be mangled), then keep tags and only neutralise braces/newlines.
+				const html = asText(data['text/html'])
+					.replace(/<style[\s\S]*?<\/style>/gi, '')
+					.replace(/\{/g, '&lbrace;')
+					.replace(/\}/g, '&rbrace;')
+					.replace(/\r?\n/g, '');
+				parts.push(`<div class="nb-html">${html}</div>`);
+			} else if (data['text/plain']) {
+				parts.push(`<pre class="nb-result">${preText(asText(data['text/plain']))}</pre>`);
+			}
+		}
+	}
+	return parts.join('');
+}
+
+/** A non-fatal, visible placeholder when a notebook/tag can't be resolved. */
+function missing(/** @type {string} */ msg) {
+	return [`<div class="nb-cell nb-missing">notebook embed: ${esc(msg)}</div>`, ''];
+}
+
+/** Expand one `notebook` directive into markdown + raw HTML lines. */
+function expand(
+	/** @type {string} */ rel,
+	/** @type {string[]} */ body,
+	/** @type {string | undefined} */ filename
+) {
+	const joined = body.join('\n');
+	const m = joined.match(/cells\s*:\s*(.+)/);
+	if (!m) return missing(`${rel}: missing "cells:" line`);
+	const tags = m[1].split(/[\s,]+/).filter(Boolean);
+	if (!tags.length) return missing(`${rel}: no cell tags listed`);
+	// an `interactive` line opts the cell into a live, in-page kernel (thebe-lite) mounted
+	// client-side by notebook-interactive.ts; the widget can't render statically.
+	const interactive = /(^|\n)[ \t]*interactive[ \t]*(:.*)?$/m.test(joined);
+
+	const file = resolveNotebook(filename, rel);
+	/** @type {any} */
+	let nb;
+	try {
+		nb = JSON.parse(readFileSync(file, 'utf-8'));
+	} catch {
+		return missing(`${rel}: notebook not found (run notebooks/run.py to execute it)`);
+	}
+	const codeCells = (nb.cells ?? []).filter((/** @type {any} */ c) => c.cell_type === 'code');
+	const base = rel.split('/').pop() ?? rel;
+
+	/** @type {string[]} */
+	const out = [];
+	for (const tag of tags) {
+		const cell = codeCells.find((/** @type {any} */ c) => (c.metadata?.tags ?? []).includes(tag));
+		if (!cell) {
+			out.push(...missing(`${rel}: no cell tagged "${tag}"`));
+			continue;
+		}
+		const source = asText(cell.source);
+		// a fence long enough to survive any backtick run inside the source
+		const longest = Math.max(0, ...[...source.matchAll(/`+/g)].map((x) => x[0].length));
+		const fence = '`'.repeat(Math.max(3, longest + 1));
+		const plate = [`${fence}python title="${base}:${tag}"`, source, fence, ''];
+
+		if (interactive) {
+			// the cell runs live client-side (notebook-interactive.ts) from this base64 source;
+			// a live ipywidget has no static output, so just mount a slot for it
+			const b64 = Buffer.from(source, 'utf-8').toString('base64');
+			out.push(
+				`<div class="nb-cell nb-interactive" data-nb-src="${b64}">`, '',
+				...plate,
+				'<div class="nb-live"></div>', '',
+				'</div>', ''
+			);
+		} else {
+			const outputs = renderOutputs(cell);
+			out.push('<div class="nb-cell">', '', ...plate);
+			if (outputs) out.push(`<div class="nb-output"><div class="nb-out-bar">out</div>${outputs}</div>`, '');
+			out.push('</div>', '');
+		}
+	}
+	return out;
+}
+
+export function notebookEmbed() {
+	return {
+		name: 'notebook-embed',
+		/** @param {{ content: string, filename?: string }} arg */
+		markup({ content, filename }) {
+			if (filename && !/\.(md|svx)$/.test(filename)) return;
+			if (!content.includes('```notebook') && !content.includes('~~~notebook')) return;
+
+			const lines = content.split(/\r?\n/);
+			/** @type {string[]} */
+			const result = [];
+			let inFrontmatter = false;
+
+			for (let i = 0; i < lines.length; i++) {
+				const line = lines[i];
+
+				if (i === 0 && line.trim() === '---') {
+					inFrontmatter = true;
+					result.push(line);
+					continue;
+				}
+				if (inFrontmatter) {
+					result.push(line);
+					if (line.trim() === '---') inFrontmatter = false;
+					continue;
+				}
+
+				const open = line.match(FENCE_OPEN);
+				if (!open) {
+					result.push(line);
+					continue;
+				}
+				const ch = open[2][0];
+				const info = open[3].trim();
+
+				if (/^notebook(\s|$)/.test(info)) {
+					const rel = info.replace(/^notebook\s*/, '').trim();
+					/** @type {string[]} */
+					const body = [];
+					let j = i + 1;
+					while (j < lines.length && !isClose(lines[j], ch)) body.push(lines[j++]);
+					result.push(...(rel ? expand(rel, body, filename) : missing('directive has no path')));
+					i = j; // skip the directive block (and its closing fence)
+				} else {
+					// ordinary fenced block: pass through verbatim to its closing fence
+					result.push(line);
+					let j = i + 1;
+					for (; j < lines.length; j++) {
+						result.push(lines[j]);
+						if (isClose(lines[j], ch)) break;
+					}
+					i = j;
+				}
+			}
+
+			return { code: result.join('\n') };
+		}
+	};
+}

@@ -1,7 +1,7 @@
 //! Extracting `[[wikilinks]]` and `![](image)` references from page bodies.
 //!
 //! Patterns are compiled once via `OnceLock`. They're constant, so a compile
-//! failure here would be a programmer bug — hence `expect`, not a `WikiError`.
+//! failure here would be a programmer bug, hence `expect`, not a `WikiError`.
 
 use regex::Regex;
 use std::sync::OnceLock;
@@ -13,15 +13,26 @@ pub struct Ref {
     pub line: usize,
 }
 
+/// A ```notebook embed directive: which notebook, which cell tags, and where.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotebookRef {
+    /// Path relative to the `notebooks/` workspace, e.g. `byte-pair-encoding/explore.ipynb`.
+    pub path: String,
+    /// Requested cell tags (the `cells:` line).
+    pub tags: Vec<String>,
+    /// 1-based line of the opening fence.
+    pub line: usize,
+}
+
 fn wikilink_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    // [[target]], [[target|alias]], [[target#heading]] — capture `target` only.
+    // [[target]], [[target|alias]], [[target#heading]]: capture `target` only.
     RE.get_or_init(|| Regex::new(r"\[\[([^\]\|#]+)(?:[#\|][^\]]*)?\]\]").expect("valid wikilink regex"))
 }
 
 fn image_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    // ![alt](path) — capture the path, trimming any optional "title".
+    // ![alt](path): capture the path, trimming any optional "title".
     RE.get_or_init(|| Regex::new(r#"!\[[^\]]*\]\(\s*([^)\s]+)"#).expect("valid image regex"))
 }
 
@@ -63,6 +74,66 @@ fn extract(body: &str, re: &Regex) -> Vec<Ref> {
                 line: i + 1,
             });
         }
+    }
+    out
+}
+
+/// If `trimmed` (already left-trimmed) opens a fenced block, return
+/// `(fence_char, fence_len, info_string)`.
+fn fence_open(trimmed: &str) -> Option<(char, usize, &str)> {
+    let ch = trimmed.chars().next()?;
+    if ch != '`' && ch != '~' {
+        return None;
+    }
+    let len = trimmed.chars().take_while(|&c| c == ch).count();
+    if len < 3 {
+        return None;
+    }
+    Some((ch, len, &trimmed[len..])) // ` and ~ are 1 byte, so len bytes == len chars
+}
+
+/// Is `trimmed` a closing fence for `ch`, at least `len` long?
+fn is_fence_close(trimmed: &str, ch: char, len: usize) -> bool {
+    let run = trimmed.chars().take_while(|&c| c == ch).count();
+    run >= len && trimmed.chars().skip(run).all(char::is_whitespace)
+}
+
+/// Notebook embed directives, scanned fence-aware so longer outer fences (e.g. a ````
+/// example block showing the syntax) correctly contain shorter inner fences.
+pub fn notebook_embeds(body: &str) -> Vec<NotebookRef> {
+    let lines: Vec<&str> = body.lines().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let Some((ch, len, info)) = fence_open(lines[i].trim_start()) else {
+            i += 1;
+            continue;
+        };
+        let info = info.trim();
+        let is_notebook = info == "notebook" || info.starts_with("notebook ") || info.starts_with("notebook\t");
+        // collect this fence's body (every directive or ordinary fence ends the same way)
+        let mut j = i + 1;
+        let mut tags = Vec::new();
+        while j < lines.len() && !is_fence_close(lines[j].trim_start(), ch, len) {
+            if is_notebook {
+                if let Some(rest) = lines[j].trim_start().strip_prefix("cells:") {
+                    tags.extend(
+                        rest.split([',', ' ', '\t'])
+                            .filter(|s| !s.is_empty())
+                            .map(str::to_string),
+                    );
+                }
+            }
+            j += 1;
+        }
+        if is_notebook {
+            out.push(NotebookRef {
+                path: info["notebook".len()..].trim().to_string(),
+                tags,
+                line: i + 1,
+            });
+        }
+        i = j + 1; // resume after the closing fence
     }
     out
 }
@@ -115,5 +186,39 @@ mod tests {
     fn recognizes_wikilink_sources() {
         assert_eq!(wikilink_target("[[resnet-2015]]"), Some("resnet-2015".into()));
         assert_eq!(wikilink_target("raw/papers/x.md"), None);
+    }
+
+    #[test]
+    fn extracts_notebook_embeds() {
+        let body = "intro\n\
+                    ```notebook bpe/explore.ipynb\n\
+                    cells: merge-loop, vocab-growth\n\
+                    ```\n\
+                    after";
+        let got = notebook_embeds(body);
+        assert_eq!(got, vec![NotebookRef {
+            path: "bpe/explore.ipynb".into(),
+            tags: vec!["merge-loop".into(), "vocab-growth".into()],
+            line: 2,
+        }]);
+    }
+
+    #[test]
+    fn notebook_directive_inside_longer_fence_is_not_an_embed() {
+        // a ```` block showing the syntax must not be picked up as a real embed
+        let body = "````text\n\
+                    ```notebook bpe/explore.ipynb\n\
+                    cells: merge-loop\n\
+                    ```\n\
+                    ````\n\
+                    ```notebook real/n.ipynb\n\
+                    cells: a\n\
+                    ```";
+        let got = notebook_embeds(body);
+        assert_eq!(got, vec![NotebookRef {
+            path: "real/n.ipynb".into(),
+            tags: vec!["a".into()],
+            line: 6,
+        }]);
     }
 }

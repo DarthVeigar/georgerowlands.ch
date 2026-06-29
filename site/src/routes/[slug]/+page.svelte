@@ -4,6 +4,7 @@
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
 	import { initConstellation } from '$lib/constellation';
 	import { enhanceFigures } from '$lib/figure-flip';
+	import { enhanceNotebooks } from '$lib/notebook-interactive';
 
 	let { data } = $props();
 	let Note = $derived(data.component);
@@ -31,9 +32,11 @@
 		);
 		const stops = [...canvases].map(initConstellation);
 		const unflip = enhanceFigures(article);
+		const unmountNb = enhanceNotebooks(article);
 		return () => {
 			stops.forEach((stop) => stop());
 			unflip();
+			unmountNb();
 		};
 	});
 

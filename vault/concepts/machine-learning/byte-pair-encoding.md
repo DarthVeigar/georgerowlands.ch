@@ -2,7 +2,7 @@
 title: Byte-pair encoding
 type: concept
 created: 2026-06-19
-updated: 2026-06-24
+updated: 2026-06-28
 tags: [transformer, generative, reference]
 status: draft
 sources: ["[[gpt2-2019]]", "src:dd6552b2e3"]
@@ -121,6 +121,23 @@ def tokenize(word):
 ```
 
 The only thing real tokenizers add around this core is a normalization and pre-tokenization front end (which splits the raw text into the `word_freqs` keys) and a byte-level base vocabulary.
+
+## Running it on real text
+
+The toy corpus keeps the merges easy to follow, but the same algorithm scales straight to real text. These cells, embedded from a notebook (`notebooks/byte-pair-encoding/explore.ipynb`), run it on the tiny-Shakespeare dataset. Pre-tokenization lower-cases the text and splits it into words (the word-count table below); BPE then learns merges over those words, and the first ones it picks are exactly the common English letter pairs (`th`, `ou`, `an`, `er`, `in`), soon gluing `th` and `e` into `the`. Each merge shortens the encoded corpus, as the plot shows.
+
+```notebook byte-pair-encoding/explore.ipynb
+cells: word-counts, merge-loop, vocab-growth
+```
+
+### Try it live
+
+Drag the slider to change the number of merges and watch the learned merges and a word's tokenization update. This runs the real BPE code in your browser, so the first click downloads a small Python runtime (a few seconds, once).
+
+```notebook byte-pair-encoding/explore.ipynb
+cells: merge-interactive
+interactive
+```
 
 ## Character level versus byte level
 

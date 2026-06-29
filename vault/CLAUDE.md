@@ -11,11 +11,11 @@ This is a personal ML-research knowledge base built on Karpathy's "LLM-wiki" pat
 - **How this wiki differs (a deliberate specialization for one person's ML research):**
   - Collapsed to **`concepts/` (canonical) + `papers/` (thin views)** instead of the four-folder taxonomy.
   - Dropped (for now) SHA256 hashing, `confidence`/`contested` frontmatter, and per-paragraph provenance markers; revisit if the wiki grows.
-  - **Added** for this domain: KaTeX-disciplined math, a binding **`[[style-guide]]`** (writing rules plus math notation), a standard image convention, and a notebook-embed placeholder.
+  - **Added** for this domain: KaTeX-disciplined math, a binding **`[[style-guide]]`** (writing rules plus math notation), a standard image convention, and a notebook-embed system that pulls executed cells from a repo-level `notebooks/` uv workspace.
 
 ## Layers
 
-1. **`raw/`:** immutable sources. Never edit files here. Subdirs: `papers/`, `books/`, `lectures/`, `notebooks/`, `assets/`. Corrections to a source go in the synthesized pages, never in `raw/`.
+1. **`raw/`:** immutable sources. Never edit files here. Subdirs: `papers/`, `books/`, `lectures/`, `assets/`. Corrections to a source go in the synthesized pages, never in `raw/`. (Runnable notebooks are *not* sources; they live in the repo-level `notebooks/` uv workspace, see Notebook embeds below.)
 2. **Synthesized pages**, what you create and maintain:
    - **`concepts/` (CANONICAL).** All real substance lives here: explanations, math, figures. One file per topic (e.g. `residual-connections.md`, `linear-algebra.md`). Concepts are grouped into **domain subfolders**: `concepts/mathematics/` and `concepts/machine-learning/` today, add a new domain folder (not deep nesting) when a clearly distinct area appears. Wikilinks resolve by slug (filename only), so folder placement never affects `[[links]]`; keep filenames **globally unique** to avoid slug collisions. Image embeds are relative to the page, so a page in `concepts/<domain>/` reaches assets with `![](../../assets/...)`.
    - **`papers/` (THIN).** One page per paper: a short abstract-style summary, its key contribution, your personal takeaways, and `[[wikilinks]]` to **every concept it draws on or extends**. A paper page is a *view over concepts*; do **not** duplicate concept content into it. If a paper introduces a new idea worth explaining, that explanation goes in a `concepts/` page and the paper page links to it.
@@ -53,15 +53,28 @@ raw: raw/papers/<file>.md   # the immutable source, if captured
 - **Links:** every page has **≥2 outbound `[[wikilinks]]`**. Wikilink by filename without extension: `[[residual-connections]]`.
 - **Images:** store in `assets/`. Embed with **standard relative markdown**: `![alt text](../assets/figure.svg)` (renders in Obsidian *and* a JS bundler / the future SvelteKit site). Do **not** use Obsidian-only `![[...]]` embeds for images. Figures pulled from a fetched paper live under `assets/<slug>/`.
 - **Math:** author in `$...$` (inline) and `$$...$$` (block), restricted to the **KaTeX-supported** macro set (https://katex.org/docs/supported) so Obsidian's live render and the site's `rehype-katex` prebuild agree. **Follow `[[style-guide]]` for all symbol conventions** (vectors bold-lowercase, matrices bold-uppercase, and so on); it is binding, not optional.
-- **Notebook embeds (placeholder, not yet rendered):** reference cells from a notebook in `raw/notebooks/` with a fenced `notebook` directive:
+- **Notebook embeds:** pull executed cells (code + output) from a notebook into a concept page with a fenced `notebook` directive. Cells are addressed **by tag**, never by index, so reordering or inserting cells never silently changes what a page shows:
 
   ````
-  ```notebook raw/notebooks/diffusion.ipynb
-  cells: 3-5
+  ```notebook byte-pair-encoding/explore.ipynb
+  cells: merge-loop, vocab-growth
   ```
   ````
 
-  Obsidian shows this as an inert code block (fine). The future site will transform it into a code+output snippet. Use it where you'd want live code/plots, but don't build tooling for it yet.
+  The path is relative to the repo-level **`notebooks/`** uv workspace (one member dir per topic; see `notebooks/README.md`). Tags are the cells' Jupyter `metadata.tags`. The site renders each cell as a highlighted code plate plus a styled output block (stdout, matplotlib PNGs, HTML tables); Obsidian shows the directive as an inert code block (fine). Outputs are read from the **committed, executed** `.ipynb`, so the site builds with no Python.
+
+  Workflow: author the notebook in `notebooks/<topic>/`, tag the cells you'll embed, execute it (`cd notebooks && uv run python run.py`) so outputs are stored, add the directive, then `wiki lint` (it errors on a missing notebook, an unknown tag, or an empty `cells:`).
+
+  **Interactive cells (optional).** Add an `interactive` line to make a cell *live* on the site: clicking "make interactive" runs it in the browser via a JupyterLite/Pyodide kernel (thebe-lite), so a real **ipywidget** renders in-page.
+
+  ````
+  ```notebook byte-pair-encoding/explore.ipynb
+  cells: merge-interactive
+  interactive
+  ```
+  ````
+
+  The cell must be **self-contained** (define its own data + functions) and use real `ipywidgets`/`anywidget` so it also works when the `.ipynb` is opened in standalone Jupyter. Author the widget with **anywidget** (its `_esm` builds clean DOM, e.g. `.bpe-slider`); put **all styling in `site/src/app.css`** (`.note .nb-live …`), not in the cell's `_css` — the site CSS applies automatically and follows the theme. The thebe runtime is self-hosted: `site/scripts/sync-thebe.mjs` vendors it into `static/thebe/` at build (nothing loads until the reader opts in). It is pure progressive enhancement over the static output.
 - **Page size:** keep pages focused; split a topic when it grows past a couple screens.
 - **Where decisions live:** this contract and `[[style-guide]]` are the single source of truth for conventions and design decisions. They are version-controlled and shared, so durable rules (folder layout, writing style, taxonomy, workflow) belong here, not stashed only in the agent's local memory. When a decision is made, record it in the relevant version-controlled doc; use local memory only for things that genuinely cannot live in the repo.
 
@@ -95,7 +108,7 @@ Use only these tags (extend this list deliberately, not ad hoc):
 **Query:** consult `index.md` and read the relevant pages, then answer with citations to page names. File a substantial answer as a new concept page if it has lasting value. (Full-text `wiki search` is planned but not built yet.)
 
 **Lint, two passes:**
-1. **Mechanical:** `wiki lint --format json` flags broken `[[wikilinks]]`, orphan pages, frontmatter/schema errors, unresolved image refs, tags outside the taxonomy, and `sources` pointing at missing `raw/` files. Fix what it reports.
+1. **Mechanical:** `wiki lint --format json` flags broken `[[wikilinks]]`, orphan pages, frontmatter/schema errors, unresolved image refs, broken `notebook` embeds (missing notebook, unknown cell tag, empty `cells:`), tags outside the taxonomy, and `sources` pointing at missing `raw/` files. Fix what it reports.
 2. **Semantic (only you can do this):** read related pages and judge contradictions, stale claims, missing cross-links, knowledge gaps, and style drift vs `[[style-guide]]`. Flag contradictions explicitly and confirm with the user before large rewrites.
 
 ## Tooling contract (`wiki` CLI, called via Bash)

@@ -4,10 +4,11 @@
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
-		"dev": "bun scripts/sync-assets.mjs && vite dev",
-		"build": "bun scripts/sync-assets.mjs && vite build",
+		"dev": "bun scripts/sync-assets.mjs && bun scripts/sync-thebe.mjs && vite dev",
+		"build": "bun scripts/sync-assets.mjs && bun scripts/sync-thebe.mjs && vite build",
 		"preview": "vite preview",
 		"sync:assets": "bun scripts/sync-assets.mjs",
+		"sync:thebe": "bun scripts/sync-thebe.mjs",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
@@ -22,6 +23,8 @@
 		"remark-math": "3.0.1",
 		"svelte": "^5.56.3",
 		"svelte-check": "^4.6.0",
+		"thebe": "^0.9.3",
+		"thebe-lite": "^0.5.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.0.16"
 	}

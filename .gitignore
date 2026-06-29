@@ -16,6 +16,12 @@ site/node_modules
 site/.svelte-kit
 site/build
 
+# Notebooks (uv workspace). Executed .ipynb are committed; envs/checkpoints/datasets
+# are not (notebooks re-download datasets on demand; the stored cell outputs are enough).
+notebooks/.venv
+notebooks/*/data/
+**/.ipynb_checkpoints
+
 # OS
 .DS_Store
 

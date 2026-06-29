@@ -1,0 +1,18 @@
+[project]
+name = "llm-wiki-notebooks"
+version = "0.0.0"
+description = "uv workspace of exploratory notebooks whose cells are embedded into the wiki"
+requires-python = ">=3.12"
+dependencies = []
+
+# The workspace root is not itself a package; it only ties the members together
+# and carries the shared dev tooling (Jupyter) used to execute every notebook.
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["*"]
+exclude = [".venv", ".ipynb_checkpoints"]
+
+[dependency-groups]
+dev = ["jupyter>=1.0", "ipykernel>=6", "nbconvert>=7"]

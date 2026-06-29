@@ -1,7 +1,9 @@
 //! The mechanical lint pass. Semantic checks (contradictions, stale claims,
-//! gaps) are the agent's job — see `vault/CLAUDE.md`.
+//! gaps) are the agent's job; see `vault/CLAUDE.md`.
 
 use std::collections::HashSet;
+use std::fs;
+use std::path::Path;
 
 use serde::Serialize;
 
@@ -61,6 +63,7 @@ pub fn run(vault: &Vault) -> Report {
         check_frontmatter(page, &mut findings);
         check_wikilinks(page, &slugs, &mut findings);
         check_images(page, &mut findings);
+        check_notebooks(page, vault, &mut findings);
         check_orphan(page, &linked, &mut findings);
         if let Meta::Valid(fm) = &page.meta {
             check_tags(page, fm, &mut findings);
@@ -111,6 +114,61 @@ fn check_images(page: &Page, out: &mut Vec<Finding>) {
                 format!("image not found: {}", img.target)));
         }
     }
+}
+
+fn check_notebooks(page: &Page, vault: &Vault, out: &mut Vec<Finding>) {
+    if page.notebooks.is_empty() {
+        return;
+    }
+    // notebooks/ is a sibling of the vault root (e.g. <repo>/notebooks, <repo>/vault).
+    let Some(nb_dir) = vault.root.parent().map(|p| p.join("notebooks")) else {
+        return;
+    };
+    for emb in &page.notebooks {
+        let line = Some(emb.line);
+        if emb.path.is_empty() {
+            out.push(err(page, line, "notebook", "embed has no notebook path".into()));
+            continue;
+        }
+        let file = nb_dir.join(&emb.path);
+        if !file.exists() {
+            out.push(err(page, line, "missing-notebook",
+                format!("notebook not found: notebooks/{}", emb.path)));
+            continue;
+        }
+        if emb.tags.is_empty() {
+            out.push(err(page, line, "notebook",
+                format!("embed of notebooks/{} lists no cells", emb.path)));
+            continue;
+        }
+        match read_cell_tags(&file) {
+            Ok(available) => {
+                for tag in &emb.tags {
+                    if !available.contains(tag) {
+                        out.push(err(page, line, "notebook-cell",
+                            format!("no cell tagged '{tag}' in notebooks/{}", emb.path)));
+                    }
+                }
+            }
+            Err(e) => out.push(err(page, line, "notebook",
+                format!("could not read notebooks/{}: {e}", emb.path))),
+        }
+    }
+}
+
+/// The set of cell tags (`metadata.tags`) declared anywhere in a notebook.
+fn read_cell_tags(file: &Path) -> Result<HashSet<String>, String> {
+    let text = fs::read_to_string(file).map_err(|e| e.to_string())?;
+    let json: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    let mut tags = HashSet::new();
+    if let Some(cells) = json.get("cells").and_then(|c| c.as_array()) {
+        for cell in cells {
+            if let Some(arr) = cell.pointer("/metadata/tags").and_then(|t| t.as_array()) {
+                tags.extend(arr.iter().filter_map(|t| t.as_str()).map(str::to_string));
+            }
+        }
+    }
+    Ok(tags)
 }
 
 fn check_orphan(page: &Page, linked: &HashSet<String>, out: &mut Vec<Finding>) {

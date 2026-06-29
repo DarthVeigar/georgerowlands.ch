@@ -180,6 +180,21 @@ code,
 kbd {
 	color: var(--accent);
 }
+/* inline code reads as a small outlined token (sharp 1px border like the plates, a touch
+   smaller) so it is recognisable by shape, not by the accent colour alone; block code (pre)
+   opts back out. */
+.note :is(code, kbd) {
+	border: 1px solid var(--line);
+	padding: 0.02em 0.34em;
+	font-size: 0.9em;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+.note pre code {
+	border: none;
+	padding: 0;
+	font-size: inherit;
+}
 
 /* ---- the note (rendered markdown) ---- */
 .note {
@@ -518,6 +533,238 @@ kbd {
 	left: -4px;
 	border-bottom-width: 1px;
 	border-left-width: 1px;
+}
+
+/* ---- notebook embeds: a code plate ($ vi …) followed by its executed output, read as
+   one unit (notebook-embed.js expands ```notebook directives into a python fence + this) ---- */
+.note .nb-cell {
+	margin: 0 0 22px;
+}
+.note .nb-cell figure.code {
+	margin: 0; /* the output panel below continues the plate, sharing its bottom border */
+}
+.note .nb-output {
+	position: relative;
+	border: 1px solid var(--line);
+	border-top: none;
+	background: var(--bg);
+}
+/* an "out" strip echoing the code plate's "$ vi …" command bar, so output reads as the result */
+.note .nb-out-bar {
+	padding: 5px 11px;
+	font-size: 10px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--muted);
+	background: color-mix(in srgb, var(--muted) 9%, var(--bg));
+}
+.note .nb-output > * + * {
+	border-top: 1px solid var(--line); /* separates the bar from output, and stacked outputs */
+}
+/* the unit's bottom L-corners belong to the whole code+output box, so move them from the
+   code plate down to the output panel (mirrors figure.code's corner marks) */
+.note .nb-cell:has(.nb-output) figure.code::after,
+.note .nb-cell:has(.nb-output) figure.code .code-body::after {
+	display: none;
+}
+.note .nb-output::before,
+.note .nb-output::after {
+	content: '';
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	pointer-events: none;
+	border: 0 solid var(--muted);
+}
+.note .nb-output::before {
+	bottom: -4px;
+	left: -4px;
+	border-bottom-width: 1px;
+	border-left-width: 1px;
+}
+.note .nb-output::after {
+	bottom: -4px;
+	right: -4px;
+	border-bottom-width: 1px;
+	border-right-width: 1px;
+}
+.note .nb-output pre {
+	margin: 0;
+	padding: 12px 15px;
+	overflow-x: auto;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--code-fg); /* the code token tone, so output reads as "from the run" */
+	white-space: pre;
+	tab-size: 4;
+}
+.note .nb-output .nb-stderr,
+.note .nb-output .nb-error {
+	color: var(--t-var); /* stderr / tracebacks in the red token colour */
+}
+.note .nb-output .nb-img {
+	display: block;
+	width: calc(100% - 30px);
+	max-width: 460px;
+	height: auto;
+	margin: 15px auto;
+	border: 1px solid var(--line);
+	background: var(--fig-paper); /* matte plots on light, like the figure plates */
+}
+/* tables, e.g. a pandas DataFrame */
+.note .nb-output .nb-html {
+	padding: 13px 15px;
+	overflow-x: auto;
+}
+.note .nb-output .nb-html table {
+	border-collapse: collapse;
+	margin: 0 auto;
+	font-size: 12.5px;
+	color: var(--fg);
+}
+.note .nb-output .nb-html th,
+.note .nb-output .nb-html td {
+	border: 1px solid var(--line);
+	padding: 4px 12px;
+	text-align: right;
+}
+.note .nb-output .nb-html thead th {
+	background: color-mix(in srgb, var(--muted) 12%, var(--bg));
+	color: var(--faint); /* the site's table-header convention */
+	font-weight: 600;
+}
+.note .nb-output .nb-html tbody th {
+	color: var(--fg); /* the index column (the word) is data, not a signal: keep it plain */
+	font-weight: 600;
+	text-align: left;
+}
+.note .nb-missing {
+	margin: 0 0 22px;
+	border: 1px dashed var(--muted);
+	padding: 9px 12px;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+/* interactive cell (thebe-lite, mounted by notebook-interactive.ts): the live area continues
+   the code plate above, like .nb-output */
+.note .nb-cell.nb-interactive figure.code {
+	margin: 0;
+}
+.note .nb-live {
+	border: 1px solid var(--line);
+	border-top: none;
+	background: var(--bg);
+	padding: 12px 15px;
+}
+.note .nb-run {
+	font-family: inherit;
+	font-size: 12px;
+	color: var(--accent);
+	background: none;
+	border: 1px solid var(--accent);
+	padding: 5px 12px;
+	cursor: pointer;
+}
+.note .nb-run:hover:not(:disabled) {
+	background: var(--accent);
+	color: var(--bg);
+}
+.note .nb-run:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.note .nb-run-status {
+	font-size: 11px;
+	color: var(--muted);
+}
+/* the live area shows only the widget output: hide the setup (%pip) cell, the code editor,
+   and thebe chrome (run/restart controls are also disabled via the bootstrap config) */
+.note .nb-live .nb-setup,
+.note .nb-live .CodeMirror,
+.note .nb-live .cm-editor,
+.note .nb-live pre.thebe-src,
+.note .nb-live .thebe-input,
+.note .nb-live .thebe-controls {
+	display: none;
+}
+.note .nb-live .thebe-cell {
+	margin: 0;
+	border: none;
+	padding: 0;
+}
+.note .nb-live .thebe-output,
+.note .nb-live .jp-OutputArea,
+.note .nb-live .jp-OutputArea-output,
+.note .nb-live .jp-RenderedText {
+	background: transparent;
+	color: var(--fg);
+	margin: 0;
+	padding: 0;
+	overflow: visible; /* drop the stray horizontal scrollbar on the output area */
+}
+/* the widget cell's real output is the widget itself; hide its text/plain repr ("BPEMerges()")
+   and the output prompt gutter so only the widget shows */
+.note .nb-live .jp-OutputArea-output[data-mime-type='text/plain'],
+.note .nb-live .jp-OutputPrompt,
+.note .nb-live .jp-OutputArea-prompt {
+	display: none;
+}
+
+/* the BPE anywidget control, themed to the site. The widget's own _css is only a fallback
+   for standalone Jupyter; these higher-specificity rules win on the page. */
+.note .nb-live .bpe {
+	font-family: inherit;
+	color: var(--fg);
+}
+.note .nb-live .bpe-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+.note .nb-live .bpe-label {
+	font-size: 11px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.note .nb-live .bpe-slider {
+	-webkit-appearance: none;
+	appearance: none;
+	flex: 1;
+	max-width: 300px;
+	height: 2px;
+	background: var(--line);
+	outline: none;
+}
+.note .nb-live .bpe-slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 13px;
+	height: 13px;
+	background: var(--accent);
+	cursor: pointer;
+}
+.note .nb-live .bpe-slider::-moz-range-thumb {
+	width: 13px;
+	height: 13px;
+	border: 0;
+	border-radius: 0;
+	background: var(--accent);
+	cursor: pointer;
+}
+.note .nb-live .bpe-val {
+	color: var(--accent);
+	font-weight: 600;
+	min-width: 2.5ch;
+}
+.note .nb-live .bpe-out {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.6;
+	white-space: pre;
+	color: var(--fg);
 }
 
 /* ---- code theme: One Dark (dark) / One Light (light); token colours via CSS vars ---- */

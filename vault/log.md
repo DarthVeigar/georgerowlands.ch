@@ -73,3 +73,28 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - created thin paper page: glove-2014
 - cross-linked glove from word-embeddings and negative-sampling
 - updated index.md (glove concept + glove-2014 paper)
+
+## [2026-06-26] feature | Notebook embeds (executed cells in concept pages)
+
+- added a repo-level notebooks/ uv workspace (shared lock, per-topic members with their own deps; Jupyter in the workspace dev group); first member byte-pair-encoding/explore.ipynb runs BPE on the tiny-Shakespeare corpus, tagged cells (corpus, word-counts, merge-loop, vocab-growth, tokenize-demo), executed in place via notebooks/run.py (nbconvert --execute --inplace) so outputs are committed (datasets re-download on demand, gitignored)
+- site: new notebook-embed.js Svelte preprocessor expands a fenced `notebook` directive (a notebook path plus a `cells:` tag list) into a python code plate (reusing the existing Prism/codeplate pipeline) plus a styled .nb-output block (stdout, matplotlib PNG as a data URI, HTML tables); registered in svelte.config.js; .nb-cell/.nb-output styling in app.css
+- cells are addressed by tag, never index, and read from the committed executed .ipynb, so the static site builds with no Python runtime
+- wiki lint: new check_notebooks (links::notebook_embeds, fence-aware) errors on a missing notebook, an unknown cell tag, or an empty cells:; added 2 link tests plus a manual negative check
+- enriched byte-pair-encoding.md with a "Running it on real text" section embedding word-counts + merge-loop + vocab-growth (a pandas word-count table, the first merges on real text: th/ou/an/er/in then th+e->the, and a corpus-compression plot); preprocessor renders pandas text/html tables (strips pandas' scoped `style` block)
+- docs: CLAUDE.md notebook-embed convention + workflow (replacing the old placeholder; dropped notebooks/ from the raw/ subdir list); style-guide.md "Notebook embeds" section
+
+## [2026-06-28] feature | Interactive notebook cells (real ipywidgets, in-page via thebe-lite)
+
+- goal: a cell can be `interactive` (a live ipywidget, e.g. a "number of merges" slider) that works both in a standalone notebook and on the site, rendered in-page with the site's own styling (not a Jupyter iframe). Spiked thebe-lite + ipywidgets/anywidget first (apps/simple demo) and confirmed live recompute works before building
+- notebook: added a self-contained `merge-interactive` cell to byte-pair-encoding/explore.ipynb using anywidget (real ipywidget; runs in standalone Jupyter). Its `_esm` builds the slider DOM; **no `_css`** in the cell — all styling lives in site app.css (.note .nb-live .bpe-*), which applies automatically and follows the theme. Added ipywidgets + anywidget deps to the member
+- site: `interactive` marker in the `notebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot; notebook-interactive.ts (mirrors enhanceFigures) adds a "make interactive" button that lazily side-loads thebe-lite then thebe, runs `%pip install anywidget ipywidgets` + the cell via a JupyterLite/Pyodide kernel, and shows only the widget (run/restart toolbar, %pip cell, and code editor hidden). Nothing loads until opt-in
+- vendoring: thebe + thebe-lite are devDeps, copied into static/thebe/ by scripts/sync-thebe.mjs at build (gitignored, like static/assets); thebe-lite cannot be served from a CDN
+- embed: a "Try it live" subsection on byte-pair-encoding.md with the interactive slider; docs in CLAUDE.md + style-guide.md (when to use interactive; styling belongs in site app.css, not the cell)
+- known benign warning: thebe-lite's service worker 404s (registered at site root, vendored under /thebe/); only disables kernel-filesystem persistence, which is unused. Pyodide loads from the jsdelivr CDN on activation
+
+## [2026-06-29] fix | TOC active-heading highlight broke on note->note navigation
+
+- pre-existing bug (surfaced while testing the interactive cells): Toc.svelte set up its scroll-spy in onMount, but the [slug] page component is reused across notes, so onMount never re-ran on client-side navigation and the scroll listener stayed bound to the previous page's detached headings — no entry highlighted after any nav
+- fix: Toc.svelte now uses $effect (reads `headings`) so the listener re-initializes on every navigation; verified with Playwright (drove real browser: active heading now tracks scroll on language-modeling and word2vec after SPA nav, was "(none)" before)
+- also fixed the trailing-headings case: headings near the page bottom can't scroll up to the reading line, so the last entries never activated (the 3rd-last stayed lit). The scroll-spy now distributes the remaining headings across the final viewport of scroll, so the last heading is active at the bottom and each trailing entry gets a turn (verified via Playwright)
+- also kept the interactive-cell safeguard: once thebe is activated on a page, +layout.svelte forces a full document load on cross-page navigation (resets thebe's heavy runtime so re-activation works and nothing leaks)

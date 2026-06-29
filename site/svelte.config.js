@@ -12,6 +12,7 @@ import { rehypeSeparators } from './src/lib/markdown/separators.js';
 import { rehypeCallouts } from './src/lib/markdown/callouts.js';
 import { remarkCodeMeta, rehypeCodeplate } from './src/lib/markdown/codeplate.js';
 import { calloutSyntax } from './src/lib/markdown/callout-syntax.js';
+import { notebookEmbed } from './src/lib/markdown/notebook-embed.js';
 
 // the slugs that have a note page, so wikilinks to anything else render as unresolved
 function vaultNoteSlugs() {
@@ -50,7 +51,9 @@ const mdsvexConfig = {
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	extensions: ['.svelte', '.svx', '.md'],
-	preprocess: [calloutSyntax(), mdsvex(mdsvexConfig)],
+	// notebookEmbed expands ```notebook directives into ```python fences + raw output HTML,
+	// so it must run before calloutSyntax/mdsvex parse and highlight that generated markdown.
+	preprocess: [notebookEmbed(), calloutSyntax(), mdsvex(mdsvexConfig)],
 	kit: {
 		adapter: adapter(),
 		// a wiki has dangling [[wikilinks]] to unwritten pages; warn instead of failing the build

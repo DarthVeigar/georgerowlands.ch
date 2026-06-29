@@ -11,6 +11,9 @@ node_modules
 # copied from ../vault/assets by scripts/sync-assets.mjs
 /static/assets
 
+# vendored thebe + thebe-lite bundles by scripts/sync-thebe.mjs
+/static/thebe
+
 # OS
 .DS_Store
 Thumbs.db

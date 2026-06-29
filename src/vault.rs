@@ -8,7 +8,7 @@ use walkdir::WalkDir;
 
 use crate::error::{io_at, WikiError};
 use crate::frontmatter::{self, Meta};
-use crate::links::{self, Ref};
+use crate::links::{self, NotebookRef, Ref};
 
 /// Root-level markdown files that are contracts/logs, not synthesized pages,
 /// and so are exempt from frontmatter/link rules.
@@ -20,7 +20,7 @@ pub struct Page {
     pub path: PathBuf,
     /// Path relative to the vault root (for display, e.g. `concepts/foo.md`).
     pub rel: String,
-    /// Filename without `.md` — the wikilink target other pages use.
+    /// Filename without `.md`: the wikilink target other pages use.
     pub slug: String,
     /// Parsed frontmatter (or why it failed).
     pub meta: Meta,
@@ -30,6 +30,8 @@ pub struct Page {
     pub links: Vec<Ref>,
     /// Image references found in the body.
     pub images: Vec<Ref>,
+    /// `notebook` embed directives found in the body.
+    pub notebooks: Vec<NotebookRef>,
 }
 
 /// A loaded vault: its root plus every synthesized page.
@@ -70,6 +72,7 @@ impl Vault {
                 meta: frontmatter::parse(&content),
                 links: links::wikilinks(&body),
                 images: links::images(&body),
+                notebooks: links::notebook_embeds(&body),
                 body,
                 path: path.to_path_buf(),
             });
