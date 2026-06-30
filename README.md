@@ -13,8 +13,10 @@ vault/        # the knowledge base (open this folder as an Obsidian vault)
   assets/     # figures embedded in notes
   concepts/   # CANONICAL content: prose, math, figures
   papers/     # THIN paper pages: summary + metadata + links into concepts/
-src/          # the `wiki` Rust CLI (lint + search), library-core + thin binary
+src/          # the `wiki` Rust CLI (lint + fetch), library-core + thin binary
 tests/        # integration tests over a fixture vault
+notebooks/    # uv workspace of runnable notebooks; their cells embed into concept pages
+site/         # SvelteKit site that renders the vault (see site/README.md)
 ```
 
 ## The model
@@ -26,9 +28,8 @@ tests/        # integration tests over a fixture vault
 ## The `wiki` CLI
 
 ```bash
-cargo run -- lint                 # mechanical checks (broken links, orphans, frontmatter, assets)
-cargo run -- index                # build the search index
-cargo run -- search "residual"    # BM25 full-text search
+cargo run -- lint                     # mechanical checks (broken links, orphans, frontmatter, assets, notebook embeds)
+cargo run -- fetch <arxiv-id-or-url>  # download a paper (PDF + LaTeX + figures) into raw/papers/
 # add --format json for agent-consumable output; --vault PATH to override (default ./vault, env WIKI_PATH)
 ```
 
@@ -36,6 +37,5 @@ cargo run -- search "residual"    # BM25 full-text search
 
 ## Roadmap
 
-- v1: `lint` + `search` CLI (this).
-- Later: `wiki ingest <pdf>` (PDFs/books → raw markdown), `wiki export` (graph + index JSON for the site), vector search, optional MCP server.
-- Website (Track C): a SvelteKit site consuming the vault — prebuilt KaTeX math, Three.js/interactive islands, Jupyter-cell snippets.
+- Built: `wiki lint` + `wiki fetch`, and a SvelteKit site (`site/`, see its README) that renders the vault with prebuilt KaTeX math, callouts, figures, a wikilink graph, and notebook-cell embeds (static, plus interactive ipywidgets via thebe-lite).
+- Later: `wiki search`/`index` (BM25 full-text), `wiki ingest <pdf>` (PDFs/books to raw markdown), `wiki export` (graph + index JSON), vector search, optional MCP server.
