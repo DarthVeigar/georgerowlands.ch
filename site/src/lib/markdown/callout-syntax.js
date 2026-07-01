@@ -13,12 +13,12 @@
 // alone. (The Obsidian `> [!type]` blockquote form is still handled by rehypeCallouts, but
 // without display-math support, so prefer `:::`.)
 
+import { renderInlineMath } from './inline-math.js';
+
 const OPEN = /^[ \t]*(:{3,})[ \t]*([A-Za-z][\w-]*)[ \t]*(.*)$/;
 const CLOSE = /^[ \t]*:{3,}[ \t]*$/;
 const FENCE = /^[ \t]*(```+|~~~+)/;
 
-const esc = (/** @type {string} */ s) =>
-	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const titleCase = (/** @type {string} */ t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function calloutSyntax() {
@@ -39,7 +39,7 @@ export function calloutSyntax() {
 
 			const openCallout = (/** @type {string} */ type, /** @type {string} */ title) => {
 				out.push(`<div class="callout callout-${type}" data-callout="${type}">`);
-				out.push(`<div class="callout-title"><span class="callout-title-text">${esc(title)}</span></div>`);
+				out.push(`<div class="callout-title"><span class="callout-title-text">${renderInlineMath(title)}</span></div>`);
 				out.push('<div class="callout-content">');
 				out.push(''); // blank line: body below parses as markdown
 				inCallout = true;

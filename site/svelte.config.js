@@ -37,13 +37,15 @@ const mdsvexConfig = {
 	extensions: ['.svx', '.md'],
 	remarkPlugins: [remarkMath, [remarkWikilinks, { exists: (slug) => noteSlugs.has(slug) }], remarkCodeMeta],
 	rehypePlugins: [
+		// Before KaTeX: rehype-katex-svelte replaces inline math with raw HTML, so heading ids
+		// must be derived while math is still a `.math-inline` element that can be skipped cleanly.
+		rehypeHeadingIds,
 		rehypeKatexSvelte,
 		rehypeVaultAssets,
 		rehypeCallouts,
 		rehypeFigures,
 		rehypeCodeplate,
 		rehypeSeparators,
-		rehypeHeadingIds,
 		rehypeDropTitle
 	]
 };

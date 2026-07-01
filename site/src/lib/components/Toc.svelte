@@ -4,6 +4,20 @@
 	let { headings = [], slug = '' }: { headings?: Heading[]; slug?: string } = $props();
 	let activeId = $state('');
 
+	// Mirror each heading's own rendered HTML (which already includes KaTeX for inline math)
+	// into the TOC, so the label matches the heading exactly with no re-rendering. Reading
+	// `headings` re-runs this on navigation, after the new note's DOM is in place. Falls back
+	// to the plain-text label until hydration (and for JS-off).
+	let labels = $state<Record<string, string>>({});
+	$effect(() => {
+		const next: Record<string, string> = {};
+		for (const h of headings) {
+			const el = document.getElementById(h.id);
+			if (el) next[h.id] = el.innerHTML;
+		}
+		labels = next;
+	});
+
 	// $effect (not onMount) so the scroll-spy re-initializes on every navigation: the [slug]
 	// page component is reused across notes, so onMount would only ever run for the first page,
 	// leaving the listener bound to the previous page's (detached) headings. Reading `headings`
@@ -52,7 +66,9 @@
 	<div class="toc-h"><span class="p">$</span> man {slug}</div>
 	<nav>
 		{#each headings as h (h.id)}
-			<a href="#{h.id}" class:active={h.id === activeId} class:lvl3={h.depth === 3}>{h.text}</a>
+			<a href="#{h.id}" class:active={h.id === activeId} class:lvl3={h.depth === 3}
+				>{#if labels[h.id]}{@html labels[h.id]}{:else}{h.text}{/if}</a
+			>
 		{/each}
 	</nav>
 </div>
@@ -76,6 +92,10 @@
 	}
 	a.lvl3 {
 		padding-left: 16px;
+	}
+	/* Inline math mirrored from the heading: match the TOC's own font size. */
+	nav :global(.katex) {
+		font-size: 1em;
 	}
 	a::before {
 		content: ' ';

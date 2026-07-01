@@ -1,5 +1,5 @@
 import type { Component } from 'svelte';
-import { slugify } from './markdown/slug.js';
+import { headingSlug } from './markdown/slug.js';
 
 type Note = { default: Component; metadata?: Record<string, unknown> };
 type NoteLoader = () => Promise<Note>;
@@ -40,8 +40,10 @@ function extractHeadings(md: string): Heading[] {
 		if (inCode) continue;
 		const match = /^(#{2,3})\s+(.+?)\s*$/.exec(line);
 		if (!match) continue;
-		const text = match[2].replace(/[*_`]/g, '');
-		headings.push({ depth: match[1].length, text, id: slugify(text) });
+		// `text` is a plain-text fallback (inline math dropped); the TOC replaces it with the
+		// heading's own rendered HTML on the client. `id` matches the rehype-assigned anchor.
+		const text = match[2].replace(/\$[^$]*\$/g, '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+		headings.push({ depth: match[1].length, text, id: headingSlug(match[2]) });
 	}
 	return headings;
 }

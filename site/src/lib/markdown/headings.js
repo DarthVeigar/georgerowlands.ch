@@ -2,8 +2,18 @@ import { slugify } from './slug.js';
 
 /** @typedef {{ type?: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[]; value?: string }} HastNode */
 
+/** @param {HastNode} node @returns {boolean} */
+const isMath = (node) => {
+	const cls = node.properties?.className;
+	return Array.isArray(cls) && cls.some((c) => /^(math|katex)/.test(String(c)));
+};
+
+// Skip inline-math subtrees (class `math-inline`, before KaTeX runs; `katex*`, after) so the
+// id comes from the surrounding words only. That matches headingSlug in vault.ts, which strips
+// `$…$` from the raw heading, so the TOC link and the rendered anchor agree.
 /** @param {HastNode} node @returns {string} */
-const textOf = (node) => node.value ?? (node.children ?? []).map(textOf).join('');
+const textOf = (node) =>
+	node.value ?? (isMath(node) ? '' : (node.children ?? []).map(textOf).join(''));
 
 // Give h2/h3 slug ids so the table of contents can link to them.
 export function rehypeHeadingIds() {
