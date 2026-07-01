@@ -9,11 +9,13 @@
 // see codeplate.js) followed by a <div class="nb-output"> rendering the cell's stored
 // outputs (stdout, matplotlib PNGs, HTML tables, tracebacks).
 //
-// Cells are addressed by TAG (the cell's metadata.tags), never by index, so reordering
-// or inserting cells never silently changes what a page shows. The notebook is the
-// executed .ipynb under <repo>/notebooks/; its outputs are read straight from the JSON,
-// so the site builds with no Python runtime. Mirrors callout-syntax.js: runs before
-// mdsvex, only on .md/.svx, and leaves directives inside outer fenced blocks alone.
+// The `cells:` list accepts, comma/space separated: a cell TAG (metadata.tags), a 1-based
+// cell index, an index range `N-M`, or a tag range `first..last`. Indices count every cell
+// as shown in Jupyter; only code cells within a range are embedded. Ranges are inclusive.
+// Prefer tags: they survive reordering, whereas indices do not. The notebook is the executed
+// .ipynb under <repo>/notebooks/; its outputs are read straight from the JSON, so the site
+// builds with no Python runtime. Mirrors callout-syntax.js: runs before mdsvex, only on
+// .md/.svx, and leaves directives inside outer fenced blocks alone.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -108,8 +110,8 @@ function expand(
 	const joined = body.join('\n');
 	const m = joined.match(/cells\s*:\s*(.+)/);
 	if (!m) return missing(`${rel}: missing "cells:" line`);
-	const tags = m[1].split(/[\s,]+/).filter(Boolean);
-	if (!tags.length) return missing(`${rel}: no cell tags listed`);
+	const tokens = m[1].split(/[\s,]+/).filter(Boolean);
+	if (!tokens.length) return missing(`${rel}: no cells listed`);
 	// an `interactive` line opts the cell into a live, in-page kernel (thebe-lite) mounted
 	// client-side by notebook-interactive.ts; the widget can't render statically.
 	const interactive = /(^|\n)[ \t]*interactive[ \t]*(:.*)?$/m.test(joined);
@@ -122,38 +124,65 @@ function expand(
 	} catch {
 		return missing(`${rel}: notebook not found (run notebooks/run.py to execute it)`);
 	}
-	const codeCells = (nb.cells ?? []).filter((/** @type {any} */ c) => c.cell_type === 'code');
+	const cells = /** @type {any[]} */ (nb.cells ?? []);
+	const isCode = (/** @type {any} */ c) => c && c.cell_type === 'code';
+	const firstTag = (/** @type {any} */ c) => (c.metadata?.tags ?? [])[0];
+	/** @param {string} t @returns {number} 0-based position of the code cell tagged `t`, or -1 */
+	const posOfTag = (t) => cells.findIndex((c) => isCode(c) && (c.metadata?.tags ?? []).includes(t));
 	const base = rel.split('/').pop() ?? rel;
 
 	/** @type {string[]} */
 	const out = [];
-	for (const tag of tags) {
-		const cell = codeCells.find((/** @type {any} */ c) => (c.metadata?.tags ?? []).includes(tag));
-		if (!cell) {
-			out.push(...missing(`${rel}: no cell tagged "${tag}"`));
-			continue;
-		}
+	/** Emit one resolved code cell (code plate, plus static output or a live slot). */
+	const render = (/** @type {any} */ cell, /** @type {string} */ label) => {
 		const source = asText(cell.source);
 		// a fence long enough to survive any backtick run inside the source
 		const longest = Math.max(0, ...[...source.matchAll(/`+/g)].map((x) => x[0].length));
 		const fence = '`'.repeat(Math.max(3, longest + 1));
-		const plate = [`${fence}python title="${base}:${tag}"`, source, fence, ''];
-
+		const plate = [`${fence}python title="${base}:${label}"`, source, fence, ''];
 		if (interactive) {
-			// the cell runs live client-side (notebook-interactive.ts) from this base64 source;
-			// a live ipywidget has no static output, so just mount a slot for it
+			// runs live client-side (notebook-interactive.ts) from this base64 source; a live
+			// ipywidget has no static output, so just mount a slot for it
 			const b64 = Buffer.from(source, 'utf-8').toString('base64');
-			out.push(
-				`<div class="nb-cell nb-interactive" data-nb-src="${b64}">`, '',
-				...plate,
-				'<div class="nb-live"></div>', '',
-				'</div>', ''
-			);
+			out.push(`<div class="nb-cell nb-interactive" data-nb-src="${b64}">`, '', ...plate, '<div class="nb-live"></div>', '', '</div>', '');
 		} else {
 			const outputs = renderOutputs(cell);
 			out.push('<div class="nb-cell">', '', ...plate);
 			if (outputs) out.push(`<div class="nb-output"><div class="nb-out-bar">out</div>${outputs}</div>`, '');
 			out.push('</div>', '');
+		}
+	};
+	/** Render every code cell in the inclusive 0-based position span [lo, hi]. */
+	const renderSpan = (/** @type {number} */ lo, /** @type {number} */ hi, /** @type {string} */ token) => {
+		let any = false;
+		for (let p = lo; p <= hi; p++) {
+			if (isCode(cells[p])) {
+				render(cells[p], firstTag(cells[p]) ?? `#${p + 1}`);
+				any = true;
+			}
+		}
+		if (!any) out.push(...missing(`${rel}: no code cell at ${token}`));
+	};
+
+	for (const token of tokens) {
+		const idx = token.match(/^(\d+)(?:-(\d+))?$/); // "N" or "N-M", 1-based over all cells
+		if (idx) {
+			let lo = Number(idx[1]);
+			let hi = idx[2] ? Number(idx[2]) : lo;
+			if (lo > hi) [lo, hi] = [hi, lo];
+			if (lo < 1 || hi > cells.length) out.push(...missing(`${rel}: cell ${token} out of range (1-${cells.length})`));
+			else renderSpan(lo - 1, hi - 1, token);
+		} else if (token.includes('..')) {
+			const [a, b] = token.split('..').map((s) => s.trim());
+			const pa = posOfTag(a);
+			const pb = posOfTag(b);
+			if (pa < 0) out.push(...missing(`${rel}: no cell tagged "${a}"`));
+			else if (pb < 0) out.push(...missing(`${rel}: no cell tagged "${b}"`));
+			else renderSpan(Math.min(pa, pb), Math.max(pa, pb), token);
+		} else {
+			const p = posOfTag(token);
+			if (p < 0) out.push(...missing(`${rel}: no cell tagged "${token}"`));
+			else render(cells[p], token);
 		}
 	}
 	return out;

@@ -53,7 +53,7 @@ raw: raw/papers/<file>.md   # the immutable source, if captured
 - **Links:** every page has **≥2 outbound `[[wikilinks]]`**. Wikilink by filename without extension: `[[residual-connections]]`.
 - **Images:** store in `assets/`. Embed with **standard relative markdown**: `![alt text](../assets/figure.svg)` (renders in Obsidian *and* a JS bundler / the future SvelteKit site). Do **not** use Obsidian-only `![[...]]` embeds for images. Figures pulled from a fetched paper live under `assets/<slug>/`.
 - **Math:** author in `$...$` (inline) and `$$...$$` (block), restricted to the **KaTeX-supported** macro set (https://katex.org/docs/supported) so Obsidian's live render and the site's `rehype-katex` prebuild agree. **Follow `[[style-guide]]` for all symbol conventions** (vectors bold-lowercase, matrices bold-uppercase, and so on); it is binding, not optional.
-- **Notebook embeds:** pull executed cells (code + output) from a notebook into a concept page with a fenced `notebook` directive. Cells are addressed **by tag**, never by index, so reordering or inserting cells never silently changes what a page shows:
+- **Notebook embeds:** pull executed cells (code + output) from a notebook into a concept page with a fenced `notebook` directive. Cells are addressed **by tag** (preferred, since tags survive reordering), or by 1-based cell index, an index range `N-M`, or a tag range `first..last`:
 
   ````
   ```notebook byte-pair-encoding/explore.ipynb
@@ -61,9 +61,9 @@ raw: raw/papers/<file>.md   # the immutable source, if captured
   ```
   ````
 
-  The path is relative to the repo-level **`notebooks/`** uv workspace (one member dir per topic; see `notebooks/README.md`). Tags are the cells' Jupyter `metadata.tags`. The site renders each cell as a highlighted code plate plus a styled output block (stdout, matplotlib PNGs, HTML tables); Obsidian shows the directive as an inert code block (fine). Outputs are read from the **committed, executed** `.ipynb`, so the site builds with no Python.
+  The path is relative to the repo-level **`notebooks/`** uv workspace (one member dir per topic; see `notebooks/README.md`). Tags are the cells' Jupyter `metadata.tags`; indices count every cell as shown in Jupyter (only code cells within a range are rendered). The site renders each cell as a highlighted code plate plus a styled output block (stdout, matplotlib PNGs, HTML tables); Obsidian shows the directive as an inert code block (fine). Outputs are read from the **committed, executed** `.ipynb`, so the site builds with no Python.
 
-  Workflow: author the notebook in `notebooks/<topic>/`, tag the cells you'll embed, execute it (`cd notebooks && uv run python run.py`) so outputs are stored, add the directive, then `wiki lint` (it errors on a missing notebook, an unknown tag, or an empty `cells:`).
+  Workflow: author the notebook in `notebooks/<topic>/`, tag the cells you'll embed, execute it (`cd notebooks && uv run python run.py`) so outputs are stored, add the directive, then `wiki lint` (it errors on a missing notebook, an unknown tag, an out-of-range index, or an empty `cells:`).
 
   **Interactive cells (optional).** Add an `interactive` line to make a cell *live* on the site: clicking "make interactive" runs it in the browser via a JupyterLite/Pyodide kernel (thebe-lite), so a real **ipywidget** renders in-page.
 

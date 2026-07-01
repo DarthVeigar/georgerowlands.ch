@@ -204,6 +204,13 @@ mod tests {
     }
 
     #[test]
+    fn notebook_embed_keeps_index_and_range_tokens() {
+        let body = "```notebook n.ipynb\ncells: 2, 3-5, setup..plot, merge-loop\n```";
+        let got = notebook_embeds(body);
+        assert_eq!(got[0].tags, vec!["2", "3-5", "setup..plot", "merge-loop"]);
+    }
+
+    #[test]
     fn notebook_directive_inside_longer_fence_is_not_an_embed() {
         // a ```` block showing the syntax must not be picked up as a real embed
         let body = "````text\n\

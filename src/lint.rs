@@ -141,12 +141,28 @@ fn check_notebooks(page: &Page, vault: &Vault, out: &mut Vec<Finding>) {
                 format!("embed of notebooks/{} lists no cells", emb.path)));
             continue;
         }
-        match read_cell_tags(&file) {
-            Ok(available) => {
-                for tag in &emb.tags {
-                    if !available.contains(tag) {
+        match read_notebook(&file) {
+            Ok((tags, kinds)) => {
+                for token in &emb.tags {
+                    if let Some((lo, hi)) = parse_index_range(token) {
+                        let total = kinds.len();
+                        if lo < 1 || hi > total {
+                            out.push(err(page, line, "notebook-cell",
+                                format!("cell {token} out of range (1-{total}) in notebooks/{}", emb.path)));
+                        } else if !kinds[lo - 1..hi].iter().any(|&code| code) {
+                            out.push(err(page, line, "notebook-cell",
+                                format!("no code cell at {token} in notebooks/{}", emb.path)));
+                        }
+                    } else if let Some((a, b)) = token.split_once("..") {
+                        for t in [a.trim(), b.trim()] {
+                            if !tags.contains(t) {
+                                out.push(err(page, line, "notebook-cell",
+                                    format!("no cell tagged '{t}' in notebooks/{}", emb.path)));
+                            }
+                        }
+                    } else if !tags.contains(token) {
                         out.push(err(page, line, "notebook-cell",
-                            format!("no cell tagged '{tag}' in notebooks/{}", emb.path)));
+                            format!("no cell tagged '{token}' in notebooks/{}", emb.path)));
                     }
                 }
             }
@@ -156,19 +172,35 @@ fn check_notebooks(page: &Page, vault: &Vault, out: &mut Vec<Finding>) {
     }
 }
 
-/// The set of cell tags (`metadata.tags`) declared anywhere in a notebook.
-fn read_cell_tags(file: &Path) -> Result<HashSet<String>, String> {
+/// A `cells:` index token: `N` gives `(N, N)`, `N-M` gives `(min, max)`; `None` for tags
+/// and tag ranges (they contain non-digits).
+fn parse_index_range(token: &str) -> Option<(usize, usize)> {
+    if let Ok(n) = token.parse::<usize>() {
+        return Some((n, n));
+    }
+    let (a, b) = token.split_once('-')?;
+    let (a, b) = (a.parse::<usize>().ok()?, b.parse::<usize>().ok()?);
+    Some(if a <= b { (a, b) } else { (b, a) })
+}
+
+/// A notebook's declared code-cell tags, plus a per-cell "is a code cell" flag in order.
+fn read_notebook(file: &Path) -> Result<(HashSet<String>, Vec<bool>), String> {
     let text = fs::read_to_string(file).map_err(|e| e.to_string())?;
     let json: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     let mut tags = HashSet::new();
+    let mut kinds = Vec::new();
     if let Some(cells) = json.get("cells").and_then(|c| c.as_array()) {
         for cell in cells {
-            if let Some(arr) = cell.pointer("/metadata/tags").and_then(|t| t.as_array()) {
-                tags.extend(arr.iter().filter_map(|t| t.as_str()).map(str::to_string));
+            let is_code = cell.get("cell_type").and_then(|t| t.as_str()) == Some("code");
+            kinds.push(is_code);
+            if is_code {
+                if let Some(arr) = cell.pointer("/metadata/tags").and_then(|t| t.as_array()) {
+                    tags.extend(arr.iter().filter_map(|t| t.as_str()).map(str::to_string));
+                }
             }
         }
     }
-    Ok(tags)
+    Ok((tags, kinds))
 }
 
 fn check_orphan(page: &Page, linked: &HashSet<String>, out: &mut Vec<Finding>) {
@@ -232,4 +264,18 @@ fn inbound_targets(vault: &Vault) -> HashSet<String> {
         }
     }
     linked
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_index_range;
+
+    #[test]
+    fn parses_cell_index_tokens() {
+        assert_eq!(parse_index_range("3"), Some((3, 3)));
+        assert_eq!(parse_index_range("3-5"), Some((3, 5)));
+        assert_eq!(parse_index_range("5-3"), Some((3, 5))); // reversed is normalised
+        assert_eq!(parse_index_range("merge-loop"), None); // a hyphenated tag
+        assert_eq!(parse_index_range("setup..plot"), None); // a tag range
+    }
 }

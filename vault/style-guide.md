@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-06-28
+updated: 2026-06-29
 tags: [reference, math]
 status: mature
 sources: []
@@ -50,7 +50,7 @@ Comment style in snippets:
 
 ## Notebook embeds
 
-When the **output** is the payoff (a printed result that confirms a worked example, a plot that comes out of real computation, a table), embed an executed notebook cell rather than pasting a static block. Author the notebook in the repo-level `notebooks/` uv workspace, tag the cells, and reference them by tag:
+When the **output** is the payoff (a printed result that confirms a worked example, a plot that comes out of real computation, a table), embed an executed notebook cell rather than pasting a static block. Author the notebook in the repo-level `notebooks/` uv workspace, tag the cells, and reference them by tag (or by index, an index range `N-M`, or a tag range `first..last`):
 
 ````
 ```notebook byte-pair-encoding/explore.ipynb
