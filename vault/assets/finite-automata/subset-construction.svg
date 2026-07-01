@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="560" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="34" fill="#6366f1" font-size="14" font-weight="600">NFA</text>
+  <text x="150" y="34" fill="#64748b" font-size="12">L = binary strings ending in 1</text>
+
+  <!-- NFA row -->
+  <line x1="34" y1="78" x2="66" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <circle cx="98" cy="78" r="28" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="98" y="83" text-anchor="middle" fill="#0f172a" font-size="15">q<tspan font-size="11" dy="4">0</tspan></text>
+  <!-- q0 self loop 0,1 -->
+  <path d="M80,54 C60,18 136,18 116,54" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <text x="98" y="20" text-anchor="middle" fill="#334155" font-size="13">0, 1</text>
+  <!-- q0 -1-> q1 -->
+  <line x1="126" y1="78" x2="234" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <text x="180" y="68" text-anchor="middle" fill="#334155" font-size="14">1</text>
+  <circle cx="266" cy="78" r="28" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <circle cx="266" cy="78" r="22" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="266" y="83" text-anchor="middle" fill="#0f172a" font-size="15">q<tspan font-size="11" dy="4">1</tspan></text>
+
+  <!-- divider -->
+  <line x1="24" y1="130" x2="536" y2="130" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="24" y="160" fill="#6366f1" font-size="14" font-weight="600">DFA</text>
+  <text x="150" y="160" fill="#64748b" font-size="12">each state = the set of NFA states currently active</text>
+
+  <!-- DFA row -->
+  <line x1="24" y1="228" x2="56" y2="228" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <ellipse cx="102" cy="228" rx="38" ry="30" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="102" y="233" text-anchor="middle" fill="#0f172a" font-size="15">{q<tspan font-size="11" dy="4">0</tspan><tspan dy="-4">}</tspan></text>
+  <!-- {q0} self loop 0 -->
+  <path d="M84,202 C64,166 140,166 120,202" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <text x="102" y="168" text-anchor="middle" fill="#334155" font-size="13">0</text>
+  <!-- {q0} -1-> {q0,q1} -->
+  <line x1="140" y1="228" x2="330" y2="228" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <text x="235" y="218" text-anchor="middle" fill="#334155" font-size="14">1</text>
+  <ellipse cx="392" cy="228" rx="52" ry="32" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <ellipse cx="392" cy="228" rx="46" ry="26" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="392" y="233" text-anchor="middle" fill="#0f172a" font-size="15">{q<tspan font-size="11" dy="4">0</tspan><tspan dy="-4">,</tspan> q<tspan font-size="11" dy="4">1</tspan><tspan dy="-4">}</tspan></text>
+  <!-- {q0,q1} self loop 1 -->
+  <path d="M370,198 C348,160 436,160 414,198" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <text x="392" y="162" text-anchor="middle" fill="#334155" font-size="13">1</text>
+  <!-- {q0,q1} -0-> {q0} bottom arc -->
+  <path d="M350,252 Q247,296 144,252" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#ah3)"/>
+  <text x="247" y="292" text-anchor="middle" fill="#334155" font-size="14">0</text>
+</svg>

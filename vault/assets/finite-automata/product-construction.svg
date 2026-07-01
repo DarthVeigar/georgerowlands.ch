@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 250" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="470" height="250" fill="#ffffff"/>
+  <defs>
+    <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6366f1"/>
+    </marker>
+  </defs>
+
+  <!-- axis labels -->
+  <text x="250" y="30" text-anchor="middle" fill="#475569" font-size="13">states of M<tspan font-size="10" dy="3">1</tspan><tspan dy="-3"> (columns)</tspan></text>
+  <text x="34" y="140" text-anchor="middle" fill="#475569" font-size="13" transform="rotate(-90 34 140)">states of M<tspan font-size="10" dy="3">2</tspan><tspan dy="-3"> (rows)</tspan></text>
+
+  <!-- column headers -->
+  <text x="170" y="62" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">q</text>
+  <text x="330" y="62" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">q'</text>
+  <!-- row headers -->
+  <text x="86" y="115" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">p</text>
+  <text x="86" y="205" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">p'</text>
+
+  <!-- product states grid -->
+  <g font-size="13" fill="#0f172a">
+    <circle cx="170" cy="110" r="30" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="170" y="115" text-anchor="middle">(q, p)</text>
+    <circle cx="330" cy="110" r="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="330" y="115" text-anchor="middle">(q', p)</text>
+    <circle cx="170" cy="200" r="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="170" y="205" text-anchor="middle">(q, p')</text>
+    <circle cx="330" cy="200" r="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="330" y="205" text-anchor="middle">(q', p')</text>
+  </g>
+
+  <!-- the single parallel transition on letter a -->
+  <line x1="193" y1="129" x2="308" y2="182" stroke="#6366f1" stroke-width="2.4" marker-end="url(#ah4)"/>
+  <text x="262" y="146" text-anchor="middle" fill="#6366f1" font-size="14">a</text>
+</svg>

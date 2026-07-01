@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-06-24
+updated: 2026-07-01
 tags: [reference]
 status: mature
 sources: []
@@ -40,6 +40,14 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Mathematics
 
 - [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
+
+### Theory of computation
+
+- [[formal-languages]]: alphabets, words, and languages; operations, the canonical order, homomorphisms.
+- [[decision-problems]]: problems as languages, recognizing vs generating vs enumerating, recursive languages.
+- [[kolmogorov-complexity]]: shortest-program description length; incompressible/random strings, invariance.
+- [[finite-automata]]: DFA and NFA, regular languages, product construction, subset construction.
+- [[pumping-lemma]]: proving non-regularity via the pigeonhole loop and the Kolmogorov method.
 
 ## Papers
 

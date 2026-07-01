@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 210" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="540" height="210" fill="#ffffff"/>
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- start arrow -->
+  <line x1="20" y1="130" x2="60" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#ah2)"/>
+
+  <!-- q0 -->
+  <circle cx="92" cy="130" r="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="92" y="135" text-anchor="middle" fill="#0f172a" font-size="15">q<tspan font-size="11" dy="4">0</tspan></text>
+
+  <!-- p (repeated state) -->
+  <circle cx="270" cy="130" r="30" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="270" y="135" text-anchor="middle" fill="#0f172a" font-size="16">p</text>
+
+  <!-- accepting state -->
+  <circle cx="450" cy="130" r="30" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <circle cx="450" cy="130" r="24" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="450" y="135" text-anchor="middle" fill="#0f172a" font-size="15">q<tspan font-size="11" dy="4">f</tspan></text>
+
+  <!-- y : q0 -> p -->
+  <line x1="122" y1="130" x2="238" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#ah2)"/>
+  <text x="180" y="120" text-anchor="middle" fill="#334155" font-size="15" font-style="italic">y</text>
+
+  <!-- x : loop on p -->
+  <path d="M252,104 C214,44 326,44 288,104" fill="none" stroke="#6366f1" stroke-width="2.2" marker-end="url(#ah2)"/>
+  <text x="270" y="46" text-anchor="middle" fill="#6366f1" font-size="15" font-style="italic">x</text>
+
+  <!-- z : p -> qf -->
+  <line x1="300" y1="130" x2="418" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#ah2)"/>
+  <text x="360" y="120" text-anchor="middle" fill="#334155" font-size="15" font-style="italic">z</text>
+
+  <!-- annotations -->
+  <text x="180" y="175" text-anchor="middle" fill="#64748b" font-size="12">|yx| &#8804; n&#8320;</text>
+  <text x="270" y="192" text-anchor="middle" fill="#64748b" font-size="12">|x| &#8805; 1 (the loop)</text>
+</svg>
