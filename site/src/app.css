@@ -538,10 +538,29 @@ kbd {
 /* ---- notebook embeds: a code plate ($ vi …) followed by its executed output, read as
    one unit (notebook-embed.js expands ```notebook directives into a python fence + this) ---- */
 .note .nb-cell {
+	position: relative; /* anchors the GitHub source link in the header */
 	margin: 0 0 22px;
 }
 .note .nb-cell figure.code {
 	margin: 0; /* the output panel below continues the plate, sharing its bottom border */
+}
+/* GitHub link to the source notebook, sitting in the code plate's header bar */
+.note .nb-gh {
+	position: absolute;
+	top: 5px;
+	right: 9px;
+	z-index: 3;
+	display: inline-flex;
+	padding: 2px;
+	color: var(--muted);
+	border-bottom: none;
+}
+.note .nb-gh:hover {
+	color: var(--accent);
+	border-bottom: none;
+}
+.note .nb-gh svg {
+	display: block;
 }
 .note .nb-output {
 	position: relative;

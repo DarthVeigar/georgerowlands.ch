@@ -53,7 +53,8 @@ and the `notebooks/` workspace are documented in `vault/CLAUDE.md`). Cells are l
 (preferred), a 1-based index, an index range `N-M`, or a tag range `first..last`.
 `notebook-embed.js` reads the committed, executed `.ipynb` at build time and emits a code plate
 plus a styled output block (stdout, matplotlib PNGs, pandas tables), so the static site builds
-with no Python.
+with no Python. Each cell's header carries a GitHub link to the source notebook, built from the
+repo URL in `src/lib/config.js`.
 
 Adding an `interactive` line makes the cell **live**: `notebook-interactive.ts` (a DOM enhancer
 run from the `[slug]` page effect) shows a "make interactive" button that, on click, lazily
