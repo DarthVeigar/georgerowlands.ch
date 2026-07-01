@@ -547,11 +547,10 @@ kbd {
 /* GitHub link to the source notebook, sitting in the code plate's header bar */
 .note .nb-gh {
 	position: absolute;
-	top: 5px;
-	right: 9px;
+	top: 10px;
+	right: 12px;
 	z-index: 3;
 	display: inline-flex;
-	padding: 2px;
 	color: var(--muted);
 	border-bottom: none;
 }
