@@ -1,0 +1,11 @@
+[project]
+name = "nb-positional-encoding"
+version = "0.0.0"
+description = "Sinusoidal positional encodings; cells are embedded into concepts/machine-learning/positional-encoding.md"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26", "matplotlib>=3.8"]
+
+# A notebook member, not an installable package: it only contributes its
+# dependencies to the shared workspace environment.
+[tool.uv]
+package = false

@@ -14,6 +14,7 @@ resolution-markers = [
 members = [
     "llm-wiki-notebooks",
     "nb-byte-pair-encoding",
+    "nb-positional-encoding",
 ]
 
 [[package]]
@@ -1210,6 +1211,21 @@ requires-dist = [
     { name = "ipywidgets", specifier = ">=8.1" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "pandas", specifier = ">=2.0" },
+]
+
+[[package]]
+name = "nb-positional-encoding"
+version = "0.0.0"
+source = { virtual = "positional-encoding" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = ">=3.8" },
+    { name = "numpy", specifier = ">=1.26" },
 ]
 
 [[package]]
