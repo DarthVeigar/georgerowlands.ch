@@ -1,9 +1,11 @@
 // Render callouts. A blockquote whose first line is `[!type] Optional title` becomes a
-// styled callout box. Notes normally use the `:::type … :::` container syntax (rewritten
-// to this blockquote form by the callout-syntax preprocessor), but the `> [!type]`
-// Obsidian form is accepted too. Any type works; known types get a colour and glyph from
-// app.css, unknown ones fall back to a default style with the type name as the title.
-// Runs on hast, after wikilinks/math/code are already resolved.
+// styled callout box. Notes normally use the `:::type ... :::` container syntax, but the
+// `> [!type]` Obsidian form is accepted too. Any type works; known types get a colour in
+// app.css and a semantic icon from callout-icons.js. Unknown types fall back to the
+// default icon and style with the type name as the title. Runs on hast, after
+// wikilinks/math/code are already resolved.
+
+import { calloutIconNode } from './callout-icons.js';
 
 /** @typedef {{ type: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[]; value?: string }} HastNode */
 
@@ -28,7 +30,7 @@ function toCallout(/** @type {HastNode} */ bq) {
 	const p = kids[pIndex];
 	const children = p.children ?? [];
 	const first = children[0];
-	if (!first || first.type !== 'text') return null;
+	if (!first || first.type !== 'text' || typeof first.value !== 'string') return null;
 	const m = first.value.match(MARKER);
 	if (!m) return null;
 	const type = m[1].toLowerCase();
@@ -46,13 +48,14 @@ function toCallout(/** @type {HastNode} */ bq) {
 		if (inBody) {
 			bodyInline.push(node);
 		} else if (node.type === 'text') {
-			const nl = node.value.indexOf('\n');
+			const value = node.value ?? '';
+			const nl = value.indexOf('\n');
 			if (nl === -1) {
-				title += node.value;
+				title += value;
 			} else {
-				title += node.value.slice(0, nl);
+				title += value.slice(0, nl);
 				inBody = true;
-				const after = node.value.slice(nl + 1);
+				const after = value.slice(nl + 1);
 				if (after !== '') bodyInline.push({ ...node, value: after });
 			}
 		} else {
@@ -69,6 +72,7 @@ function toCallout(/** @type {HastNode} */ bq) {
 
 	return div(`callout callout-${type}`, [
 		div('callout-title', [
+			calloutIconNode(type),
 			{
 				type: 'element',
 				tagName: 'span',

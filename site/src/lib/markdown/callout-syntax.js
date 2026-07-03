@@ -6,14 +6,14 @@
 //     $$ a = b $$
 //     :::
 //
-// It rewrites each `:::type … :::` block into raw <div> wrappers, with blank lines around
+// It rewrites each `:::type ... :::` block into raw <div> wrappers, with blank lines around
 // the body so the body is parsed as ordinary markdown. That is the key difference from a
 // `>`-blockquote: display math, code blocks, and lists all render correctly inside. Runs
 // before mdsvex, only on .md/.svx files, and leaves `:::` inside fenced code / frontmatter
-// alone. (The Obsidian `> [!type]` blockquote form is still handled by rehypeCallouts, but
-// without display-math support, so prefer `:::`.)
-
+// alone. The Obsidian `> [!type]` blockquote form is still handled by rehypeCallouts, but
+// without display-math support, so prefer `:::`.
 import { renderInlineMath } from './inline-math.js';
+import { calloutIconHtml } from './callout-icons.js';
 
 const OPEN = /^[ \t]*(:{3,})[ \t]*([A-Za-z][\w-]*)[ \t]*(.*)$/;
 const CLOSE = /^[ \t]*:{3,}[ \t]*$/;
@@ -39,7 +39,7 @@ export function calloutSyntax() {
 
 			const openCallout = (/** @type {string} */ type, /** @type {string} */ title) => {
 				out.push(`<div class="callout callout-${type}" data-callout="${type}">`);
-				out.push(`<div class="callout-title"><span class="callout-title-text">${renderInlineMath(title)}</span></div>`);
+				out.push(`<div class="callout-title">${calloutIconHtml(type)}<span class="callout-title-text">${renderInlineMath(title)}</span></div>`);
 				out.push('<div class="callout-content">');
 				out.push(''); // blank line: body below parses as markdown
 				inCallout = true;

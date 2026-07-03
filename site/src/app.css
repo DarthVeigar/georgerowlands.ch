@@ -855,10 +855,19 @@ kbd {
 	font-size: 13px;
 	font-weight: 700;
 }
-.note .callout-title::before {
-	content: '◈';
-	font-size: 12px;
-	line-height: 1;
+.note .callout-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	color: currentColor;
+}
+.note .callout-icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
 }
 .note .callout-content {
 	padding: 12px 14px;
@@ -872,43 +881,24 @@ kbd {
 .note .callout-content > :last-child {
 	margin-bottom: 0;
 }
-/* per-type signal colour + glyph; custom types (example, proof) included.
-   any unknown type falls back to the accent + ◈ above. */
+/* Per-type signal colour. Icons are emitted by the Markdown callout renderers. */
 .note .callout-note {
 	--c: #5b9bd5;
-}
-.note .callout-note .callout-title::before {
-	content: '✎';
 }
 .note .callout-info,
 .note .callout-tip,
 .note .callout-hint {
 	--c: #4f9dba;
 }
-.note .callout-info .callout-title::before,
-.note .callout-tip .callout-title::before,
-.note .callout-hint .callout-title::before {
-	content: '➤';
-}
 .note .callout-success,
 .note .callout-check,
 .note .callout-done {
 	--c: #4f9d72;
 }
-.note .callout-success .callout-title::before,
-.note .callout-check .callout-title::before,
-.note .callout-done .callout-title::before {
-	content: '✓';
-}
 .note .callout-warning,
 .note .callout-caution,
 .note .callout-attention {
 	--c: #c9972f;
-}
-.note .callout-warning .callout-title::before,
-.note .callout-caution .callout-title::before,
-.note .callout-attention .callout-title::before {
-	content: '⚠';
 }
 .note .callout-danger,
 .note .callout-error,
@@ -916,23 +906,14 @@ kbd {
 .note .callout-bug {
 	--c: #c2596a;
 }
-.note .callout-danger .callout-title::before,
-.note .callout-error .callout-title::before,
-.note .callout-failure .callout-title::before,
-.note .callout-bug .callout-title::before {
-	content: '⊘';
-}
 .note .callout-example {
 	--c: var(--accent);
 }
-.note .callout-example .callout-title::before {
-	content: '❯';
+.note .callout-todo {
+	--c: #c9972f;
 }
 .note .callout-proof {
 	--c: #4f9d72;
-}
-.note .callout-proof .callout-title::before {
-	content: '∎';
 }
 .note .callout-quote,
 .note .callout-cite,
@@ -940,21 +921,11 @@ kbd {
 .note .callout-summary {
 	--c: var(--muted);
 }
-.note .callout-quote .callout-title::before,
-.note .callout-cite .callout-title::before {
-	content: '❝';
-}
 .note .callout-question,
 .note .callout-faq,
 .note .callout-help {
 	--c: #8f73c9;
 }
-.note .callout-question .callout-title::before,
-.note .callout-faq .callout-title::before,
-.note .callout-help .callout-title::before {
-	content: '?';
-}
-
 /* plain blockquotes (no [!type] marker) */
 .note blockquote {
 	margin: 0 0 22px;

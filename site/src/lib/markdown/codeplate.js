@@ -22,6 +22,7 @@ const h = (tagName, properties, children) => ({
 });
 
 // language -> file extension shown when no filename is given in the fence
+/** @type {Record<string, string>} */
 const EXT = {
 	python: 'py', py: 'py', ipython: 'py',
 	javascript: 'js', js: 'js', jsx: 'jsx',
