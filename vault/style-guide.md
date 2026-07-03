@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-07-01
+updated: 2026-07-03
 tags: [reference, math]
 status: mature
 sources: []
@@ -15,6 +15,8 @@ Binding conventions for everything written in this wiki: prose style first, then
 ## Writing style
 
 - **No em dashes.** Do not use `—` (or ` -- `). Use a comma, a colon, parentheses, or split the sentence instead.
+- **No semicolons in prose.** Split the sentence in two, or use a colon or parentheses. (Semicolons inside code snippets are fine.)
+- **Bold a key term where it is defined.** When a page introduces a concept or names something for the first time (**self-attention**, **teacher forcing**, the **beam width**), set that first defining mention in bold so the page can be skimmed by its landmarks. Bold only the defining mention, not later occurrences, and never bold for mere emphasis.
 - **Define symbols and acronyms on first use**, even when they follow the notation rules below.
 - **Sentence-case headings** (`## Why it helps`, not `## Why It Helps`).
 - **Active voice and short sentences.** Prefer "ResNet adds the input back" over "the input is added back by ResNet".
@@ -62,6 +64,8 @@ cells: merge-loop, vocab-growth
 ````
 
 Keep a hand-written `` ```python `` block for short, illustrative snippets that need not run (pseudocode, an API sketch, a few lines making a point). Reach for an embed when you want code and its result shown together and kept honest as the code changes. The tagging workflow and the `wiki lint` checks live in `CLAUDE.md`.
+
+**Hide plotting boilerplate behind a named function.** An embedded cell that produces a figure should read as data plus intent, not matplotlib setup: define the plotting logic in a separate *untagged* cell as a function whose name and parameters say what it draws (`plot_encoding_heatmap(encodings, title, token_labels=None)`), and embed only the cell that builds the data and calls it. The helper still runs in the committed notebook, so the stored figure stays honest, but the concept page shows two or three meaningful lines instead of axis styling.
 
 Use an **`interactive`** cell (a real ipywidget the reader can drive live, opt-in) only when *manipulating* a parameter is the insight, like a slider over the number of BPE merges. It is a deliberate, heavier choice (it loads an in-browser Python kernel on demand); a static embed is the default. Mechanics are in `CLAUDE.md`.
 
@@ -120,5 +124,6 @@ Notes:
 ### Rules
 
 - Inline math uses single `$...$`; display math uses `$$...$$` on its own lines.
+- **Display math inside list items must be indented** to the item's content column (three spaces for a `1.` marker, two for a `-` marker), along with any prose that continues the item after it. An unindented `$$` block between items ends the list: the numbering splits and the equation falls outside the item (this is CommonMark, not a renderer bug; verified against the site pipeline, which renders indented math inside `<li>` correctly).
 - Keep bold and non-bold consistent: a vector is $\mathbf{x}$ everywhere; its $i$-th scalar entry is $x_i$.
 - Prefer $\top$ for transpose over `^T`.

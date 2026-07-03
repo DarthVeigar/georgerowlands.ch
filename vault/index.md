@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-02
+updated: 2026-07-03
 tags: [reference]
 status: mature
 sources: []
@@ -22,6 +22,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[positional-encoding]]: injecting word order into an order-agnostic model.
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
 - [[layer-normalization]]: per-vector normalization, post-norm vs pre-norm.
+- [[kv-cache]]: reusing keys and values across generation steps; the memory cost of serving.
 
 ### Word representations
 
@@ -34,6 +35,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Language models
 
 - [[language-modeling]]: autoregressive factorization, perplexity, tasks as conditional LM.
+- [[beam-search]]: decoding as search; greedy decoding vs keeping the k best hypotheses.
 - [[tokenization-pipeline]]: normalization and pre-tokenization, the shared front end before the subword model.
 - [[byte-pair-encoding]]: subword and byte-level tokenization.
 

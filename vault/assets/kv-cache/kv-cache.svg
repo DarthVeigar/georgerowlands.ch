@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="720" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- input tokens -->
+  <text x="70" y="120" text-anchor="middle" fill="#64748b" font-size="12">generated so far</text>
+  <rect x="20" y="132" width="100" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="70" y="152" text-anchor="middle" fill="#0f172a" font-size="13">Machine</text>
+  <rect x="20" y="166" width="100" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="70" y="186" text-anchor="middle" fill="#0f172a" font-size="13">learning</text>
+  <rect x="20" y="200" width="100" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="70" y="220" text-anchor="middle" fill="#0f172a" font-size="13">is</text>
+  <rect x="20" y="234" width="100" height="30" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="70" y="254" text-anchor="middle" fill="#0f172a" font-size="13">fun</text>
+  <text x="70" y="284" text-anchor="middle" fill="#10b981" font-size="11.5">new token</text>
+
+  <!-- embedding -->
+  <line x1="120" y1="248" x2="160" y2="212" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <rect x="163" y="182" width="80" height="52" rx="8" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+  <text x="203" y="204" text-anchor="middle" fill="#0f172a" font-size="12">token</text>
+  <text x="203" y="220" text-anchor="middle" fill="#0f172a" font-size="12">embedding</text>
+
+  <!-- weight matrices -->
+  <line x1="243" y1="196" x2="286" y2="80" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <line x1="243" y1="208" x2="286" y2="208" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <line x1="243" y1="220" x2="286" y2="342" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+
+  <rect x="290" y="52" width="54" height="54" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="317" y="84" text-anchor="middle" fill="#0f172a" font-size="14">W<tspan font-size="11" dy="3">Q</tspan></text>
+  <rect x="290" y="181" width="54" height="54" rx="8" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+  <text x="317" y="213" text-anchor="middle" fill="#0f172a" font-size="14">W<tspan font-size="11" dy="3">K</tspan></text>
+  <rect x="290" y="315" width="54" height="54" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="317" y="347" text-anchor="middle" fill="#0f172a" font-size="14">W<tspan font-size="11" dy="3">V</tspan></text>
+
+  <!-- query row -->
+  <line x1="344" y1="79" x2="416" y2="79" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="497" y="46" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">query, only for "fun"</text>
+  <rect x="420" y="64" width="154" height="28" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="497" y="83" text-anchor="middle" fill="#0f172a" font-size="12">q(fun)</text>
+
+  <!-- keys -->
+  <line x1="344" y1="208" x2="416" y2="208" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="497" y="130" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">all keys</text>
+  <rect x="420" y="140" width="154" height="26" rx="5" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="497" y="157" text-anchor="middle" fill="#0f172a" font-size="12">k(Machine)</text>
+  <rect x="420" y="170" width="154" height="26" rx="5" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="497" y="187" text-anchor="middle" fill="#0f172a" font-size="12">k(learning)</text>
+  <rect x="420" y="200" width="154" height="26" rx="5" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="497" y="217" text-anchor="middle" fill="#0f172a" font-size="12">k(is)</text>
+  <rect x="420" y="230" width="154" height="26" rx="5" fill="#fdf2f8" stroke="#ec4899" stroke-width="2.5"/>
+  <text x="497" y="247" text-anchor="middle" fill="#0f172a" font-size="12">k(fun)</text>
+  <rect x="412" y="134" width="170" height="94" rx="8" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="592" y="172" fill="#ef4444" font-size="12">identical to the</text>
+  <text x="592" y="188" fill="#ef4444" font-size="12">previous step:</text>
+  <text x="592" y="204" fill="#ef4444" font-size="12">read from cache</text>
+
+  <!-- values -->
+  <line x1="344" y1="342" x2="416" y2="342" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="497" y="272" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">all values</text>
+  <rect x="420" y="282" width="154" height="26" rx="5" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="497" y="299" text-anchor="middle" fill="#0f172a" font-size="12">v(Machine)</text>
+  <rect x="420" y="312" width="154" height="26" rx="5" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="497" y="329" text-anchor="middle" fill="#0f172a" font-size="12">v(learning)</text>
+  <rect x="420" y="342" width="154" height="26" rx="5" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="497" y="359" text-anchor="middle" fill="#0f172a" font-size="12">v(is)</text>
+  <rect x="420" y="372" width="154" height="26" rx="5" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
+  <text x="497" y="389" text-anchor="middle" fill="#0f172a" font-size="12">v(fun)</text>
+  <rect x="412" y="276" width="170" height="94" rx="8" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="592" y="314" fill="#ef4444" font-size="12">identical to the</text>
+  <text x="592" y="330" fill="#ef4444" font-size="12">previous step:</text>
+  <text x="592" y="346" fill="#ef4444" font-size="12">read from cache</text>
+
+  <!-- footer -->
+  <text x="20" y="416" fill="#334155" font-size="12">Each step computes q, k, v for the new token only. The boxed rows never change once computed, so they are stored and reused.</text>
+</svg>
