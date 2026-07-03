@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 430" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="560" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="mt-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- input tape (read-only) -->
+  <g fill="none" stroke="#94a3b8" stroke-width="1.6">
+    <rect x="150" y="34" width="34" height="38" fill="#f8fafc"/>
+    <rect x="184" y="34" width="150" height="38" fill="#eef2ff" stroke="#6366f1"/>
+    <rect x="334" y="34" width="34" height="38" fill="#f8fafc"/>
+  </g>
+  <g font-size="15" fill="#0f172a" text-anchor="middle">
+    <text x="167" y="59">¢</text>
+    <text x="259" y="59">w</text>
+    <text x="351" y="59">$</text>
+  </g>
+  <text x="386" y="58" fill="#64748b" font-size="12">input tape (read-only)</text>
+
+  <!-- control -->
+  <rect x="220" y="150" width="120" height="46" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+  <text x="280" y="178" text-anchor="middle" fill="#0f172a" font-size="13">finite control</text>
+
+  <!-- read head to input (up) -->
+  <line x1="259" y1="150" x2="259" y2="74" stroke="#334155" stroke-width="2" marker-end="url(#mt-ah)"/>
+  <text x="270" y="120" fill="#475569" font-size="11">read head</text>
+
+  <!-- work tapes -->
+  <g fill="none" stroke="#94a3b8" stroke-width="1.6">
+    <rect x="150" y="238" width="34" height="34" fill="#f8fafc"/>
+    <rect x="184" y="238" width="200" height="34"/>
+    <rect x="150" y="300" width="34" height="34" fill="#f8fafc"/>
+    <rect x="184" y="300" width="200" height="34"/>
+    <rect x="150" y="378" width="34" height="34" fill="#f8fafc"/>
+    <rect x="184" y="378" width="200" height="34"/>
+  </g>
+  <g font-size="14" fill="#64748b" text-anchor="middle">
+    <text x="167" y="260">¢</text><text x="205" y="260">⊔</text><text x="233" y="260">⊔</text><text x="261" y="260">…</text>
+    <text x="167" y="322">¢</text><text x="205" y="322">⊔</text><text x="233" y="322">⊔</text><text x="261" y="322">…</text>
+    <text x="167" y="400">¢</text><text x="205" y="400">⊔</text><text x="233" y="400">⊔</text><text x="261" y="400">…</text>
+  </g>
+  <g fill="#334155" font-size="12">
+    <text x="396" y="259">work tape 1</text>
+    <text x="396" y="321">work tape 2</text>
+    <text x="396" y="399">work tape k</text>
+  </g>
+  <text x="264" y="360" text-anchor="middle" fill="#64748b" font-size="16">⋮</text>
+
+  <!-- read/write heads to work tapes (down, fanned) -->
+  <g stroke="#334155" stroke-width="2" fill="none">
+    <path d="M255,196 L230,238" marker-end="url(#mt-ah)"/>
+    <path d="M270,196 L280,300" marker-end="url(#mt-ah)"/>
+    <path d="M300,196 C340,240 330,340 305,378" marker-end="url(#mt-ah)"/>
+  </g>
+  <text x="352" y="216" fill="#475569" font-size="11">read / write heads</text>
+</svg>

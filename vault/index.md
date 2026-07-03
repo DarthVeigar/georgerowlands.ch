@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-01
+updated: 2026-07-02
 tags: [reference]
 status: mature
 sources: []
@@ -48,6 +48,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[kolmogorov-complexity]]: shortest-program description length; incompressible/random strings, invariance.
 - [[finite-automata]]: DFA and NFA, regular languages, product construction, subset construction.
 - [[pumping-lemma]]: proving non-regularity via the pigeonhole loop and the Kolmogorov method.
+- [[turing-machine]]: the tape model, recursively enumerable vs recursive, computable functions, multi-tape and nondeterministic robustness, the Church-Turing thesis, encoding machines.
 
 ## Papers
 

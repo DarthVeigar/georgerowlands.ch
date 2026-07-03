@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 270" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="560" height="270" fill="#ffffff"/>
+
+  <text x="20" y="26" fill="#64748b" font-size="12">B's single tape, split into tracks (2 per simulated tape: contents + head marker)</text>
+
+  <!-- track background tints per simulated tape -->
+  <rect x="150" y="44" width="392" height="60" fill="#eef2ff"/>
+  <rect x="150" y="104" width="392" height="60" fill="#f1f5f9"/>
+  <rect x="150" y="164" width="392" height="60" fill="#eef2ff"/>
+
+  <!-- horizontal separators -->
+  <g stroke="#cbd5e1" stroke-width="1">
+    <line x1="150" y1="44" x2="542" y2="44"/>
+    <line x1="150" y1="74" x2="542" y2="74"/>
+    <line x1="150" y1="104" x2="542" y2="104"/>
+    <line x1="150" y1="134" x2="542" y2="134"/>
+    <line x1="150" y1="164" x2="542" y2="164"/>
+    <line x1="150" y1="194" x2="542" y2="194"/>
+    <line x1="150" y1="224" x2="542" y2="224"/>
+  </g>
+  <!-- vertical cell dividers -->
+  <g stroke="#cbd5e1" stroke-width="1">
+    <line x1="150" y1="44" x2="150" y2="224"/>
+    <line x1="206" y1="44" x2="206" y2="224"/>
+    <line x1="262" y1="44" x2="262" y2="224"/>
+    <line x1="318" y1="44" x2="318" y2="224"/>
+    <line x1="374" y1="44" x2="374" y2="224"/>
+    <line x1="430" y1="44" x2="430" y2="224"/>
+    <line x1="486" y1="44" x2="486" y2="224"/>
+    <line x1="542" y1="44" x2="542" y2="224"/>
+  </g>
+
+  <!-- left labels -->
+  <g fill="#334155" font-size="12" text-anchor="end">
+    <text x="142" y="63">input</text>
+    <text x="142" y="93" fill="#64748b">head</text>
+    <text x="142" y="123">work 1</text>
+    <text x="142" y="153" fill="#64748b">head</text>
+    <text x="142" y="183">work 2</text>
+    <text x="142" y="213" fill="#64748b">head</text>
+  </g>
+
+  <!-- cell contents -->
+  <g font-size="15" fill="#0f172a" text-anchor="middle">
+    <text x="178" y="64">¢</text><text x="234" y="64">w<tspan font-size="10" dy="3">1</tspan></text><text x="290" y="64">w<tspan font-size="10" dy="3">2</tspan></text><text x="346" y="64">w<tspan font-size="10" dy="3">3</tspan></text><text x="402" y="64" fill="#94a3b8">⊔</text><text x="458" y="64" fill="#94a3b8">⊔</text><text x="514" y="64">…</text>
+    <text x="178" y="124">¢</text><text x="234" y="124">a</text><text x="290" y="124">b</text><text x="346" y="124" fill="#94a3b8">⊔</text><text x="402" y="124" fill="#94a3b8">⊔</text><text x="458" y="124" fill="#94a3b8">⊔</text><text x="514" y="124">…</text>
+    <text x="178" y="184">¢</text><text x="234" y="184">c</text><text x="290" y="184" fill="#94a3b8">⊔</text><text x="346" y="184" fill="#94a3b8">⊔</text><text x="402" y="184" fill="#94a3b8">⊔</text><text x="458" y="184" fill="#94a3b8">⊔</text><text x="514" y="184">…</text>
+  </g>
+  <!-- head markers -->
+  <g font-size="16" fill="#10b981" text-anchor="middle" font-weight="700">
+    <text x="290" y="94">↑</text>
+    <text x="178" y="154">↑</text>
+    <text x="234" y="214">↑</text>
+  </g>
+
+  <text x="346" y="248" text-anchor="middle" fill="#64748b" font-size="12">⋮  (through work tape k)</text>
+</svg>
