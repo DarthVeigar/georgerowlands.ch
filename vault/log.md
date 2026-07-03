@@ -108,3 +108,25 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - cross-linked into ML: formal-languages points at language-modeling + tokenization-pipeline (vocabulary = alphabet, corpus over Sigma*)
 - tags: used existing `theory` (+ `math` on the math-heavy pages); did not extend the taxonomy (domains are folders, not tags, in this vault). A `formal-languages`/`automata` topical tag could be added later if the CS track grows
 - updated index.md (new "Theory of computation" concepts section)
+
+## [2026-07-02] enrich | Sections 2-3 follow-ups (worked example, examples->callouts, links, coverage)
+
+- finite-automata: rebuilt the product construction into a step-by-step worked example (parity even-0s / even-1s machines) in an :::example callout, with 3 new SVGs (product-inputs, product-machine encoding both accept sets, and the abstract product-construction rule); added an NFA computation-tree figure + NFA/DFA transition tables for the subset construction; added a "States as classes of words" (Kl[p]) section
+- kolmogorov-complexity: added the z_n=0^{n^2} compressible-word example and a "Counting the primes" section (Satz 2.3 PNT + Satz 2.4 lower bound via incompressibility)
+- convention pass (recorded in style-guide): worked examples belong in :::example callouts, never their own section (converted the finite-automata and byte-pair-encoding worked examples); link the first mention and ensure every graph edge (incl. frontmatter `sources`) also appears as a body link (added 8 missing source links across the ML pages)
+- site: settable figure width via `![alt|NNN](src)` (figures.js + app.css default 430px); inline KaTeX now renders in headings, the TOC, callout titles, and figure captions (shared renderInlineMath helper; img alt sanitized so `{}`/`$` do not break Svelte)
+
+## [2026-07-02] ingest | Turing machines (section 4)
+
+- synthesized section 4 of src:affa8c9017 into 2 concepts
+- created turing-machine (7-tuple model, tape + endmarker + head, configuration/step/computation, accept/reject/non-halting, recursively enumerable L_RE vs recursive L_R, computable functions, and encoding Kod(M)/KodTM + the i-th machine)
+- created turing-machine-variants (multi-tape MTM, Lemma 4.1/4.2 one-tape and tracks simulations, Satz 4.1 equivalence, Church-Turing thesis, nondeterministic TM + computation tree, Satz 4.2 BFS simulation with the halting/cost caveats) — then merged it back into turing-machine.md as a "Robustness: many models, one power" section, matching how finite-automata keeps DFA + NFA on one page (the variants are the same model shown robust, not separate concepts); deleted the variants file
+- authored 4 SVGs under assets/turing-machine/: tm-schematic, multitape, tracks (MTM->1-tape), ntm-tree (accept/reject/non-halting branches); own clean diagrams of the standard textbook figures
+- cross-linked to finite-automata (generalizes the DFA; NFA/nondeterminism), decision-problems (makes "recursive" precise), kolmogorov-complexity (programs as binary strings), formal-languages (countability of KodTM)
+- updated index.md (Theory of computation section)
+
+## [2026-07-02] enrich | Theory of computation section-gap cleanup
+
+- corrected formal-languages homomorphism wording, decision-problems example callouts, and Kolmogorov binary-length wording
+- added missing lecture-parity examples/proofs: finite-automata L_k lower bound, pumping-lemma mirror-language proof, and Turing-machine examples for middle-symbol, w#w, and nondeterministic inequality
+- made Turing-machine encoding helpers Valid/Gen explicit; reran wiki lint clean
