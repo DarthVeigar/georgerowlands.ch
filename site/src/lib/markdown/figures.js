@@ -41,11 +41,14 @@ function figure(img, n) {
 	const alt = sizeMatch ? sizeMatch[1].trim() : rawAlt;
 	const width = sizeMatch ? Number(sizeMatch[2]) : null;
 	// The <img alt> attribute must be plain text: Svelte reads `{…}` in an attribute as an
-	// expression, so strip the TeX delimiters/braces from any `$…$` for a readable fallback.
-	// The visible caption keeps the math (rendered below via renderInlineMath).
+	// expression, so strip the TeX delimiters/braces from any `$…$` for a readable fallback,
+	// and swap double quotes for single ones (a `"` would close the alt="…" attribute and
+	// break the generated markup). The visible caption keeps the original text and math
+	// (rendered below via renderInlineMath).
 	const altText = alt
 		.replace(/\$([^$]+?)\$/g, (_, t) => t.replace(/[\\{}$_^]/g, ''))
-		.replace(/[{}]/g, '');
+		.replace(/[{}]/g, '')
+		.replace(/"/g, "'");
 	img.properties = { ...img.properties, alt: altText };
 	const source = src.match(/\/assets\/([^/]+)\//)?.[1] ?? '';
 

@@ -422,9 +422,13 @@ kbd {
 }
 
 .note .katex-display {
-	margin: 28px 0;
+	margin: 20px 0;
 	overflow-x: auto;
 	overflow-y: hidden;
+	/* overflow-x: auto makes this a scroll container, and its hidden vertical overflow
+	   was cropping ink at the block edges (fraction denominators, the bar of a \top
+	   superscript at the top line). The padding gives that ink room instead. */
+	padding: 8px 2px;
 }
 
 /* prose links read clearly; unresolved wikilinks are marked, not clickable */
