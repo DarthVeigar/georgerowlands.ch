@@ -2,7 +2,7 @@
 title: Decision problems
 type: concept
 created: 2026-07-01
-updated: 2026-07-01
+updated: 2026-07-02
 tags: [theory]
 status: draft
 sources: ["src:affa8c9017"]
@@ -42,18 +42,22 @@ $$
 A(\lambda) = x.
 $$
 
+:::example A program that generates one word
 ```python
 def A():
     print("0110")  # generates x = 0110
 ```
+:::
 
 Often the algorithm is parameterized, generating a whole family. This is the mental model behind [[kolmogorov-complexity]]: the shortest program that generates $x$ measures how compressible $x$ is.
 
+:::example A program family
 ```python
 def A_n(n):
     # generates x_n = 0^n 1^n
     print("0" * n + "1" * n)
 ```
+:::
 
 ## Enumeration: listing a language in order
 
@@ -65,6 +69,7 @@ $$
 
 where $x_i$ is the $i$-th smallest word of $L$. Enumeration and decision are closely linked: if $L$ is recursive, you can enumerate it by walking $\Sigma^*$ in canonical order and keeping the words the membership test accepts.
 
+:::example Enumerating from a decider
 ```python
 def enumerate_L(n):
     counter, w = 0, ""          # w walks Sigma* in canonical order
@@ -74,6 +79,7 @@ def enumerate_L(n):
             print(w)
         w = next_word(w)
 ```
+:::
 
 ## A bridge to complexity
 

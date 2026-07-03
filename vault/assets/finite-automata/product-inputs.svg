@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="480" height="400" fill="#ffffff"/>
+  <defs>
+    <marker id="pi-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- ===== M1: even number of 0s (0 flips, 1 stays) ===== -->
+  <text x="30" y="30" fill="#6366f1" font-size="14" font-weight="600">M₁</text>
+  <text x="66" y="30" fill="#64748b" font-size="12">accepts an even number of 0s</text>
+
+  <line x1="150" y1="52" x2="150" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="150" y="46" text-anchor="middle" fill="#475569" font-size="11">start</text>
+
+  <!-- state: even 0s (accepting) -->
+  <circle cx="150" cy="112" r="34" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <circle cx="150" cy="112" r="28" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <text x="150" y="116" text-anchor="middle" fill="#0f172a" font-size="13">even</text>
+  <!-- state: odd 0s -->
+  <circle cx="330" cy="112" r="34" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="330" y="116" text-anchor="middle" fill="#0f172a" font-size="13">odd</text>
+
+  <!-- 0: flip (top arc even->odd, bottom arc odd->even) -->
+  <path d="M178,92 Q240,54 302,92" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="240" y="60" text-anchor="middle" fill="#334155" font-size="14">0</text>
+  <path d="M302,132 Q240,170 178,132" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="240" y="172" text-anchor="middle" fill="#334155" font-size="14">0</text>
+
+  <!-- 1: stay (self loops on outer sides) -->
+  <path d="M124,90 C82,66 82,158 124,134" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="74" y="116" text-anchor="middle" fill="#334155" font-size="14">1</text>
+  <path d="M356,90 C398,66 398,158 356,134" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="406" y="116" text-anchor="middle" fill="#334155" font-size="14">1</text>
+
+  <!-- divider -->
+  <line x1="30" y1="210" x2="450" y2="210" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- ===== M2: even number of 1s (1 flips, 0 stays) ===== -->
+  <text x="30" y="248" fill="#6366f1" font-size="14" font-weight="600">M₂</text>
+  <text x="66" y="248" fill="#64748b" font-size="12">accepts an even number of 1s</text>
+
+  <line x1="150" y1="270" x2="150" y2="296" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="150" y="264" text-anchor="middle" fill="#475569" font-size="11">start</text>
+
+  <circle cx="150" cy="330" r="34" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <circle cx="150" cy="330" r="28" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <text x="150" y="334" text-anchor="middle" fill="#0f172a" font-size="13">even</text>
+  <circle cx="330" cy="330" r="34" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="330" y="334" text-anchor="middle" fill="#0f172a" font-size="13">odd</text>
+
+  <path d="M178,310 Q240,272 302,310" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="240" y="278" text-anchor="middle" fill="#334155" font-size="14">1</text>
+  <path d="M302,350 Q240,388 178,350" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="240" y="390" text-anchor="middle" fill="#334155" font-size="14">1</text>
+
+  <path d="M124,308 C82,284 82,376 124,352" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="74" y="334" text-anchor="middle" fill="#334155" font-size="14">0</text>
+  <path d="M356,308 C398,284 398,376 356,352" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#pi-ah)"/>
+  <text x="406" y="334" text-anchor="middle" fill="#334155" font-size="14">0</text>
+</svg>

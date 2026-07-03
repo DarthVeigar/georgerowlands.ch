@@ -2,7 +2,7 @@
 title: Kolmogorov complexity
 type: concept
 created: 2026-07-01
-updated: 2026-07-01
+updated: 2026-07-02
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -41,7 +41,24 @@ def A():
 Its length is $|x|$ (the literal) plus a fixed amount of scaffolding, the boilerplate `def`, `print`, and so on. That scaffolding does not change with $x$, so it is the constant $d$; the total is $|x| + d$.
 :::
 
-Complexity of a number is defined through its binary encoding: $K(n) = K(\mathrm{Bin}(n))$, where $\mathrm{Bin}(n)$ has length $\lfloor \log_2 (n + 1) \rfloor$ (one bit is saved because the leading digit of a binary number is always $1$). So a number's complexity is on the order of $\log_2 n$, not $n$.
+Complexity of a number is defined through a fixed binary encoding: $K(n) = K(\mathrm{Bin}(n))$. With the ordinary binary representation, the length is $\lfloor \log_2 n \rfloor + 1$ for $n \geq 1$; with a convention that omits the leading `1`, it differs only by a constant. The lecture shorthand often writes this size as $\lfloor \log_2(n + 1) \rfloor$. The important point is invariant: a number's description length is on the order of $\log_2 n$, not $n$.
+
+:::example A highly compressible word
+The $|x| + d$ bound is loose for structured strings. Take $z_n = 0^{n^2}$, a run of $n^2$ zeros. A generator does not spell it out; it stores $n$ and prints:
+
+```python
+def Z_n(n):
+    print("0" * (n * n))
+```
+
+The only input-dependent part is the number $n$, about $\log_2 n$ bits, so
+
+$$
+K(z_n) \leq \lfloor \log_2(n + 1) \rfloor + c.
+$$
+
+In terms of the word's own length $|z_n| = n^2$, that is $K(z_n) \leq \tfrac{1}{2}\log_2 |z_n| + c$: the description is exponentially shorter than the string. Structure means compressibility, and this is exactly the gap that the next section shows cannot exist for *every* word.
+:::
 
 ## Incompressible words exist
 
@@ -90,3 +107,21 @@ Because this constant is fixed, it disappears into the asymptotics, which is why
 ## Why it proves lower bounds
 
 The payoff is a proof technique. If a language $L$ can be decided, then its $n$-th word $z_n$ must be *compressible*, describable in about $\log_2 n$ bits, because "the $n$-th word $L$ accepts" is itself a short specification ([[decision-problems]], Satz 2.2). Contrapositively, if a language is structured so that its $n$-th word is forced to be incompressible, no decider of the required kind can exist. [[pumping-lemma]] turns exactly this into a proof that specific languages are not regular.
+
+## Counting the primes
+
+A striking application uses the same idea to bound how many primes there are, with essentially no number theory. Take a random number $n$, so $K(n) \geq \lfloor \log_2(n+1) \rfloor - 1$. Its prime factorization is a description of it: writing $n = p_1^{e_1} \cdots p_r^{e_r}$, the list of (prime index, exponent) pairs generates $n$. If primes were very sparse, that list would encode $n$ in far fewer bits than its own binary length, compressing a number we assumed was incompressible. That is a contradiction, so primes cannot be too rare.
+
+Making the counting precise gives a lower bound on $\mathrm{Prim}(k)$, the number of primes at most $k$ (**Satz 2.4**): for infinitely many $k$,
+
+$$
+\mathrm{Prim}(k) \geq \frac{k}{2^{17}\, \log_2(k)\,\big(\log_2 \log_2 k\big)^2}.
+$$
+
+It is weaker than the truth, but it falls straight out of incompressibility. The exact asymptotic density is the **prime number theorem** (**Satz 2.3**),
+
+$$
+\lim_{n \to \infty} \frac{\mathrm{Prim}(n)}{n / \ln n} = 1,
+$$
+
+so the primes up to $n$ thin out like $n / \ln n$.

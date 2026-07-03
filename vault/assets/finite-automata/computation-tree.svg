@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 610" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="820" height="610" fill="#ffffff"/>
+  <defs>
+    <marker id="ct-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">NFA "ends in 1" on input 11</text>
+  <text x="24" y="53" fill="#64748b" font-size="13">each level = the set of states the NFA could be in (that set is the DFA state)</text>
+
+  <!-- edges (drawn under nodes) -->
+  <line x1="235" y1="140" x2="165" y2="250" stroke="#334155" stroke-width="2" marker-end="url(#ct-ah)"/>
+  <line x1="285" y1="140" x2="395" y2="250" stroke="#334155" stroke-width="2" marker-end="url(#ct-ah)"/>
+  <text x="150" y="200" text-anchor="middle" fill="#334155" font-size="13">read 1</text>
+  <text x="372" y="200" text-anchor="middle" fill="#334155" font-size="13">read 1</text>
+
+  <line x1="128" y1="308" x2="95" y2="425" stroke="#334155" stroke-width="2" marker-end="url(#ct-ah)"/>
+  <line x1="174" y1="308" x2="240" y2="425" stroke="#334155" stroke-width="2" marker-end="url(#ct-ah)"/>
+  <line x1="410" y1="310" x2="410" y2="424" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ct-ah)"/>
+  <text x="86" y="372" text-anchor="middle" fill="#334155" font-size="13">read 1</text>
+  <text x="232" y="372" text-anchor="middle" fill="#334155" font-size="13">read 1</text>
+  <text x="447" y="372" text-anchor="start" fill="#64748b" font-size="13">read 1</text>
+
+  <!-- level 0: root -->
+  <ellipse cx="260" cy="115" rx="58" ry="30" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="260" y="121" text-anchor="middle" fill="#0f172a" font-size="17">(q<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">, 11)</tspan></text>
+
+  <!-- level 1 -->
+  <ellipse cx="150" cy="280" rx="58" ry="30" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="150" y="286" text-anchor="middle" fill="#0f172a" font-size="17">(q<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">, 1)</tspan></text>
+  <ellipse cx="410" cy="280" rx="58" ry="30" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="410" y="286" text-anchor="middle" fill="#0f172a" font-size="17">(q<tspan font-size="12" dy="4">1</tspan><tspan dy="-4">, 1)</tspan></text>
+
+  <!-- level 2 -->
+  <ellipse cx="90" cy="455" rx="58" ry="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="90" y="461" text-anchor="middle" fill="#0f172a" font-size="17">(q<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">, λ)</tspan></text>
+  <!-- accepting leaf -->
+  <ellipse cx="250" cy="455" rx="58" ry="30" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <ellipse cx="250" cy="455" rx="52" ry="24" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="250" y="461" text-anchor="middle" fill="#0f172a" font-size="17">(q<tspan font-size="12" dy="4">1</tspan><tspan dy="-4">, λ)</tspan></text>
+  <!-- dead branch -->
+  <ellipse cx="410" cy="455" rx="58" ry="30" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="410" y="452" text-anchor="middle" fill="#64748b" font-size="15">∅ no move</text>
+  <text x="410" y="470" text-anchor="middle" fill="#64748b" font-size="12">branch dies</text>
+
+  <!-- divider -->
+  <line x1="560" y1="88" x2="560" y2="490" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- subset column, aligned to the tree levels -->
+  <text x="585" y="66" fill="#6366f1" font-size="14" font-weight="600">active-state set</text>
+  <text x="585" y="86" fill="#6366f1" font-size="14" font-weight="600">( = the DFA state )</text>
+
+  <text x="585" y="120" fill="#64748b" font-size="13">start</text>
+  <text x="690" y="121" fill="#0f172a" font-size="17">{q<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">}</tspan></text>
+
+  <text x="585" y="286" fill="#64748b" font-size="13">after 1</text>
+  <text x="690" y="287" fill="#0f172a" font-size="17">{q<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">, q</tspan><tspan font-size="12" dy="4">1</tspan><tspan dy="-4">}</tspan></text>
+
+  <text x="585" y="461" fill="#64748b" font-size="13">after 1 1</text>
+  <text x="690" y="462" fill="#0f172a" font-size="17">{q<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">, q</tspan><tspan font-size="12" dy="4">1</tspan><tspan dy="-4">}</tspan></text>
+
+  <!-- verdict + legend -->
+  <text x="24" y="533" fill="#0f172a" font-size="14">The final set contains the accepting state q₁, so at least one branch accepts: 11 ∈ L.</text>
+  <ellipse cx="42" cy="568" rx="18" ry="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+  <ellipse cx="42" cy="568" rx="13" ry="7" fill="none" stroke="#10b981" stroke-width="1.6"/>
+  <text x="72" y="573" fill="#334155" font-size="13">accepting leaf (state in F, input consumed)</text>
+  <ellipse cx="42" cy="596" rx="18" ry="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="72" y="601" fill="#334155" font-size="13">dead branch: δ(q, a) = ∅, no move possible</text>
+</svg>

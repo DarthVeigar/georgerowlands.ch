@@ -2,7 +2,7 @@
 title: Pumping lemma
 type: concept
 created: 2026-07-01
-updated: 2026-07-01
+updated: 2026-07-02
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -40,7 +40,7 @@ $$
 
 The middle part $x$ is the loop; $y$ leads into it and $z$ leads out. "Pumping" $x$ up ($k \geq 2$) or down ($k = 0$, cutting the loop) must keep the word in $L$.
 
-![A path from the start state through y to a repeated state p, a loop x on p, then z to an accepting state; |yx| at most n0 and |x| at least 1](../../assets/pumping-lemma/pumping-loop.svg)
+![A path from the start state through y to a repeated state p, a loop x on p, then z to an accepting state; the split satisfies $|yx| \le n_0$ and $|x| \ge 1$|520](../../assets/pumping-lemma/pumping-loop.svg)
 
 Why the split exists: reading the first $n_0$ letters of $w$ passes through $n_0 + 1$ states, so by pigeonhole one state $p$ repeats within those first $n_0$ letters. Let $y$ be read up to the first visit of $p$, $x$ the (nonempty, length $\leq n_0$) piece read between the two visits, and $z$ the rest. Since $x$ returns the DFA to $p$, looping it any number of times leaves the final state unchanged, so every $yx^kz$ is accepted iff $w$ is.
 
@@ -52,6 +52,28 @@ y x^2 z = 0^{n_0 + m} 1^{n_0} \notin L,
 $$
 
 since the counts of $0$s and $1$s no longer match. This contradicts the lemma, so $L$ is not regular.
+:::
+
+:::proof A mirror-language pumping example
+Let
+
+$$
+L_{\text{mirror}} = \{ uab u^R \mid u \in \{a,b\}^* \}.
+$$
+
+Assume $L_{\text{mirror}}$ is regular with pumping constant $n_0$, and choose
+
+$$
+w = a^{n_0}ab a^{n_0}.
+$$
+
+This word is in the language by taking $u = a^{n_0}$. For every valid split $w = yxz$ with $|yx| \leq n_0$ and $|x| \geq 1$, the pumped block $x$ sits inside the first run of $a$s, so $x = a^m$ for some $m \geq 1$. Pumping up gives
+
+$$
+yx^2z = a^{n_0 + m}ab a^{n_0}.
+$$
+
+Now the part before `ab` has more $a$s than the reversed part after `ab`, so the result is not in $L_{\text{mirror}}$. That contradicts the pumping lemma, hence the language is not regular.
 :::
 
 To use the lemma you get to *choose* the long word $w$ and the pump exponent $k$, but the adversary chooses the split $y, x, z$; a correct proof must defeat *every* admissible split, which the constraint $|yx| \leq n_0$ usually makes possible by forcing $x$ into a region you control.

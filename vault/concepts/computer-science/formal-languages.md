@@ -2,7 +2,7 @@
 title: Formal languages
 type: concept
 created: 2026-07-01
-updated: 2026-07-01
+updated: 2026-07-02
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -95,10 +95,10 @@ The inclusion can be strict: a word on the right can arise from two *different* 
 
 ## Homomorphisms
 
-A **homomorphism** is a length-respecting translation between alphabets. Given alphabets $\Sigma_1, \Sigma_2$, a function $h: \Sigma_1^* \to \Sigma_2^*$ is a homomorphism if
+A **homomorphism** is a concatenation-respecting translation between alphabets. Given alphabets $\Sigma_1, \Sigma_2$, a function $h: \Sigma_1^* \to \Sigma_2^*$ is a homomorphism if
 
 $$
 h(\lambda) = \lambda \qquad \text{and} \qquad h(uv) = h(u)\, h(v) \ \text{ for all } u, v \in \Sigma_1^*.
 $$
 
-The second condition means $h$ is fixed once you choose an image for each single letter: a word is translated letter by letter and the pieces concatenated. Homomorphisms are the standard way to *encode* one alphabet in another, for instance mapping a three-symbol alphabet into binary so that everything can be studied over $\Sigma_{\text{bool}}$.
+The second condition means $h$ is fixed once you choose an image for each single letter: a word is translated letter by letter and the pieces concatenated. It does **not** have to preserve length. A letter may map to $\lambda$, one symbol, or several symbols. Homomorphisms are the standard way to *encode* one alphabet in another, for instance mapping a three-symbol alphabet into binary so that everything can be studied over $\Sigma_{\text{bool}}$.
