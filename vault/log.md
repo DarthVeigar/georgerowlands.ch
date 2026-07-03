@@ -130,3 +130,53 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - corrected formal-languages homomorphism wording, decision-problems example callouts, and Kolmogorov binary-length wording
 - added missing lecture-parity examples/proofs: finite-automata L_k lower bound, pumping-lemma mirror-language proof, and Turing-machine examples for middle-symbol, w#w, and nondeterministic inequality
 - made Turing-machine encoding helpers Valid/Gen explicit; reran wiki lint clean
+## [2026-07-03] feature | Semantic callout icons
+
+- site: replaced CSS pseudo-glyph callouts with shared inline SVG icons for both `:::` and Obsidian blockquote callouts, matching the georgerowlands.ch mapping for default/info/warning/error/example/todo/proof and covering local aliases such as success, question, quote, and abstract
+- validation: wiki lint clean, svelte-check clean, production build clean; the build needed an elevated rerun because the sandbox blocked Vite/Rolldown helper process spawning
+
+## [2026-07-03] ingest | Garden notes on attention + Transformers (personal website study notes)
+
+- captured src:198ae4c724 and src:68f199f12a (Hugo "garden" study notes attached by the user; repaired transport mojibake on capture: "Ã©"->"é", broken arrows->"→"; the attention note's Flash Attention section was empty in the source and was skipped)
+- enriched attention.md: new "Why queries, keys, and values" derivation (raw similarity XX^T -> one learned map, both symmetric -> separate Q/K/V, asymmetric), database-lookup framing, :::example tracing "bat"/"cave" disambiguation, expanded cross-attention (rectangular n×m score matrix, QA/multimodal uses), expanded causal masking (why the mask makes training honest and parallel), new "The quadratic bill" section (attention-matrix memory, 8192-token example callout, link to kv-cache)
+- enriched multi-head-attention.md: per-head cost argument written out, 4d^2 parameter count independent of h, relationship-dilution motivation, non-convexity/ensemble/regularization view
+- enriched positional-encoding.md: why adding P to E works (projections read out both parts), :::proof that a fixed offset is a block-diagonal rotation of PE_pos, :::note on binary encodings vs smooth sinusoids
+- enriched transformer.md: "Training: teacher forcing" (conditional cross-entropy loss, parallel loss over positions), "Inference: decoding one token at a time" (links beam-search + kv-cache)
+- created concept: beam-search (decoding as search over V^m sequences, greedy argmax and its myopia, top-k beam algorithm in log probs, k=1 = greedy, short-sequence bias + length penalty per attention-2017); authored assets/beam-search/beam-tree.svg (width-2 beam, kept vs pruned)
+- created concept: kv-cache (why past K/V are immutable under causal masking, naive cubic generation cost, cache append + single-row attention, O(nd^2+n^2d) with cache, 4Lnd-byte memory formula, :::example 9 MB small model vs 9 GB GPT-3 scale); authored assets/kv-cache/kv-cache.svg
+- updated index.md (kv-cache under Architecture and attention, beam-search under Language models)
+
+## [2026-07-03] fix | beam-search feedback pass + math-in-lists authoring rule
+
+- beam-search.md rewritten per user feedback: grounded in transformer/language-modeling context (defines t_i as output token, P as the next-token distribution, x as the conditioning source/prompt); numeric Je-vs-J' :::example (0.5*0.3 vs 0.4*0.9); algorithm list now Expand/Score/Prune/Finish full sentences with `<eos>` in code font; explicit final-choice rule (best completed hypothesis after normalization); new "Length penalty" section deriving why scores are negative and monotonically decreasing, 5-vs-10-token worked example at p=0.8/token, lp(m)=((5+m)/6)^alpha form with alpha=0.6 per attention-2017
+- investigated the "numbered list breaks around display math" report with Playwright against the dev server: NOT a pipeline bug; an unindented $$ block between items ends the list (CommonMark). Indented display math renders correctly inside <li> with mdsvex + remark-math@3 (verified before/after in browser)
+- recorded the binding rule in style-guide.md (display math in list items must be indented to the item's content column); cleaned kv-cache.md's semicolon-spliced list into full sentences
+
+## [2026-07-03] enrich | Attention/Transformer feedback pass 2 + positional-encoding deep dive
+
+- attention.md restructured: query/key/value and "attends to" terminology defined in the intro; the two near-duplicate QKV sections merged into one "Queries, keys, and values" (derivation -> general formula), keeping query/key/value wording throughout; bat example gained a low-attention counterexample ("the"/"at" score low, distributions are peaked); additive attention now explained (one-hidden-layer scorer, per attention-2017) instead of name-dropped; self-attention and cross-attention split into separate sections with concrete examples ("I am a student" encoding; gespielt->played translation); causal-masking section gained an :::example table stepping "The cat sat on the mat" through 5 parallel next-token training rows
+- multi-head-attention.md: head-specialization intuition moved into the intro with the Alice/golf/tennis example; cost section now separates FLOPs (identical) from wall-clock (heads independent, batched matmul, can be faster)
+- kv-cache.md: full cost derivations spelled out (per-step projection vs attention work, sum closed forms n(n+1)/2 and n(n+1)(2n+1)/6 turning t^2 into n^3/3, labeled underbrace totals); custom SVG rebuilt to mirror the user's reference image (tokens "Machine learning is fun", query only for the new token, K/V rows boxed "identical to the previous step: read from cache")
+- positional-encoding.md rewritten: "Combining position with content" (concat vs MLP vs add, concat+linear = sum identity W[e;p]=We*e+Wp*p, subspace argument); "From binary counting to sinusoids" derivation (bit k flips every 2^k steps -> bank of square waves -> smooth sinusoids; why sin/cos pairs) with authored assets/positional-encoding/binary-to-sinusoids.svg; new "Absolute vs relative position" section (score-bias and RoPE outlook); new notebooks/positional-encoding member with executed cells pe-function, pe-worked (annotated 5-token d=8 heatmap), pe-heatmap (100x64), pe-shift (numeric check of the rotation property, error ~2e-14) embedded in the page
+- garden images copied to assets/garden-attention/ + assets/garden-transformers/ and embedded across attention (5), multi-head (1), transformer (4: encoder-decoder, encoder layer, output distributions, inference gif); transformers.webp + transformerBeamSearch.jpeg copied but not embedded (duplicate the paper figure and beam-tree.svg)
+- site bug fixes (both browser-verified with Playwright): KaTeX hairline strokes (the \top bar/stem) dropped at 1x on low-DPI displays -> .katex gets -webkit-text-stroke 0.02em in app.css; figures.js now sanitizes double quotes in img alt (a quoted caption generated invalid alt="..." markup and 500'd the kv-cache page)
+- style-guide: new rules "No semicolons in prose" and "Bold a key term where it is defined"; semicolon sweep + first-mention bolding across the six touched pages
+
+## [2026-07-03] fix | Asset naming convention (per-concept folders, kebab-case files)
+
+- reorganized the imported garden figures: assets/garden-attention/ + assets/garden-transformers/ (source-named folders, camelCase files) -> per-concept folders with kebab-case names (assets/attention/{word-relationships,between-words,qkv-projections,attention-mechanism,cross-attention,masked-attention}, assets/multi-head-attention/head-patterns.webp, assets/transformer/{encoder-decoder,encoder-layer,output-distributions,inference}); updated all embeds in attention.md, multi-head-attention.md, transformer.md
+- deleted the three copies that were not embedded anywhere (transformers.webp, transformerBeamSearch.jpeg, transformerPositionalEncoding.png), per the "embed only figures you reference" rule; re-copy from the website repo if needed later
+- recorded the convention in CLAUDE.md: asset folder = concept slug (paper slug only for fetched papers), filenames lowercase-hyphenated like pages, rename on import
+
+## [2026-07-03] fix | Math rendering regression + notebook embed cleanliness
+
+- site: the -webkit-text-stroke fix for the \top hairline made ALL KaTeX render bold (user-reported regression); removed it. The remaining equation clipping (fraction denominators, block-edge superscripts) was .note .katex-display's overflow-y: hidden cropping ink; fixed with 8px vertical padding on the scroll container. Both verified in-browser: 0 clipped .katex-display blocks across all touched pages, normal glyph weight, \top complete; the original transpose complaint was this clipping all along, not (only) hairline rasterization
+- positional-encoding.md: removed the RoPE/rotary sentences from "Absolute vs relative position" (user has not studied them yet); kept the absolute-vs-relative distinction and the score-bias example
+- notebooks/positional-encoding: renamed sinusoidal_pe -> sinusoidal_positional_encoding with num_positions/even_dimensions/angles/encodings naming and comments explaining the even-dimension frequency construction; moved matplotlib boilerplate into an untagged plot_encoding_heatmap helper so the embedded pe-worked/pe-heatmap cells are 3 and 2 lines of data + intent
+- notebooks/byte-pair-encoding: same treatment for vocab-growth (untagged plot_corpus_size helper; embedded cell keeps the merge-replay logic and the call); both notebooks re-executed in place
+- style-guide (Notebook embeds): new binding guideline "Hide plotting boilerplate behind a named function" (untagged helper cell + embedded call)
+
+## [2026-07-03] fix | Remove rotation/shift-matrix content from positional-encoding
+
+- the RoPE removal had kept the shift-is-a-rotation :::proof and the pe-shift notebook cell (shift_matrix numeric check); user flagged these as the same not-yet-studied material. Removed both, plus the "rotation property" cross-references; kept the one-sentence design goal (PE_{pos+k} is a linear function of PE_{pos}, so relative shifts are learnable) and the absolute-vs-relative section
+- deleted the pe-shift cell from notebooks/positional-encoding/explore.ipynb (now: pe-function, plot helper, pe-worked, pe-heatmap); lint clean
