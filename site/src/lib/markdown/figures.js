@@ -2,6 +2,8 @@
 // the matted image, and a FIG.N caption linking to the source paper. Runs after the
 // asset-path rewrite so the image src already points at /assets/<source>/<file>.
 
+import { renderInlineMath } from './inline-math.js';
+
 /** @typedef {{ type: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[]; value?: string }} HastNode */
 
 /** @param {string} value @returns {HastNode} */
@@ -32,18 +34,41 @@ function imageOf(node) {
 function figure(img, n) {
 	const src = String(img.properties?.src ?? '');
 	const file = src.split('/').pop() ?? '';
-	const alt = String(img.properties?.alt ?? '');
+	// Obsidian-style size hint: `![alt|560](src)` sets the figure width (px). The default
+	// figure width lives in app.css; this only overrides it for the figures that need it.
+	const rawAlt = String(img.properties?.alt ?? '');
+	const sizeMatch = rawAlt.match(/^(.*?)\s*\|\s*(\d{2,4})\s*$/);
+	const alt = sizeMatch ? sizeMatch[1].trim() : rawAlt;
+	const width = sizeMatch ? Number(sizeMatch[2]) : null;
+	// The <img alt> attribute must be plain text: Svelte reads `{…}` in an attribute as an
+	// expression, so strip the TeX delimiters/braces from any `$…$` for a readable fallback.
+	// The visible caption keeps the math (rendered below via renderInlineMath).
+	const altText = alt
+		.replace(/\$([^$]+?)\$/g, (_, t) => t.replace(/[\\{}$_^]/g, ''))
+		.replace(/[{}]/g, '');
+	img.properties = { ...img.properties, alt: altText };
 	const source = src.match(/\/assets\/([^/]+)\//)?.[1] ?? '';
 
 	/** @type {HastNode[]} */
-	const figcaption = [h('span', { className: ['cap'] }, [h('span', { className: ['ix'] }, ['FIG.' + n]), ' ' + alt])];
+	const figcaption = [
+		h('span', { className: ['cap'] }, [
+			h('span', { className: ['ix'] }, ['FIG.' + n]),
+			' ',
+			// Render inline `$…$` math in the caption (KaTeX, brace-safe), like callout titles.
+			{ type: 'raw', value: renderInlineMath(alt) }
+		])
+	];
 	if (source) {
 		figcaption.push(
 			h('span', { className: ['src'] }, ['source ', h('a', { href: '/' + source }, [source])])
 		);
 	}
 
-	return h('figure', { className: ['fig', 'v1'] }, [
+	/** @type {Record<string, unknown>} */
+	const figProps = { className: ['fig', 'v1'] };
+	if (width) figProps.style = `max-width: ${width}px`;
+
+	return h('figure', figProps, [
 		h('div', { className: ['fig-bar', 'cmd'] }, [
 			h('span', { className: ['p'] }, ['$']),
 			' wiki render fig/' + file,

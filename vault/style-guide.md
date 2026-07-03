@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-06-29
+updated: 2026-07-01
 tags: [reference, math]
 status: mature
 sources: []
@@ -21,12 +21,15 @@ Binding conventions for everything written in this wiki: prose style first, then
 - **Lead with the idea, then the detail.** Each page should make sense read top to bottom by someone new to the topic.
 - **One concept per page.** Link out with `[[wikilinks]]` rather than restating another page's content (papers especially stay thin, see `CLAUDE.md`).
 - **Cite sources** with `[[wikilinks]]` to the relevant `papers/` page or a `raw/` path, not prose like "according to the paper".
+- **Link the first mention, and keep the graph and the text in sync.** Link the first meaningful mention of any page-backed concept or paper, then use the name plainly afterward (do not relink every occurrence). The knowledge graph is built from `[[wikilinks]]` anywhere in the file, *including frontmatter*, so a `sources` entry creates a graph edge on its own. Every such source must therefore also appear as a `[[wikilink]]` at least once in the body: nothing should be connected in the graph without being connected somewhere in the prose.
 - **Illustrate visual ideas.** A concept that is fundamentally visual (an architecture, a transformation, a results plot) should include a figure or diagram. See the figure workflow in `CLAUDE.md`.
 - **Build intuition and show the work.** The goal of a page is understanding, not just a correct statement of facts. Where it aids understanding, give a concrete worked example, and show how a result follows rather than asserting it: derive it step by step from the underlying math, or from another concept (link that concept with `[[wikilinks]]`). Prefer "here is why, and here is how it follows" over "here is the fact". Lead with the intuition, then make it precise.
 
 ## Callouts
 
 Use callouts for examples, proofs, warnings, and other asides. Open with `:::type` and an optional title, write plain markdown, and close with `:::` (no `>` prefixes):
+
+**Examples always go in an `:::example` callout, never their own section.** Anything more than a brief in-line mention (a worked example, a traced input, a small case study) belongs in a callout, even when it is long and contains figures, tables, or display math (all of which render inside a `:::` callout). Headings (`##`/`###`) are for the main exposition; examples are asides, so they should read as visually separate boxes and stay out of the table of contents. Callouts cannot nest, so fold a sub-example into its parent rather than opening a second `:::` inside one.
 
 ```md
 :::example Optional title
