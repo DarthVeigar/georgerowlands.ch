@@ -36,7 +36,7 @@ The rules differ by tokenizer, and the differences are visible on a single examp
 | GPT-2 | whitespace and punctuation | kept as `Ġ`; double space kept | `Hello` `,` `Ġhow` `Ġare` `Ġ` `Ġyou` `?` |
 | T5 (SentencePiece) | whitespace only | kept as `▁`; leading `▁` added, repeats collapsed | `▁Hello,` `▁how` `▁are` `▁you?` |
 
-Three things stand out. BERT both splits punctuation off and throws spaces away, so it cannot reconstruct the original text. GPT-2 keeps every space by encoding a leading space as the visible symbol `Ġ` (the byte `0x20` remapped to `chr(288)`, see [[byte-pair-encoding]]), and it preserves the double space. T5 splits only on whitespace, so punctuation stays attached to its word (`▁you?` is one piece), and it marks spaces with `▁` (Unicode `U+2581`).
+Three things stand out. BERT both splits punctuation off and throws spaces away, so it cannot reconstruct the original text. GPT-2 ([[gpt2-2019]]) keeps every space by encoding a leading space as the visible symbol `Ġ` (the byte `0x20` remapped to `chr(288)`, see [[byte-pair-encoding]]), and it preserves the double space. T5 splits only on whitespace, so punctuation stays attached to its word (`▁you?` is one piece), and it marks spaces with `▁` (Unicode `U+2581`).
 
 ## SentencePiece and reversible tokenization
 

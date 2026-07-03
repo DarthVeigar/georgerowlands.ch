@@ -22,7 +22,7 @@ The addition gives gradients a direct path back through the network. During back
 
 ## In the Transformer
 
-Every sub-layer in a [[transformer]] is wrapped in a residual connection followed by [[layer-normalization]]:
+Every sub-layer in a [[transformer]] ([[attention-2017]]) is wrapped in a residual connection followed by [[layer-normalization]]:
 
 $$
 \mathrm{output} = \mathrm{LayerNorm}(\mathbf{x} + \mathrm{Sublayer}(\mathbf{x})).

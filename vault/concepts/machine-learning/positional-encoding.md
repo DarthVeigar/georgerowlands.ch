@@ -10,7 +10,7 @@ sources: ["[[attention-2017]]"]
 
 # Positional encoding
 
-[[attention]] treats its input as a set: permuting the positions permutes the output identically, so on its own the layer has no notion of order. A [[transformer]] therefore injects order explicitly by adding a positional encoding to each token embedding before the first layer.
+[[attention]] treats its input as a set: permuting the positions permutes the output identically, so on its own the layer has no notion of order. A [[transformer]] therefore injects order explicitly by adding a positional encoding to each token embedding before the first layer ([[attention-2017]]).
 
 ## Sinusoidal encoding
 

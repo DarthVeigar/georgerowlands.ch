@@ -10,7 +10,7 @@ sources: ["[[attention-2017]]"]
 
 # Multi-head attention
 
-A single [[attention]] layer mixes information by averaging over positions, and that averaging can wash out distinct relationships. Multi-head attention runs several attention functions in parallel so the model can attend to different kinds of information at once, then combines their outputs.
+A single [[attention]] layer mixes information by averaging over positions, and that averaging can wash out distinct relationships. Multi-head attention ([[attention-2017]]) runs several attention functions in parallel so the model can attend to different kinds of information at once, then combines their outputs.
 
 ## Parallel projections
 
@@ -26,7 +26,7 @@ $$
 
 The projection matrices are $\mathbf{W}^Q_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^K_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^V_i \in \mathbb{R}^{d_{\text{model}} \times d_v}$, and the output projection is $\mathbf{W}^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$.
 
-![Multi-head attention: queries, keys, and values are linearly projected h times, each fed through scaled dot-product attention in parallel, then concatenated and projected.](../../assets/attention-2017/multi-head-attention.png)
+![Multi-head attention: queries, keys, and values are linearly projected $h$ times, each fed through scaled dot-product attention in parallel, then concatenated and projected.](../../assets/attention-2017/multi-head-attention.png)
 
 ## Why several heads cost no more
 

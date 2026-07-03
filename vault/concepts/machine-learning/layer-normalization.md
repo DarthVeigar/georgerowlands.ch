@@ -22,7 +22,7 @@ where $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$ are learned scale and shift
 
 Where the normalization sits relative to the [[residual-connections]] matters for training stability.
 
-- **Post-norm**, used in the original [[transformer]], normalizes the residual sum: $\mathrm{LayerNorm}(\mathbf{x} + \mathrm{Sublayer}(\mathbf{x}))$.
+- **Post-norm**, used in the original [[transformer]] ([[attention-2017]]), normalizes the residual sum: $\mathrm{LayerNorm}(\mathbf{x} + \mathrm{Sublayer}(\mathbf{x}))$.
 - **Pre-norm** normalizes the input first and leaves the residual path clean: $\mathbf{x} + \mathrm{Sublayer}(\mathrm{LayerNorm}(\mathbf{x}))$.
 
 :::note Pre-norm is the modern default

@@ -10,7 +10,7 @@ sources: ["[[glove-2014]]"]
 
 # GloVe
 
-GloVe (Global Vectors) learns [[word-embeddings]] by fitting word vectors directly to global word-word co-occurrence counts. It deliberately bridges the two older families of methods: global matrix factorization like latent semantic analysis, which uses corpus-wide statistics but gives weak analogy structure, and local window prediction like [[word2vec]], which gives good analogies but only ever looks at one window at a time. GloVe keeps the global statistics and the linear structure, by training a log-bilinear regression on the co-occurrence matrix.
+GloVe (Global Vectors, [[glove-2014]]) learns [[word-embeddings]] by fitting word vectors directly to global word-word co-occurrence counts. It deliberately bridges the two older families of methods: global matrix factorization like latent semantic analysis, which uses corpus-wide statistics but gives weak analogy structure, and local window prediction like [[word2vec]], which gives good analogies but only ever looks at one window at a time. GloVe keeps the global statistics and the linear structure, by training a log-bilinear regression on the co-occurrence matrix.
 
 ## The starting insight: ratios of co-occurrence probabilities
 
@@ -66,7 +66,7 @@ $$
 
 with $x_{\max} = 100$ and $\alpha = 3/4$, the same fractional power that worked for [[negative-sampling]] noise.
 
-![The GloVe weighting function f rises as a 3/4 power up to x_max and is capped at 1 beyond it, so rare co-occurrences count for little and very frequent ones are not overweighted.](../../assets/glove-2014/weighting-function.svg)
+![The GloVe weighting function $f$ rises as a $3/4$ power up to $x_{\max}$ and is capped at 1 beyond it, so rare co-occurrences count for little and very frequent ones are not overweighted.](../../assets/glove-2014/weighting-function.svg)
 
 ## Relationship to word2vec: count versus predict
 

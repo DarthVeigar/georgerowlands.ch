@@ -22,8 +22,7 @@ A BPE token never spans more than one word, and the reason is **pre-tokenization
 
 What counts as a "word" is set by the pre-tokenizer, which is why GPT-2 tokens often start with `Ġ`: GPT-2 attaches a single leading space to the following word and renders that space as `Ġ`, so `Ġthe` is the single unit space-then-"the". A token can therefore contain a space, but only the one leading space of a single word, never a space joining two. Punctuation is split into its own unit (`the.` becomes `Ġthe` and `.`), which is part of how GPT-2 avoids near-duplicate tokens (see the GPT-2 rule below).
 
-## Worked example (training)
-
+:::example Worked example: training on a tiny corpus
 Take a tiny corpus of five words with these counts, the base vocabulary being the letters that appear, `["b", "g", "h", "n", "p", "s", "u"]`:
 
 ```text
@@ -46,6 +45,7 @@ The most frequent pair is `("u","g")` at 20, so the **first merge** is `("u","g"
 | 3 | `h ug → hug` | `hug` · `p ug` · `p un` · `b un` · `hug s` |
 
 Training continues until the target vocabulary size is reached. The learned **merge list, in order**, is the model: it is replayed at tokenization time.
+:::
 
 ## Tokenizing new text
 

@@ -10,7 +10,7 @@ sources: ["[[attention-2017]]"]
 
 # Attention (scaled dot-product)
 
-Attention lets a model build each output position as a weighted average of information from many input positions, where the weights are computed from the data itself. It replaces the fixed wiring of recurrence and convolution with a content-based lookup: every position asks a question and reads from every position that answers it well.
+Attention lets a model build each output position as a weighted average of information from many input positions, where the weights are computed from the data itself. It replaces the fixed wiring of recurrence and convolution with a content-based lookup: every position asks a question and reads from every position that answers it well. The scaled dot-product form described here was introduced by the Transformer ([[attention-2017]]).
 
 ## Queries, keys, and values
 
