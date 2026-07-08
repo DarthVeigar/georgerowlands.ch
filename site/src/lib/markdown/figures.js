@@ -34,8 +34,8 @@ function imageOf(node) {
 function figure(img, n) {
 	const src = String(img.properties?.src ?? '');
 	const file = src.split('/').pop() ?? '';
-	// Obsidian-style size hint: `![alt|560](src)` sets the figure width (px). The default
-	// figure width lives in app.css; this only overrides it for the figures that need it.
+	// Obsidian-style size hint: `![alt|560](src)` sets the image max width (px). The default
+	// image max width lives in app.css; this only overrides it for figures that need it.
 	const rawAlt = String(img.properties?.alt ?? '');
 	const sizeMatch = rawAlt.match(/^(.*?)\s*\|\s*(\d{2,4})\s*$/);
 	const alt = sizeMatch ? sizeMatch[1].trim() : rawAlt;
@@ -69,7 +69,7 @@ function figure(img, n) {
 
 	/** @type {Record<string, unknown>} */
 	const figProps = { className: ['fig', 'v1'] };
-	if (width) figProps.style = `max-width: ${width}px`;
+	if (width) figProps.style = `--fig-img-max: ${width}px`;
 
 	return h('figure', figProps, [
 		h('div', { className: ['fig-bar', 'cmd'] }, [

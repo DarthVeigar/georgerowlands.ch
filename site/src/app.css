@@ -283,8 +283,10 @@ kbd {
 
 /* figure plate (rehypeFigures wraps each standalone image) */
 .note figure.fig {
+	--fig-img-max: 430px;
 	position: relative;
-	max-width: 430px;
+	width: min(100%, max(80%, var(--fig-img-max)));
+	max-width: 100%;
 	margin: 24px auto 30px;
 	border: 1px solid var(--line);
 	background: var(--bg);
@@ -313,11 +315,14 @@ kbd {
 	animation: blink 1.1s steps(1) infinite;
 }
 .note .fig-img {
+	display: flex;
+	justify-content: center;
 	padding: 13px;
 }
 .note .fig-img img {
 	display: block;
-	width: 100%;
+	width: auto;
+	max-width: min(100%, var(--fig-img-max));
 	height: auto;
 	border: 1px solid var(--line);
 	background: var(--fig-paper);

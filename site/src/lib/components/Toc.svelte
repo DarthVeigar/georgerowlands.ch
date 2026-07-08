@@ -86,12 +86,15 @@
 		display: block;
 		color: var(--muted);
 		border-bottom: none;
+		--toc-indent: 0px;
+		padding-left: calc(var(--toc-indent) + 8px);
+		text-indent: -8px;
 	}
 	a:hover {
 		color: var(--accent);
 	}
 	a.lvl3 {
-		padding-left: 16px;
+		--toc-indent: 16px;
 	}
 	/* Inline math mirrored from the heading: match the TOC's own font size. */
 	nav :global(.katex) {

@@ -52,7 +52,6 @@
 		onclick={() => toggleDir(key)}
 		style="padding-left: {depth * 14}px"
 	>
-		<span class="mark" aria-hidden="true">[{isOpen(key) ? '-' : '+'}]</span>
 		<span class="label">{dir.name}/</span>
 	</button>
 	{#if isOpen(key)}
@@ -65,7 +64,7 @@
 				class:active={note.slug === current}
 				style="padding-left: {(depth + 1) * 14}px"
 			>
-				<span class="mark" aria-hidden="true"></span><span class="label">{note.title}</span>
+				<span class="label file-label">{note.title}</span>
 			</a>
 		{/each}
 	{/if}
@@ -112,17 +111,14 @@
 		background: var(--accent);
 	}
 	.ft-dir {
-		display: grid;
-		grid-template-columns: 3ch minmax(0, 1fr);
-		column-gap: 4px;
-		align-items: start;
+		display: block;
 		width: 100%;
 		border: none;
 		background: transparent;
 		font: inherit;
 		text-align: left;
 		color: var(--faint);
-		margin-top: 5px;
+		margin-top: 6px;
 		padding-top: 0;
 		padding-right: 0;
 		padding-bottom: 0;
@@ -141,22 +137,22 @@
 		color: var(--faint);
 	}
 	.ft a {
-		display: grid;
-		grid-template-columns: 3ch minmax(0, 1fr);
-		column-gap: 4px;
-		align-items: start;
+		display: block;
 		color: var(--muted);
 		border-bottom: none;
-		padding-top: 1px;
-		padding-bottom: 1px;
-	}
-	.mark {
-		white-space: nowrap;
-		color: var(--faint);
+		margin: 1px 0;
+		padding-top: 2px;
+		padding-right: 6px;
+		padding-bottom: 2px;
 	}
 	.label {
+		display: block;
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+	.file-label {
+		padding-left: 8px;
+		text-indent: -8px;
 	}
 	.ft a:hover {
 		color: var(--accent);
@@ -164,11 +160,11 @@
 	.ft a.active {
 		color: var(--fg);
 	}
-	.ft a.active .mark::before {
+	.ft a.active .file-label::before {
 		content: '[';
 		color: var(--accent);
 	}
-	.ft a.active .label::after {
+	.ft a.active .file-label::after {
 		content: ']';
 		color: var(--accent);
 	}
