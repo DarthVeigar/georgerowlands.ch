@@ -337,3 +337,25 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - moved concept pages into reader-facing track folders: machine-learning/{natural-language-processing,embeddings,transformers}, mathematics/{foundations,probability-statistics}, and computer-science/theory-of-computation; filenames/slugs stayed unchanged, so wikilinks and routes remain stable
 - updated concept image embeds from `../../assets/...` to `../../../assets/...` after the one-level folder move, and documented the new navigation and asset-path convention in CLAUDE.md
 - made the left sidebar its own bounded scroll container so wheel scrolling over the nav scrolls the nav before the page body
+
+## [2026-07-08] ingest | Recurrent networks: RNNs and LSTMs (colah)
+
+- saved raw source src:8dd387a22b (Christopher Olah, "Understanding LSTM Networks", 2015); fixed the clipping's mojibake to clean apostrophes/quotes/ellipses while keeping the text faithful
+- new track folder machine-learning/recurrent-networks/ (placed before transformers in navigation.json, matching the RNN -> attention -> transformer reader progression)
+- created concept: recurrent-neural-networks (the loop + unrolling, shared-weight chain, h_t = tanh(W_h h_{t-1} + W_x x_t + b), backprop through time, short- vs long-term dependency examples, and an :::info deriving the vanishing/exploding gradient from the product of Jacobians dh_t/dh_k)
+- created concept: long-short-term-memory (cell-state conveyor belt + three gates; full step-by-step with the standard equations the colah post only draws — forget f_t, input i_t + candidate c~_t, additive update c_t = f_t (.) c_{t-1} + i_t (.) c~_t, output o_t and h_t = o_t (.) tanh c_t; a "why it beats vanishing gradients" section on the constant error carousel dc_t/dc_{t-1} ~ diag(f_t); variants: peepholes, coupled gates i=1-f, GRU)
+- ADDED math the source states only in prose/diagrams: the vanilla RNN recurrence, the six LSTM gate/state equations, and the gradient-product argument; used style-guide notation (bold-lowercase vectors, bold-uppercase weight matrices, \odot for elementwise) and noted the diagrams write the cell state as C_t
+- downloaded 16 source diagrams as-is (schematic architecture figures, so used per the no-hand-drawn-plots rule): 5 into assets/recurrent-neural-networks/, 11 into assets/long-short-term-memory/
+- cross-links: recurrent-neural-networks <-> long-short-term-memory, both -> [[attention]]/[[transformer]] (the "next step") and [[language-modeling]]; added back-links from attention.md ("recurrent layer") and transformer.md ("recurrent models") to [[recurrent-neural-networks]]
+- tags [architecture, training]; new "### Recurrent networks" index section; lint clean (65 pages)
+
+## [2026-07-08] ingest | CS230 RNN cheatsheet (mostly corroborates; filled a few gaps)
+
+- saved raw source src:a9615966ac (Amidi & Amidi, Stanford CS230); de-mojibaked and flattened the image/equation tables to text
+- MOST of the cheatsheet was already covered by deeper pages, so no new pages: word2vec/skip-gram/negative-sampling/glove, word-embeddings (one-hot, embedding matrix E, cosine similarity), language-modeling (perplexity, n-gram, conditional LM), beam-search (beam width, length normalization). Verified no contradictions.
+- enriched recurrent-neural-networks.md with genuinely-new material: "Input and output shapes" (the five topologies one-to-one/one-to-many/many-to-one/many-to-many aligned+unaligned with T_x,T_y and the 5 diagrams), "Bidirectional and deep RNNs" (BRNN + DRNN with diagrams), and a gradient-clipping paragraph + figure folded into the vanishing/exploding-gradient discussion (clipping fixes exploding, not vanishing -> motivates LSTM)
+- enriched long-short-term-memory.md GRU variant with its actual equations (update gate z, reset/relevance gate r, candidate h~, h_t = (1-z)(.)h_{t-1} + z(.)h~) in the page's own h/c notation, and the observation that GRU's update is the coupled-gate form on a merged state, so LSTM generalizes GRU
+- downloaded 9 CS230 figures into assets/recurrent-neural-networks/ (5 topologies, bidirectional, deep, gradient-clipping); did NOT use their gru/lstm dependency diagrams (colah's already illustrate these) — briefly overwrote colah's gru.png by mistake and restored it
+- added src:a9615966ac to the sources of both concept pages; expanded the RNN index entry
+- DEFERRED (single-source, not central): BLEU score, t-SNE, seq2seq/encoder-decoder as its own page, the Bahdanau RNN-attention formula (dot-product [[attention]] already notes the additive precursor)
+- lint clean (65 pages)

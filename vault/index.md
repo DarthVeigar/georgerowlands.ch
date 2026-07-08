@@ -32,6 +32,11 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[glove]]: word vectors fit to global co-occurrence counts; log-bilinear, count-based.
 - [[pointwise-mutual-information]]: what word vectors encode; skip-gram implicitly factorizes the PMI matrix.
 
+### Recurrent networks
+
+- [[recurrent-neural-networks]]: networks with a loop for sequential data; the hidden state, unrolling, input/output topologies, bidirectional and deep variants, backprop through time, and the vanishing-gradient problem.
+- [[long-short-term-memory]]: gated memory that carries information across long gaps; cell state, forget/input/output gates, GRU and other variants.
+
 ### Language models
 
 - [[language-modeling]]: autoregressive factorization, perplexity, tasks as conditional LM.
