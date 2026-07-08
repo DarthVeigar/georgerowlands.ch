@@ -10,7 +10,7 @@ sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a"]
 
 # Transformer
 
-The Transformer ([[attention-2017]]) is a sequence model built entirely from [[attention]] and position-wise feed-forward layers, with no recurrence and no convolution. Dropping recurrence removes the sequential dependency that forced earlier models to process one position at a time, so a Transformer processes a whole sequence in parallel and connects any two positions in a constant number of steps.
+The Transformer ([[attention-2017]]) is a sequence model built entirely from [[attention]] and position-wise feed-forward layers, with no recurrence and no convolution. Dropping recurrence removes the sequential dependency that forced earlier [[recurrent-neural-networks|recurrent models]] to process one position at a time, so a Transformer processes a whole sequence in parallel and connects any two positions in a constant number of steps.
 
 ![The Transformer: a stack of encoder layers (left) and decoder layers (right), each built from multi-head attention and feed-forward sub-layers with residual connections and layer normalization.](../../../assets/attention-2017/transformer-architecture.png)
 

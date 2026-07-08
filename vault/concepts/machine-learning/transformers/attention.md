@@ -86,7 +86,7 @@ When the queries, keys, and values all come from the same sequence ($m = n$), th
 
 ![Self-attention weights within one sentence: each token distributes its attention over all tokens of the same sequence.|480](../../../assets/attention/between-words.png)
 
-Self-attention connects any two positions with a constant number of sequential operations, independent of their distance. A recurrent layer needs $O(n)$ steps to do the same. The price is an $O(n^2 \cdot d)$ cost per layer, which is favorable when the sequence length $n$ is smaller than the representation dimension $d$.
+Self-attention connects any two positions with a constant number of sequential operations, independent of their distance. A [[recurrent-neural-networks|recurrent layer]] needs $O(n)$ steps to do the same. The price is an $O(n^2 \cdot d)$ cost per layer, which is favorable when the sequence length $n$ is smaller than the representation dimension $d$.
 
 ## Cross-attention
 
