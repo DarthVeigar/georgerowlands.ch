@@ -26,6 +26,13 @@
               ]
             },
             {
+              "label": "recurrent-networks",
+              "pages": [
+                "recurrent-neural-networks",
+                "long-short-term-memory"
+              ]
+            },
+            {
               "label": "transformers",
               "pages": [
                 "attention",
