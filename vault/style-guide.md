@@ -10,7 +10,9 @@ sources: []
 
 # Style Guide
 
-Binding conventions for everything written in this wiki: prose style first, then math notation. Pages should link here with `[[style-guide]]`. These rules are not optional; the agent and the `wiki lint` checks both assume them.
+Binding conventions for everything written in this wiki: prose style first, then math notation. These rules are not optional; the agent and the `wiki lint` checks both assume them.
+
+This page is an **authoring reference for the agent, not reader-facing content**. Apply its conventions silently: never cite it in a note's prose (no "symbols follow the style guide") and never link `[[style-guide]]` from a note body to pad the link count. The catalog in `index.md` is the one place that links it, which is what keeps it reachable in the graph.
 
 ## Writing style
 
@@ -68,6 +70,18 @@ Keep a hand-written `` ```python `` block for short, illustrative snippets that 
 **Hide plotting boilerplate behind a named function.** An embedded cell that produces a figure should read as data plus intent, not matplotlib setup: define the plotting logic in a separate *untagged* cell as a function whose name and parameters say what it draws (`plot_encoding_heatmap(encodings, title, token_labels=None)`), and embed only the cell that builds the data and calls it. The helper still runs in the committed notebook, so the stored figure stays honest, but the concept page shows two or three meaningful lines instead of axis styling.
 
 Use an **`interactive`** cell (a real ipywidget the reader can drive live, opt-in) only when *manipulating* a parameter is the insight, like a slider over the number of BPE merges. It is a deliberate, heavier choice (it loads an in-browser Python kernel on demand); a static embed is the default. Mechanics are in `CLAUDE.md`.
+
+## Figures and plots
+
+Diagrams and plots are held to different standards.
+
+- A **diagram**, a schematic, architecture, data-flow, state machine, tree, graph, Venn or geometric sketch, may be hand-authored as a clean **SVG**. This is what custom SVGs are for.
+- A **plot of data or a function**, a line chart, scatter, bar chart, histogram, a probability density, a sampled point cloud, or a curve such as $f(x) = x^{3/4}$, must **never** be hand-drawn as SVG. Hand-placed points and curves are imprecise and easily hallucinated, misrepresenting the very data they claim to show. A plot must be produced from **real computation**, preferring, in order:
+  1. an **existing image** from a source or the user, used as-is (never redraw a provided plot as SVG);
+  2. a **notebook** cell whose code generates the plot from a genuine example, task, or exploration, embedded via the notebook directive (see above), when the computation is worth keeping;
+  3. a **one-time Python/matplotlib** run rendering a precise PNG into `assets/<slug>/`, when a standalone figure is not worth a notebook.
+
+If you find yourself drawing axes, a curve, or a scatter of points in SVG, stop and generate it from data instead.
 
 ## Math notation
 
