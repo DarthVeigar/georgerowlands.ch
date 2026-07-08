@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-labelledby="title desc">
+  <title id="title">Uniform square versus uniform disk</title>
+  <desc id="desc">Two coordinate panels compare a uniform point on a square, whose x coordinate can vary freely with y, to a uniform point on a disk, where x near the edge forces y near zero.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .axis { stroke: #334155; stroke-width: 2; }
+      .grid { stroke: #cbd5e1; stroke-width: 1; }
+      .shape { fill: #bfdbfe; stroke: #2563eb; stroke-width: 2.5; }
+      .slice { fill: #fbbf24; opacity: 0.65; stroke: #b45309; stroke-width: 1.5; }
+      .label { fill: #0f172a; font: 600 16px system-ui, sans-serif; }
+      .small { fill: #475569; font: 13px system-ui, sans-serif; }
+      .formula { fill: #1e293b; font: 14px system-ui, sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="760" height="330" rx="10" />
+
+  <g transform="translate(54 42)">
+    <text class="label" x="96" y="0" text-anchor="middle">Uniform square</text>
+    <line class="axis" x1="0" y1="226" x2="226" y2="226" />
+    <line class="axis" x1="0" y1="226" x2="0" y2="0" />
+    <line class="grid" x1="113" y1="226" x2="113" y2="0" />
+    <line class="grid" x1="0" y1="113" x2="226" y2="113" />
+    <rect class="shape" x="32" y="32" width="162" height="162" />
+    <rect class="slice" x="116" y="32" width="24" height="162" />
+    <text class="small" x="113" y="252" text-anchor="middle">x</text>
+    <text class="small" x="-16" y="116" text-anchor="middle" transform="rotate(-90 -16 116)">y</text>
+    <text class="formula" x="113" y="282" text-anchor="middle">vertical length is always 1</text>
+  </g>
+
+  <g transform="translate(440 42)">
+    <text class="label" x="96" y="0" text-anchor="middle">Uniform disk</text>
+    <line class="axis" x1="0" y1="226" x2="226" y2="226" />
+    <line class="axis" x1="0" y1="226" x2="0" y2="0" />
+    <line class="grid" x1="113" y1="226" x2="113" y2="0" />
+    <line class="grid" x1="0" y1="113" x2="226" y2="113" />
+    <circle class="shape" cx="113" cy="113" r="81" />
+    <path class="slice" d="M162 44 C178 68 188 91 188 113 C188 135 178 158 162 182 L138 171 C150 151 156 132 156 113 C156 94 150 75 138 55 Z" />
+    <text class="small" x="113" y="252" text-anchor="middle">x</text>
+    <text class="small" x="-16" y="116" text-anchor="middle" transform="rotate(-90 -16 116)">y</text>
+    <text class="formula" x="113" y="282" text-anchor="middle">vertical length shrinks near |x| = 1</text>
+  </g>
+
+  <text class="small" x="380" y="305" text-anchor="middle">The marginal density of X is proportional to the vertical slice length.</text>
+</svg>
