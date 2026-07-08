@@ -42,6 +42,49 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Mathematics
 
 - [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
+- [[absolute-value]]: sign-stripping and distance-from-zero; the triangle and reverse triangle inequalities with proofs.
+- [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$, Stirling's approximation.
+- [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
+- [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
+
+### Probability
+
+- [[probability-spaces]]: the $(\Omega, \mathcal{F}, \mathbb{P})$ triple; sample space, sigma-algebras, Kolmogorov axioms, union bound, continuity, Laplace and Bernoulli experiments.
+- [[conditional-probability]]: updating on information; product and chain rules, multi-stage experiments, law of total probability, Bayes' theorem.
+- [[independence]]: when information does not change a probability; pairwise vs mutual, physical vs stochastic, conditional independence, Simpson's paradox.
+- [[random-variables]]: functions from outcomes to numbers; measurability, PMF/CDF/PDF, almost-sure events, conditioning, transforms, independence and i.i.d.
+
+### Distributions
+
+- [[bernoulli-distribution]]: a single success/failure trial; the atom of the other distributions.
+- [[binomial-distribution]]: number of successes in $n$ independent Bernoulli trials.
+- [[geometric-distribution]]: trials until the first success; the memoryless discrete waiting time.
+- [[poisson-distribution]]: counts of rare events at a fixed rate; the many-trials limit of the binomial.
+- [[hypergeometric-distribution]]: successes when drawing without replacement; the finite-population binomial.
+- [[uniform-distribution]]: equally likely over an interval; the continuous Laplace model.
+- [[exponential-distribution]]: waiting time until the next Poisson event; the memoryless continuous distribution.
+- [[normal-distribution]]: the Gaussian bell curve; central limit theorem, standard normal, three-sigma rule.
+- [[constructing-random-variables]]: Kolmogorov existence and inverse-transform sampling; building any distribution from a uniform.
+
+### Summary statistics
+
+- [[expectation]]: the mean as a weighted average; LOTUS, linearity, monotonicity, the tailsum formula, products under independence, moments.
+- [[variance]]: average squared spread; standard deviation, transformation rules, variance of independent sums.
+- [[covariance]]: how two variables move together, the cross-term in the variance of a sum.
+- [[correlation]]: standardized covariance with Pearson and Spearman coefficients, nonlinear relationships, outliers, and correlation matrices.
+- [[conditional-expectation]]: the mean given another variable; tower property, law of total variance.
+- [[concentration-inequalities]]: Markov, Chebyshev, Jensen, and Chernoff bounds on tail probabilities.
+- [[joint-distributions]]: several variables together; joint PMF/PDF, marginals, conditionals, independence and conditional independence.
+- [[multivariate-gaussian]]: the normal distribution for a random vector; mean vector and covariance matrix, Gaussian marginals/conditionals, affine closure.
+- [[markov-chains]]: memoryless state processes; transition matrix, distribution evolution, stationary distributions and convergence, PageRank and MCMC.
+
+### Limit theorems and statistics
+
+- [[convergence-of-random-variables]]: the modes of convergence (almost sure, in probability, in distribution) and their hierarchy.
+- [[law-of-large-numbers]]: sample averages converge to the mean; weak/strong laws, Monte Carlo integration.
+- [[central-limit-theorem]]: normalized sums are asymptotically normal; the $1/\sqrt{n}$ rate, de Moivre-Laplace.
+- [[estimators]]: inferring model parameters from data; bias, mean squared error, the sample-variance $n-1$ correction.
+- [[maximum-likelihood-estimation]]: the parameter that makes the data most probable; likelihood vs probability, worked Bernoulli and normal derivations.
 
 ### Theory of computation
 

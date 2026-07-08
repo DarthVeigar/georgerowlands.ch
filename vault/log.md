@@ -180,3 +180,160 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 
 - the RoPE removal had kept the shift-is-a-rotation :::proof and the pe-shift notebook cell (shift_matrix numeric check); user flagged these as the same not-yet-studied material. Removed both, plus the "rotation property" cross-references; kept the one-sentence design goal (PE_{pos+k} is a linear function of PE_{pos}, so relative shifts are learnable) and the absolute-vs-relative section
 - deleted the pe-shift cell from notebooks/positional-encoding/explore.ipynb (now: pe-function, plot helper, pe-worked, pe-heatmap); lint clean
+
+## [2026-07-03] ingest | Combinatorics (personal study note, start of probability track)
+
+- captured src:dfccdae8f9 (Hugo "garden" study note attached by the user; repaired transport mojibake on capture: ü/ä/ö and the em dash; kept the source faithful otherwise, German examples and all)
+- created concept: combinatorics (multiplication/addition principles; full/partial/repetition/multiset permutations; combinations + stars-and-bars; inclusion-exclusion; pigeonhole; derangements; De Morgan; urn-model summary tables) in concepts/mathematics/; converted {{< callout >}} shortcodes to :::example, synthesized to English (folded the useful German examples: lottery/Enigma into combinations, gummy-bear oracle + dice into combinations-with-repetition; dropped the Dreierwette duplicate of the medals example)
+- resolved the source's todo callouts instead of carrying them: multiset-permutation intuition (label-then-divide overcount argument) + the BALO all-distinct special case; rewrote the confusing stars-and-bars "A A B | C | D | E" example into the canonical 3-stars/4-bars form; added an inclusion-exclusion note on the 2^n-1 term cost
+- authored 2 SVG figures (the note had none; its todos asked for them): assets/combinatorics/inclusion-exclusion-venn.svg (3-set Venn with the +/− sign per region) and stars-and-bars.svg (the star-star-bar-star-bar-bar-bar ice-cream row)
+- corrections: the source's claim that urn draws follow a "Laplace distribution" conflates the classical equally-likely (Laplace) model with the unrelated continuous Laplace distribution; rewrote to the discrete-uniform/classical-probability framing. Fixed typos (pigeonhole, trickier, than)
+- enrichment: added the !n/n! -> 1/e ~= 0.3679 limit for derangements; framed the urn model as the bridge to classical probability
+- tags: [math, probability] (both in taxonomy; no extension). Links [[style-guide]]; index entry under Mathematics makes it non-orphan
+- updated index.md (Mathematics section)
+
+## [2026-07-03] ingest | Factorial + binomial coefficient + absolute value (garden math notes)
+
+- captured 3 more Hugo garden notes as src:0cead778c7, src:f1c19b0adb, src:bd8c72f154 (faithful copies, incl. source typos like "Sterlings")
+- created concept: factorial (product/recurrence definition, growth table, :::proof "why 0!=1" via the recurrence + empty-product/empty-arrangement reading, Stirling's approximation with a :::note sketching the gamma-integral + Laplace's-method origin, resolving the note's "derive with calculus" todo)
+- created concept: binomial-coefficient (definition from factorial, boundary values + the k<->n-k symmetry, subset/nCr reading, Vandermonde with a combinatorial gloss, binomial theorem with the pick-y-k-times argument, Pascal's triangle + Pascal's rule with a counting proof; resolved the "For Probability -> link combinatorics" todo)
+- created concept: absolute-value (piecewise def, distance-from-zero framing, properties list; resolved the todo by adding :::proof of the triangle inequality (add the -|x|<=x<=|x| bounds) and reverse triangle inequality, plus a :::note on the metric/vector-norm geometric meaning and its algorithmic relevance)
+- images: copied from the georgerowlands.ch repo (assets/images/maths) into per-concept kebab-case folders — assets/absolute-value/number-line.png, assets/binomial-coefficient/pascals-triangle.png + pascals-triangle-animated.gif; embedded with width hints
+- cross-links: factorial <-> binomial-coefficient <-> combinatorics now form a cluster; updated combinatorics.md to link [[factorial]] (first "n factorial" mention) and [[binomial-coefficient]] (was a dead reference to the garden's separate page); each new page also links [[style-guide]]
+- style: converted {{< callout >}}/{{< figure >}} to :::example/:::proof/:::note and markdown image embeds; replaced `*` with `\cdot`, fixed "Sterlings"->Stirling's in synthesis
+- adjusted assets/combinatorics/inclusion-exclusion-venn.svg per user feedback: moved the A/B/C set labels to just outside each circle's far edge (were overlapping the strokes)
+- tags: factorial [math], binomial-coefficient [math, probability], absolute-value [math]; updated index.md (Mathematics)
+
+## [2026-07-03] fix | Stop leaking authoring-contract meta-text into note prose
+
+- user flagged reader-facing sentences like "Symbols follow [[style-guide]]" as contract text that should never appear in a note. Root cause: the old style-guide/CLAUDE guidance told pages to link [[style-guide]], and the ≥2-outbound-links rule pushed using it as filler
+- removed the meta-sentence from all 5 concept pages that had it: combinatorics, factorial, binomial-coefficient, absolute-value, scientific-notation. The math still follows the style guide, it is just applied silently now
+- absolute-value is now a genuine leaf (no outbound wikilinks yet; still inbound-linked from index so not an orphan). Left it honest rather than adding a fake link; it will gain links when a norms/metric/vector page arrives
+- contract fix so it cannot recur: style-guide.md now states it is an authoring reference, not reader content, and must not be cited or linked from note bodies (index.md is the one place that links it). CLAUDE.md's Links rule now says ≥2 links must be to genuinely related concepts, never [[style-guide]] padding or meta-prose
+- lint clean
+
+## [2026-07-03] ingest | Probability spaces + conditional probability + independence (garden notes)
+
+- copied the real UTF-8 sources from the georgerowlands.ch repo (content/garden/maths/probabilityStatistics/) into src:ab7f426fc9 and src:8d450ba905, avoiding the pasted-view mojibake
+- split the two large source notes into 3 focused concept pages (short titles, one concept each, following the theoretische-informatik split precedent): probability-spaces, conditional-probability, independence
+- probability-spaces: the (Ω,F,P) triple, random experiments + frequentist/Bayesian/axiomatic, sample space, events, sigma-algebra (3 axioms + valid/invalid examples), closure consequences (∅, finite union, intersection via De Morgan), Kolmogorov axioms + countable additivity, complement rule, monotonicity (:::proof), inclusion-exclusion 2-set, subadditivity + union bound (Boole, :::proof by induction) with the consecutive-1s example, continuity (:::proof), inclusion-exclusion (links combinatorics), Laplace + Bernoulli experiments, and finite/countable/uncountable event-space discussion (Borel/Lebesgue)
+- conditional-probability: definition + restrict-the-universe intuition, edge cases, non-symmetry, conditional-prob-as-a-measure (axiom checks), product + chain rules (:::proof telescoping, :::note vs calculus), multi-stage experiments + tree rules, law of total probability (:::proof), Bayes' theorem with the rare-disease base-rate example, and the birthday problem (resolved the stub todo: full complement formula + the k=23 >50% result, binom(k,2) pairs intuition)
+- independence: stochastic independence (symmetric product form), independence of several events (every subset, pairwise != mutual with the two-dice A/B/C/D tables), physical-vs-stochastic (sum-7 independent vs sum-6 dependent), conditional independence + confounder (shoe-size/reading/age), probabilistic-vs-stochastic terminology
+- figures: embedded 3 provided images in probability-spaces (assets/probability-spaces/event-operations, event-relations, set-operations-venn — the venn grid also covers the De Morgan todo) and the multi-stage tree in conditional-probability; authored assets/conditional-probability/conditional-restrict.svg for the "condition on B" intuition (resolving that todo)
+- corrections/cleanup vs source: fixed the law-of-total-probability explanation (source wrote A_i where it meant the partition B_i); used standard event notation A,B (not calligraphic) per probability convention; dropped the empty "Simpson's paradox" section (source had no content beyond an exercise-sheet pointer, flagged to user) and the decorative AI-generated Einstein-dice image
+- cross-links: probability-spaces <-> conditional-probability <-> independence cluster, all three into [[combinatorics]] (Laplace counting, inclusion-exclusion, De Morgan, birthday); the earlier combinatorics "Laplace" correction now pays off as the equally-likely bridge
+- tags: [math, probability] (+theory on probability-spaces); new "### Probability" subsection in index.md
+- lint clean; browser-verified figures/math render
+
+## [2026-07-03] ingest | Simpson's paradox (added to independence)
+
+- captured src:da315f8e56 (Will Koehrsen Medium clipping, provided by user; remote image URLs left as-is, lint skips http images)
+- added a "Simpson's paradox" section to independence.md after conditional independence: definition (subgroup trend reverses on aggregation), the classic kidney-stone medical example as a table (A wins 93%/73% per group but loses 78% vs 83% overall), the weighted-average derivation via the law of total probability (P(R|T) = sum over strata), the mediant/"rates don't add like fractions" inequality, and the confounder resolution (stratify to hold the confounder fixed; personal-decision sanity check "small->A, large->A, so always A")
+- authored assets/independence/confounder-dag.svg (S -> T, S -> R, T -> R causal diagram showing stone size as the confounder)
+- added src:da315f8e56 to independence.md sources; links [[conditional-probability]] (law of total probability); updated index.md independence entry
+- this fills the gap flagged earlier (the source note's Simpson's section was empty)
+
+## [2026-07-03] ingest | Random variables (foundational core of the RV note)
+
+- copied src:031f9dd750 (garden note, weight 4); this source is very large (RV core + 7 named distributions + constructing RVs), so ingested in parts
+- created concept: random-variables (core) — definition + measurability (sublevel sets in F, gambling-game sigma-algebra example), indicator variables, P(X<=a) notation, almost-sure events (infinite-coin + monkey-theorem examples), discrete: PMF (sums-to-1 :::proof) + CDF (step function, 3 defining properties, right-continuity :::proof via continuity-from-above, basic identity), continuous: PDF/CDF via FTC + why single points have zero mass, conditional random variables (conditional PMF/CDF), transforming RVs (Y=g(X), sum of dice), independence of RVs + i.i.d. + grouping-preserves-independence
+- embedded assets/random-variables/pmf.png and cdf.png (copied from the georgerowlands.ch repo)
+- cross-links: [[probability-spaces]] (measurability/sigma-algebra, continuity-from-above, monotonicity), [[conditional-probability]] (conditional RV), [[independence]] (independence of RVs); forward refs to expectation/joint-distributions left as plain prose until those pages exist
+- DEFERRED to next turns (still to ingest from this note + the other two provided files): named distributions (Bernoulli/Binomial/Geometric/Poisson/Hypergeometric, Uniform/Exponential/Normal), constructing RVs (Kolmogorov existence + inverse-transform sampling); then expectationVarianceCovariance.md and jointDistributions.md
+- tags: [math, probability, theory]; updated index.md Probability section
+- lint clean; browser-verified
+
+## [2026-07-03] ingest | Named distributions (one page per distribution)
+
+- created 8 distribution concept pages from src:031f9dd750, per user decision "one per distribution": bernoulli-distribution, binomial-distribution, geometric-distribution, poisson-distribution, hypergeometric-distribution, uniform-distribution, exponential-distribution, normal-distribution
+- each page: definition + PMF/PDF, CDF, mean/variance (with short self-contained derivations where clean: Bernoulli X^2=X, uniform integrals, exponential/geometric via survival, Poisson mean by index shift), plus the distinctive property of each (binomial additivity via Vandermonde, geometric+exponential memorylessness proofs, Poisson as binomial limit + sums-to-1 via e^lambda series, normal closed-under-linear-combinations + standard normal/z-score/three-sigma)
+- translated the Hypergeometric section from the source's German into English: Hyp(N,M,n), PMF binom(M,k)binom(N-M,n-k)/binom(N,n), mean nM/N, variance with the finite-population correction (N-n)/(N-1), contrast with the with-replacement binomial, lotto 6/49 example (P(4 matches) ~ 0.097%)
+- correction: source's misprint example stated ~0.0378 for P(X=10) under Poi(10); recomputed to ~0.125 (the actual value/mode)
+- cross-link cluster: bernoulli <- binomial <- {geometric, poisson}; poisson <-> exponential (count vs waiting time); geometric <-> exponential (discrete vs continuous memoryless); hypergeometric vs binomial (without vs with replacement); all into [[random-variables]], plus [[binomial-coefficient]]/[[combinatorics]]/[[factorial]] where used
+- converted several cross-page `page#anchor` markdown links to `[[wikilink|alias]]` form (vault idiom); mean/variance derivations that live in the not-yet-written expectation page are stated with brief inline justification rather than dangling links
+- STILL DEFERRED: constructing-random-variables (Kolmogorov existence + inverse-transform); expectationVarianceCovariance.md; jointDistributions.md
+- new "### Distributions" subsection in index.md; tags [math, probability]
+- lint clean; browser-verified
+
+## [2026-07-03] ingest | Constructing RVs + expectation/variance/covariance set
+
+- finished the random-variables note with constructing-random-variables (Kolmogorov existence theorem, canonical {0,1}^N coin space -> Uniform(0,1) via binary expansion, inverse-transform sampling with :::proof P(F^{-1}(U)<=x)=F(x), exponential sampling example X=-ln(1-U)/lambda)
+- copied src:a18d1c4d20; split it into 5 focused pages
+- expectation: definition (discrete/continuous, positive/negative parts), LOTUS (+:::proof), linearity (no independence needed, :::proof + binomial-mean application), monotonicity, tailsum formula (:::proof + the "each unit contributes to every threshold it clears" intuition, resolving the source's confusion todo; geometric mean 1/p), products under independence (:::proof, converse-fails note), moments + why the mean alone underdetermines a distribution
+- variance: def + MAD-vs-squared motivation, E[X^2]-(E[X])^2 (:::proof), constant=0, transform rules Var(aX+b)=a^2Var, variance of independent sums (:::proof, cross-term = covariance), die/binomial examples
+- covariance: Cov=E[XY]-E[X]E[Y], Cov(X,X)=Var, sign reading, Var(X+Y)=Var+Var+2Cov, independent=>Cov=0 but converse fails (uniform[-1,1], Y=X^2 :::example), Pearson correlation in [-1,1] (linear only)
+- conditional-expectation: E[X|Y=y] and E[X|Y] as a random variable, law of total expectation/tower (:::proof) with the random-sum S~ over N~Poisson example (E[S]=p*lambda), law of total variance/Eve's law (:::proof) with Var(S)=lambda*p (random sum of Bernoullis is Poisson)
+- concentration-inequalities: Markov (:::proof via indicator), Chebyshev (:::proof via Markov on (X-EX)^2, height example vs true normal ~13%), Jensen (:::proof finite support; |EX|<=E|X| links absolute-value, (EX)^2<=E[X^2] gives Var>=0), Chernoff (MGF/exponential-Markov, exponential decay for independent sums)
+- corrections vs source: source's covariance section wrote Var(X+Y)=Var+Var+Cov (missing the factor 2, though its own example used 2); wrote the correct +2Cov everywhere
+- cross-links: this set ties back into all the distribution pages (means/variances) and forward into each other; heavy use of [[expectation]]/[[variance]]/[[independence]]/[[conditional-probability]]
+- STILL DEFERRED: jointDistributions.md (-> joint-distributions)
+- new "### Summary statistics" subsection in index.md (+ constructing-random-variables under Distributions); tags [math, probability(, theory)]
+- lint clean; browser-verified
+
+## [2026-07-03] ingest | Joint distributions + Chernoff proof (completes the probability track)
+
+- copied src:1658776363; created concept: joint-distributions (discrete joint PMF + joint CDF + two-coins vs (X,X) tables, marginals/sum rule + joint-determines-marginals-but-not-vice-versa, conditional distributions + product/chain rule, independence factorization + conditional independence for Bayesian networks/Naive Bayes, multivariate LOTUS with E[X+Y]=7, continuous joint density + marginals + the uniform-square-independent vs uniform-disk-dependent :::example with the semicircle marginal 2/pi sqrt(1-x^2))
+- expanded concentration-inequalities Chernoff section per user request: added the formal bound P(X>=a) <= inf_t e^{-ta} M_X(t) with a :::proof (increasing exponential + Markov, holds for all t so minimize) and the MGF-factorizes-over-independent-sums argument for exponential tail decay (source had only an empty "What dis?" stub)
+- cross-links: joint-distributions into [[random-variables]], [[conditional-probability]], [[independence]], [[expectation]], [[covariance]], [[probability-spaces]]
+- this completes ingestion of the provided probability/statistics garden notes (probabilitySpaces, conditional/independence, randomVariables + all distributions + constructing, expectationVarianceCovariance, jointDistributions); remaining garden files in that folder (correlation, estimators, largeSamples, hypothesisTests, markovChains, etc.) not yet provided
+- tags [math, probability]; updated index.md
+- lint clean; browser-verified
+
+## [2026-07-03] ingest | Correlation note
+
+- copied src:06a18ab7a9 and its useful source figures into assets/correlation/
+- created concept: correlation, covering Pearson correlation as standardized covariance, the [-1,1] bound via Cauchy-Schwarz, a corrected GPA/SAT worked example, correlation vs causation, nonlinear blind spots, outlier sensitivity, Spearman rank correlation, correlation matrices, and a short note that cross/autocorrelation deserve a separate time-series page
+- corrected issues from the garden source while synthesizing: fixed the Pearson shortcut formula and the GPA/SAT arithmetic, replaced todo placeholders with explanations/figures, and kept the unfinished R-squared/time-series material as future scope rather than reader-facing stubs
+- updated covariance.md to focus on covariance and link out to [[correlation]], and updated index.md under Summary statistics
+
+## [2026-07-03] ingest | Multivariate Gaussian (+ joint-distributions already covered)
+
+- user re-sent jointDistributions.md (already ingested as joint-distributions last turn) and multiVariateGaussian.md; jointDistributions needed no new page, just wove in a forward link to the multivariate Gaussian
+- created concept: multivariate-gaussian (curse of dimensionality motivation 2^n-1 params; the N(mu,Sigma) density + Mahalanobis quadratic form + elliptical level sets; mean vector + covariance matrix, O(n^2) params via symmetry; Sigma symmetric PSD, PD needed for invertibility/eigenvalues>0/degenerate; precision matrix Lambda=Sigma^-1 and conditional independence Lambda_ij=0; isotropic sigma^2 I; uncorrelated=>independent for Gaussians via diagonal-Sigma factorization; Gaussian marginals (drop blocks) and conditionals (mu_{A|B}, Sigma_{A|B} formulas, mean shifts by correlation, covariance shrinks and is data-independent); affine closure Y=AX+b -> N(Amu+b, A Sigma A^T) with :::proof; conditional linear Gaussian -> linear regression + Kalman filters)
+- copied src:04fb52557e and 2 figures: assets/multivariate-gaussian/covariance-shapes.png (Andrew Ng's Sigma=I vs off-diagonal contours) and marginal-conditional.png (joint/marginal/conditional overlay)
+- cross-links: multivariate-gaussian <-> [[normal-distribution]] (univariate special case, added back-link), [[covariance]] (covariance matrix, added back-link noting uncorrelated=>independent reverses for Gaussians), [[joint-distributions]] (added forward link), plus [[variance]], [[expectation]], [[independence]]
+- notation: vectors/matrices bold per style guide, transpose \top; eigenvalues/linear-regression/Kalman mentioned in prose (no pages yet); tags [math, probability, linear-algebra]
+- removed a stray "Symbols follow [[style-guide]]" meta-sentence per the standing rule (no style-guide citations in note prose)
+- updated index.md Probability section; lint clean; browser-verified
+
+## [2026-07-03] ingest | Markov chains
+
+- copied src:edcb231150 + 2 figures (assets/markov-chains/chain-generic.png birth-death walk, weather-graph.webp the 3-state graph)
+- created concept: markov-chains (deterministic vs stochastic processes; Markov property/memorylessness with the coin-flip and multi-day-weather non-example; transition matrix p_ij, time-homogeneous, row-stochastic, random-walk-on-a-graph interpretation; distribution evolution q^(n+1)=q^(n)P via total probability -> q^(n)=q^(0)P^n; stationary distribution pi=piP as left eigenvector of eigenvalue 1)
+- FILLED the source's todos with standard theory: convergence for regular chains (irreducible + aperiodic <=> some P^k>0 all-positive => unique stationary + convergence from any start, Perron-Frobenius spectral reason), detailed balance/reversibility pi_i p_ij = pi_j p_ji => stationary, PageRank (stationary dist of link random walk + teleport for regularity), MCMC (design a chain with target as stationary dist via detailed balance), learning by MLE transition counts + n-gram/bigram connection; left HMMs as a :::note pointer (separate large topic) rather than fabricating forward/Viterbi/Baum-Welch
+- CORRECTION: source's transition matrix Cloudy row (0.3,0.4,0.3) contradicted its own bullet list AND the weather graph (0.4,0.4,0.2); used the graph-consistent matrix, which also gives the clean stationary pi=(0.6,0.2,0.2) (verified pi=piP by hand)
+- cross-links: [[random-variables]] (stochastic process = family of RVs), [[probability-spaces]], [[conditional-probability]] (Markov property + total probability for the q update), [[geometric-distribution]] (memorylessness), [[language-modeling]] (n-grams/bigrams as Markov models, cross-domain into ML); eigenvalues/PageRank/diffusion in prose (no pages)
+- tags [math, probability, linear-algebra]; updated index.md; lint clean; browser-verified
+
+## [2026-07-03] ingest | Estimators + large samples (5 pages, user asked for clearer flow + strong MLE)
+
+- copied src:1eb4354235 + src:bec9bf0412; split into 5 focused, heavily-linked pages with rewritten flow/intuition (user flagged low confidence in these notes)
+- estimators: sample/model P_theta/parameter framework, estimator T as a random variable vs the estimate hat-theta, tea-lady two-estimator example, bias, MSE = Var + Bias^2 (:::proof), consistency, and the sample-variance n-1 story (plug-in (1/n) biased with E=(n-1)/n sigma^2 :::proof, unbiased S^2=(1/(n-1))..., :::note bias-variance tradeoff / unbiased-isn't-always-best)
+- maximum-likelihood-estimation (priority, worked out carefully): likelihood function, a crisp probability-vs-likelihood :::info box, authored likelihood-curve.svg (theta^2(1-theta) peaking at 2/3 for data (1,0,1)), log-likelihood + the differentiate/solve recipe, FULL Bernoulli derivation (MLE = sample mean) and FULL normal derivation (mu-hat = sample mean, sigma^2-hat = plug-in variance, flagged biased -> estimators), properties (consistency/asymptotic normality/efficiency/Cramer-Rao), and MLE-in-ML (neg-log-likelihood = cross-entropy, links [[language-modeling]])
+- convergence-of-random-variables (placed first per the source's own suggestion): almost sure -> in probability -> in distribution hierarchy with vivid intuition + which limit theorem uses which
+- law-of-large-numbers: WLLN (in probability) + SLLN (a.s.), WLLN :::proof via Chebyshev, coin flips-needed example, Monte Carlo integration as I=E[g(U)] with the pi example reframed as an area/indicator expectation (addresses the source's "I'm not seeing the integral" todo); authored monte-carlo-pi.svg
+- central-limit-theorem: 1/sqrt(n) fluctuation shrinkage, the standardization Z_n and WHY we rescale (the source's flagged confusion), the general CLT (converges in distribution to N(0,1)), the 95% range example, and the de Moivre-Laplace binomial approximation + continuity correction (translated from the source's German) with the 1000-dice-sixes example (~0.925 vs exact 0.9265)
+- corrections/improvements: renamed the source's "momentum estimator" -> plug-in/moment estimator; cleaned the normal sigma^2 differentiation; cut the verbose 7-step list into narrative
+- back-links added so it's woven in: normal-distribution -> [[central-limit-theorem]], probability-spaces + expectation -> [[law-of-large-numbers]]; forward/cross links among the 5 and into [[concentration-inequalities]] (Chebyshev), [[variance]], [[expectation]], [[bernoulli-distribution]], [[normal-distribution]], [[uniform-distribution]], [[binomial-distribution]], [[joint-distributions]], [[random-variables]]
+- new "### Limit theorems and statistics" index subsection; tags [math, probability, theory]; DEFERRED: confidenceIntervals, hypothesisTests, queueingTheory, simulating, convolution, powerLaw, counterfactualInvariance
+- lint clean; browser-verified
+
+## [2026-07-08] policy | No hand-drawn SVG plots; regenerate offending figures from real computation
+
+- new binding rule (user): data/function plots must never be hand-authored as SVG (imprecise, easily hallucinated). Recorded in style-guide.md (new "## Figures and plots" section) and CLAUDE.md (Figures workflow): SVG is for schematic diagrams only; plots must come from real computation in priority order — (1) use a source/user-provided image as-is, (2) a notebooks/ cell embedded via the directive, (3) a one-time Python/matplotlib PNG into assets/<slug>/
+- audited all 24 authored SVGs: diagrams (automata/Turing/beam/pumping schematics, Venn, confounder DAG, stars-and-bars, kv-cache, pipeline, word2vec parallelogram, joint-distributions/square-vs-disk geometric regions) are fine; found 4 plot violations
+- regenerated the 4 as precise matplotlib PNGs (one-time python via the notebooks uv env; script in scratchpad): maximum-likelihood-estimation/likelihood-curve (exact theta^2(1-theta), peak 2/3), law-of-large-numbers/monte-carlo-pi (3000 REAL uniform random points, shows the actual estimate ~3.115), glove-2014/weighting-function (exact min((x/xmax)^0.75,1)), positional-encoding/binary-to-sinusoids (exact square waves + np.sin sinusoids). Two were my recent hand-drawn SVGs, two pre-existing (glove, positional-encoding)
+- swapped the 4 embeds .svg->.png and deleted the 4 old SVGs; sync + lint clean (63 pages); browser-verified all 4 pages load the PNGs with no broken images
+
+## [2026-07-03] edit | Remove "Estimating a chain from data" from markov-chains
+
+- per user: dropped the MLE/transition-counts + n-gram section (and its [[language-modeling]] link) since estimators aren't covered yet and the user wants a fuller MC-specific treatment later; kept the HMM :::note pointer. Page still links [[random-variables]]/[[probability-spaces]]/[[conditional-probability]]/[[geometric-distribution]]; lint clean
+- ran a small style sweep over mathematics concept prose to remove semicolon splices in the touched probability/statistics cluster
+- added assets/joint-distributions/square-vs-disk.svg and embedded it in joint-distributions.md to make the square-vs-disk dependence example visual
+
+## [2026-07-06] refactor | Sidebar navigation and track folders
+
+- created `vault/navigation.json` as the single source for the site sidebar and notes-page ordering; groups now follow reader progression instead of alphabetical order, with an `unlisted/` fallback for pages not yet placed in the config
+- moved concept pages into reader-facing track folders: machine-learning/{natural-language-processing,embeddings,transformers}, mathematics/{foundations,probability-statistics}, and computer-science/theory-of-computation; filenames/slugs stayed unchanged, so wikilinks and routes remain stable
+- updated concept image embeds from `../../assets/...` to `../../../assets/...` after the one-level folder move, and documented the new navigation and asset-path convention in CLAUDE.md
+- made the left sidebar its own bounded scroll container so wheel scrolling over the nav scrolls the nav before the page body
