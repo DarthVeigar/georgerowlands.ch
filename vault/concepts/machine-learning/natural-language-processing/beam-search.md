@@ -63,7 +63,7 @@ Beam search softens greedy's commitment by carrying a set of the $k$ best partia
 
 The final output is the single best completed hypothesis: the one with the highest score, after the length normalization described below. Everything pruned along the way is gone for good, which is why beam search is a heuristic and not exact search.
 
-![Beam search with width 2: at each step every kept hypothesis is extended, candidates are ranked by cumulative log probability, and all but the best two are pruned.|560](../../assets/beam-search/beam-tree.svg)
+![Beam search with width 2: at each step every kept hypothesis is extended, candidates are ranked by cumulative log probability, and all but the best two are pruned.|560](../../../assets/beam-search/beam-tree.svg)
 
 With $k = 1$ beam search is exactly greedy decoding, and as $k$ grows it approaches exhaustive search at exponential cost. In between, it explores a useful slice of the space for roughly $k$ times the compute of greedy. Machine translation typically uses $k = 4$ to $8$. The original [[transformer]] was evaluated with beam width 4 plus a length penalty ([[attention-2017]]).
 

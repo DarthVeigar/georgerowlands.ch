@@ -40,7 +40,7 @@ $$
 
 The middle part $x$ is the loop; $y$ leads into it and $z$ leads out. "Pumping" $x$ up ($k \geq 2$) or down ($k = 0$, cutting the loop) must keep the word in $L$.
 
-![A path from the start state through y to a repeated state p, a loop x on p, then z to an accepting state; the split satisfies $|yx| \le n_0$ and $|x| \ge 1$|520](../../assets/pumping-lemma/pumping-loop.svg)
+![A path from the start state through y to a repeated state p, a loop x on p, then z to an accepting state; the split satisfies $|yx| \le n_0$ and $|x| \ge 1$|520](../../../assets/pumping-lemma/pumping-loop.svg)
 
 Why the split exists: reading the first $n_0$ letters of $w$ passes through $n_0 + 1$ states, so by pigeonhole one state $p$ repeats within those first $n_0$ letters. Let $y$ be read up to the first visit of $p$, $x$ the (nonempty, length $\leq n_0$) piece read between the two visits, and $z$ the rest. Since $x$ returns the DFA to $p$, looping it any number of times leaves the final state unchanged, so every $yx^kz$ is accepted iff $w$ is.
 

@@ -20,7 +20,7 @@ A Turing machine has three parts:
 - an **infinite tape** divided into cells, used both to hold the input and as scratch memory,
 - a **read/write head** that scans one cell and can move left or right.
 
-![A Turing machine: an infinite tape with a left endmarker in cell 0 and input symbols, a read/write head over one cell, and a finite control box below|600](../../assets/turing-machine/tm-schematic.svg)
+![A Turing machine: an infinite tape with a left endmarker in cell 0 and input symbols, a read/write head over one cell, and a finite control box below|600](../../../assets/turing-machine/tm-schematic.svg)
 
 The tape's leftmost cell holds a fixed **endmarker** $\text{¢}$ that the head may never move past, which keeps the tape one-sided for simpler analysis; it stays infinite to the right, and every cell not yet written holds the **blank** symbol $\sqcup$. One elementary step reads the state $q$ and the scanned symbol, then does three things at once: change to a new state $p$, write a symbol $y$ in the current cell, and move the head left ($L$), right ($R$), or not at all ($N$).
 
@@ -101,7 +101,7 @@ The definition above looks arbitrary in its details (one tape, deterministic mov
 
 A **multi-tape Turing machine** (MTM), or $k$-tape machine, keeps the input on a separate read-only **input tape** (bracketed by a left endmarker $\text{¢}$ and a right endmarker $\$$) and adds $k$ **work tapes**, each with its own read/write head that moves independently.
 
-![A multi-tape machine: a read-only input tape with endmarkers on top, one finite control, and k work tapes below, each with its own head|460](../../assets/turing-machine/multitape.svg)
+![A multi-tape machine: a read-only input tape with endmarkers on top, one finite control, and k work tapes below, each with its own head|460](../../../assets/turing-machine/multitape.svg)
 
 This is the realistic model, closer to a real computer where storage and input are separate, and it is the one the [[decision-problems|complexity theory]] track uses because running time is measured more faithfully on it. For deciding *what* is computable, though, the extra tapes are only a convenience.
 
@@ -122,7 +122,7 @@ Two simulations bring the extra tapes back to the basic model:
 - **One tape suffices** (**Lemma 4.1**). A single-tape machine that wants a separate work area just copies the input onto the tape first, then computes, so using the tape both to read and to scribble is no stronger than the definition already allows.
 - **Many tapes reduce to one** (**Lemma 4.2**). A $k$-tape machine $A$ is simulated by a one-tape machine $B$ that stores all $k+1$ tapes stacked as **tracks** on its single tape, using an enlarged alphabet: two tracks per tape, one for the contents and one carrying a single marker for that tape's head position.
 
-![One tape split into tracks: each of the input and k work tapes becomes a content track plus a head-marker track, all held on B's single tape|560](../../assets/turing-machine/tracks.svg)
+![One tape split into tracks: each of the input and k work tapes becomes a content track plus a head-marker track, all held on B's single tape|560](../../../assets/turing-machine/tracks.svg)
 
 To simulate one step of $A$, machine $B$ sweeps across the used portion of its tape to read the $k+1$ marked symbols, then sweeps back applying $A$'s transition, updating each track's contents and moving each head marker. It uses the same amount of tape, just a "taller" alphabet. Together these give **Satz 4.1**: the single-tape and multi-tape models are **equivalent**, recognizing exactly the same languages.
 
@@ -150,7 +150,7 @@ $$
 an NTM can guess why the two sides differ. One accepting branch may guess a position where both sides exist but contain different bits; another may guess that one side ends earlier. The branch then verifies only that local witness. If $x = y$, no possible guess verifies a difference, so every branch rejects. This example shows the acceptance rule: one successful certificate is enough.
 :::
 
-![A nondeterministic computation tree: the root is the start configuration and branches at each step; some leaves are accepting, some rejecting, and one path runs forever|560](../../assets/turing-machine/ntm-tree.svg)
+![A nondeterministic computation tree: the root is the start configuration and branches at each step; some leaves are accepting, some rejecting, and one path runs forever|560](../../../assets/turing-machine/ntm-tree.svg)
 
 Nondeterminism does not enlarge the class of recognizable languages either (**Satz 4.2**): every NTM $M$ has an equivalent deterministic TM $A$. The construction searches the computation tree **breadth-first**, level by level (using the extra tapes just shown to be free): write the root, check the current level for an accepting configuration, otherwise expand every configuration on the level into its successors, and repeat.
 

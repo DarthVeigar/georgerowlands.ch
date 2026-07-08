@@ -14,7 +14,7 @@ Attention lets a model build each output position as a weighted average of infor
 
 The motivating problem is context. A bag of [[word-embeddings]] cannot represent "the actors are good but the movie is bad": averaging the vectors loses that "good" belongs to the actors and "bad" to the movie. Words find their meaning through their relationships to other words, and attention is the mechanism that lets each token gather exactly the context it needs.
 
-![Words in a sentence relate to each other, and those relationships determine what each word means in context.|480](../../assets/attention/word-relationships.png)
+![Words in a sentence relate to each other, and those relationships determine what each word means in context.|480](../../../assets/attention/word-relationships.png)
 
 ## Queries, keys, and values
 
@@ -40,7 +40,7 @@ $$
 
 with $\mathbf{W}_Q, \mathbf{W}_K \in \mathbb{R}^{d \times d_k}$ and $\mathbf{W}_V \in \mathbb{R}^{d \times d_v}$. The score matrix $\mathbf{Q}\mathbf{K}^\top$ is no longer symmetric in general, so token $i$ can attend strongly to token $j$ while $j$ attends weakly to $i$. Queries and keys must share the dimension $d_k$ because they meet in a dot product. The values may use their own dimension $d_v$, since they are what gets averaged, not what gets compared.
 
-![Queries, keys, and values are three learned projections of the same input embeddings.|430](../../assets/attention/qkv-projections.png)
+![Queries, keys, and values are three learned projections of the same input embeddings.|430](../../../assets/attention/qkv-projections.png)
 
 In general the queries need not come from the same sequence as the keys and values (that distinction is the subject of the self- and cross-attention sections below), so pack $n$ queries into $\mathbf{Q} \in \mathbb{R}^{n \times d_k}$ and $m$ key-value pairs into $\mathbf{K} \in \mathbb{R}^{m \times d_k}$ and $\mathbf{V} \in \mathbb{R}^{m \times d_v}$. Scaled dot-product attention is then
 
@@ -50,9 +50,9 @@ $$
 
 The product $\mathbf{Q}\mathbf{K}^\top \in \mathbb{R}^{n \times m}$ holds a raw score for every query-key pair. The row-wise $\mathrm{softmax}$ turns each query's scores into a probability distribution over the values, and multiplying by $\mathbf{V}$ takes the corresponding weighted average. Everything the layer learns lives in $\mathbf{W}_Q$, $\mathbf{W}_K$, $\mathbf{W}_V$: what to ask, what to advertise, and what to pass along.
 
-![The complete attention pipeline from input embeddings through queries, keys, and values to contextualized outputs.|560](../../assets/attention/attention-mechanism.png)
+![The complete attention pipeline from input embeddings through queries, keys, and values to contextualized outputs.|560](../../../assets/attention/attention-mechanism.png)
 
-![Scaled dot-product attention as an operation diagram: matrix multiply of queries and keys, scale, optional mask, softmax, then matrix multiply with values.](../../assets/attention-2017/scaled-dot-product-attention.png)
+![Scaled dot-product attention as an operation diagram: matrix multiply of queries and keys, scale, optional mask, softmax, then matrix multiply with values.](../../../assets/attention-2017/scaled-dot-product-attention.png)
 
 :::example Disambiguating "bat" through attention
 Take "The bat flew out of the cave at night" and follow the token "bat".
@@ -84,7 +84,7 @@ Its standard deviation is $\sqrt{d_k}$, which is exactly the factor the scaling 
 
 When the queries, keys, and values all come from the same sequence ($m = n$), the layer is doing **self-attention**: each position attends to every position of its own sequence, including itself, to build a context-aware representation. Encoding "I am a student", the token "student" attends back to "I am" and comes out of the layer carrying the information that the student is the speaker. This is the layer the [[transformer]] encoder stacks, and the derivation above (one input matrix $\mathbf{X}$ feeding all three projections) is exactly the self-attention case.
 
-![Self-attention weights within one sentence: each token distributes its attention over all tokens of the same sequence.|480](../../assets/attention/between-words.png)
+![Self-attention weights within one sentence: each token distributes its attention over all tokens of the same sequence.|480](../../../assets/attention/between-words.png)
 
 Self-attention connects any two positions with a constant number of sequential operations, independent of their distance. A recurrent layer needs $O(n)$ steps to do the same. The price is an $O(n^2 \cdot d)$ cost per layer, which is favorable when the sequence length $n$ is smaller than the representation dimension $d$.
 
@@ -94,7 +94,7 @@ When the queries come from one sequence and the keys and values from another, th
 
 Translation makes the role split concrete. Translating "Alice played tennis" to German "Alice hat Tennis gespielt", the decoder position generating "gespielt" issues a query that is matched against the keys of every English source token and lands on "played", pulling in its value, even though the two words sit at different positions in their sentences. This is how a [[transformer]] decoder reads the encoder's output. The same pattern connects a question to the passages of a document in question answering, and caption tokens to image patches in vision-language models. The two sequences may differ in length, role, and even modality. Attention only needs their queries and keys to meet in the shared dimension $d_k$.
 
-![Cross-attention: the target sequence queries the source sequence's keys and values, giving a rectangular attention matrix.|500](../../assets/attention/cross-attention.webp)
+![Cross-attention: the target sequence queries the source sequence's keys and values, giving a rectangular attention matrix.|500](../../../assets/attention/cross-attention.webp)
 
 ## The quadratic bill
 
@@ -110,7 +110,7 @@ At generation time a different inefficiency dominates: recomputing keys and valu
 
 To use attention in an autoregressive model, position $i$ must not see positions after it. A **causal mask** enforces this by setting the pre-softmax score for every disallowed query-key pair to $-\infty$, so $\mathrm{softmax}$ assigns it zero weight. The mask is lower triangular: position $i$ keeps its scores for positions $1, \ldots, i$ and loses the rest. This is how the decoder self-attention and decoder-only models such as [[gpt2-2019]] preserve the left-to-right structure of [[language-modeling]].
 
-![The causal mask zeroes attention to future positions, keeping only the lower triangle of the score matrix.|460](../../assets/attention/masked-attention.png)
+![The causal mask zeroes attention to future positions, keeping only the lower triangle of the score matrix.|460](../../../assets/attention/masked-attention.png)
 
 The mask is what makes training on full sequences both honest and parallel. Without it, a model trained to predict the next token could simply read that token from its own input, scoring perfectly in training and failing at generation, where the future does not exist yet. With it, every position's representation is built only from its prefix, so every position of a training sequence becomes a valid next-token exercise, and all of them are computed in one forward pass instead of one pass per prefix.
 

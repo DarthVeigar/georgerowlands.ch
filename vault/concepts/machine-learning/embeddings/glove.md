@@ -66,7 +66,7 @@ $$
 
 with $x_{\max} = 100$ and $\alpha = 3/4$, the same fractional power that worked for [[negative-sampling]] noise.
 
-![The GloVe weighting function $f$ rises as a $3/4$ power up to $x_{\max}$ and is capped at 1 beyond it, so rare co-occurrences count for little and very frequent ones are not overweighted.](../../assets/glove-2014/weighting-function.svg)
+![The GloVe weighting function $f$ rises as a $3/4$ power up to $x_{\max}$ and is capped at 1 beyond it, so rare co-occurrences count for little and very frequent ones are not overweighted.](../../../assets/glove-2014/weighting-function.png)
 
 ## Relationship to word2vec: count versus predict
 

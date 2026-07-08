@@ -12,7 +12,7 @@ sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a"]
 
 The Transformer ([[attention-2017]]) is a sequence model built entirely from [[attention]] and position-wise feed-forward layers, with no recurrence and no convolution. Dropping recurrence removes the sequential dependency that forced earlier models to process one position at a time, so a Transformer processes a whole sequence in parallel and connects any two positions in a constant number of steps.
 
-![The Transformer: a stack of encoder layers (left) and decoder layers (right), each built from multi-head attention and feed-forward sub-layers with residual connections and layer normalization.](../../assets/attention-2017/transformer-architecture.png)
+![The Transformer: a stack of encoder layers (left) and decoder layers (right), each built from multi-head attention and feed-forward sub-layers with residual connections and layer normalization.](../../../assets/attention-2017/transformer-architecture.png)
 
 ## Encoder and decoder stacks
 
@@ -23,7 +23,7 @@ Both halves are stacks of $N = 6$ identical layers.
 - Each **encoder** layer has two sub-layers: [[multi-head-attention]] self-attention, then a position-wise feed-forward network.
 - Each **decoder** layer adds a third sub-layer: cross-attention over the encoder output. Its self-attention is masked so position $i$ can only attend to positions up to $i$, preserving the autoregressive property.
 
-![How the halves connect: the encoder's final output feeds the cross-attention sub-layer of every decoder layer.|520](../../assets/transformer/encoder-decoder.png)
+![How the halves connect: the encoder's final output feeds the cross-attention sub-layer of every decoder layer.|520](../../../assets/transformer/encoder-decoder.png)
 
 ## The sub-layer recipe
 
@@ -35,7 +35,7 @@ $$
 
 To make the residual sums well defined, every sub-layer and embedding produces vectors of the same width $d_{\text{model}} = 512$.
 
-![One encoder layer: multi-head self-attention and a feed-forward network, each wrapped in a residual connection and layer normalization.|400](../../assets/transformer/encoder-layer.png)
+![One encoder layer: multi-head self-attention and a feed-forward network, each wrapped in a residual connection and layer normalization.|400](../../../assets/transformer/encoder-layer.png)
 
 ### Position-wise feed-forward network
 
@@ -51,7 +51,7 @@ The inner layer is wider than the model, $d_{\text{ff}} = 2048$. Attention mixes
 
 Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer plus $\mathrm{softmax}$ turns decoder outputs into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]] added to the embeddings.
 
-![The decoder ends in a linear layer and softmax that turn each position's vector into a probability distribution over the vocabulary.|500](../../assets/transformer/output-distributions.png)
+![The decoder ends in a linear layer and softmax that turn each position's vector into a probability distribution over the vocabulary.|500](../../../assets/transformer/output-distributions.png)
 
 ## Training: teacher forcing
 
@@ -67,7 +67,7 @@ The decoder is fed the ground-truth previous tokens at every position, not its o
 
 At inference the target does not exist, so the model generates it autoregressively. The encoder runs once over the source. The decoder then starts from a start-of-sequence token and repeatedly does a forward pass over everything generated so far, takes the distribution at the last position, picks a token, and appends it, until an end-of-sequence token or a length limit.
 
-![Autoregressive generation: each new token is produced from a forward pass over everything generated so far, then appended and fed back in.|560](../../assets/transformer/inference.gif)
+![Autoregressive generation: each new token is produced from a forward pass over everything generated so far, then appended and fed back in.|560](../../../assets/transformer/inference.gif)
 
 Picking the token is a search problem over an exponentially large space of sequences. Greedy argmax and its stronger variant beam search are covered in [[beam-search]]. The per-step forward passes redo almost identical work on the growing prefix, which is what the [[kv-cache]] eliminates.
 

@@ -48,7 +48,7 @@ $$
 
 and return the nearest word vector by cosine, which turns out to be $\mathbf{v}_{\text{queen}}$.
 
-![Four word vectors forming a parallelogram: man to woman and king to queen are the same offset, so king minus man plus woman lands on queen.](../../assets/word2vec-2013/analogy-parallelogram.svg)
+![Four word vectors forming a parallelogram: man to woman and king to queen are the same offset, so king minus man plus woman lands on queen.](../../../assets/word2vec-2013/analogy-parallelogram.svg)
 
 :::proof Why the arithmetic works
 Suppose each vector decomposes approximately into independent attribute directions, for instance a "royalty" direction $\mathbf{r}$ and a "gender" direction $\mathbf{g}$ added to some base:
@@ -64,7 +64,7 @@ Then $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}}$ cancels the base and t
 
 This linear structure is not just a schematic. Project real skip-gram vectors down to two dimensions and the country-to-capital offset is visibly the same arrow for every pair:
 
-![Two-dimensional PCA projection of skip-gram country and capital-city vectors; every country-to-capital displacement points the same way. Figure from [[word2vec-phrases-2013]].](../../assets/word2vec-phrases-2013/countries-pca.png)
+![Two-dimensional PCA projection of skip-gram country and capital-city vectors; every country-to-capital displacement points the same way. Figure from [[word2vec-phrases-2013]].](../../../assets/word2vec-phrases-2013/countries-pca.png)
 
 The same vectors also show additive compositionality: summing word vectors roughly combines their meanings, so vec("Russian") + vec("river") lands near vec("Volga River"), and vec("German") + vec("airlines") near vec("Lufthansa"). [[word2vec-phrases-2013]] explains this from the training objective, since a word vector encodes the distribution of contexts the word predicts, and adding two vectors favours words that fit both context distributions at once.
 

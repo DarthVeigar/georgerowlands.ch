@@ -12,7 +12,7 @@ sources: ["src:c339df2c87", "[[gpt2-2019]]"]
 
 Before a subword model like [[byte-pair-encoding]] ever sees text, a tokenizer runs two preprocessing steps: **normalization** and **pre-tokenization**. They are shared by every subword tokenizer (BPE, WordPiece, Unigram), and they decide what the subword model is even allowed to learn, so they are worth understanding on their own.
 
-![The tokenization pipeline: raw text is normalized, then pre-tokenized into words, before the subword model turns those words into token ids. Normalization and pre-tokenization are the shared front end.](../../assets/tokenization-pipeline/pipeline.svg)
+![The tokenization pipeline: raw text is normalized, then pre-tokenized into words, before the subword model turns those words into token ids. Normalization and pre-tokenization are the shared front end.](../../../assets/tokenization-pipeline/pipeline.svg)
 
 ## Normalization
 

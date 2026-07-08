@@ -1,0 +1,143 @@
+{
+  "sections": [
+    {
+      "label": "concepts",
+      "children": [
+        {
+          "label": "machine-learning",
+          "children": [
+            {
+              "label": "natural-language-processing",
+              "pages": [
+                "language-modeling",
+                "tokenization-pipeline",
+                "byte-pair-encoding",
+                "beam-search"
+              ]
+            },
+            {
+              "label": "embeddings",
+              "pages": [
+                "word-embeddings",
+                "word2vec",
+                "negative-sampling",
+                "pointwise-mutual-information",
+                "glove"
+              ]
+            },
+            {
+              "label": "transformers",
+              "pages": [
+                "attention",
+                "multi-head-attention",
+                "positional-encoding",
+                "residual-connections",
+                "layer-normalization",
+                "transformer",
+                "kv-cache"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mathematics",
+          "children": [
+            {
+              "label": "foundations",
+              "pages": [
+                "scientific-notation",
+                "absolute-value",
+                "factorial",
+                "binomial-coefficient",
+                "combinatorics"
+              ]
+            },
+            {
+              "label": "probability-statistics",
+              "children": [
+                {
+                  "label": "probability-foundations",
+                  "pages": [
+                    "probability-spaces",
+                    "conditional-probability",
+                    "independence",
+                    "random-variables",
+                    "constructing-random-variables"
+                  ]
+                },
+                {
+                  "label": "distributions",
+                  "pages": [
+                    "bernoulli-distribution",
+                    "binomial-distribution",
+                    "geometric-distribution",
+                    "poisson-distribution",
+                    "hypergeometric-distribution",
+                    "uniform-distribution",
+                    "exponential-distribution",
+                    "normal-distribution"
+                  ]
+                },
+                {
+                  "label": "moments-dependence",
+                  "pages": [
+                    "expectation",
+                    "variance",
+                    "covariance",
+                    "correlation",
+                    "joint-distributions",
+                    "conditional-expectation",
+                    "multivariate-gaussian"
+                  ]
+                },
+                {
+                  "label": "asymptotics-inference",
+                  "pages": [
+                    "convergence-of-random-variables",
+                    "law-of-large-numbers",
+                    "central-limit-theorem",
+                    "concentration-inequalities",
+                    "estimators",
+                    "maximum-likelihood-estimation"
+                  ]
+                },
+                {
+                  "label": "stochastic-processes",
+                  "pages": ["markov-chains"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "computer-science",
+          "children": [
+            {
+              "label": "theory-of-computation",
+              "pages": [
+                "formal-languages",
+                "finite-automata",
+                "pumping-lemma",
+                "turing-machine",
+                "decision-problems",
+                "kolmogorov-complexity"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "papers",
+      "pages": [
+        "attention-2017",
+        "gpt2-2019",
+        "word2vec-2013",
+        "word2vec-phrases-2013",
+        "word2vec-explained-2014",
+        "glove-2014",
+        "implicit-mf-2014"
+      ]
+    }
+  ]
+}

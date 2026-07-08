@@ -26,7 +26,7 @@ $$
 
 The projection matrices are $\mathbf{W}^Q_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^K_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^V_i \in \mathbb{R}^{d_{\text{model}} \times d_v}$, and the output projection is $\mathbf{W}^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$.
 
-![Multi-head attention: queries, keys, and values are linearly projected $h$ times, each fed through scaled dot-product attention in parallel, then concatenated and projected.](../../assets/attention-2017/multi-head-attention.png)
+![Multi-head attention: queries, keys, and values are linearly projected $h$ times, each fed through scaled dot-product attention in parallel, then concatenated and projected.](../../../assets/attention-2017/multi-head-attention.png)
 
 ## Why several heads cost no more
 
@@ -46,7 +46,7 @@ learnable parameters regardless of $h$ and of the sequence length. Choosing $h$ 
 
 Multi-head attention lets the model jointly attend to information from different representation subspaces at different positions. Inspection of trained models confirms the specialization the intro promised: some heads track syntactic relations, some attend to the previous or next token, and some resolve references across a sentence.
 
-![Each head runs its own attention with its own projections, producing a different attention pattern over the same sequence.|520](../../assets/multi-head-attention/head-patterns.webp)
+![Each head runs its own attention with its own projections, producing a different attention pattern over the same sequence.|520](../../../assets/multi-head-attention/head-patterns.webp)
 
 Two further effects help. Training attention projections is a non-convex problem, so different random initializations find different patterns. Running several heads raises the odds that some find useful ones, and the output projection learns how to weight them. And the combination behaves like a small ensemble: confining each head to a $d_{\text{model}}/h$-dimensional subspace regularizes it, while errors of one head can be compensated by the others.
 

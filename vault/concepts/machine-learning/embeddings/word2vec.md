@@ -26,7 +26,7 @@ word2vec removes the nonlinear hidden layer entirely, leaving a log-linear model
 
 ## Two architectures
 
-![CBOW predicts the current word from the sum of its context word vectors; skip-gram predicts each surrounding context word from the current word.](../../assets/word2vec-2013/cbow-skipgram.png)
+![CBOW predicts the current word from the sum of its context word vectors; skip-gram predicts each surrounding context word from the current word.](../../../assets/word2vec-2013/cbow-skipgram.png)
 
 **CBOW** predicts the current (center) word from its surrounding context. The context word vectors are summed, or equivalently averaged, into one vector (a bag of words, so their order is ignored), and that vector is scored against the vocabulary. With $N$ context words and hierarchical softmax,
 

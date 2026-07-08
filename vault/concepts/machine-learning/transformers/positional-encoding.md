@@ -26,7 +26,7 @@ Addition looks like it should scramble the embedding, but two observations defus
 
 The sinusoidal form looks arbitrary until you derive it from the most naive position code: the position's binary representation. Write positions $0, 1, 2, \ldots$ as bits and look at how each bit behaves as the position counts up. Bit 0 flips every step. Bit 1 flips every 2 steps, bit 2 every 4, bit $k$ every $2^k$ steps. Binary counting is a bank of square waves whose frequencies fall off geometrically: fast waves distinguish neighbors, slow waves give the coarse location.
 
-![Counting in binary is a bank of square waves with geometrically spaced frequencies, and the sinusoidal encoding is its smooth counterpart.|640](../../assets/positional-encoding/binary-to-sinusoids.svg)
+![Counting in binary is a bank of square waves with geometrically spaced frequencies, and the sinusoidal encoding is its smooth counterpart.|640](../../../assets/positional-encoding/binary-to-sinusoids.png)
 
 Raw bits make a poor input vector, though. The code jumps discretely, and it ignores distance: positions 7 ($0111$) and 8 ($1000$) differ in every bit while 7 and 15 differ in one, so nearest neighbors can get the most distant codes. The fix keeps the multi-frequency idea and swaps each square wave for a sinusoid at a comparable frequency. Sinusoids are continuous, stay in $[-1, 1]$, give nearby positions nearby encodings, and are defined for any position, not just those that fit in the bit budget.
 

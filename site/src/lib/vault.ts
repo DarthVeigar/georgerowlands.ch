@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import navigation from '../../../vault/navigation.json';
 import { headingSlug } from './markdown/slug.js';
 
 type Note = { default: Component; metadata?: Record<string, unknown> };
@@ -19,6 +20,25 @@ const slugOf = (path: string) => path.split('/').pop()!.replace(/\.md$/, '');
 const dirOf = (path: string) => path.replace(/^.*\/vault\//, '').replace(/\/[^/]+$/, '');
 const titleOf = (md: string, fallback: string) =>
 	(md.match(/^title:\s*(.+)$/m)?.[1] ?? fallback).trim();
+
+type NoteInfo = { slug: string; title: string; dir: string };
+
+const noteRecords: NoteInfo[] = Object.entries(rawFiles).map(([path, md]) => ({
+	slug: slugOf(path),
+	title: titleOf(md, slugOf(path)),
+	dir: dirOf(path)
+}));
+
+const notesBySlug = new Map<string, NoteInfo>();
+for (const note of noteRecords) {
+	const existing = notesBySlug.get(note.slug);
+	if (existing) {
+		throw new Error(
+			`Duplicate vault slug "${note.slug}" in ${existing.dir} and ${note.dir}; filenames must be globally unique.`
+		);
+	}
+	notesBySlug.set(note.slug, note);
+}
 
 export const vaultPages = new Map<string, NoteLoader>(
 	Object.entries(components).map(([path, load]) => [slugOf(path), load])
@@ -52,14 +72,77 @@ export const headingsBySlug = new Map<string, Heading[]>(
 	Object.entries(rawFiles).map(([path, md]) => [slugOf(path), extractHeadings(md)])
 );
 
-// ---- file tree for the `$ ls -R` sidebar ----
+// ---- configured file tree for the `$ ls -R` sidebar ----
 export type TreeDir = { name: string; dirs: TreeDir[]; notes: { slug: string; title: string }[] };
 
-function buildTree(): TreeDir {
-	const root: TreeDir = { name: '', dirs: [], notes: [] };
-	for (const [path, md] of Object.entries(rawFiles)) {
+type NavDirConfig = { label: string; pages: string[]; children: NavDirConfig[] };
+
+function strings(value: unknown, trail: string): string[] {
+	if (value === undefined) return [];
+	if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
+		throw new Error(`vault/navigation.json ${trail} must be an array of page slugs.`);
+	}
+	return value as string[];
+}
+
+function asNavDir(value: unknown, trail: string): NavDirConfig {
+	if (!value || typeof value !== 'object') {
+		throw new Error(`vault/navigation.json ${trail} must be an object.`);
+	}
+	const record = value as Record<string, unknown>;
+	if (typeof record.label !== 'string' || !record.label.trim()) {
+		throw new Error(`vault/navigation.json ${trail}.label must be a non-empty string.`);
+	}
+	const rawChildren = record.children;
+	if (rawChildren !== undefined && !Array.isArray(rawChildren)) {
+		throw new Error(`vault/navigation.json ${trail}.children must be an array.`);
+	}
+	return {
+		label: record.label,
+		pages: strings(record.pages, `${trail}.pages`),
+		children: (rawChildren ?? []).map((child, index) => asNavDir(child, `${trail}.children[${index}]`))
+	};
+}
+
+function configuredSections(): NavDirConfig[] {
+	const root = navigation as Record<string, unknown>;
+	if (!Array.isArray(root.sections)) {
+		throw new Error('vault/navigation.json sections must be an array.');
+	}
+	return root.sections.map((section, index) => asNavDir(section, `sections[${index}]`));
+}
+
+function noteFor(slug: string, configured: Set<string>) {
+	if (configured.has(slug)) {
+		throw new Error(`vault/navigation.json lists "${slug}" more than once.`);
+	}
+	const note = notesBySlug.get(slug);
+	if (!note) {
+		throw new Error(`vault/navigation.json lists missing page "${slug}".`);
+	}
+	configured.add(slug);
+	return { slug: note.slug, title: note.title };
+}
+
+function buildConfiguredDir(config: NavDirConfig, configured: Set<string>): TreeDir {
+	return {
+		name: config.label,
+		dirs: config.children.map((child) => buildConfiguredDir(child, configured)),
+		notes: config.pages.map((slug) => noteFor(slug, configured))
+	};
+}
+
+function sortFilesystemDir(dir: TreeDir) {
+	dir.dirs.sort((a, b) => a.name.localeCompare(b.name));
+	dir.notes.sort((a, b) => a.title.localeCompare(b.title));
+	dir.dirs.forEach(sortFilesystemDir);
+}
+
+function buildFallbackTree(notes: NoteInfo[]): TreeDir {
+	const root: TreeDir = { name: 'unlisted', dirs: [], notes: [] };
+	for (const note of notes) {
 		let node = root;
-		for (const segment of dirOf(path).split('/')) {
+		for (const segment of note.dir.split('/')) {
 			let child = node.dirs.find((d) => d.name === segment);
 			if (!child) {
 				child = { name: segment, dirs: [], notes: [] };
@@ -67,14 +150,21 @@ function buildTree(): TreeDir {
 			}
 			node = child;
 		}
-		node.notes.push({ slug: slugOf(path), title: titleOf(md, slugOf(path)) });
+		node.notes.push({ slug: note.slug, title: note.title });
 	}
-	const sort = (d: TreeDir) => {
-		d.dirs.sort((a, b) => a.name.localeCompare(b.name));
-		d.notes.sort((a, b) => a.title.localeCompare(b.title));
-		d.dirs.forEach(sort);
+	sortFilesystemDir(root);
+	return root;
+}
+
+function buildTree(): TreeDir {
+	const configured = new Set<string>();
+	const root: TreeDir = {
+		name: '',
+		dirs: configuredSections().map((section) => buildConfiguredDir(section, configured)),
+		notes: []
 	};
-	sort(root);
+	const unlisted = noteRecords.filter((note) => !configured.has(note.slug));
+	if (unlisted.length) root.dirs.push(buildFallbackTree(unlisted));
 	return root;
 }
 

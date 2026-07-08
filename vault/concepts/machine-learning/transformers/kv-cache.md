@@ -47,7 +47,7 @@ Each layer (and each head, see [[multi-head-attention]]) keeps two growing matri
 
 No query cache is needed: past queries served their step and are never used again.
 
-![Generating the next token after "Machine learning is fun": only the new token's query, key, and value are computed, while the keys and values of the earlier tokens are identical to the previous step and come out of the cache.|620](../../assets/kv-cache/kv-cache.svg)
+![Generating the next token after "Machine learning is fun": only the new token's query, key, and value are computed, while the keys and values of the earlier tokens are identical to the previous step and come out of the cache.|620](../../../assets/kv-cache/kv-cache.svg)
 
 Counting the same two kinds of work again shows where the savings land. The projections now run on a single token, a $1 \times d$ vector times $d \times d$ weights, costing $O(d^2)$. The attention is one query row against $t$ cached keys and then $t$ cached values, costing $O(td)$. Summing over the generation with the same $\sum_t t \approx n^2/2$:
 

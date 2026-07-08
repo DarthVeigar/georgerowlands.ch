@@ -27,7 +27,7 @@ A **deterministic finite automaton** (DFA) is a 5-tuple $M = (Q, \Sigma, \delta,
 :::example An automaton for even length
 $L = \{ w \in \{0,1\}^* \mid |w|_0 + |w|_1 \equiv 0 \pmod 2 \}$, the strings of even length, needs just two states: "seen an even number of letters" (accepting) and "seen an odd number". Every letter flips between them (**Lemma 3.1**).
 
-![DFA with two states, $q_0$ (even, accepting) and $q_1$ (odd), each transition on 0 or 1 flipping to the other state](../../assets/finite-automata/parity-dfa.svg)
+![DFA with two states, $q_0$ (even, accepting) and $q_1$ (odd), each transition on 0 or 1 flipping to the other state](../../../assets/finite-automata/parity-dfa.svg)
 
 The one bit of memory it keeps is the parity of the count. Anything needing to remember *more* than a bounded amount, like matching an unbounded number of `0`s against `1`s, is beyond a DFA.
 :::
@@ -80,7 +80,7 @@ Since $\hat{\delta}(q_0, \cdot)$ sends each word to exactly one state, these cla
 
 Regular languages are closed under union, intersection, and difference (**Lemma 3.2**). The idea is to run two automata $M_1$ and $M_2$ **in parallel** on the same input by making a single state a *pair*: one component remembers where $M_1$ would be, the other where $M_2$ would be. On each letter both components take their own step at once, so one pass tracks both machines.
 
-![A pair state $(q, p)$; on letter $a$ it moves to $(\delta_1(q,a),\ \delta_2(p,a))$, stepping both components at once](../../assets/finite-automata/product-construction.svg)
+![A pair state $(q, p)$; on letter $a$ it moves to $(\delta_1(q,a),\ \delta_2(p,a))$, stepping both components at once](../../../assets/finite-automata/product-construction.svg)
 
 Given $M_1 = (Q_1, \Sigma, \delta_1, q_{01}, F_1)$ and $M_2 = (Q_2, \Sigma, \delta_2, q_{02}, F_2)$, build $M = (Q, \Sigma, \delta, q_0, F)$ with
 
@@ -99,7 +99,7 @@ Complement is the special case $\Sigma^* \setminus L$: just swap accepting and n
 :::example Worked example: union and intersection of two DFAs
 Take $\Sigma = \{0, 1\}$ and two tiny machines. $M_1$ accepts the strings with an **even number of 0s**: reading a $0$ flips its parity between "even" and "odd", and reading a $1$ leaves it unchanged. $M_2$ is the mirror image for **1s**. Each machine has two states, and its start state is "even" because a count of zero is even.
 
-![$M_1$ with two states even/odd flipping on 0 and looping on 1, and $M_2$ flipping on 1 and looping on 0](../../assets/finite-automata/product-inputs.svg)
+![$M_1$ with two states even/odd flipping on 0 and looping on 1, and $M_2$ flipping on 1 and looping on 0](../../../assets/finite-automata/product-inputs.svg)
 
 **Step 1: pair the states.** $Q = Q_1 \times Q_2$ has $2 \times 2 = 4$ states, one per combination of the two parities:
 
@@ -120,7 +120,7 @@ Laid out on a grid this is a clean square: the $0$-edges are vertical (they flip
 
 **Step 3: pick the accepting states.** This is the *only* step that differs between the operations; everything above is shared. The figure shows both accepting sets on the one machine:
 
-![The 4-state product square; 0-edges vertical, 1-edges horizontal; the both-even state double-ringed for intersection, and the three states with at least one even parity shaded for union|500](../../assets/finite-automata/product-machine.svg)
+![The 4-state product square; 0-edges vertical, 1-edges horizontal; the both-even state double-ringed for intersection, and the three states with at least one even parity shaded for union|500](../../../assets/finite-automata/product-machine.svg)
 
 - **Intersection** $L(M_1) \cap L(M_2)$, even 0s *and* even 1s: accept only where both are even, the single double-ringed state. $F = F_1 \times F_2$.
 - **Union** $L(M_1) \cup L(M_2)$, even 0s *or* even 1s: accept where either is even, the three shaded states; only (odd 0s, odd 1s) rejects. $F = (F_1 \times Q_2) \cup (Q_1 \times F_2)$.
@@ -151,7 +151,7 @@ $$
 
 A run therefore fans out into a **computation tree**: each choice branches, dead ends prune themselves, and the input is accepted if any leaf lands in an accepting state. The picture below runs the NFA "ends in $1$" (state $q_0$ loops on $0$ and $1$, and on a $1$ may also move to the accepting $q_1$) on the input $11$. The key observation, the one determinization is built on, is that *what matters at each level is only the set of states currently reachable*, written on the right:
 
-![Computation tree of the ends-in-1 NFA on input 11: the root branches on each 1 into two configurations, one branch dies where the transition is empty, and a leaf reaches the accepting state; beside each level is the set of active states $\{q_0\}$ then $\{q_0, q_1\}$ then $\{q_0, q_1\}$|720](../../assets/finite-automata/computation-tree.svg)
+![Computation tree of the ends-in-1 NFA on input 11: the root branches on each 1 into two configurations, one branch dies where the transition is empty, and a leaf reaches the accepting state; beside each level is the set of active states $\{q_0\}$ then $\{q_0, q_1\}$ then $\{q_0, q_1\}$|720](../../../assets/finite-automata/computation-tree.svg)
 
 ## Determinization: NFAs are no more powerful
 
@@ -169,7 +169,7 @@ $$
 
 The start state is $\langle \{q_0\} \rangle$, and a subset accepts if it contains any NFA accepting state ($P \cap F \neq \emptyset$). Sweeping outward from the start subset (a breadth-first exploration of reachable subsets) yields the DFA.
 
-![An NFA for strings ending in 1 with two states, and its subset-construction DFA whose states are the sets of active NFA states|520](../../assets/finite-automata/subset-construction.svg)
+![An NFA for strings ending in 1 with two states, and its subset-construction DFA whose states are the sets of active NFA states|520](../../../assets/finite-automata/subset-construction.svg)
 
 Reading it off the tables makes the mechanical part explicit. The NFA's transition function maps each state and letter to a *set*:
 

@@ -16,7 +16,7 @@ $$
 s \cdot 10^n
 $$
 
-where $s$ is the **significand** (also called the **mantissa**) and $n$ is the **exponent**. A negative number carries a minus sign in front of $s$. The symbols $s$ and $n$ follow the scalar convention in [[style-guide]].
+where $s$ is the **significand** (also called the **mantissa**) and $n$ is the **exponent**. A negative number carries a minus sign in front of $s$.
 
 For example:
 
