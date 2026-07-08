@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 366" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="470" height="366" fill="#ffffff"/>
+
+  <!-- three overlapping sets -->
+  <circle cx="185" cy="150" r="92" fill="#6366f1" fill-opacity="0.16" stroke="#6366f1" stroke-width="2"/>
+  <circle cx="285" cy="150" r="92" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="2"/>
+  <circle cx="235" cy="238" r="92" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="2"/>
+
+  <!-- set names, placed just outside each circle's far edge -->
+  <text x="78"  y="156" text-anchor="middle" fill="#4f46e5" font-size="21" font-style="italic">A</text>
+  <text x="392" y="156" text-anchor="middle" fill="#059669" font-size="21" font-style="italic">B</text>
+  <text x="235" y="352" text-anchor="middle" fill="#d97706" font-size="21" font-style="italic">C</text>
+
+  <!-- singles: added (+) -->
+  <text x="140" y="142" text-anchor="middle" fill="#0f172a" font-size="22">+</text>
+  <text x="330" y="142" text-anchor="middle" fill="#0f172a" font-size="22">+</text>
+  <text x="235" y="292" text-anchor="middle" fill="#0f172a" font-size="22">+</text>
+
+  <!-- pairwise: subtracted (-) -->
+  <text x="235" y="126" text-anchor="middle" fill="#b91c1c" font-size="22">&#8722;</text>
+  <text x="178" y="216" text-anchor="middle" fill="#b91c1c" font-size="22">&#8722;</text>
+  <text x="292" y="216" text-anchor="middle" fill="#b91c1c" font-size="22">&#8722;</text>
+
+  <!-- triple: added back (+) -->
+  <text x="235" y="185" text-anchor="middle" fill="#0f172a" font-size="22">+</text>
+
+  <!-- legend -->
+  <text x="235" y="22" text-anchor="middle" fill="#334155" font-size="14">+ counted once&#160;&#160;&#160;&#8722; removed once</text>
+</svg>

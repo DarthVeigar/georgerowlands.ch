@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 210" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="500" height="210" fill="#ffffff"/>
+
+  <text x="250" y="28" text-anchor="middle" fill="#334155" font-size="14">3 stars (scoops) and 4 bars (dividers) in a row = one selection</text>
+
+  <!-- the token row: star star | star | | | -->
+  <!-- stars -->
+  <text x="70"  y="92" text-anchor="middle" fill="#f59e0b" font-size="30">&#9733;</text>
+  <text x="120" y="92" text-anchor="middle" fill="#f59e0b" font-size="30">&#9733;</text>
+  <text x="220" y="92" text-anchor="middle" fill="#f59e0b" font-size="30">&#9733;</text>
+  <!-- bars -->
+  <line x1="170" y1="62" x2="170" y2="98" stroke="#6366f1" stroke-width="3"/>
+  <line x1="270" y1="62" x2="270" y2="98" stroke="#6366f1" stroke-width="3"/>
+  <line x1="320" y1="62" x2="320" y2="98" stroke="#6366f1" stroke-width="3"/>
+  <line x1="370" y1="62" x2="370" y2="98" stroke="#6366f1" stroke-width="3"/>
+
+  <!-- bin separators (dashed) down to the labels -->
+  <line x1="170" y1="98" x2="170" y2="150" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="270" y1="98" x2="270" y2="150" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="320" y1="98" x2="320" y2="150" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="370" y1="98" x2="370" y2="150" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- flavor bins -->
+  <text x="105" y="172" text-anchor="middle" fill="#0f172a" font-size="15">A</text>
+  <text x="220" y="172" text-anchor="middle" fill="#0f172a" font-size="15">B</text>
+  <text x="295" y="172" text-anchor="middle" fill="#0f172a" font-size="15">C</text>
+  <text x="345" y="172" text-anchor="middle" fill="#0f172a" font-size="15">D</text>
+  <text x="430" y="172" text-anchor="middle" fill="#0f172a" font-size="15">E</text>
+
+  <text x="105" y="192" text-anchor="middle" fill="#64748b" font-size="12">2 scoops</text>
+  <text x="220" y="192" text-anchor="middle" fill="#64748b" font-size="12">1 scoop</text>
+  <text x="295" y="192" text-anchor="middle" fill="#64748b" font-size="12">0</text>
+  <text x="345" y="192" text-anchor="middle" fill="#64748b" font-size="12">0</text>
+  <text x="430" y="192" text-anchor="middle" fill="#64748b" font-size="12">0</text>
+</svg>
