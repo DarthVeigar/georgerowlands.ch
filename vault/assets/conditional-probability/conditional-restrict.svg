@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 250" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="460" height="250" fill="#ffffff"/>
+  <defs>
+    <clipPath id="clip-a"><circle cx="170" cy="112" r="74"/></clipPath>
+  </defs>
+
+  <!-- sample space box -->
+  <rect x="20" y="18" width="420" height="182" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="34" y="38" fill="#64748b" font-size="15" font-style="italic">&#937;</text>
+
+  <!-- light fills -->
+  <circle cx="170" cy="112" r="74" fill="#6366f1" fill-opacity="0.12"/>
+  <circle cx="272" cy="112" r="82" fill="#10b981" fill-opacity="0.14"/>
+
+  <!-- A intersect B: circle B clipped to circle A, filled -->
+  <circle cx="272" cy="112" r="82" fill="#f59e0b" fill-opacity="0.5" clip-path="url(#clip-a)"/>
+
+  <!-- outlines on top -->
+  <circle cx="170" cy="112" r="74" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <circle cx="272" cy="112" r="82" fill="none" stroke="#10b981" stroke-width="2"/>
+
+  <!-- labels -->
+  <text x="120" y="70" fill="#4f46e5" font-size="18" font-style="italic">A</text>
+  <text x="330" y="66" fill="#059669" font-size="18" font-style="italic">B</text>
+  <text x="214" y="116" text-anchor="middle" fill="#0f172a" font-size="13">A &#8745; B</text>
+
+  <text x="230" y="228" text-anchor="middle" fill="#334155" font-size="14">condition on B: B becomes the universe, keep the A&#8745;B slice</text>
+</svg>
