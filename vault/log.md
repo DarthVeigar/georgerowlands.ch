@@ -359,3 +359,71 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - added src:a9615966ac to the sources of both concept pages; expanded the RNN index entry
 - DEFERRED (single-source, not central): BLEU score, t-SNE, seq2seq/encoder-decoder as its own page, the Bahdanau RNN-attention formula (dot-product [[attention]] already notes the additive precursor)
 - lint clean (65 pages)
+
+## [2026-07-08] ingest | Transfer learning (ETH Zurich, Large Language Models, part 2)
+
+- source is a slide deck, so captured the PDF itself as the immutable visual source src:7be2edb99d (9.6 MB, 70 slides), not a text transcription (user: the slides are inherently visual); rendered figures straight from the slides with PyMuPDF (via `uv run --with pymupdf`), cropping tightly to exclude the lecturer's blue-pen annotations
+- new track folder concepts/machine-learning/transfer-learning/ (ordered after transformers in navigation.json), 4 new concept pages:
+- transfer-learning (hub): led with the concrete COMPUTER-VISION example per user (cars->trucks pretrain/finetune, feature reuse in early conv layers) before the NLP LM-pretraining paradigm; feature-extraction vs finetuning distinction; the encoder/decoder/encoder-decoder families table; T5 text-to-text + span-corruption/text-infilling (with figure); multilingual (mBERT/XLM-R/mT5); GLUE/SuperGLUE evaluation
+- contextualized-word-embeddings: CoVe (MT-LSTM encoder reused as features, concat with GloVe) and ELMo (biLM, all-layers + learned task-specific softmax layer weights ELMo_k = gamma * sum s_j h_{k,j}); framed as the feature-based precursor bridging static [[word-embeddings]] -> [[bert]]
+- bert: encoder MLM (15%, 80/10/10) + NSP, WordPiece score formula, [CLS]/[SEP]/segment+token+position input embeddings, 4 finetuning task shapes, base/large table, GLUE/SQuAD + ablation (NSP + bidirectionality both matter), BERT-as-feature-extractor layer table, and RoBERTa/ALBERT/ELECTRA variants (RTD figure)
+- gpt: GPT-1 pretrain-then-finetune with Start/Delim/Extract input reformatting, GPT-2 zero-shot from scale (links [[gpt2-2019]]), GPT-3 in-context learning (zero/one/few-shot, no gradient updates, figure), decoder-vs-encoder contrast with [[bert]]
+- figures: 8 slide crops (transfer-learning/{cars-to-trucks,t5-text-infilling}, contextualized-word-embeddings/{cove-improvements,elmo}, bert/{bert-input-embeddings,masked-language-modeling,electra}, gpt/in-context-learning) + 1 authored SVG multi-head-attention/head-combination.svg
+- ENRICHED multi-head-attention.md per user (the head-combination step was underexplained): new "Combining the heads" section unpacking concat -> W^O (concatenation is bookkeeping, W^O learnedly blends heads so every output coordinate draws on all subspaces, more expressive than averaging), with the new head-combination.svg; kept the "representation subspaces" wording the user liked
+- DEFERRED to the later paper-ingest pass: thin papers/ pages for CoVe, ELMo, BERT, RoBERTa/ALBERT/ELECTRA, GPT-1/3, T5 (user will ingest these papers next); concepts are covered now. Also deferred: parameter-efficient finetuning, prompting, RLHF, retrieval-augmented and multimodal LMs (later lectures in the course)
+- updated index.md (new "Transfer learning and pretrained models" section) and navigation.json (new transfer-learning track)
+
+## [2026-07-08] ingest | Illustrated GPT-2 (Alammar); mostly corroborates, added sampling + weight tying
+
+- saved raw source src:d124aefb6f (Jay Alammar, 2019); de-mojibaked and condensed the image-heavy walkthrough to its prose
+- MOST of the article was already covered by existing pages, so no duplication: decoder-only/masked self-attention ([[attention]] causal masking, [[multi-head-attention]], [[transformer]] decoder-only + FFN 4x), KV reuse at eval ([[kv-cache]]), token+positional input ([[positional-encoding]], [[word-embeddings]]), autoregression/next-token ([[language-modeling]]), GPT-2 scaling/zero-shot ([[gpt]], [[gpt2-2019]]), BPE ([[byte-pair-encoding]]). Verified no contradictions.
+- NEW concept: sampling (sampling-based decoding, the sibling to beam-search's search-based decoding): why sample vs maximize (bland/repetitive argmax), temperature (z/T rescale, T->0 = greedy), top-k (GPT-2's top_k=40, k=1 = greedy), top-p/nucleus (adaptive cumulative-mass cutoff); figure sampling/top-k-output.png (Alammar output-scores illustration). tags [generative, transformer]
+- ENRICHED language-modeling.md with a new "The output layer" section: h_i -> softmax(W_u h_i) over the vocab, and **weight tying** (W_u = E, as GPT-2 does; folds the two largest tables into one, saves params since V~50k); figure language-modeling/output-projection.png
+- cross-links: beam-search intro now points to [[sampling]] as the non-search alternative; language-modeling -> [[beam-search]]/[[sampling]]; sampling -> [[beam-search]]/[[language-modeling]]/[[gpt]]/[[transformer]]
+- added src:d124aefb6f to sources of sampling + language-modeling; index (Language models section) + navigation.json (NLP track, after beam-search) updated
+- DEFERRED (single-source / already-covered-application): the block-evolution retelling, decoder-only for translation/summarization/music, the filing-cabinet QKV analogy (attention page already builds QKV intuition its own way)
+- lint clean (70 pages)
+
+## [2026-07-09] ingest+refactor | Illustrated Transformer figures; re-skin the transformer cluster in Alammar style
+
+- motivation (user): the transformer-cluster figures were a stylistic mix (pastel matrices, a bright-cartoon set from garden-*, a low-res BertViz screenshot, paper screenshots, authored SVGs). Jay Alammar's Illustrated Transformer + Illustrated GPT-2 are one cohesive visual language covering the whole pipeline, and are higher quality. User chose a full re-skin.
+- saved raw source src:ac3682e5b7 (Jay Alammar, 2018), condensed prose capture; src:d124aefb6f was already saved last session
+- downloaded Alammar figures and swapped embeds:
+  - attention.md: self-attention-it (the "it"->"The animal" viz, replaces word-relationships), qkv-vectors (replaces qkv-projections), matrix-qkv + matrix-formula softmax(QK^T/sqrt(dk))V (replace the bright-cartoon attention-mechanism), masked-scores from the GPT-2 post (replaces masked-attention). Dropped between-words (BertViz screenshot) and cross-attention.webp (bright-cartoon, no clean Alammar static equivalent) -> those sections are text-only now. Kept the paper's scaled-dot-product-attention.png.
+  - multi-head-attention.md: added heads-qkv (per-head projection sets), replaced head-patterns.webp with heads-viz (multi-colour heads on "it"). KEPT the theme-aware head-combination.svg and the paper multi-head-attention.png per the plan.
+  - transformer.md: encoder-decoder-stack (replaces encoder-decoder), encoder-layer-residual (replaces encoder-layer), output-softmax (replaces output-distributions), decoding.gif (replaces inference.gif). Kept the paper transformer-architecture.png.
+  - residual-connections.md: added residual-layernorm figure (page previously had NONE).
+  - language-modeling.md already used the Alammar GPT-2 output-projection figure (last session); gpt.md left as-is (its in-context-learning slide has no on-topic Alammar equivalent; GPT mechanics live in the transformer/attention pages).
+- kept as deliberate exceptions to the re-skin: the two authored theme-aware SVGs (multi-head-attention/head-combination.svg, kv-cache/kv-cache.svg) since Alammar's are fixed white-bg raster, and the paper's canonical figures (transformer-architecture, scaled-dot-product-attention, multi-head-attention under assets/attention-2017/)
+- deleted 11 orphaned old figures (word-relationships, qkv-projections, attention-mechanism, between-words, cross-attention.webp, masked-attention, head-patterns.webp, encoder-decoder, encoder-layer, output-distributions, inference.gif); added src:ac3682e5b7 to the sources of attention/multi-head-attention/transformer/residual-connections (+ src:d124aefb6f on attention for the mask figure)
+- lint clean (70 pages); NOT yet browser-verified (big visual change - worth a look in the site)
+
+## [2026-07-09] refactor | Dissolve transfer-learning folder; enrich gpt.md figures
+
+- per user: removed the concepts/machine-learning/transfer-learning/ track and moved all four pages into transformers/ (bert, gpt, transfer-learning, contextualized-word-embeddings). Slugs unchanged so all [[wikilinks]] hold; new folder is the same depth so every ../../../assets embed and the asset folders are unaffected. navigation.json: dropped the transfer-learning section, appended the four pages to the transformers track (after kv-cache). index.md topical sections left as-is (they catalog by topic, not folder).
+- visual pass over the Illustrated GPT-2 figures vs current pages (user asked): gpt.md was the weak spot, its lone figure (in-context-learning.png) is a lecture slide with the lecturer's green pen circle still on it. Added three on-style Alammar GPT-2 figures: decoder-only-stack (stack of decoder blocks, up to 1024 positions) in the intro, gpt2-sizes (the four sizes, 12-48 blocks / 768-1600 width) in the GPT-2 section, self-vs-masked-attention in the decoder-vs-encoder section. Added src:d124aefb6f to gpt.md sources.
+- skipped decoder-only-translation and input+positional GPT-2 figures (duplicate language-modeling/positional-encoding content); kept the green-circled in-context-learning slide (no Alammar equivalent, GPT-3 concept). bert.md still uses 3 lecture-slide crops; a proper restyle would need ingesting "The Illustrated BERT" (noted as future work).
+- lint clean (70 pages)
+
+## [2026-07-09] ingest | Illustrated BERT + Visual Guide to BERT (Alammar); content + figure reskin
+
+- saved two raw sources: src:e99b21bf44 and src:0dd9d4578e (both Jay Alammar), condensed-prose captures
+- MOSTLY already covered: bert.md (encoder, MLM/NSP, [CLS], WordPiece, sizes, feature extraction, RoBERTa/ALBERT/ELECTRA), contextualized-word-embeddings.md (ELMo), gpt.md (OpenAI transformer = decoder LM), transformer.md. Verified no contradictions.
+- NEW content (not just figures, per user):
+  - transfer-learning.md: added ULM-FiT (2018) paragraph, the method that established LM-pretrain-then-finetune for NLP (discriminative LRs, slanted triangular schedule, gradual unfreezing); framed ELMo=features + ULM-FiT=finetuning discipline, both inherited by [[bert]]/[[gpt]]. Was uncovered anywhere.
+  - bert.md: added DistilBERT to Variants with a brief **knowledge distillation** explanation (teacher/student, softened outputs, ~40% smaller / ~60% faster / ~97% perf; folded distillation in rather than a separate thin page). Added a feature-extraction :::example: frozen DistilBERT [CLS] sentence embedding -> logistic regression on SST-2 (~81% vs finetuned 90.7 DistilBERT / 94.9 BERT / 96.8 SOTA).
+- FIGURE reskin of bert.md (addresses the earlier "bert still uses lecture-slide crops" flag): visually inspected each Alammar figure first. Replaced masked-language-modeling slide -> mlm-masked; added nsp, bert-tasks, feature-extraction (6-choices, matches the existing F1 table), and distilbert-classifier (in the example). KEPT the token+segment+position input slide (no Alammar equivalent) and the electra slide (post-dates the Illustrated BERT article). Deleted the orphaned masked-language-modeling.png. Reordered the variants list (DistilBERT before ELECTRA) so the ELECTRA figure stays adjacent to its bullet.
+- sources updated on bert.md (both articles) and transfer-learning.md (illustrated-bert); index bert descriptor now lists DistilBERT. lint clean (70 pages)
+
+## [2026-07-09] ingest | Illustrated Word2vec (+ Illustrated Transformer already done); Alammar-intuition enrichment pass
+
+- Illustrated Transformer was already ingested (raw source + cluster figure reskin + content); no new work needed there.
+- saved raw source src:82e4796082 (Jay Alammar). word2vec is already deeply covered (word-embeddings, word2vec, negative-sampling, pointwise-mutual-information + 5 papers), so this was enrichment, not new pages.
+- NEW content:
+  - word2vec.md: "## Beyond words" section (item embeddings / recommendations: treat a user's item sequence as a sentence; Airbnb/Alibaba/Spotify/Anghami; nearest-neighbour = "more like this"). window-size nuance (small 2-15 -> interchangeable incl. antonyms; large 15-50 -> topical relatedness) + neg-sample counts.
+  - negative-sampling.md (had ZERO figures): added the reframe-as-binary-classification figure + the negative-examples dataset figure, plus a sentence on the yes/no reframing.
+  - word-embeddings.md: color-coded king/man/woman figure + a "cosine works in any dimension" :::example using the Big Five personality vector intuition.
+- FIGURES (Alammar word2vec, visually inspected): assets/word-embeddings/{word-vectors-colored,personality-cosine}, word2vec/embedding-context-matrix, negative-sampling/{reframe-classification,negative-sampling}.
+- ENRICHMENT PASS (user: pull good wordings/intuitions from the illustrated articles into concept pages even when they're refinements, not just net-new): attention.md (self-attention as the job an RNN hidden state does, but reaching any position in one step; links [[recurrent-neural-networks]]); transformer.md (each token flows its own path, paths interact only in self-attention, so the FFN step is fully parallel); transfer-learning.md ("NLP's ImageNet moment" bridge from the vision example); bert.md ([CLS] learns a sentence-wide representation via NSP, which is why it works as a pooled sentence embedding).
+- Verified already-covered intuitions and did NOT duplicate: kv-cache (recompute/reuse), positional-encoding (sine/cosine interweave + extrapolation), contextualized-word-embeddings (polysemy via a "play" example), attention (QKV = differentiable database lookup, already there, so skipped the filing-cabinet retelling), beam-search.
+- sources updated (illustrated-word2vec on word-embeddings/word2vec/negative-sampling). lint clean (70 pages)

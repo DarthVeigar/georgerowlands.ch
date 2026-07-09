@@ -12,7 +12,8 @@
                 "language-modeling",
                 "tokenization-pipeline",
                 "byte-pair-encoding",
-                "beam-search"
+                "beam-search",
+                "sampling"
               ]
             },
             {
@@ -41,7 +42,11 @@
                 "residual-connections",
                 "layer-normalization",
                 "transformer",
-                "kv-cache"
+                "kv-cache",
+                "transfer-learning",
+                "contextualized-word-embeddings",
+                "bert",
+                "gpt"
               ]
             }
           ]

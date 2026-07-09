@@ -24,6 +24,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[layer-normalization]]: per-vector normalization, post-norm vs pre-norm.
 - [[kv-cache]]: reusing keys and values across generation steps; the memory cost of serving.
 
+### Transfer learning and pretrained models
+
+- [[transfer-learning]]: pretrain on abundant data then adapt to a target task; feature extraction vs finetuning, the encoder/decoder/encoder-decoder families, T5, multilingual models, GLUE.
+- [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
+- [[bert]]: bidirectional Transformer encoder; masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/ALBERT/ELECTRA/DistilBERT variants.
+- [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
+
 ### Word representations
 
 - [[word-embeddings]]: dense vectors for words; distributional hypothesis, cosine similarity, linear analogies.
@@ -41,6 +48,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[language-modeling]]: autoregressive factorization, perplexity, tasks as conditional LM.
 - [[beam-search]]: decoding as search; greedy decoding vs keeping the k best hypotheses.
+- [[sampling]]: decoding by drawing from the distribution; temperature, top-k, and top-p (nucleus).
 - [[tokenization-pipeline]]: normalization and pre-tokenization, the shared front end before the subword model.
 - [[byte-pair-encoding]]: subword and byte-level tokenization.
 
