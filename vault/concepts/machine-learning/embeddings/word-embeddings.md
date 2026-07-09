@@ -5,7 +5,7 @@ created: 2026-06-24
 updated: 2026-06-24
 tags: [embeddings, theory, linear-algebra]
 status: draft
-sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]"]
+sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]", "src:82e4796082"]
 ---
 
 # Word embeddings
@@ -39,6 +39,16 @@ $$
 $$
 
 A word vector's nearest neighbours are typically its synonyms, its inflected forms, and words from the same topic.
+
+![Color-coding each word vector's values (red high, blue low) makes similarity visible: "Man" and "Woman" share far more cells with each other than either does with "king".|520](../../../assets/word-embeddings/word-vectors-colored.png)
+
+:::example Cosine similarity works in any number of dimensions
+The vector idea is not special to words. A Big Five personality test scores a person on five traits, giving a 5-D personality vector, and you can measure how similar two people are with the same cosine similarity, even though five dimensions can no longer be drawn as an arrow.
+
+![Two five-dimensional personality vectors compared by cosine similarity.|420](../../../assets/word-embeddings/personality-cosine.png)
+
+You get value from the representation without knowing what any single dimension "means". Word vectors are the same trick with hundreds of dimensions: the coordinates are individually uninterpretable, yet the angle between two whole vectors tracks how related the words are.
+:::
 
 **Analogy as direction.** More surprisingly, a relationship tends to appear as a roughly constant offset vector. The step from *man* to *woman* is about the same vector as the step from *king* to *queen*, so "make it female" is a single direction shared across many word pairs. That makes analogies solvable by vector arithmetic: to answer "man is to woman as king is to ?", compute
 

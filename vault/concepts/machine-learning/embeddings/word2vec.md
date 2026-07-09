@@ -5,7 +5,7 @@ created: 2026-06-24
 updated: 2026-06-24
 tags: [embeddings, architecture, training]
 status: draft
-sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]"]
+sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]", "src:82e4796082"]
 ---
 
 # word2vec
@@ -46,7 +46,9 @@ because one center word produces several predictions.
 
 ## Training and its refinements
 
-Both models slide a window over the corpus and adjust the word vectors by stochastic gradient descent with backpropagation, raising the probability of the correct word or words. There are two vector tables, one for words as input and one for words as context (output); the input table is the embedding kept and used afterward. A single pass or a few passes over the data suffice. The original paper learned 300 to 600 dimensional vectors from hundreds of millions to billions of words in hours to a few days, far faster than the NNLM and recurrent baselines.
+Both models slide a window over the corpus and adjust the word vectors by stochastic gradient descent with backpropagation, raising the probability of the correct word or words. There are two vector tables, one for words as input and one for words as context (output); the input table is the embedding kept and used afterward.
+
+![Two matrices, `Embedding` and `Context`, each with a row per vocabulary word; after training the `Context` matrix is discarded and `Embedding` is kept.|420](../../../assets/word2vec/embedding-context-matrix.png) A single pass or a few passes over the data suffice. The original paper learned 300 to 600 dimensional vectors from hundreds of millions to billions of words in hours to a few days, far faster than the NNLM and recurrent baselines.
 
 The original [[word2vec-2013]] normalizes with hierarchical softmax. Its NIPS 2013 follow-up, [[word2vec-phrases-2013]], added two refinements that became standard:
 
@@ -55,6 +57,12 @@ The original [[word2vec-2013]] normalizes with hierarchical softmax. Its NIPS 20
 
 word2vec also uses a dynamic window: for each center word the effective window is drawn uniformly up to the maximum, which weights nearer words more. With these refinements an optimized implementation trains on 100 billion words in about a day.
 
+The maximum window size itself shapes what "similar" ends up meaning. Small windows (roughly 2 to 15 words) push together words that are **interchangeable**, which often includes antonyms, since "good" and "bad" appear in nearly the same immediate contexts. Larger windows (15 to 50 or more) instead capture broad **topical relatedness**, grouping words that belong to the same subject rather than the same slot. The number of negative samples is the other main knob: the paper suggests 5 to 20 for small corpora and 2 to 5 for large ones.
+
 ## Which to use, and why it mattered
 
 On the analogy benchmark, skip-gram is stronger on semantic questions (France is to Paris as Japan is to Tokyo), while CBOW is faster and slightly better on syntactic ones (apparent is to apparently as rapid is to rapidly). Both beat the much slower NNLM and RNNLM at a fraction of the compute. The lasting result is twofold: the log-linear recipe scales word-vector training to web-scale corpora, and the resulting vectors show the linear analogy structure described in [[word-embeddings]]. These pretrained vectors became a standard input to downstream NLP systems and a direct conceptual precursor to the learned token embeddings in [[transformer]] models.
+
+## Beyond words
+
+The recipe needs only sequences of tokens, not language. Treat any sequence, a user's stream of clicked products, played songs, or booked listings, as a "sentence" and its items as "words", and skip-gram with [[negative-sampling]] learns an embedding per item where items that occur in similar sessions land near each other. This item-embedding idea powers recommendation engines at companies like Airbnb, Alibaba, Spotify, and Anghami: once items are vectors, "more like this" is just a nearest-neighbour lookup by cosine similarity, exactly as with words.

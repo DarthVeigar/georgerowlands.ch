@@ -5,7 +5,7 @@ created: 2026-06-24
 updated: 2026-06-24
 tags: [embeddings, training, theory]
 status: draft
-sources: ["[[word2vec-phrases-2013]]", "[[word2vec-explained-2014]]"]
+sources: ["[[word2vec-phrases-2013]]", "[[word2vec-explained-2014]]", "src:82e4796082"]
 ---
 
 # Negative sampling
@@ -40,6 +40,10 @@ $$
 p(D = 1 \mid w, c) = \sigma\big(s(w, c)\big).
 $$
 
+This turns the expensive vocabulary-sized prediction into a cheap yes/no question, "are these two words neighbours?", answered by a logistic regression on the dot product.
+
+![The task is reframed: instead of predicting the neighbouring word, the model takes an input and a candidate word and scores whether they are neighbours.|360](../../../assets/negative-sampling/reframe-classification.png)
+
 Collect the observed pairs into a set $\mathcal{D}$ and a set of fabricated pairs $\mathcal{D}'$, then maximize the likelihood that real pairs are labeled real and fake pairs fake:
 
 $$
@@ -51,6 +55,8 @@ using $1 - \sigma(x) = \sigma(-x)$. This is exactly the objective above, written
 :::warning The fabricated pairs are not optional
 Without them the objective has a trivial cheat: make every dot product huge, so $\sigma \to 1$ for every pair and every word vector collapses to the same direction. The negatives forbid that by demanding low scores for random pairs, which forces the geometry to actually separate words by their contexts.
 :::
+
+![Each real (input, context) pair gets target 1; for each, several negative examples pair the same input word with random words at target 0.|420](../../../assets/negative-sampling/negative-sampling.png)
 
 This connects back to the [[word-embeddings|distributional hypothesis]]: the objective raises $\mathbf{v}_w^\top \mathbf{v}'_c$ for words that really share contexts and lowers it otherwise, so words appearing in similar contexts end up with similar vectors.
 
