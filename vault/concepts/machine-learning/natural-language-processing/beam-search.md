@@ -18,7 +18,7 @@ $$
 P(t_{1:m} \mid \mathbf{x}) = \prod_{i=1}^{m} P(t_i \mid t_{<i},\ \mathbf{x}).
 $$
 
-The ideal decoder would return the sequence maximizing this product, but over a vocabulary of size $V$ there are $V^m$ candidate sequences of length $m$. At $V = 30000$ and $m = 10$ that is already about $10^{44}$, so exhaustive search is out. Greedy decoding and beam search are the two standard ways to search this space with a bounded budget.
+The ideal decoder would return the sequence maximizing this product, but over a vocabulary of size $V$ there are $V^m$ candidate sequences of length $m$. At $V = 30000$ and $m = 10$ that is already about $10^{44}$, so exhaustive search is out. Greedy decoding and beam search are the two standard ways to search this space with a bounded budget. Maximizing probability is not the only goal, though: for open-ended generation the alternative is to draw tokens from the distribution instead of searching for the most probable sequence, covered in [[sampling]].
 
 ## Greedy decoding
 
