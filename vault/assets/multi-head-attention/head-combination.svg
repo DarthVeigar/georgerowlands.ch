@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="720" height="340" fill="#ffffff"/>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- per-head outputs -->
+  <text x="150" y="40" text-anchor="middle" fill="#64748b" font-size="12.5">each head's output, one per subspace</text>
+  <rect x="40"  y="58" width="46" height="120" rx="6" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+  <text x="63"  y="123" text-anchor="middle" fill="#0f172a" font-size="13">Z<tspan font-size="10" dy="3">0</tspan></text>
+  <rect x="96"  y="58" width="46" height="120" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="119" y="123" text-anchor="middle" fill="#0f172a" font-size="13">Z<tspan font-size="10" dy="3">1</tspan></text>
+  <rect x="152" y="58" width="46" height="120" rx="6" fill="#ecfeff" stroke="#06b6d4" stroke-width="2"/>
+  <text x="175" y="123" text-anchor="middle" fill="#0f172a" font-size="13">Z<tspan font-size="10" dy="3">2</tspan></text>
+  <text x="221" y="123" text-anchor="middle" fill="#334155" font-size="18">…</text>
+  <rect x="238" y="58" width="46" height="120" rx="6" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+  <text x="261" y="123" text-anchor="middle" fill="#0f172a" font-size="13">Z<tspan font-size="10" dy="3">h-1</tspan></text>
+
+  <text x="162" y="200" text-anchor="middle" fill="#64748b" font-size="12">each is n &#215; d<tspan font-size="9" dy="3">v</tspan></text>
+
+  <!-- concat brace -->
+  <path d="M40 214 q0 8 8 8 L158 222 q8 0 8 8 q0 -8 8 -8 L276 222 q8 0 8 -8" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="162" y="252" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">Concat</text>
+  <text x="162" y="270" text-anchor="middle" fill="#64748b" font-size="12">stack side by side &#8594; n &#215; h&#183;d<tspan font-size="9" dy="3">v</tspan></text>
+
+  <!-- arrow to projection -->
+  <line x1="292" y1="118" x2="352" y2="118" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+
+  <!-- concatenated block -->
+  <rect x="356" y="58" width="150" height="120" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <rect x="356" y="58" width="30" height="120" fill="#faf5ff"/>
+  <rect x="386" y="58" width="30" height="120" fill="#eff6ff"/>
+  <rect x="416" y="58" width="30" height="120" fill="#ecfeff"/>
+  <rect x="476" y="58" width="30" height="120" fill="#fdf2f8"/>
+  <rect x="356" y="58" width="150" height="120" rx="6" fill="none" stroke="#64748b" stroke-width="2"/>
+  <text x="446" y="123" text-anchor="middle" fill="#334155" font-size="16">…</text>
+
+  <!-- multiply by W^O -->
+  <line x1="512" y1="118" x2="566" y2="118" stroke="#334155" stroke-width="1.8" marker-end="url(#ah)"/>
+  <text x="539" y="108" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">&#215; W<tspan font-size="10" dy="-4">O</tspan></text>
+
+  <!-- output -->
+  <rect x="570" y="58" width="70" height="120" rx="6" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
+  <text x="605" y="123" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">Z</text>
+  <text x="605" y="200" text-anchor="middle" fill="#64748b" font-size="12">n &#215; d<tspan font-size="9" dy="3">model</tspan></text>
+
+  <!-- footer -->
+  <text x="360" y="252" fill="#334155" font-size="12.5">W<tspan font-size="10" dy="-4">O</tspan><tspan dy="4"> mixes the heads back into one</tspan></text>
+  <text x="360" y="270" fill="#334155" font-size="12.5">d<tspan font-size="9" dy="3">model</tspan><tspan dy="-3">-wide vector per position:</tspan></text>
+  <text x="360" y="292" fill="#0f172a" font-size="12.5">the layer chooses how much of</text>
+  <text x="360" y="309" fill="#0f172a" font-size="12.5">each subspace to keep.</text>
+  <text x="30" y="325" fill="#64748b" font-size="11.5">Every position is processed the same way; one row of Z per token.</text>
+</svg>

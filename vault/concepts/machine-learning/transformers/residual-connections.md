@@ -5,7 +5,7 @@ created: 2026-06-19
 updated: 2026-06-19
 tags: [architecture, training, transformer]
 status: draft
-sources: ["[[attention-2017]]"]
+sources: ["[[attention-2017]]", "src:ac3682e5b7"]
 ---
 
 # Residual connections
@@ -27,5 +27,7 @@ Every sub-layer in a [[transformer]] ([[attention-2017]]) is wrapped in a residu
 $$
 \mathrm{output} = \mathrm{LayerNorm}(\mathbf{x} + \mathrm{Sublayer}(\mathbf{x})).
 $$
+
+![Each sub-layer in an encoder is wrapped by a residual connection and a layer-normalization step.|440](../../../assets/residual-connections/residual-layernorm.png)
 
 For the additions to be defined, every sub-layer and embedding emits vectors of the same width $d_{\text{model}}$. The unbroken residual path running the full height of the stack is also where the model accumulates information; deep [[language-modeling]] models such as [[gpt2-2019]] rescale the residual contributions at initialization to keep that growing sum stable as depth increases.

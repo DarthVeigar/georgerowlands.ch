@@ -5,7 +5,7 @@ created: 2026-06-19
 updated: 2026-07-03
 tags: [transformer, architecture, attention]
 status: draft
-sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a"]
+sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a", "src:ac3682e5b7"]
 ---
 
 # Transformer
@@ -23,7 +23,7 @@ Both halves are stacks of $N = 6$ identical layers.
 - Each **encoder** layer has two sub-layers: [[multi-head-attention]] self-attention, then a position-wise feed-forward network.
 - Each **decoder** layer adds a third sub-layer: cross-attention over the encoder output. Its self-attention is masked so position $i$ can only attend to positions up to $i$, preserving the autoregressive property.
 
-![How the halves connect: the encoder's final output feeds the cross-attention sub-layer of every decoder layer.|520](../../../assets/transformer/encoder-decoder.png)
+![The encoder stack (left) and decoder stack (right); the top encoder's output feeds the cross-attention of every decoder layer.|460](../../../assets/transformer/encoder-decoder-stack.png)
 
 ## The sub-layer recipe
 
@@ -35,7 +35,7 @@ $$
 
 To make the residual sums well defined, every sub-layer and embedding produces vectors of the same width $d_{\text{model}} = 512$.
 
-![One encoder layer: multi-head self-attention and a feed-forward network, each wrapped in a residual connection and layer normalization.|400](../../../assets/transformer/encoder-layer.png)
+![Each sub-layer's output is added back to its input and layer-normalized before flowing on.|440](../../../assets/transformer/encoder-layer-residual.png)
 
 ### Position-wise feed-forward network
 
@@ -45,13 +45,13 @@ $$
 \mathrm{FFN}(\mathbf{x}) = \max(0,\ \mathbf{x}\mathbf{W}_1 + \mathbf{b}_1)\,\mathbf{W}_2 + \mathbf{b}_2.
 $$
 
-The inner layer is wider than the model, $d_{\text{ff}} = 2048$. Attention mixes information across positions, while this network transforms each position in place.
+The inner layer is wider than the model, $d_{\text{ff}} = 2048$. Attention mixes information across positions, while this network transforms each position in place. Put another way, each token flows through the encoder on its own path, and the only place those paths interact is self-attention, so the feed-forward step over all positions runs fully in parallel.
 
 ### Embeddings and order
 
 Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer plus $\mathrm{softmax}$ turns decoder outputs into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]] added to the embeddings.
 
-![The decoder ends in a linear layer and softmax that turn each position's vector into a probability distribution over the vocabulary.|500](../../../assets/transformer/output-distributions.png)
+![The decoder ends in a linear layer and softmax that turn each position's vector into a probability distribution over the vocabulary.|520](../../../assets/transformer/output-softmax.png)
 
 ## Training: teacher forcing
 
@@ -67,7 +67,7 @@ The decoder is fed the ground-truth previous tokens at every position, not its o
 
 At inference the target does not exist, so the model generates it autoregressively. The encoder runs once over the source. The decoder then starts from a start-of-sequence token and repeatedly does a forward pass over everything generated so far, takes the distribution at the last position, picks a token, and appends it, until an end-of-sequence token or a length limit.
 
-![Autoregressive generation: each new token is produced from a forward pass over everything generated so far, then appended and fed back in.|560](../../../assets/transformer/inference.gif)
+![Autoregressive generation: each new token is produced from a forward pass over everything generated so far, then appended and fed back in.|560](../../../assets/transformer/decoding.gif)
 
 Picking the token is a search problem over an exponentially large space of sequences. Greedy argmax and its stronger variant beam search are covered in [[beam-search]]. The per-step forward passes redo almost identical work on the growing prefix, which is what the [[kv-cache]] eliminates.
 

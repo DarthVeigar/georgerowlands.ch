@@ -2,10 +2,10 @@
 title: Multi-head attention
 type: concept
 created: 2026-06-19
-updated: 2026-07-03
+updated: 2026-07-08
 tags: [attention, transformer, architecture]
 status: draft
-sources: ["[[attention-2017]]", "src:198ae4c724"]
+sources: ["[[attention-2017]]", "src:198ae4c724", "src:ac3682e5b7"]
 ---
 
 # Multi-head attention
@@ -26,7 +26,20 @@ $$
 
 The projection matrices are $\mathbf{W}^Q_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^K_i \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $\mathbf{W}^V_i \in \mathbb{R}^{d_{\text{model}} \times d_v}$, and the output projection is $\mathbf{W}^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$.
 
+![Each head owns a separate set of query, key, and value projection matrices, giving it an independent view of the same input.|520](../../../assets/multi-head-attention/heads-qkv.png)
+
 ![Multi-head attention: queries, keys, and values are linearly projected $h$ times, each fed through scaled dot-product attention in parallel, then concatenated and projected.](../../../assets/attention-2017/multi-head-attention.png)
+
+## Combining the heads
+
+The output projection is where the heads are put back together, and it is worth being explicit about it. Each head $i$ returns one vector of dimension $d_v$ per position: call the stack of these vectors over the sequence $\mathbf{Z}_i \in \mathbb{R}^{n \times d_v}$. Two steps turn the $h$ separate head outputs into the single vector the rest of the layer expects.
+
+1. **Concatenate.** Lay the $h$ head outputs side by side, so each position's $h$ vectors of width $d_v$ become one vector of width $h\,d_v = d_{\text{model}}$. No arithmetic happens here, it is just bookkeeping that reassembles the split dimensions.
+2. **Project.** Multiply the concatenated result by the learned output matrix $\mathbf{W}^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$, giving the final $\mathbf{Z} \in \mathbb{R}^{n \times d_{\text{model}}}$.
+
+![The $h$ head outputs are concatenated into one wide matrix, then multiplied by $\mathbf{W}^O$ to mix them back into a $d_{\text{model}}$-wide vector per position.](../../../assets/multi-head-attention/head-combination.svg)
+
+The projection is not cosmetic. Concatenation alone would leave each head's contribution confined to its own block of coordinates. $\mathbf{W}^O$ lets every output coordinate draw on all heads at once, so the layer **learns how to weight and blend the heads** rather than simply stacking them. This is what makes the combination more expressive than averaging: the heads read different **representation subspaces**, and $\mathbf{W}^O$ decides how much of each subspace to keep for each output feature. The whole layer still maps $\mathbb{R}^{n \times d_{\text{model}}} \to \mathbb{R}^{n \times d_{\text{model}}}$, so it drops into a [[transformer]] stack in place of single-head attention.
 
 ## Why several heads cost no more
 
@@ -46,7 +59,7 @@ learnable parameters regardless of $h$ and of the sequence length. Choosing $h$ 
 
 Multi-head attention lets the model jointly attend to information from different representation subspaces at different positions. Inspection of trained models confirms the specialization the intro promised: some heads track syntactic relations, some attend to the previous or next token, and some resolve references across a sentence.
 
-![Each head runs its own attention with its own projections, producing a different attention pattern over the same sequence.|520](../../../assets/multi-head-attention/head-patterns.webp)
+![Encoding "it", different heads attend to different words at once: each colour is a separate head's attention.|360](../../../assets/multi-head-attention/heads-viz.png)
 
 Two further effects help. Training attention projections is a non-convex problem, so different random initializations find different patterns. Running several heads raises the odds that some find useful ones, and the output projection learns how to weight them. And the combination behaves like a small ensemble: confining each head to a $d_{\text{model}}/h$-dimensional subspace regularizes it, while errors of one head can be compensated by the others.
 
