@@ -1,0 +1,64 @@
+---
+title: Contextualized word embeddings
+type: concept
+created: 2026-07-08
+updated: 2026-07-08
+tags: [embeddings, training, architecture]
+status: draft
+sources: ["src:7be2edb99d"]
+---
+
+# Contextualized word embeddings
+
+A [[word-embeddings|static word embedding]] such as [[word2vec]] or [[glove]] gives each word type a single fixed vector. That vector has to average every sense of the word: "play" gets one embedding whether it means a theater play or to play a game. A **contextualized** word embedding instead produces a different vector for each token occurrence, computed from the whole sentence it appears in, so "play" in "games or play online" and in "watch a play" get different representations.
+
+These models were the first successful use of [[transfer-learning|transfer learning]] in NLP. A network is pretrained on a large corpus, then its internal representations are reused as **features** for downstream tasks: the pretrained weights are frozen and their outputs are fed, alongside ordinary word embeddings, into a task-specific model. They are the immediate predecessors of [[bert]].
+
+## CoVe: context vectors from a translation encoder
+
+**CoVe** (Context Vectors, McCann et al. 2018) gets contextual representations as a by-product of machine translation. The recipe has two stages:
+
+1. Train a sequence-to-sequence translation model whose encoder is a two-layer bidirectional [[long-short-term-memory|LSTM]] (see [[recurrent-neural-networks|bidirectional RNNs]]).
+2. Throw away the decoder and reuse the pretrained encoder as a feature extractor. For a sentence of [[glove|GloVe]] vectors, it emits a sequence of context vectors:
+
+$$
+\mathrm{CoVe}(w) = \mathrm{MT\text{-}LSTM}(\mathrm{GloVe}(w)).
+$$
+
+The transfer step is simply to concatenate each word's GloVe vector with its CoVe vector and use the result as the input embedding to any downstream model:
+
+$$
+\tilde{w} = [\,\mathrm{GloVe}(w);\ \mathrm{CoVe}(w)\,].
+$$
+
+Adding CoVe on top of GloVe improved sentiment, question classification, entailment, and question answering, with the largest gains where context matters most.
+
+![Concatenating CoVe vectors with GloVe improves accuracy across sentiment (SST, IMDb), question classification (TREC), entailment (SNLI), and question answering (SQuAD).](../../../assets/contextualized-word-embeddings/cove-improvements.png)
+
+## ELMo: context vectors from a language model
+
+**ELMo** (Embeddings from Language Models, 2018) took the same feature-based idea but replaced translation with [[language-modeling|language modeling]] as the pretraining task, which needs no parallel data, only raw text. Because a standard language model is left-to-right and would only see context on one side, ELMo trains **two** LSTMs: a forward LM predicting each token from its left context, and a backward LM predicting it from its right context. Together they form a bidirectional LM (biLM).
+
+![ELMo runs a stacked bidirectional LM over the sentence and combines the hidden states of all layers with task-specific weights $s_1, s_2, s_3$ into one embedding per token.](../../../assets/contextualized-word-embeddings/elmo.png)
+
+ELMo adds two innovations over CoVe:
+
+**Use all layers, not just the top one.** A biLM with $L$ layers produces $L+1$ representations for the token at position $k$: the raw token embedding plus one hidden state per layer (each the concatenation of the forward and backward states),
+
+$$
+R_k = \{\, \mathbf{h}_{k,j}^{LM} \mid j = 0, \dots, L \,\}, \qquad \mathbf{h}_{k,j}^{LM} = [\,\overrightarrow{\mathbf{h}}_{k,j};\ \overleftarrow{\mathbf{h}}_{k,j}\,].
+$$
+
+**Learn a task-specific combination of those layers.** Rather than keep only the last layer, ELMo collapses the $L+1$ representations into one vector using weights learned per downstream task:
+
+$$
+\mathbf{ELMo}_k^{\text{task}} = \gamma^{\text{task}} \sum_{j=0}^{L} s_j^{\text{task}}\, \mathbf{h}_{k,j}^{LM},
+$$
+
+where the $s_j^{\text{task}}$ are softmax-normalized layer weights and $\gamma^{\text{task}}$ is a scalar scale. This matters because different layers capture different things (lower layers lean syntactic, higher layers lean semantic), so a parsing task and a sentiment task can each dial in the mixture they need.
+
+To use ELMo in practice, concatenate the ELMo vector for each token with that token's input embedding at the lowest layer of the target model, and train the small task-specific weights on top. On its release ELMo pushed the state of the art on question answering (SQuAD), entailment (SNLI), coreference, named-entity recognition, and sentiment.
+
+## Why BERT superseded them
+
+CoVe and ELMo are **feature-based**: the pretrained network is frozen and only supplies inputs to a separate task model. And ELMo's bidirectionality is shallow, a forward LM and a backward LM trained independently and concatenated, rather than a single model that reads both directions jointly. [[bert]] keeps the contextual-embedding idea but is built on a deeply bidirectional [[transformer]] encoder and is **finetuned** end to end on each task, which turned out to transfer better.

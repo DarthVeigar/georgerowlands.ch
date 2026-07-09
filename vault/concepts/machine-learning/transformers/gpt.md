@@ -1,0 +1,60 @@
+---
+title: GPT
+type: concept
+created: 2026-07-08
+updated: 2026-07-08
+tags: [transformer, generative, training]
+status: draft
+sources: ["src:7be2edb99d", "[[gpt2-2019]]", "src:d124aefb6f"]
+---
+
+# GPT
+
+The **GPT** series (Generative Pretrained Transformer, OpenAI) is the decoder branch of [[transfer-learning|transfer learning]]. Each model is a decoder-only [[transformer]] pretrained with the ordinary [[language-modeling|next-token prediction]] objective,
+
+$$
+-\frac{1}{T}\sum_{i} \log P(c_i \mid c_1, \dots, c_{i-1}),
+$$
+
+using [[multi-head-attention|masked self-attention]] so each position sees only the tokens before it. Being generative, the same pretrained model can both produce text and, increasingly, perform tasks. The story of the series is what happens as this one recipe is scaled up.
+
+![A GPT model is a stack of decoder blocks; each of the up-to-1024 input positions flows through the stack along its own path.|560](../../../assets/gpt/decoder-only-stack.png)
+
+## GPT-1: pretrain then finetune
+
+GPT-1 (2018) established the two-stage template: pretrain the decoder on a large corpus by next-token prediction, then **finetune** on each target task with a small linear head on top of the final token's representation.
+
+The trick for finetuning is to reformat every task as a single token sequence the pretrained decoder can read, wrapped in special delimiters (a start token, delimiters between parts, and an extract token whose output feeds the classifier):
+
+- **Classification:** `[Start] text [Extract]`.
+- **Entailment:** `[Start] premise [Delim] hypothesis [Extract]`.
+- **Similarity:** run both orderings of the two sentences and combine.
+- **Multiple choice:** score each answer as `[Start] context [Delim] answer [Extract]` and softmax over the options.
+
+Because only a linear layer and softmax are added, almost all the task's capability comes from what pretraining already learned.
+
+## GPT-2: zero-shot from scale
+
+GPT-2 (2019) kept the architecture and scaled it up, to 1.5 billion parameters, and showed something new: a large enough language model performs NLP tasks **zero-shot**, with no finetuning and no task-specific training at all.
+
+![The four GPT-2 sizes differ only in how many decoder blocks are stacked (12 to 48) and the model width (768 to 1600).|560](../../../assets/gpt/gpt2-sizes.png)
+ Since any task can be phrased as predicting output text from an input prompt, a model that fits a broad enough text distribution starts to do reading comprehension, translation, and question answering when simply prompted in natural language. Zero-shot performance rises smoothly with model size. See [[gpt2-2019]] for the full results.
+
+## GPT-3: in-context learning
+
+GPT-3 (2020) scaled again, to 175 billion parameters, about 100 times the largest GPT-2, and exhibits strong **in-context learning**: it can pick up a task from the prompt itself, with no gradient updates. You append a task description and a few worked demonstrations to the input, and the model produces the answer by autoregressively continuing the pattern. The number of demonstrations names the setting:
+
+- **Zero-shot:** only a task description, then the prompt.
+- **One-shot:** the description plus a single example.
+- **Few-shot:** the description plus a handful of examples.
+
+![In-context learning: the task description and zero, one, or a few demonstrations are placed in the prompt itself, and the model answers by continuing the pattern. No gradient updates are performed.](../../../assets/gpt/in-context-learning.png)
+
+The contrast with finetuning is the key point. Traditional finetuning performs repeated **gradient updates** on task examples, permanently changing the model's weights. In-context learning changes **nothing**: the demonstrations live only in the prompt for that one query, and the same frozen model handles the next task from a different prompt. This reframes "train a model for a task" as "condition a general model with a prompt", the prompting paradigm that later models leaned on heavily.
+
+## Decoder versus encoder
+
+GPT and [[bert]] are the two poles of Transformer transfer learning. GPT is a causal decoder: it only sees leftward context, which makes it a natural generator and enables in-context learning, but a weaker fit for tasks that need to read a whole span bidirectionally.
+
+![Encoder self-attention lets a position attend both left and right; the decoder's masked self-attention allows only leftward context.|520](../../../assets/gpt/self-vs-masked-attention.png)
+ BERT is a bidirectional encoder: stronger at understanding tasks, but not generative and not a zero-shot learner. Which pole wins depends on the task, and the encoder-decoder family (T5, see [[transfer-learning#text-to-text-t5|text-to-text]]) sits between them.
