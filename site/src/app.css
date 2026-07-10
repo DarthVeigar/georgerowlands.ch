@@ -7,8 +7,11 @@
 	--faint: #aaaaaa;
 	--line: #333333;
 	--accent: #8b5cf6;
-	--fig-paper: #f6f6f4; /* matte behind transparent figures = the light page bg, both themes */
+	--fig-paper: #f6f6f4; /* the two figure mattes: paper (light) and ink (dark), constant in both themes */
 	--fig-ink: #0e0e10;
+	/* a figure's plate defaults to the current theme's matte and flips to the opposite (dark theme here) */
+	--fig-matte: var(--fig-ink);
+	--fig-matte-flip: var(--fig-paper);
 	/* code highlighting: One Dark (token text only; panel uses the site background) */
 	--code-fg: #abb2bf;
 	--t-comment: #5c6370;
@@ -24,6 +27,8 @@
 
 html[data-theme='light'] {
 	--bg: #f6f6f4;
+	--fig-matte: var(--fig-paper);
+	--fig-matte-flip: var(--fig-ink);
 	--fg: #1b1b1d;
 	--muted: #666666;
 	--faint: #444444;
@@ -318,6 +323,8 @@ kbd {
 	display: flex;
 	justify-content: center;
 	padding: 13px;
+	background: var(--fig-matte);
+	transition: background 0.15s;
 }
 .note .fig-img img {
 	display: block;
@@ -325,7 +332,8 @@ kbd {
 	max-width: min(100%, var(--fig-img-max));
 	height: auto;
 	border: 1px solid var(--line);
-	background: var(--fig-paper);
+	background: var(--fig-matte);
+	transition: background 0.15s;
 }
 .note figure.fig figcaption {
 	border-top: 1px solid var(--line);
@@ -409,14 +417,18 @@ kbd {
 .note .fig-flip .i-moon {
 	display: none;
 }
-.note .fig:not(.flip) .fig-flip .i-moon {
+/* the icon shows the matte you'll switch TO: sun when the plate is dark, moon when it's light */
+html[data-theme='dark'] .note .fig:not(.flip) .fig-flip .i-sun,
+html[data-theme='light'] .note .fig.flip .fig-flip .i-sun {
 	display: block;
 }
-.note .fig.flip .fig-flip .i-sun {
+html[data-theme='light'] .note .fig:not(.flip) .fig-flip .i-moon,
+html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	display: block;
 }
+.note .fig.flip > .fig-img,
 .note .fig.flip > .fig-img img {
-	background: var(--fig-ink);
+	background: var(--fig-matte-flip);
 	border-color: var(--line);
 }
 
