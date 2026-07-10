@@ -334,6 +334,7 @@ kbd {
 	border: 1px solid var(--line);
 	background: var(--fig-matte);
 	transition: background 0.15s;
+	cursor: zoom-in;
 }
 .note figure.fig figcaption {
 	border-top: 1px solid var(--line);
@@ -430,6 +431,47 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 .note .fig.flip > .fig-img img {
 	background: var(--fig-matte-flip);
 	border-color: var(--line);
+}
+
+/* click-to-zoom lightbox (overlay attached to <body> client-side by enhanceLightbox) */
+.fig-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 4vmin;
+	background: rgba(9, 9, 11, 0.8);
+	cursor: zoom-out;
+}
+@supports (backdrop-filter: blur(3px)) {
+	.fig-lightbox {
+		backdrop-filter: blur(3px);
+	}
+}
+.fig-lightbox.open {
+	display: flex;
+	animation: fig-lightbox-in 0.13s ease-out;
+}
+.fig-lightbox-img {
+	max-width: min(1400px, 94vw);
+	max-height: 92vh;
+	width: auto;
+	height: auto;
+	padding: 20px;
+	background: var(--fig-paper);
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+	cursor: zoom-out;
+}
+@keyframes fig-lightbox-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
 }
 
 @keyframes blink {
