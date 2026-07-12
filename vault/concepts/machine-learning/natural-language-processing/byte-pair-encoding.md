@@ -66,7 +66,7 @@ With a character-level vocabulary, an unseen character has no base token, so `mu
 
 ## BPE dropout: sampling alternate segmentations
 
-Replaying the full merge list always yields the same segmentation of a word, its **canonical tokenization** (see [[tokenization#one-string-many-tokenizations|one string, many tokenizations]]). **BPE dropout** (Provilkov et al., 2020) turns that deterministic replay into a stochastic one: while encoding training text, each merge is skipped with some small probability $p$ (around $0.1$). A dropped merge leaves a word split into smaller pieces, so `hello` might come out as `he llo` or `h e llo` instead of the single token `hello`.
+Replaying the full merge list always yields the same segmentation of a word, its **canonical tokenization** (see [[tokenization#one-string-many-tokenizations|one string, many tokenizations]]). **BPE dropout** turns that deterministic replay into a stochastic one: while encoding training text, each merge is skipped with some small probability $p$ (around $0.1$). A dropped merge leaves a word split into smaller pieces, so `hello` might come out as `he llo` or `h e llo` instead of the single token `hello`.
 
 Because different passes over the same corpus produce different segmentations, the model sees a word under many tokenizations rather than only its canonical one. This is a form of regularization, **subword regularization**: it stops the model overfitting to one rigid segmentation, teaches it that a word's pieces compose to the same meaning, and adds robustness to misspellings and to the boundary effects described in [[tokenization]]. The gains are largest with little training data. At inference the dropout is switched off and the ordinary canonical tokenization is used.
 

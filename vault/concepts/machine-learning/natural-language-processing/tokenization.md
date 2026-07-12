@@ -70,7 +70,7 @@ Not every token comes from the text. **Special tokens** are vocabulary entries t
 - **`[BOS]` / `[EOS]`** (also written `<s>` / `</s>`): beginning-of-sequence and end-of-sequence markers. `[BOS]` gives the first real token a left context to attend to. `[EOS]` is how an autoregressive model signals that generation is finished, which is what [[beam-search]] and [[sampling]] watch for to stop. GPT-2 folds both roles into a single `<|endoftext|>` token that also separates documents (see [[byte-pair-encoding]]).
 - **`[UNK]`**: the fallback for input the vocabulary cannot represent. It is only needed by character-level or word-level vocabularies; byte-level BPE has no unknown token because every byte is already in the base vocabulary.
 - **`[PAD]`**: filler that makes every sequence in a batch the same length. The attention mask zeroes it out so it never influences other positions.
-- **`[MASK]`**: the placeholder at corrupted positions in masked language modeling, the token [[bert|BERT]] learns to predict (see [[language-modeling]]).
+- **`[MASK]`**: the placeholder at corrupted positions in masked language modeling. [[bert|BERT]] predicts the hidden token the same way `[CLS]` drives classification: it reads the final-layer vector **at the masked position** and passes it through a head, here a softmax over the whole vocabulary, to recover the original token. The head outputs a token rather than a class label, but the read-a-position-then-attach-a-head mechanism is identical (see [[language-modeling]]).
 - **`[CLS]` and `[SEP]`**: BERT's classification and separator tokens (below).
 
 ![Special tokens are entries appended to the vocabulary. Here a word-level vocabulary is extended with `<|unk|>` (id 783) for out-of-vocabulary words and `<|endoftext|>` (id 784) to separate documents. Figure from Raschka, Build a Large Language Model (From Scratch), ch. 2.|520](../../../assets/tokenization/special-tokens-vocab.png)
@@ -81,7 +81,51 @@ Not every token comes from the text. **Special tokens** are vocabulary entries t
 
 The important caveat is that this is learned, not automatic. Before finetuning, the raw `[CLS]` vector is **not** a good sentence embedding; it becomes one only because a task trains that slot to summarize the input. `[SEP]` is the companion token: it marks the boundary between two packed segments (sentence A and sentence B) and the end of the input, and a learned segment embedding tells the model which side each token is on.
 
-Which special tokens a tokenizer has, and what they are called, is a property of the tokenizer, exposed as its `special_tokens_map` (below). A model must be fed them in the exact format it was trained on, which is why chat models wrap each turn in special delimiter tokens.
+:::example The [CLS] token as a fixed handle for classification
+Say we want to label a movie review as positive or negative. The tokenizer wraps the sentence in the special tokens [[bert|BERT]] was trained with:
+
+```text
+[CLS] this movie was great [SEP]
+```
+
+BERT runs its bidirectional [[attention]] over all six positions, so the vector it produces at position 0, the `[CLS]` slot, has attended to every word and can stand for the whole review. We then read **only that one vector** $\mathbf{h}_{\texttt{[CLS]}} \in \mathbb{R}^{768}$ and pass it through a small linear head to the two label scores:
+
+$$
+\mathbf{z} = \mathbf{W}\,\mathbf{h}_{\texttt{[CLS]}} + \mathbf{b}, \qquad \mathbf{W}\in\mathbb{R}^{2\times 768},
+$$
+
+and a softmax over $\mathbf{z}$ gives $P(\text{positive})$ and $P(\text{negative})$.
+
+The point of the dedicated token is that classification gets **one fixed position to read**, whatever the input length: you always take the output at index 0 instead of pooling over a variable number of word vectors. During finetuning, the cross-entropy loss on $\mathbf{z}$ back-propagates through $\mathbf{h}_{\texttt{[CLS]}}$, and that is exactly what teaches the encoder to pack a sentence-level summary into that slot. The word positions keep their own vectors for token-level tasks like tagging; `[CLS]` is the one reserved for whole-sequence decisions.
+:::
+
+## Chat templates
+
+Special tokens are also how a base model becomes a **chat** model. An instruction-tuned model is trained on conversations laid out in a fixed format, where each turn is wrapped in delimiter tokens that mark the speaker's role. A **chat template** is a small [Jinja](https://jinja.palletsprojects.com/) template stored on the tokenizer (`tokenizer.chat_template`) that renders a list of role and content messages into exactly that token string, so you never assemble the delimiters by hand.
+
+Qwen3, for example, uses the ChatML format, with `<|im_start|>` and `<|im_end|>` marking the start and end of each turn:
+
+```python
+from transformers import AutoTokenizer
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+messages = [
+    {"role": "system", "content": "You are a helpful assistant."},
+    {"role": "user", "content": "Hi!"},
+]
+print(tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True))
+```
+
+renders to the ChatML string:
+
+```text
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Hi!<|im_end|>
+<|im_start|>assistant
+```
+
+`apply_chat_template` inserts the role delimiters and, with `add_generation_prompt=True`, appends the opening `<|im_start|>assistant` line so the model knows it is its turn to continue. Different families use different delimiters (Llama, Mistral, and Gemma each have their own), which is why you let the tokenizer's template build the prompt rather than hard-coding a format. The [Transformers chat-templating guide](https://huggingface.co/docs/transformers/en/chat_templating) documents the API and how to write or override a template.
 
 ## One string, many tokenizations
 
@@ -91,10 +135,12 @@ It is tempting to think of a tokenizer as a reversible encoding, but it is not a
 
 The reverse composition is **not** the identity. Many different token strings decode to the same text, and $\tau$ picks exactly one of them. Take the BPE codebook `{forest, lo, est, a…z}`. It tokenizes `forest` as the single token `[forest]`, but `[f, o, r, est]` and `[f, o, r, e, s, t]` also decode to "forest". BPE emits the one produced by replaying its learned merges in order, the **canonical tokenization**. So $\tau$ is far from surjective: the vast majority of token strings in $\Delta^*$ are valid decodings that $\tau$ would never produce.
 
-Two consequences follow, both studied by Vieira and colleagues:
+Two consequences follow:
 
 - **The principled probability of a string is a sum over tokenizations.** The probability a token-level model assigns to a piece of text should marginalize over every way to tokenize it,
-   $$p(\mathbf{y}) = \sum_{\mathbf{t}\,:\,\kappa(\mathbf{t}) = \mathbf{y}} p_\Delta(\mathbf{t}).$$
+   $$
+   p(\mathbf{y}) = \sum_{\mathbf{t}\,:\,\kappa(\mathbf{t}) = \mathbf{y}} p_\Delta(\mathbf{t}).
+   $$
    In practice models train and score on the single canonical tokenization instead. This empirical shortcut works well but is not the same quantity. [[tokens-to-characters-2025|Vieira et al. (2025)]] show the marginal is actually computable, exactly or approximately with a beam, which converts a token-level model into a genuine character-level one and even improves its compression rate.
 - **Probability leaks onto noncanonical strings.** The model is a distribution over all of $\Delta^*$, so it places some mass on the noncanonical token strings that $\tau$ never emits and that never appeared in training. That mass is wasted, so the probability assigned to canonically reachable text is strictly less than one, $P(\Sigma^*) < 1$.
 

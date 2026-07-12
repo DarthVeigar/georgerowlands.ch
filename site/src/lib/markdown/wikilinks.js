@@ -58,8 +58,13 @@ export function remarkWikilinks(options = {}) {
 				prev.value = (prev.value ?? '').slice(0, -1);
 				if (!prev.value) out.pop();
 				const [slug, alias] = splitLabel(node.label ?? '');
-				const label = (alias ?? slug).trim();
-				out.push(exists(slug) ? linkNode(resolve(slug), label) : brokenNode(label));
+				// A slug may carry a `#heading` anchor (`[[page#section|text]]`). Resolve and
+				// check existence on the page part only, then re-append the anchor to the URL.
+				const hashAt = slug.indexOf('#');
+				const page = hashAt === -1 ? slug : slug.slice(0, hashAt);
+				const anchor = hashAt === -1 ? '' : slug.slice(hashAt);
+				const label = (alias ?? page).trim();
+				out.push(exists(page) ? linkNode(resolve(page) + anchor, label) : brokenNode(label));
 				stripClosingBracket = true;
 			} else if (!(node.type === 'text' && node.value === '')) {
 				out.push(node);
