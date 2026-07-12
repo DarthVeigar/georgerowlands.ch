@@ -2,10 +2,10 @@
 title: Conditional Expectation
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-09
 tags: [math, probability]
 status: draft
-sources: ["src:a18d1c4d20"]
+sources: ["src:a18d1c4d20", "src:66bdb4f9ac"]
 ---
 
 # Conditional expectation
@@ -38,6 +38,28 @@ $$
 $$
 
 using $\mathbb{P}(X=x \mid Y=y)\mathbb{P}(Y=y) = \mathbb{P}(X=x, Y=y)$ and then summing out $y$ (the law of total probability from [[conditional-probability]]).
+:::
+
+:::proof Continuous density version
+When $X$ and $Y$ have a joint density and $X$ is integrable, the same idea becomes marginalize, condition, then swap the integrals. Using the marginal density from [[joint-distributions]],
+
+$$
+\begin{aligned}
+\mathbb{E}[X]
+&= \int_{-\infty}^{\infty} x f_X(x)\,dx \\
+&= \int_{-\infty}^{\infty} x \int_{-\infty}^{\infty} f_{X,Y}(x,y)\,dy\,dx \\
+&= \int_{-\infty}^{\infty} x \int_{-\infty}^{\infty} f_{X\mid Y}(x \mid y) f_Y(y)\,dy\,dx \\
+&= \int_{-\infty}^{\infty} \left[\int_{-\infty}^{\infty} x f_{X\mid Y}(x \mid y)\,dx\right] f_Y(y)\,dy \\
+&= \int_{-\infty}^{\infty} \mathbb{E}[X \mid Y=y] f_Y(y)\,dy \\
+&= \mathbb{E}[\mathbb{E}[X \mid Y]].
+\end{aligned}
+$$
+
+The bracketed inner integral is the conditional mean at the fixed value $Y=y$. The final integral averages those conditional means over the distribution of $Y$.
+:::
+
+:::warning Fubini condition
+The fourth line is the real mathematical step: it changes the order of integration. It is justified by Fubini's theorem when $\mathbb{E}[|X|] < \infty$. For non-negative $X$, Tonelli's theorem also permits the swap, possibly with an infinite expectation. Without such a condition, iterated integrals can disagree, so the tower property proof is not just a typographical rearrangement.
 :::
 
 :::example Random sum
