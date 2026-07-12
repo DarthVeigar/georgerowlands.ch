@@ -10,6 +10,7 @@
               "label": "natural-language-processing",
               "pages": [
                 "language-modeling",
+                "logits",
                 "tokenization-pipeline",
                 "byte-pair-encoding",
                 "beam-search",
@@ -19,6 +20,7 @@
             {
               "label": "embeddings",
               "pages": [
+                "representation-learning",
                 "word-embeddings",
                 "word2vec",
                 "negative-sampling",
@@ -30,6 +32,7 @@
               "label": "recurrent-networks",
               "pages": [
                 "recurrent-neural-networks",
+                "recursive-neural-networks",
                 "long-short-term-memory"
               ]
             },
@@ -46,7 +49,12 @@
                 "transfer-learning",
                 "contextualized-word-embeddings",
                 "bert",
-                "gpt"
+                "gpt",
+                "knowledge-distillation",
+                "parameter-efficient-finetuning",
+                "adapter-tuning",
+                "prefix-tuning",
+                "low-rank-adaptation"
               ]
             }
           ]
@@ -144,6 +152,12 @@
       "pages": [
         "attention-2017",
         "gpt2-2019",
+        "cove-2017",
+        "elmo-2018",
+        "bert-2018",
+        "gpt1-2018",
+        "adapters-2019",
+        "lora-2021",
         "word2vec-2013",
         "word2vec-phrases-2013",
         "word2vec-explained-2014",

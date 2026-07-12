@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-03
+updated: 2026-07-11
 tags: [reference]
 status: mature
 sources: []
@@ -26,13 +26,19 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Transfer learning and pretrained models
 
-- [[transfer-learning]]: pretrain on abundant data then adapt to a target task; feature extraction vs finetuning, the encoder/decoder/encoder-decoder families, T5, multilingual models, GLUE.
+- [[transfer-learning]]: source and target domains/tasks, proxy pretraining, feature extraction vs finetuning, domain adaptation, Transformer families, multilingual transfer, GLUE.
 - [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
 - [[bert]]: bidirectional Transformer encoder; masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/ALBERT/ELECTRA/DistilBERT variants.
 - [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
+- [[knowledge-distillation]]: compressing a large teacher into a small student via soft targets and temperature; DistilBERT.
+- [[parameter-efficient-finetuning]]: adapting a frozen model by training few parameters; the motivation and a taxonomy (partial/BitFit, diff pruning, adapters, prefix, LoRA).
+- [[adapter-tuning]]: parameter-efficient transfer; small trainable bottleneck modules inserted into a frozen Transformer, with a near-identity initialization.
+- [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
+- [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
 
 ### Word representations
 
+- [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
 - [[word-embeddings]]: dense vectors for words; distributional hypothesis, cosine similarity, linear analogies.
 - [[word2vec]]: CBOW and skip-gram, fast log-linear training of word vectors.
 - [[negative-sampling]]: cheap data-vs-noise objective that trains skip-gram without a full softmax.
@@ -42,11 +48,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Recurrent networks
 
 - [[recurrent-neural-networks]]: networks with a loop for sequential data; the hidden state, unrolling, input/output topologies, bidirectional and deep variants, backprop through time, and the vanishing-gradient problem.
+- [[recursive-neural-networks]]: tree-structured composition from word vectors to phrase and sentence representations.
 - [[long-short-term-memory]]: gated memory that carries information across long gaps; cell state, forget/input/output gates, GRU and other variants.
 
 ### Language models
 
-- [[language-modeling]]: autoregressive factorization, perplexity, tasks as conditional LM.
+- [[language-modeling]]: autoregressive factorization, the maximum-likelihood derivation, neural output layers, perplexity and entropy, self-supervised pretraining, and downstream tasks as conditional LM.
+- [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
 - [[beam-search]]: decoding as search; greedy decoding vs keeping the k best hypotheses.
 - [[sampling]]: decoding by drawing from the distribution; temperature, top-k, and top-p (nucleus).
 - [[tokenization-pipeline]]: normalization and pre-tokenization, the shared front end before the subword model.
@@ -112,6 +120,12 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
+- [[cove-2017]]: "Learned in Translation: Contextualized Word Vectors" (McCann et al., 2017), CoVe; transferring a translation encoder.
+- [[elmo-2018]]: "Deep Contextualized Word Representations" (Peters et al., 2018), ELMo; deep biLM features, a learned combination of all layers.
+- [[bert-2018]]: "BERT: Pre-training of Deep Bidirectional Transformers" (Devlin et al., 2018), the finetuned bidirectional encoder.
+- [[gpt1-2018]]: "Improving Language Understanding by Generative Pre-Training" (Radford et al., 2018), GPT-1; the pretrain-then-finetune decoder with task-aware input transformations.
+- [[adapters-2019]]: "Parameter-Efficient Transfer Learning for NLP" (Houlsby et al., 2019), adapter tuning; frozen BERT plus small bottleneck modules.
+- [[lora-2021]]: "LoRA: Low-Rank Adaptation of Large Language Models" (Hu et al., 2021), parameter-efficient finetuning via low-rank weight updates.
 - [[word2vec-2013]]: "Efficient Estimation of Word Representations in Vector Space" (Mikolov et al., 2013), word2vec.
 - [[word2vec-phrases-2013]]: "Distributed Representations of Words and Phrases" (Mikolov et al., 2013), negative sampling, subsampling, phrases.
 - [[word2vec-explained-2014]]: "word2vec Explained" (Goldberg & Levy, 2014), derivation of the negative-sampling objective.

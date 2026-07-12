@@ -427,3 +427,177 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - ENRICHMENT PASS (user: pull good wordings/intuitions from the illustrated articles into concept pages even when they're refinements, not just net-new): attention.md (self-attention as the job an RNN hidden state does, but reaching any position in one step; links [[recurrent-neural-networks]]); transformer.md (each token flows its own path, paths interact only in self-attention, so the FFN step is fully parallel); transfer-learning.md ("NLP's ImageNet moment" bridge from the vision example); bert.md ([CLS] learns a sentence-wide representation via NSP, which is why it works as a pooled sentence embedding).
 - Verified already-covered intuitions and did NOT duplicate: kv-cache (recompute/reuse), positional-encoding (sine/cosine interweave + extrapolation), contextualized-word-embeddings (polysemy via a "play" example), attention (QKV = differentiable database lookup, already there, so skipped the filing-cabinet retelling), beam-search.
 - sources updated (illustrated-word2vec on word-embeddings/word2vec/negative-sampling). lint clean (70 pages)
+
+## [2026-07-09] ingest | CoVe (Learned in Translation: Contextualized Word Vectors, McCann et al. 2017)
+
+- fetched src:fc42d8e01b + LaTeX source (wiki fetch 1708.00107); read the full split source (abstract/intro/background/translation/transfer/downstream/data/experiments)
+- created thin paper page papers/cove-2017.md: MT-encoder transfer (ImageNet-CNN analogy), CoVe(w)=MT-LSTM(GloVe(w)) with the encoder frozen, concat [GloVe;CoVe], BCN (classification) + DCN (QA) downstream models, MT-Small/Medium/Large -> CoVe-S/M/L, results (SST-5 53.7 + SNLI 88.1 SOTA at the time, SQuAD 79.9 F1), and CoVe vs skip-thought
+- converted figure1.pdf (the train-MT-encoder -> transfer-to-task-specific-model schematic) to assets/cove-2017/architecture.png via PyMuPDF (vector PDF rendered at 4x); other paper figs (BCN arch, the two bar charts, MT-data trend) left unconverted since the concept page already shows the GloVe-vs-CoVe chart from the lecture crop
+- enriched concepts/.../contextualized-word-embeddings.md (now under transformers/ after the folder consolidation): fixed the CoVe year 2018->2017 and linked [[cove-2017]]; added the ImageNet-CNN motivation, MT-LSTM specifics (attentional En->De seq2seq, fixed GloVe input, frozen encoder, 600-dim), and the "more MT data -> more downstream benefit" finding; added [[cove-2017]] to sources
+- updated index.md (Papers) and navigation.json (papers list); the 4 transfer-learning concept pages now live in concepts/machine-learning/transformers/ per the user's reorg, and nav lists them in the transformers group
+- follow-up (user): swapped the lecture-screenshot result chart for the paper's own vector figures (cleaner originals) — converted cove_glove.pdf -> assets/cove-2017/cove-vs-glove.png (in the concept page) and cove_char.pdf -> cove-vs-char.png (in the paper page, backing the CoVe-vs-char complementary point); deleted the unused assets/contextualized-word-embeddings/cove-improvements.png crop
+
+## [2026-07-09] ingest | ELMo (Deep Contextualized Word Representations, Peters et al. 2018)
+
+- fetched src:d3859b3adb + LaTeX source (wiki fetch 1802.05365); read the full single-file source incl. appendix
+- created thin paper page papers/elmo-2018.md: deep = learned task-specific weighting of ALL biLM layers (vs CoVe/TagLM top-layer), the ELMo_k = gamma * sum s_j h_{k,j} equation, character-CNN biLM (no fixed vocab, OOV-robust; L=2 biLSTM 4096u/512proj + residual), jointly-trained fwd/bwd LM with tied token+softmax, 1B Word Benchmark (ppl 39.7), freeze+concat at input (and output for SNLI/SQuAD); results table (6 tasks, all new SOTA, SQuAD +4.7 vs CoVe +1.8, SST-5 beats CoVe); analysis (layer specialization: WSD favors top layer, POS favors first; biLM beats CoVe on both intrinsic probes) and sample efficiency (SRL best in 10 epochs vs 486; 1% data ~ baseline 10%)
+- converted elmo_training_set_size.pdf -> assets/elmo-2018/training-set-size.png (4x vector render) for the paper page; left weight_visualization.pdf unconverted (secondary analysis, described in prose)
+- enriched contextualized-word-embeddings.md ELMo section: linked [[elmo-2018|Peters et al. 2018]], added the character-CNN input (OOV handling) and the tied token/softmax-across-directions nuance; added [[elmo-2018]] to sources
+- updated index.md (Papers) and navigation.json (papers list)
+
+## [2026-07-09] ingest | BERT (Pre-training of Deep Bidirectional Transformers, Devlin et al. 2018)
+
+- fetched src:5692a55147 + LaTeX source (wiki fetch 1810.04805, slug bert-2018 to match arXiv-year/elmo-2018 precedent; venue NAACL 2019); read abstract/intro/bert(model)/ablation/conclusion
+- created thin paper page papers/bert-2018.md (concept page [[bert]] already deep from the lecture ingest, so kept the paper page as a view over it): the two-strategy framing (feature-based ELMo vs fine-tuning GPT, both unidirectional) and BERT's deep-bidirectional MLM/Cloze fix; base/large sizes, WordPiece 30k, MLM 80/10/10 + NSP, BooksCorpus+Wikipedia document-level; headline results (GLUE 80.5 +7.7, MultiNLI 86.7, SQuAD v1.1 F1 93.2, v2.0 83.1); ablations (bidirectionality crucial esp. SQuAD, NSP helps QA/NLI, scale helps even 3.6k-example MRPC, feature-based concat-top-4 within 0.3 F1 of fine-tuning)
+- converted BERT_Overall.pdf (Figure 1, the pre-training + fine-tuning framework) -> assets/bert-2018/pretrain-finetune.png (4x); left the input-embeddings/comparisons/fine-tune figures unconverted (concept page already shows input embeddings from the lecture crop)
+- enriched concepts/.../bert.md lightly (page was already comprehensive after the earlier illustrated-BERT enrichment): linked [[bert-2018|Devlin et al. 2018]], added WordPiece 30k vocab size, and a "Pretraining data" note (BooksCorpus 800M + Wikipedia 2500M, document-level); added [[bert-2018]] to sources
+- updated index.md (Papers) and navigation.json (papers list). NOTE existing minor number difference left as-is: concept page cites GLUE-large avg 81.9 (lecture/dev), paper page cites the abstract's official GLUE score 80.5 (different aggregation) -- both defensible, flagged here rather than forcing one
+
+## [2026-07-09] ingest | GPT-1 (Improving Language Understanding by Generative Pre-Training, Radford et al. 2018)
+
+- NOT on arXiv (OpenAI preprint PDF); downloaded via curl to src:eb81a65e08 (541 KB, 12 pages). No LaTeX source, so read the paper VISUALLY: rendered all 12 pages to PNG with PyMuPDF and read them, transcribing formulas and Table/Figure content by eye (poppler/pdftoppm not installed, so the Read PDF path was unavailable)
+- created thin paper page papers/gpt1-2018.md: generative pre-training + discriminative fine-tuning + task-aware traversal-style input transformations (minimal arch change); pretraining objective L1, decoder eqs (h0=UWe+Wp, weight-tied softmax(hn We^T)), fine-tune head + auxiliary LM L3=L2+lambda*L1 (lambda=0.5); model spec (12 layers, 768-d, 12 heads, FFN 3072, BPE 40k merges, GELU, learned pos, BooksCorpus, ppl 18.4); input transforms per task (entailment [p $ h], similarity both orderings added, QA/MC [z;q;$;a_k]); results (SOTA 9/12, GLUE 72.8 vs 68.9, +8.9 Story Cloze / +5.7 RACE / +1.5 MultiNLI); analysis (each transferred layer helps up to 9% MNLI; no-pretraining -14.8%; LSTM -5.6; zero-shot heuristics grow with pretraining -> foreshadows GPT-2)
+- figure: cropped Figure 1 (decoder stack + the 4 task input transformations) from page 4 via PyMuPDF clip -> assets/gpt1-2018/architecture.png (4.5x), caption trimmed out
+- enriched concepts/.../gpt.md GPT-1 section: linked [[gpt1-2018|Radford et al. 2018]], added the auxiliary LM objective and the ablation punchline (pretraining critical, Transformer>LSTM) + the zero-shot-seed bridge to GPT-2; added [[gpt1-2018]] to sources
+- updated index.md (Papers) and navigation.json (papers list); math authored in KaTeX-safe form (bold matrices W_e/W_p/W_y, \top, \mathrm{softmax}, \mathrm{block} to avoid transformer_block underscore-in-\text issues)
+
+## [2026-07-09] enrich | Deeper concept content from the ingested papers (user: papers should deepen concepts, not just add thin paper pages)
+
+- contextualized-word-embeddings (ELMo): added the biLM JOINT training objective as a display formula (sum of forward + backward log-likelihood with shared token/softmax params, separate LSTMs) -- was prose-only; and made layer specialization concrete (top layer wins WSD/semantics, first layer wins POS/syntax, biLM beats CoVe on both probes)
+- created concept knowledge-distillation (was only name-dropped in bert.md DistilBERT): teacher/student, why soft targets carry "dark knowledge", temperature-softened softmax q_i=exp(z_i/T)/sum, the combined loss L = alpha*CE(hard) + (1-alpha)*T^2*KL(soft), and DistilBERT as the application (6-layer student, MLM+distill+cosine, ~40% smaller/~60% faster/~97% perf); authored assets/knowledge-distillation/distillation.svg (teacher soft targets vs one-hot label both supervising the student). Linked it from bert.md's DistilBERT bullet (trimmed the now-redundant general explanation)
+- language-modeling: added "As a self-supervised pretraining objective" section synthesizing the ingested cluster -- causal LM ([[gpt]]), masked LM with the sum_{i in M} log p(s_i | s_\M) formula ([[bert]]), bidirectional LM ([[contextualized-word-embeddings]]/ELMo), span corruption ([[transfer-learning]]/T5); notes the generate-vs-understand split
+- NOTE: weight tying was NOT added to transformer.md as originally planned -- language-modeling.md already covers it (output layer section, W_u=E, attributed to GPT-2); avoided duplication
+- updated index.md (knowledge-distillation under Transfer learning and pretrained models) and navigation.json (transformers group)
+
+## [2026-07-09] ingest | GPT-2 visual/table/formula pass
+
+- re-ingested src:d9d852e289 against the official OpenAI CDN PDF, reading all 24 pages visually as well as text: the autoregressive/task-conditioning formulas, Figure 1 scaling plots, Tables 1-6, Figures 4-5, and appendix sample tables 7-17
+- rewrote papers/gpt2-2019.md with the task-as-text framing, corrected LM factorization, WebText/byte-BPE/model-size details, zero-shot benchmark table, memorization/generalization caveats, and appendix sample takeaways
+- added assets/gpt2-2019/zero-shot-scaling.png from Figure 1 and enriched concepts/machine-learning/transformers/gpt.md with prompt formats, scale results, and evaluation caveats
+- lint clean (75 pages)
+
+## [2026-07-09] ingest | Law of total expectation proof snippet
+
+- transcribed the user-supplied screenshot into src:66bdb4f9ac
+- enriched conditional-expectation.md with the continuous-density tower-property derivation and the Fubini/Tonelli warning for the order-of-integration step
+- lint clean (75 pages)
+## [2026-07-10] enrich | Logits, teacher-forcing exposure bias, cross-attention (user Q)
+
+- created concept logits.md (natural-language-processing track): definition as raw pre-softmax scores; the output-layer computation z = W_u h; why the name (logit function = inverse sigmoid = log-odds, Berkson 1944, probit analogy), binary case exact and multi-class loose because softmax is shift-invariant (z_i - z_j = log-odds well defined, individual z_i only up to a constant); why operate on logits (temperature, -inf masking, log-sum-exp numerical stability / cross-entropy-with-logits). Authored assets/logits/logits-pipeline.svg (hidden state -> linear/unembedding -> logits -> softmax -> probabilities, schematic boxes/arrows only, no plotted function)
+- transformer.md: added the exposure-bias caveat to the teacher-forcing section (train-on-true-prefixes vs generate-from-own mismatch, scheduled sampling, treated as known caveat at scale); linked [[logits]] from the output-layer sentence
+- back-linked [[logits]] from language-modeling.md (token's logit) and sampling.md (next-token logits)
+- NOTE: user also asked whether cross-attention is layer-wise; transformer.md already states the answer (top encoder output feeds every decoder layer's cross-attention, lines 24/26) so no change needed there
+- updated index.md (Language models) and navigation.json (nlp group, after language-modeling)
+
+## [2026-07-10] ingest | Ruder transfer learning overview
+
+- captured the downloaded article as src:077c26b3cb
+- rewrote transfer-learning.md's front half: replaced the cars/trucks example with a source-domain/source-task to target-domain/target-task framing, added the Pan and Yang-style domain/task definitions, shift taxonomy, ImageNet proxy-task intuition, domain adaptation, sim-to-real, and domain-confusion notes
+- added assets/transfer-learning/source-target-transfer.svg as the new transfer-learning schematic and refreshed the index description
+- lint clean (76 pages)
+
+## [2026-07-10] refactor | Clarify language modeling, pretraining, and transfer
+
+- moved the tokenizer-defined vocabulary into the opening definition; generalized the output layer across recurrent, Transformer, and other neural architectures while retaining the token-projection focus
+- separated self-supervised pretraining objectives from downstream transfer, then reframed conditional language modeling as one downstream interface used by both supervised finetuning and frozen-model prompting
+- lint clean (76 pages)
+
+## [2026-07-10] enrich | Derive next-token NLL and perplexity
+
+- derived sequence negative log-likelihood from the autoregressive product and showed that each term is exactly the cross-entropy against a one-hot next-token target
+- rewrote perplexity as exponentiated average NLL and as the reciprocal geometric mean probability of the observed tokens, with a worked example
+- connected evaluation perplexity to cross-entropy, entropy, and KL divergence; distinguished low perplexity from merely low model entropy and noted tokenizer-dependent comparability
+- wiki lint clean (76 pages); site check and production build pass (the build retains unrelated KaTeX warnings for the cent endmarker on the Turing-machine page)
+
+## [2026-07-10] refactor | Generalize tokenization examples
+
+- removed the BERT, GPT-2, T5, and SentencePiece implementation examples from tokenization-pipeline.md; replaced them with generic normalization, pre-tokenization, whitespace-preservation, BPE, WordPiece, and Unigram descriptions
+- clarified that pre-tokenization is optional and only creates hard merge boundaries when the subword model is applied independently within each pre-token
+- replaced the confusing `Ġ` notation in conceptual BPE examples with `␠`; retained one explicit note that `Ġ` is GPT-2's internal printable mapping for the space byte, not a letter from the input
+- lint clean (76 pages)
+
+## [2026-07-10] refactor | Consolidate the BPE notebook
+
+- replaced the hand-written Python block plus separate static and interactive notebook embeds on byte-pair-encoding.md with one interactive notebook embed
+- rebuilt explore.ipynb around one embedded Shakespeare corpus and one self-contained code cell; each pair-counting, merge, training, and tokenization function is defined once and reused by the summaries, compression plot, examples, and slider
+- preserved the previous demonstrations in the single stored output: corpus statistics and frequent words, initial pair counts, learned merges, example tokenizations, corpus-size curve, and interactive merge control
+- updated the notebook tag examples in CLAUDE.md, style-guide.md, notebooks/README.md, and the site parser comment from the removed cell tags to bpe-implementation
+- notebook execution and wiki lint clean (76 pages); site check and production build pass, including the static output and interactive hook
+
+## [2026-07-11] refactor | Restore the hand BPE example and share live prerequisites
+
+- restored the full by-hand tiny-corpus merge callout, the hand tokenization example, and the character-level unknown-token warning on byte-pair-encoding.md
+- split explore.ipynb into corpus, implementation, example, and interactive cells; the executable example and widget now share one Shakespeare corpus, and the BPE algorithm is defined only once
+- added `setup:` support to notebook embeds so a live cell can execute tagged prerequisite cells invisibly before the widget; extended Rust parsing/linting and tests for those dependencies
+- expanded the widget controls to vary the merge budget, minimum pair frequency, and word to tokenize
+- notebook execution, 16 Rust tests, wiki lint (76 pages), Svelte check, and production build pass
+
+## [2026-07-11] refactor | Clean the BPE dataset and visible notebook cells
+
+- replaced the embedded sample passage with the lead sections of five related Wikipedia articles loaded through the MediaWiki API, while keeping the hand-worked teaching corpus in the page callout
+- moved Wikipedia retrieval, plotting boilerplate, and widget plumbing into helper cells; the visible corpus, example, and interactive cells now contain only the instructive inputs and calls
+- use Sebastian Bleier's linked NLTK English stopword gist and show the ten most common words before and after filtering, followed by six initial merges, three tokenizations, and the corpus-size plot
+- made the direct dataset load work in both Jupyter and browser Python, and execute live prerequisites with the invocation so setup failures cannot surface as an undefined widget class
+- re-executed the notebook and verified the rendered payload; wiki lint (82 pages), Svelte check, and production build pass
+
+## [2026-07-11] ingest | LoRA (low-rank adaptation)
+
+- fetched arXiv:2106.09685 into src:e9a0d31287 and src:699a99a21c
+- created concepts/machine-learning/transformers/low-rank-adaptation.md: the low-rank update $\Delta W = BA$, Gaussian/zero init and $\alpha/r$ scaling, the intrinsic-rank hypothesis, zero-latency weight merge vs adapters/prefix-tuning, which attention weights to adapt, the $\Delta W$-amplifies-$W$ analysis, and a GPT-3 parameter-count example
+- hand-authored assets/low-rank-adaptation/lora-reparametrization.svg for the reparametrization schematic (the paper's other figures are pdf data plots; conversion tooling unavailable, so they were not embedded)
+- created thin papers/lora-2021.md with the GPT-3 175B results table and takeaways
+- cross-linked transfer-learning.md to the new parameter-efficient-adaptation paragraph; registered both new pages in index.md and navigation.json
+
+## [2026-07-11] ingest | Adapters (parameter-efficient transfer)
+
+- fetched arXiv:1902.00751 into src:7889e34caf and src:4d175dcb0d
+- created concepts/machine-learning/transformers/adapter-tuning.md: the bottleneck adapter module ($2md+d+m$ params), near-identity initialization, insertion twice per Transformer layer, the compact/extensible framing vs feature-based transfer and finetuning, GLUE/17-task/SQuAD results, the higher-layer ablation, and the inference-latency contrast with LoRA
+- hand-authored assets/adapter-tuning/adapter-architecture.svg (two-panel: layer integration + adapter internals; the paper's other figures are pdf data plots, not converted)
+- created thin papers/adapters-2019.md with the GLUE results table and takeaways
+- added reciprocal links: transfer-learning.md and low-rank-adaptation.md now link [[adapter-tuning]]; registered both new pages in index.md and navigation.json
+
+## [2026-07-11] ingest | Parameter-efficient finetuning (ETH Zurich, Large Language Models)
+
+- captured the "Parameter Efficient Finetuning" lecture slides into src:8c9686b240 (formulas transcribed from the slide images; the deck itself is not a fetchable arXiv source)
+- created concepts/machine-learning/transformers/parameter-efficient-finetuning.md: the umbrella page, PEFT motivation (storage/serving, catastrophic forgetting, small-data overfitting) and a taxonomy covering top-layer finetuning, BitFit (bias-only), diff pruning ($\theta_{FT}=\theta_{LM}+\delta_{Diff}$), adapters, prefix tuning, and LoRA, with a comparison table
+- created concepts/machine-learning/transformers/prefix-tuning.md: continuous prompting, the prefix piecewise $h_i$, per-layer prefix activations, the MLP reparameterization, results and limitations vs LoRA; with hand-authored assets/prefix-tuning/prefix-tuning.svg
+- linked the two new pages from transfer-learning.md, adapter-tuning.md, and low-rank-adaptation.md; registered them in index.md and navigation.json
+
+## [2026-07-11] enhance | Embedding pages: Illustrated-word2vec figures + general similarity
+
+- word-embeddings.md: generalized "closeness" from cosine-only to a chosen similarity measure (cosine as the common default; dot product and Euclidean noted, linking word2vec/negative-sampling as the dot-product optimizers); added a king − man + woman colored-cell arithmetic heatmap beside the geometric parallelogram
+- word2vec.md: replaced the CBOW/skip-gram PNG with a custom SVG (purple marks what the model predicts); added the skip-gram-with-negative-sampling training-step heatmap to the training section
+- negative-sampling.md: added the SGNS training-step heatmap (input · candidates → sigmoid → target/error) after the worked example
+- new figures rendered on light cards in the Illustrated-word2vec style (scripted so the arithmetic and dot-products are correct): assets/word-embeddings/word-arithmetic-heatmap.svg, assets/negative-sampling/sgns-step.svg, assets/word2vec/cbow-skipgram.svg; removed the replaced assets/word2vec-2013/cbow-skipgram.png
+- wiki lint clean (82 pages); production build passes; all three figures verified rendering in a browser (light card, legible on the dark plate)
+
+## [2026-07-11] enhance | Use the real Illustrated-word2vec figures
+
+- fetched Jay Alammar's actual figures from the source (CC BY-NC-SA 4.0) instead of relying on scripted stand-ins; attribution stays via the existing sources: src:82e4796082
+- word-embeddings.md: swapped the scripted arithmetic heatmap for the real king − man + woman ≈ queen figure (king-analogy-viz.png) and added the real gensim nearest-neighbours result (queen 0.85, then throne/prince/princess)
+- word2vec.md: added the real skip-gram sample-generation figure (one center word → several pairs) and the real training-loop figure (target − prediction = error → update); kept the custom cbow-skipgram.svg (a custom SVG was requested for that one)
+- negative-sampling.md: swapped the scripted heatmap for the real skip-gram-with-negative-sampling figure (skipgram samples + the negatives table)
+- removed the now-unused scripted assets word-arithmetic-heatmap.svg and sgns-step.svg; wiki lint clean (82 pages); production build passes; all real figures verified rendering in-browser
+
+## [2026-07-11] ingest | Deep Learning, NLP, and Representations
+
+- preserved the supplied Chris Olah article byte-for-byte as src:da59f9489c
+- created representation-learning.md: universality versus generalization, proxy objectives, reusable encoders, bilingual alignment, shared image-text spaces, zero-shot transfer, composition, and limitations
+- created recursive-neural-networks.md: tree composition, the parent-state equation, phrase-level supervision, recursive versus recurrent computation, reconstruction, and the path to encoder-decoder models
+- enriched word-embeddings.md with the corrupted-five-gram proxy-task intuition, transfer-learning.md with shared-space alignment, and recurrent-neural-networks.md with the recursive/recurrent distinction
+- added latent-space.svg and tree-composition.svg as explanatory schematics, then registered both concepts in the index and navigation
+
+## [2026-07-11] archive+enhance | Illustrated-article figures downloaded and integrated
+
+- archived every figure from the Jay Alammar visual series into raw/articles/<slug>-images/ (CC BY-NC-SA 4.0): illustrated-word2vec (61), illustrated-transformer (37), illustrated-gpt2 (68), illustrated-bert (28), visual-guide-bert-first-time (23); fixed one spaced BERT filename that word-split into two 404s; noted each archive in its capture file
+- negative-sampling.md: swapped the skipgram-negative-sampling figure for the complete real SGNS-step figure (word2vec-training-update.png: input/output/target -> dot product -> sigmoid -> error -> Embedding/Context row updates)
+- language-modeling.md: added the real self-supervision sliding-window figure (sliding-window-dataset.png) to the self-supervised pretraining section; added src:82e4796082 as a source
+- wiki lint clean (82 pages); both figures verified rendering in-browser. Transformer/BERT/GPT-2 figure integration still to do.
+
+## [2026-07-11] enhance | Transformer-cluster gap figures (Illustrated Transformer)
+
+- the transformer/attention/multi-head/bert/gpt pages were already richly illustrated from these articles; added figures only at genuine gaps
+- positional-encoding.md: added the position-vector-plus-embedding figure (Je/suis/etudiant) to the "combining position with content" section; added illustrated-transformer as a source (the sinusoid heatmap is already covered by the page's notebook)
+- attention.md: added the scalar self-attention walkthrough (q.k score -> divide by sqrt(d_k) -> softmax weights) to the Q/K/V section
+- transformer.md: added the "inside one encoder layer" figure (self-attention sub-layer then feed-forward sub-layer) to the encoder-stacks section
+- wiki lint clean (82 pages); all three figures verified rendering in-browser
