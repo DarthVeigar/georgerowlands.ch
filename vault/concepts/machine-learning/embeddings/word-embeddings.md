@@ -2,10 +2,10 @@
 title: Word embeddings
 type: concept
 created: 2026-06-24
-updated: 2026-07-11
+updated: 2026-07-12
 tags: [embeddings, theory, linear-algebra]
 status: draft
-sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]", "src:82e4796082", "src:da59f9489c"]
+sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]", "src:82e4796082", "src:da59f9489c", "src:8c138bbe68"]
 ---
 
 # Word embeddings
@@ -23,6 +23,10 @@ $$
 $$
 
 the row of $\mathbf{E}$ selected by the one-hot index. The entries of $\mathbf{E}$ are model parameters: training nudges them until the geometry reflects how words are used. The $d$ coordinates are not designed by hand, they are latent factors the model infers from data, which is why these vectors are called a latent representation.
+
+In practice a framework implements $\mathbf{E}^\top \mathbf{e}_w$ as a **lookup**: the token id indexes straight into the row of $\mathbf{E}$, skipping the wasteful multiply against a mostly-zero one-hot vector. The two are exactly equivalent, so the embedding layer is just an efficient one-hot encoding followed by a matrix multiplication.
+
+![A token id selects one row of the embedding weight matrix, the lookup $\mathbf{E}^\top \mathbf{e}_w$ in practice: ids 2, 3, 5, 1 pick rows of a 6-by-3 matrix to give the embedded vectors. Figure from Raschka, Build a Large Language Model (From Scratch), ch. 2.|560](../../../assets/word-embeddings/token-embedding-lookup.png)
 
 ## The distributional hypothesis
 
