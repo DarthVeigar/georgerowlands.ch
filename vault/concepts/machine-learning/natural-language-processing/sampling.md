@@ -14,7 +14,7 @@ At each step an autoregressive [[language-modeling|language model]] emits a prob
 
 The reason to sample is that maximization produces dull, repetitive text. Always picking the argmax (or the highest-probability beam) tends to loop, the way a phone keyboard cycles through the same few suggestions if you keep tapping the top one. Drawing from the distribution instead lets the model surprise itself, which is what makes a GPT-2 "ramble" into coherent, varied prose. The cost is control: sampling from the full distribution occasionally picks a low-probability token that derails the sequence, because the tail of the distribution holds thousands of individually-unlikely tokens whose probability mass adds up. The techniques below all trade off diversity against that risk.
 
-Write the model's next-token logits as $z_1, \dots, z_V$ over a vocabulary of size $V$. The softmax turns them into a distribution, and everything here reshapes that distribution before drawing from it.
+Write the model's next-token [[logits]] as $z_1, \dots, z_V$ over a vocabulary of size $V$. The softmax turns them into a distribution, and everything here reshapes that distribution before drawing from it.
 
 ## Temperature
 

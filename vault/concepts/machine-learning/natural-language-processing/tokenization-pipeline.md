@@ -2,52 +2,52 @@
 title: Tokenization pipeline
 type: concept
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-10
 tags: [transformer, reference]
 status: draft
-sources: ["src:c339df2c87", "[[gpt2-2019]]"]
+sources: ["src:c339df2c87"]
 ---
 
 # Tokenization pipeline
 
-Before a subword model like [[byte-pair-encoding]] ever sees text, a tokenizer runs two preprocessing steps: **normalization** and **pre-tokenization**. They are shared by every subword tokenizer (BPE, WordPiece, Unigram), and they decide what the subword model is even allowed to learn, so they are worth understanding on their own.
+Before a subword model like [[byte-pair-encoding]] sees text, many tokenizer pipelines run two preprocessing steps: **normalization** and optional **pre-tokenization**. Their rules determine what distinctions the tokenizer preserves and which symbol sequences the subword model is allowed to combine.
 
-![The tokenization pipeline: raw text is normalized, then pre-tokenized into words, before the subword model turns those words into token ids. Normalization and pre-tokenization are the shared front end.](../../../assets/tokenization-pipeline/pipeline.svg)
+![A common tokenization pipeline: raw text is normalized and may be split into pre-tokens before the subword model produces token ids.](../../../assets/tokenization-pipeline/pipeline.svg)
 
 ## Normalization
 
 Normalization is general cleanup of the raw string before anything is split. Typical operations are collapsing redundant whitespace, lower-casing, stripping accents, and applying a Unicode normalization form (NFC or NFKC) so that visually identical strings with different code points become the same bytes. For example:
 
-:::example BERT normalization
-The `bert-base-uncased` normalizer lower-cases and strips accents, turning `"Héllò hôw are ü?"` into `"hello how are u?"`. A cased checkpoint would keep both.
+:::example A possible normalization rule
+A normalizer configured to lower-case and strip accents turns `"Héllò hôw are ü?"` into `"hello how are u?"`. A different normalizer may preserve casing and accents.
 :::
 
 Normalization is lossy by design: once "Héllò" becomes "hello", the original casing and accents are gone.
 
 ## Pre-tokenization
 
-Pre-tokenization splits the normalized text into small pieces, usually words. This matters because **those pieces are the boundaries the subword model cannot cross**: BPE (or WordPiece, or Unigram) only ever counts and combines symbols *within* a pre-token, so a learned token never spans two of them. This is the precise reason a [[byte-pair-encoding]] token never joins two words. Fast tokenizers also track the character **offset** of each piece, which is how a token can later be mapped back to its span in the original text.
+Pre-tokenization splits normalized text into smaller pieces, often words or runs of letters, digits, punctuation, and whitespace. When the subword model is applied independently to each piece, **those pieces become boundaries it cannot cross**. A learned token can then cover all or part of one pre-token, but never two separate pre-tokens. Tokenizers often also track the character **offset** of each piece, which allows a token to be mapped back to its span in the original text.
 
 The rules differ by tokenizer, and the differences are visible on a single example with a double space, `"Hello, how are  you?"`:
 
-| Tokenizer | Splits on | Spaces | Result |
+| Example rule set | Splits on | Space handling | Possible pre-tokens |
 | --- | --- | --- | --- |
-| BERT | whitespace and punctuation | dropped; repeats collapsed | `Hello` `,` `how` `are` `you` `?` |
-| GPT-2 | whitespace and punctuation | kept as `Ġ`; double space kept | `Hello` `,` `Ġhow` `Ġare` `Ġ` `Ġyou` `?` |
-| T5 (SentencePiece) | whitespace only | kept as `▁`; leading `▁` added, repeats collapsed | `▁Hello,` `▁how` `▁are` `▁you?` |
+| Word-and-punctuation splitting | whitespace and punctuation | dropped and repeated spaces collapsed | `Hello` `,` `how` `are` `you` `?` |
+| Whitespace-preserving splitting | whitespace and punctuation | retained as explicit `␠` symbols | `Hello` `,` `␠how` `␠are` `␠` `␠you` `?` |
+| Whitespace-only splitting | whitespace | represented by a visible `␠` marker | `␠Hello,` `␠how` `␠are` `␠you?` |
 
-Three things stand out. BERT both splits punctuation off and throws spaces away, so it cannot reconstruct the original text. GPT-2 ([[gpt2-2019]]) keeps every space by encoding a leading space as the visible symbol `Ġ` (the byte `0x20` remapped to `chr(288)`, see [[byte-pair-encoding]]), and it preserves the double space. T5 splits only on whitespace, so punctuation stays attached to its word (`▁you?` is one piece), and it marks spaces with `▁` (Unicode `U+2581`).
+These are illustrative rule sets, not prescribed implementations. The first cannot reconstruct the original spacing. The second preserves every space, with `␠` used here only to make spaces visible. The third keeps punctuation attached to neighboring text while using the same visible space marker. A real tokenizer may combine these choices differently.
 
-## SentencePiece and reversible tokenization
+## Whitespace as an ordinary symbol
 
-[SentencePiece](https://github.com/google/sentencepiece) takes pre-tokenization to its logical end: it treats the text as a raw sequence of Unicode characters and simply replaces every space with `▁`, applying no language-specific splitting at all. Two consequences follow. First, it needs no separate pre-tokenization step, which is essential for languages that do not put spaces between words, such as Chinese and Japanese. Second, its tokenization is **reversible**: because spaces are encoded as ordinary `▁` symbols rather than discarded, decoding is just "concatenate the tokens and turn `▁` back into a space," recovering the normalized text exactly. A tokenizer like BERT that collapses repeated spaces is not reversible.
+One general design is to treat normalized text as a sequence of characters or bytes and represent each space with an ordinary visible marker, written here as `␠`. This avoids language-specific word splitting, which is useful for languages that do not mark every word boundary with a space. It can also make tokenization **reversible**: if every space is preserved, decoding can concatenate the tokens and turn the marker back into a space. A pipeline that drops or collapses whitespace cannot recover the normalized text exactly.
 
 ## Where the subword model fits
 
-After normalization and pre-tokenization, the subword algorithm runs on each pre-token. The three common choices differ in how they build and apply their vocabulary:
+After preprocessing, the subword algorithm turns the remaining symbol sequences into vocabulary entries. If the pipeline created hard pre-token boundaries, the algorithm operates independently inside each one. Without those boundaries, it operates directly on the normalized character or byte stream. Three common subword approaches differ in how they build and apply their vocabularies:
 
-- **[[byte-pair-encoding]]** (GPT-2 and others): start from a small base vocabulary and learn ordered merge rules for the most frequent pair; encode by splitting into symbols and replaying the merges.
-- **WordPiece** (BERT): also merges from a small vocabulary, but picks the pair with the best score (frequency of the pair relative to its parts, favouring pairs of otherwise-rare tokens); encodes greedily by longest matching prefix.
-- **Unigram** (T5): start from a large vocabulary and *prune* tokens that least hurt a corpus likelihood; encode by the most probable split.
+- **[[byte-pair-encoding]].** Start from a small base vocabulary, learn ordered merges of frequent adjacent pairs, and encode by replaying those merges.
+- **WordPiece.** Learn a vocabulary of reusable subwords and commonly encode a word by repeatedly taking the longest vocabulary entry that matches its remaining prefix. Exact vocabulary-training procedures vary by implementation.
+- **Unigram.** Start with many candidate tokens, prune candidates under a probabilistic objective, and encode using a high-probability segmentation.
 
-Whichever model is used, it inherits the word boundaries that pre-tokenization drew, and produces the token ids that feed the embeddings at the bottom of the [[transformer]] stack.
+Whichever approach is used, the tokenizer maps text to token ids that a model can turn into [[word-embeddings|embedding vectors]]. The preprocessing choices are part of the tokenizer itself, not properties of the downstream model architecture.

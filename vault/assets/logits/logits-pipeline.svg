@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 250" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="660" height="250" fill="#ffffff"/>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="28" fill="#334155" font-size="12.5">A linear layer scores the last hidden state against the vocabulary; softmax normalizes the scores into probabilities.</text>
+
+  <!-- hidden state -->
+  <text x="62" y="68" text-anchor="middle" fill="#64748b" font-size="11.5">hidden state</text>
+  <g fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4">
+    <rect x="40" y="78" width="44" height="26" rx="4"/>
+    <rect x="40" y="106" width="44" height="26" rx="4"/>
+    <rect x="40" y="134" width="44" height="26" rx="4"/>
+    <rect x="40" y="162" width="44" height="26" rx="4"/>
+  </g>
+  <g fill="#475569" font-size="12" text-anchor="middle">
+    <text x="62" y="96">·</text><text x="62" y="124">·</text><text x="62" y="152">·</text><text x="62" y="180">·</text>
+  </g>
+
+  <line x1="88" y1="133" x2="146" y2="133" stroke="#334155" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- linear / unembedding -->
+  <rect x="148" y="101" width="96" height="64" rx="8" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
+  <text x="196" y="128" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">linear</text>
+  <text x="196" y="146" text-anchor="middle" fill="#475569" font-size="11">unembedding</text>
+
+  <line x1="244" y1="133" x2="298" y2="133" stroke="#334155" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- logits -->
+  <text x="329" y="68" text-anchor="middle" fill="#b45309" font-size="11.5" font-weight="600">logits</text>
+  <g fill="#fff7ed" stroke="#f59e0b" stroke-width="1.6">
+    <rect x="300" y="78" width="58" height="26" rx="4"/>
+    <rect x="300" y="106" width="58" height="26" rx="4"/>
+    <rect x="300" y="134" width="58" height="26" rx="4"/>
+    <rect x="300" y="162" width="58" height="26" rx="4"/>
+  </g>
+  <g fill="#0f172a" font-size="12" text-anchor="middle">
+    <text x="329" y="96">3.8</text><text x="329" y="124">-0.4</text><text x="329" y="152">2.1</text><text x="329" y="180">0.9</text>
+  </g>
+  <text x="329" y="206" text-anchor="middle" fill="#64748b" font-size="10.5">any real value</text>
+
+  <line x1="358" y1="133" x2="412" y2="133" stroke="#334155" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- softmax -->
+  <rect x="414" y="101" width="90" height="64" rx="8" fill="#f8fafc" stroke="#06b6d4" stroke-width="2"/>
+  <text x="459" y="138" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">softmax</text>
+
+  <line x1="504" y1="133" x2="558" y2="133" stroke="#334155" stroke-width="1.6" marker-end="url(#ah)"/>
+
+  <!-- probabilities -->
+  <text x="589" y="68" text-anchor="middle" fill="#0e7490" font-size="11.5" font-weight="600">probabilities</text>
+  <g fill="#ecfeff" stroke="#06b6d4" stroke-width="1.6">
+    <rect x="560" y="78" width="58" height="26" rx="4"/>
+    <rect x="560" y="106" width="58" height="26" rx="4"/>
+    <rect x="560" y="134" width="58" height="26" rx="4"/>
+    <rect x="560" y="162" width="58" height="26" rx="4"/>
+  </g>
+  <g fill="#0f172a" font-size="12" text-anchor="middle">
+    <text x="589" y="96">0.70</text><text x="589" y="124">0.03</text><text x="589" y="152">0.18</text><text x="589" y="180">0.09</text>
+  </g>
+  <text x="589" y="206" text-anchor="middle" fill="#64748b" font-size="10.5">in [0, 1], sum to 1</text>
+</svg>
