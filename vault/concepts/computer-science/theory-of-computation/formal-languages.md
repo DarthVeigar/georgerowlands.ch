@@ -10,7 +10,7 @@ sources: ["src:affa8c9017"]
 
 # Formal languages
 
-Everything a computer reads, stores, or outputs is ultimately a finite string of symbols. Formal language theory takes that seriously and builds its whole vocabulary from one starting point: a finite set of symbols. A **problem** then becomes a **set of strings** (the inputs for which the answer is "yes"), which is why this handful of definitions underpins [[decision-problems]], [[finite-automata]], and, less obviously, sequence models in ML, where a vocabulary is an alphabet and a corpus is a sequence over it (see [[language-modeling]] and [[tokenization-pipeline]]).
+Everything a computer reads, stores, or outputs is ultimately a finite string of symbols. Formal language theory takes that seriously and builds its whole vocabulary from one starting point: a finite set of symbols. A **problem** then becomes a **set of strings** (the inputs for which the answer is "yes"), which is why this handful of definitions underpins [[decision-problems]], [[finite-automata]], and, less obviously, sequence models in ML, where a vocabulary is an alphabet and a corpus is a sequence over it (see [[language-modeling]] and [[tokenization]]).
 
 ## Alphabets, letters, words
 

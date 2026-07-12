@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="640" height="210" fill="#ffffff"/>
+
+  <!-- nodes -->
+  <text x="90" y="82" text-anchor="middle" fill="#4d7c0f" font-size="34" font-style="italic">&#931;*</text>
+  <text x="320" y="82" text-anchor="middle" fill="#a21caf" font-size="34" font-style="italic">&#916;*</text>
+  <text x="550" y="82" text-anchor="middle" fill="#4d7c0f" font-size="34" font-style="italic">&#931;*</text>
+
+  <text x="90" y="104" text-anchor="middle" fill="#64748b" font-size="12">character strings</text>
+  <text x="320" y="104" text-anchor="middle" fill="#64748b" font-size="12">token strings</text>
+  <text x="550" y="104" text-anchor="middle" fill="#64748b" font-size="12">character strings</text>
+
+  <!-- tau: left -> middle -->
+  <g stroke="#a21caf" stroke-width="2.2" fill="#a21caf">
+    <line x1="128" y1="66" x2="278" y2="66"/>
+    <polygon points="286,66 276,61 276,71"/>
+  </g>
+  <text x="203" y="52" text-anchor="middle" fill="#a21caf" font-size="17" font-style="italic">&#964;</text>
+  <text x="203" y="34" text-anchor="middle" fill="#64748b" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tokenize()</text>
+
+  <!-- kappa: middle -> right -->
+  <g stroke="#4d7c0f" stroke-width="2.2" fill="#4d7c0f">
+    <line x1="358" y1="66" x2="508" y2="66"/>
+    <polygon points="516,66 506,61 506,71"/>
+  </g>
+  <text x="433" y="52" text-anchor="middle" fill="#4d7c0f" font-size="17" font-style="italic">&#954;</text>
+  <text x="433" y="34" text-anchor="middle" fill="#64748b" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">detokenize()</text>
+
+  <!-- identity arc: left Sigma* -> right Sigma* -->
+  <path d="M96,118 C 200,180 440,180 544,118" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="1 0"/>
+  <polygon points="544,118 534,124 538,113" fill="#334155"/>
+  <text x="320" y="188" text-anchor="middle" fill="#334155" font-size="15" font-style="italic">id<tspan font-size="11" dy="4">&#931;*</tspan></text>
+</svg>

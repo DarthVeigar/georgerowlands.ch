@@ -24,7 +24,7 @@ Every input is built the same way so that one architecture can handle both singl
 
 ![BERT input: for each token, a token embedding, a segment embedding (sentence A or B), and a position embedding are summed.](../../../assets/bert/bert-input-embeddings.png)
 
-BERT tokenizes with **WordPiece**, a subword scheme close to [[byte-pair-encoding|BPE]] (see the [[tokenization-pipeline]]), with a 30,000-token vocabulary. Like BPE it learns merge rules greedily, but instead of merging the most frequent pair it merges the pair with the highest score
+BERT tokenizes with **WordPiece**, a subword scheme close to [[byte-pair-encoding|BPE]] (see [[tokenization]]), with a 30,000-token vocabulary. Like BPE it learns merge rules greedily, but instead of merging the most frequent pair it merges the pair with the highest score
 
 $$
 \text{score} = \frac{\text{freq}(a, b)}{\text{freq}(a)\,\text{freq}(b)},

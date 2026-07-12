@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 130" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-  <rect x="0" y="0" width="780" height="130" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 104" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="780" height="104" fill="#ffffff"/>
 
   <!-- input label -->
   <text x="68" y="70" text-anchor="end" fill="#475569" font-size="13" font-style="italic">raw text</text>
@@ -27,8 +27,4 @@
 
   <!-- output label -->
   <text x="666" y="70" text-anchor="start" fill="#475569" font-size="13" font-style="italic">token ids</text>
-
-  <!-- bracket under preprocessing -->
-  <path d="M102,104 L102,110 L388,110 L388,104" fill="none" stroke="#6366f1" stroke-width="1.2"/>
-  <text x="245" y="125" text-anchor="middle" fill="#6366f1" font-size="12">covered here</text>
 </svg>

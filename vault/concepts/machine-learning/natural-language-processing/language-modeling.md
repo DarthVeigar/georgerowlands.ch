@@ -10,7 +10,7 @@ sources: ["[[gpt2-2019]]", "src:d124aefb6f", "src:82e4796082"]
 
 # Language modeling
 
-A language model estimates a probability distribution over sequences of symbols. In modern neural language models, those symbols are usually **tokens**: discrete units from a fixed vocabulary chosen by a [[tokenization-pipeline|tokenizer]]. Common tokenizers use [[byte-pair-encoding|BPE]] or another subword method, but the probability model does not depend on one particular tokenization scheme.
+A language model estimates a probability distribution over sequences of symbols. In modern neural language models, those symbols are usually **tokens**: discrete units from a fixed vocabulary chosen by a [[tokenization|tokenizer]]. Common tokenizers use [[byte-pair-encoding|BPE]] or another subword method, but the probability model does not depend on one particular tokenization scheme.
 
 Because language has a natural left-to-right order, it is standard to factor the joint probability of a token sequence $\mathbf{x} = (s_1, \dots, s_n)$ into a product of next-token conditionals:
 
