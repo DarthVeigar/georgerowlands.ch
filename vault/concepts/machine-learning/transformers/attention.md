@@ -2,7 +2,7 @@
 title: Attention (scaled dot-product)
 type: concept
 created: 2026-06-19
-updated: 2026-07-03
+updated: 2026-07-11
 tags: [attention, transformer, architecture]
 status: draft
 sources: ["[[attention-2017]]", "src:198ae4c724", "src:ac3682e5b7", "src:d124aefb6f"]
@@ -43,6 +43,10 @@ $$
 with $\mathbf{W}_Q, \mathbf{W}_K \in \mathbb{R}^{d \times d_k}$ and $\mathbf{W}_V \in \mathbb{R}^{d \times d_v}$. The score matrix $\mathbf{Q}\mathbf{K}^\top$ is no longer symmetric in general, so token $i$ can attend strongly to token $j$ while $j$ attends weakly to $i$. Queries and keys must share the dimension $d_k$ because they meet in a dot product. The values may use their own dimension $d_v$, since they are what gets averaged, not what gets compared.
 
 ![Each token's embedding is multiplied by the learned matrices to produce its query, key, and value vectors.|500](../../../assets/attention/qkv-vectors.png)
+
+The scalar view for one query makes the operation concrete: score each key by the dot product, scale, and softmax.
+
+![Scoring "Thinking" against each token: the dot product q·k gives a raw score (112, 96), dividing by the square root of the key dimension (8) rescales it (14, 12), and a softmax turns the row into weights (0.88, 0.12) that will average the value vectors.|520](../../../assets/attention/self-attention-scalar.png)
 
 In general the queries need not come from the same sequence as the keys and values (that distinction is the subject of the self- and cross-attention sections below), so pack $n$ queries into $\mathbf{Q} \in \mathbb{R}^{n \times d_k}$ and $m$ key-value pairs into $\mathbf{K} \in \mathbb{R}^{m \times d_k}$ and $\mathbf{V} \in \mathbb{R}^{m \times d_v}$. Scaled dot-product attention is then
 

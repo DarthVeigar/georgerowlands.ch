@@ -2,10 +2,10 @@
 title: Positional encoding
 type: concept
 created: 2026-06-19
-updated: 2026-07-03
+updated: 2026-07-11
 tags: [transformer, attention, architecture]
 status: draft
-sources: ["[[attention-2017]]", "src:68f199f12a"]
+sources: ["[[attention-2017]]", "src:68f199f12a", "src:ac3682e5b7"]
 ---
 
 # Positional encoding
@@ -21,6 +21,8 @@ How should the position vector enter the token representation? Three candidates 
 - **Add** $\mathbf{e} + \mathbf{p}$. Free: same width, no new parameters. This is what the Transformer does.
 
 Addition looks like it should scramble the embedding, but two observations defuse that. First, concatenation followed by any linear layer is already a sum: splitting the weight matrix as $\mathbf{W} = [\mathbf{W}_e; \mathbf{W}_p]$ gives $\mathbf{W}[\mathbf{e}; \mathbf{p}] = \mathbf{W}_e\mathbf{e} + \mathbf{W}_p\mathbf{p}$, so the first projection of a concatenated input adds projected content to projected position anyway. Addition just performs that sum up front. Second, the token embeddings are learned jointly with everything else, so the model can keep content and position in approximately separate subspaces of the same $d_{\text{model}}$ dimensions and let each attention head read out the mixture it needs. A head can learn, say, to seek earlier positions (the positional part of the keys) whose features look like a subject (the semantic part). No position is emphasized over another, since the encodings have similar magnitude everywhere.
+
+![The Transformer adds a positional-encoding vector to each token embedding before the first layer: same width, no new parameters, so every token carries both its content and its position.|560](../../../assets/positional-encoding/position-plus-embedding.png)
 
 ## From binary counting to sinusoids
 

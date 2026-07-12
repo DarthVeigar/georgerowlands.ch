@@ -2,7 +2,7 @@
 title: Transformer
 type: concept
 created: 2026-06-19
-updated: 2026-07-03
+updated: 2026-07-11
 tags: [transformer, architecture, attention]
 status: draft
 sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a", "src:ac3682e5b7"]
@@ -25,6 +25,8 @@ Both halves are stacks of $N = 6$ identical layers.
 
 ![The encoder stack (left) and decoder stack (right); the top encoder's output feeds the cross-attention of every decoder layer.|460](../../../assets/transformer/encoder-decoder-stack.png)
 
+![Inside one encoder layer: the token vectors pass through a self-attention sub-layer and then a position-wise feed-forward sub-layer, each producing new vectors of the same width.|520](../../../assets/transformer/encoder-sublayers.png)
+
 ## The sub-layer recipe
 
 Every sub-layer is wrapped the same way, combining [[residual-connections]] with [[layer-normalization]]:
@@ -45,11 +47,11 @@ $$
 \mathrm{FFN}(\mathbf{x}) = \max(0,\ \mathbf{x}\mathbf{W}_1 + \mathbf{b}_1)\,\mathbf{W}_2 + \mathbf{b}_2.
 $$
 
-The inner layer is wider than the model, $d_{\text{ff}} = 2048$. Attention mixes information across positions, while this network transforms each position in place. Put another way, each token flows through the encoder on its own path, and the only place those paths interact is self-attention, so the feed-forward step over all positions runs fully in parallel.
+The inner layer is wider than the model, $d_{\text{ff}} = 2048 = 4\,d_{\text{model}}$ in the original. That 4× ratio became a de facto default that most later Transformers keep (GPT-2 small, for instance, expands $768 \to 3072$). Attention mixes information across positions, while this network transforms each position in place. Put another way, each token flows through the encoder on its own path, and the only place those paths interact is self-attention, so the feed-forward step over all positions runs fully in parallel.
 
 ### Embeddings and order
 
-Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer plus $\mathrm{softmax}$ turns decoder outputs into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]] added to the embeddings.
+Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer produces one score per vocabulary token, the [[logits]], which a $\mathrm{softmax}$ turns into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]] added to the embeddings.
 
 ![The decoder ends in a linear layer and softmax that turn each position's vector into a probability distribution over the vocabulary.|520](../../../assets/transformer/output-softmax.png)
 
@@ -62,6 +64,8 @@ $$
 $$
 
 The decoder is fed the ground-truth previous tokens at every position, not its own predictions. This is called **teacher forcing**: even if the model would have gotten position 1 wrong, position 2 still conditions on the true token. Combined with the causal mask, it turns training into one parallel forward pass: every position predicts its next token simultaneously, each seeing only the true prefix before it, exactly matching what generation will provide. Without teacher forcing, training would have to generate token by token, and early mistakes would corrupt every later training signal in the sequence.
+
+The catch surfaces only at inference. The model trains exclusively on true prefixes but generates from its own, which contain mistakes, so it is never trained to recover from its own errors. This train-test mismatch is called **exposure bias**: a single early slip can compound into text that drifts off the training distribution. Remedies such as scheduled sampling mix the model's own predictions into training, but large models trained with pure teacher forcing work well enough that exposure bias is treated as a known caveat rather than a blocking problem.
 
 ## Inference: decoding one token at a time
 
