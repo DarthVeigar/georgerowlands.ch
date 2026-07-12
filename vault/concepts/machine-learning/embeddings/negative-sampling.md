@@ -2,7 +2,7 @@
 title: Negative sampling
 type: concept
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-11
 tags: [embeddings, training, theory]
 status: draft
 sources: ["[[word2vec-phrases-2013]]", "[[word2vec-explained-2014]]", "src:82e4796082"]
@@ -59,6 +59,21 @@ Without them the objective has a trivial cheat: make every dot product huge, so 
 ![Each real (input, context) pair gets target 1; for each, several negative examples pair the same input word with random words at target 0.|420](../../../assets/negative-sampling/negative-sampling.png)
 
 This connects back to the [[word-embeddings|distributional hypothesis]]: the objective raises $\mathbf{v}_w^\top \mathbf{v}'_c$ for words that really share contexts and lowers it otherwise, so words appearing in similar contexts end up with similar vectors.
+
+:::example One skip-gram update
+Suppose the sentence window gives the true pair `(cat, sat)`. Negative sampling might draw `banana`, `policy`, and `engine` from the noise distribution, so the tiny training batch is:
+
+| center | candidate context | target |
+| --- | --- | --- |
+| cat | sat | 1 |
+| cat | banana | 0 |
+| cat | policy | 0 |
+| cat | engine | 0 |
+
+The model scores each row with a dot product and sigmoid: $\sigma(\mathbf{v}_{\text{cat}}^\top \mathbf{v}'_{\text{candidate}})$. The positive row updates the vectors for `cat` and `sat` so their dot product rises. The negative rows update `cat` away from the sampled context vectors so their dot products fall. A full-softmax skip-gram step would touch every context word in the vocabulary; this step touches only the true context plus a few sampled impostors.
+:::
+
+![One skip-gram-with-negative-sampling step: the input word is scored against its true context (target 1) and a few random negatives (target 0) by dot product; each score is squashed by a sigmoid, the error is target minus that score, and the error updates the input vector and the involved context vectors (the highlighted rows of the Embedding and Context tables).|560](../../../assets/negative-sampling/word2vec-training-update.png)
 
 ## The noise distribution and k
 

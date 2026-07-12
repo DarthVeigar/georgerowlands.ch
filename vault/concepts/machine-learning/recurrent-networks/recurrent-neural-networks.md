@@ -2,10 +2,10 @@
 title: Recurrent Neural Networks
 type: concept
 created: 2026-07-08
-updated: 2026-07-08
+updated: 2026-07-11
 tags: [architecture, training]
 status: draft
-sources: ["src:8dd387a22b", "src:a9615966ac"]
+sources: ["src:8dd387a22b", "src:a9615966ac", "src:da59f9489c"]
 ---
 
 # Recurrent Neural Networks
@@ -23,6 +23,10 @@ The clean way to see an RNN is to **unroll** it in time: make one copy of the mo
 ![Unrolling the loop gives a chain of copies of the same module, one per time step, sharing weights.|540](../../../assets/recurrent-neural-networks/rnn-unrolled.png)
 
 This chain form makes the affinity with sequences explicit: an RNN is the natural architecture for lists and sequences, and it has driven strong results in speech recognition, [[language-modeling]], translation, and image captioning. Because the same weights are reused at every step, the network handles sequences of any length with a fixed set of parameters.
+
+## Recurrent is not recursive
+
+A recurrent network shares one module along a time-ordered chain. A [[recursive-neural-networks|recursive neural network]] shares a composition module over a tree, combining child representations into phrase and sentence representations. A chain is a special tree, so the ideas are related, but the architectural biases differ: recurrence privileges sequence order, while recursion privileges an explicit hierarchy.
 
 The simplest recurrent module combines the previous state and the current input through a single learned layer and a $\tanh$ nonlinearity.
 

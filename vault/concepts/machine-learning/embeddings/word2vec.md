@@ -2,7 +2,7 @@
 title: word2vec
 type: concept
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-11
 tags: [embeddings, architecture, training]
 status: draft
 sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]", "src:82e4796082"]
@@ -26,7 +26,7 @@ word2vec removes the nonlinear hidden layer entirely, leaving a log-linear model
 
 ## Two architectures
 
-![CBOW predicts the current word from the sum of its context word vectors; skip-gram predicts each surrounding context word from the current word.](../../../assets/word2vec-2013/cbow-skipgram.png)
+![CBOW predicts the current word from the summed (bag-of-words) context vectors; skip-gram mirrors it, predicting each surrounding context word from the current word. Purple marks what the model predicts.](../../../assets/word2vec/cbow-skipgram.svg)
 
 **CBOW** predicts the current (center) word from its surrounding context. The context word vectors are summed, or equivalently averaged, into one vector (a bag of words, so their order is ignored), and that vector is scored against the vocabulary. With $N$ context words and hierarchical softmax,
 
@@ -44,6 +44,8 @@ $$
 
 because one center word produces several predictions.
 
+![Skip-gram turns one center word into several training pairs: with the window on *red*, it pairs *red* with each neighbour in turn (*by*, *a*, *bus*, *in*).|440](../../../assets/word2vec/skipgram-window-samples.png)
+
 ## Training and its refinements
 
 Both models slide a window over the corpus and adjust the word vectors by stochastic gradient descent with backpropagation, raising the probability of the correct word or words. There are two vector tables, one for words as input and one for words as context (output); the input table is the embedding kept and used afterward.
@@ -56,6 +58,10 @@ The original [[word2vec-2013]] normalizes with hierarchical softmax. Its NIPS 20
 - **Subsampling of frequent words** randomly drops a very common word like "the" with probability $P(w) = 1 - \sqrt{t / f(w)}$, where $f(w)$ is its corpus frequency and $t \approx 10^{-5}$. This speeds training and, by deleting uninformative words from windows, effectively widens the context and sharpens rare-word vectors.
 
 word2vec also uses a dynamic window: for each center word the effective window is drawn uniformly up to the maximum, which weights nearer words more. With these refinements an optimized implementation trains on 100 billion words in about a day.
+
+Each pair is one training example. In the basic form the model takes the input word, produces a probability over the whole vocabulary, and is scored against the one-hot target; the difference is an error vector that updates the vectors, repeated over the corpus for a few epochs. The whole-vocabulary softmax is what [[negative-sampling]] later replaces with a handful of binary decisions.
+
+![One skip-gram training step: the model turns the input word into a probability over the vocabulary, the error is the actual target minus that prediction, and the error updates the model's parameters.|560](../../../assets/word2vec/skipgram-training-loop.png)
 
 The maximum window size itself shapes what "similar" ends up meaning. Small windows (roughly 2 to 15 words) push together words that are **interchangeable**, which often includes antonyms, since "good" and "bad" appear in nearly the same immediate contexts. Larger windows (15 to 50 or more) instead capture broad **topical relatedness**, grouping words that belong to the same subject rather than the same slot. The number of negative samples is the other main knob: the paper suggests 5 to 20 for small corpora and 2 to 5 for large ones.
 
