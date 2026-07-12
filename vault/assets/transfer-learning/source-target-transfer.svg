@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" role="img" aria-labelledby="title desc">
+  <title id="title">Transfer learning from source task to target task</title>
+  <desc id="desc">A source dataset trains a reusable representation. The task head is replaced or adapted for a smaller target dataset.</desc>
+  <style>
+    .bg { fill: #f8fafc; }
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 10; }
+    .source { fill: #e0f2fe; stroke: #0369a1; }
+    .target { fill: #dcfce7; stroke: #15803d; }
+    .core { fill: #fef3c7; stroke: #b45309; }
+    .head { fill: #fce7f3; stroke: #be185d; }
+    .label { font: 600 18px system-ui, -apple-system, Segoe UI, sans-serif; fill: #0f172a; }
+    .text { font: 15px system-ui, -apple-system, Segoe UI, sans-serif; fill: #334155; }
+    .small { font: 13px system-ui, -apple-system, Segoe UI, sans-serif; fill: #475569; }
+    .arrow { stroke: #475569; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+    .dash { stroke-dasharray: 7 6; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect class="bg" width="920" height="360" />
+
+  <rect class="box source" x="42" y="54" width="190" height="104" rx="10" />
+  <text class="label" x="72" y="88">Source setting</text>
+  <text class="text" x="72" y="116">large labeled dataset</text>
+  <text class="small" x="72" y="140">domain D_S, task T_S</text>
+
+  <rect class="box core" x="316" y="38" width="286" height="136" rx="10" />
+  <text class="label" x="356" y="76">Pretrained backbone</text>
+  <text class="text" x="356" y="106">representation layers</text>
+  <text class="small" x="356" y="132">edges, textures, syntax, semantics</text>
+  <text class="small" x="356" y="154">the part worth reusing</text>
+
+  <rect class="box head" x="704" y="54" width="174" height="104" rx="10" />
+  <text class="label" x="736" y="88">Source head</text>
+  <text class="text" x="736" y="116">predicts source labels</text>
+  <text class="small" x="736" y="140">discard or replace</text>
+
+  <rect class="box target" x="42" y="228" width="190" height="104" rx="10" />
+  <text class="label" x="72" y="262">Target setting</text>
+  <text class="text" x="72" y="290">small labeled dataset</text>
+  <text class="small" x="72" y="314">domain D_T, task T_T</text>
+
+  <rect class="box core" x="316" y="212" width="286" height="120" rx="10" />
+  <text class="label" x="356" y="250">Reused backbone</text>
+  <text class="text" x="356" y="280">freeze or finetune</text>
+  <text class="small" x="356" y="304">adapt without relearning basics</text>
+
+  <rect class="box target" x="704" y="228" width="174" height="104" rx="10" />
+  <text class="label" x="738" y="262">Target head</text>
+  <text class="text" x="738" y="290">new labels or outputs</text>
+  <text class="small" x="738" y="314">trained on target data</text>
+
+  <path class="arrow" d="M 232 106 L 312 106" />
+  <path class="arrow" d="M 604 106 L 700 106" />
+  <path class="arrow" d="M 232 280 L 312 280" />
+  <path class="arrow" d="M 604 280 L 700 280" />
+  <path class="arrow dash" d="M 459 176 L 459 208" />
+
+  <text class="small" x="400" y="198">transfer</text>
+</svg>

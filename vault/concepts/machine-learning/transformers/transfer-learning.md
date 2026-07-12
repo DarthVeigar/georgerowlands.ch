@@ -2,42 +2,88 @@
 title: Transfer learning
 type: concept
 created: 2026-07-08
-updated: 2026-07-08
+updated: 2026-07-11
 tags: [training, transformer, architecture]
 status: draft
-sources: ["src:7be2edb99d", "src:e99b21bf44"]
+sources: ["src:7be2edb99d", "src:e99b21bf44", "src:077c26b3cb", "src:da59f9489c"]
 ---
 
 # Transfer learning
 
-Transfer learning reuses the knowledge gained while solving one problem to solve a **different but related** problem. Instead of training every new model from scratch, you **pretrain** once on a large dataset, then **adapt** that model to a target task with far less data. The idea is old: it was applied to neural networks as far back as the 1970s. What is new is that it now dominates both vision and language.
+**Transfer learning** reuses knowledge gained in one setting to solve a different but related setting. The source setting has abundant data or a strong pretrained model. The target setting is the one we actually care about, often with less labeled data, a shifted input distribution, or a different output space.
 
-## The idea, in vision
+The reason this matters is not just convenience. A model trained only on a carefully collected dataset often breaks when it meets the real world: new users, accents, genres, sensors, languages, lighting conditions, or tasks. Transfer learning is the attempt to carry over what is stable across those changes and relearn only what is specific to the target.
 
-The cleanest way to see transfer learning is in image recognition. Suppose you have a large labeled dataset of cars but only a small one of trucks. Rather than train a truck classifier from scratch on the small set, pretrain a network to recognize cars, then finetune it on the trucks.
+## Source and target
 
-![Pretrain on a large dataset of cars, then transfer that knowledge to recognize trucks by finetuning on a small truck dataset.](../../../assets/transfer-learning/cars-to-trucks.png)
+A useful formal split is **domain** versus **task**. A domain is the input side,
 
-This works because the two tasks share structure. A network trained on cars learns generic visual features in its early layers, edges, corners, textures, wheels, windows, and only its last layers specialize to "car". Those early features are exactly what a truck detector needs too, so most of the network can be carried over and only a little truck-specific data is needed to adjust the rest. The knowledge that transfers is the **representation**, not the labels.
+$$
+\mathcal{D} = \{\mathcal{X}, P(X)\},
+$$
 
-This is exactly what happened in vision once ImageNet-pretrained networks could be downloaded and reused. When the same became true for language in 2018, with strong pretrained models like ELMo, ULM-FiT, and then [[bert]] released for anyone to finetune, it was dubbed NLP's **"ImageNet moment"**.
+where $\mathcal{X}$ is the feature space and $P(X)$ is the marginal input distribution. A task is the output side,
+
+$$
+\mathcal{T} = \{\mathcal{Y}, P(Y \mid X)\},
+$$
+
+where $\mathcal{Y}$ is the label or output space and $P(Y \mid X)$ is the mapping the model must learn. Transfer learning tries to learn the target mapping $P(Y_T \mid X_T)$ using information from a source domain $\mathcal{D}_S$ and source task $\mathcal{T}_S$, where either the domain or the task differs from the target.
+
+That split is better than asking whether two datasets merely look similar. It tells you what has changed:
+
+| What changes? | Meaning | Example |
+| --- | --- | --- |
+| $\mathcal{X}_S \neq \mathcal{X}_T$ | Different feature spaces | English documents to German documents. |
+| $P(X_S) \neq P(X_T)$ | Same feature space, different input distribution | News text to social media, simulation to reality. |
+| $\mathcal{Y}_S \neq \mathcal{Y}_T$ | Different labels or outputs | ImageNet classes to medical categories. |
+| $P(Y_S \mid X_S) \neq P(Y_T \mid X_T)$ | Different decision rule or class balance | Same sentiment labels, but a different review domain or user group. |
+
+The second row is **domain adaptation**. The first row is often **cross-lingual adaptation** in NLP. In practice the rows combine, because a new application often shifts both the input distribution and the target labels.
+
+## What transfers
+
+The clean mental model is **proxy-task pretraining learns a representation that the target task can reuse**.
+
+In vision, ImageNet classification became useful because solving it forces a convolutional network to learn general structure of natural images. Early layers learn edges, color contrasts, and textures. Middle layers learn motifs and parts. Later layers become more class-specific. For a new vision task, you discard the ImageNet classifier head, keep the backbone as a representation extractor, and train a new head for the target labels. If you have enough target data, you also finetune part or all of the backbone with a smaller learning rate.
+
+![Transfer learning trains a reusable backbone on a large source task, then replaces the source head with a target head and either freezes or finetunes the backbone.|720](../../../assets/transfer-learning/source-target-transfer.svg)
+
+The source labels are not the thing being transferred. The useful object is the internal representation: a hierarchy of features that makes many target tasks easier. In language, the same role is played by representations learned from [[language-modeling|language modeling]], translation, masked-token prediction, or text infilling. A good pretraining task is a proxy problem whose solution requires structure that many later tasks also need.
+
+[[representation-learning]] reveals a complementary pattern. Transfer can reuse one encoder across several tasks, or it can train several encoders to map different input types into one shared space. Bilingual [[word-embeddings|word embeddings]] align two languages through known translation pairs. Image-text models align pictures with word vectors. Once paired anchors line up the spaces, nearby unseen words or image classes can also align, which makes zero-shot transfer possible.
 
 ## Two ways to transfer
 
 Once you have a pretrained model, there are two standard ways to use it on a target task.
 
-- **Feature extraction.** Freeze the pretrained weights and treat the network as a fixed function that turns an input into a representation. Train only a small new head (a classifier or another task-specific model) on top of those frozen features. Cheap, and it never disturbs what pretraining learned.
-- **Finetuning.** Continue training the pretrained weights themselves on the target task, usually together with a fresh head. More expensive and more data-hungry, but it lets the representation itself adapt to the new task, and it usually wins when you have enough target data.
+- **Feature extraction.** Freeze the pretrained weights and treat the network as a fixed function that turns an input into a representation. Train only a small new head or task-specific model on top of those frozen features. This is cheap, stable, and useful when target data is scarce.
+- **Finetuning.** Continue training the pretrained weights on the target task, usually together with a fresh head. This is more expensive and easier to overfit, but it lets the representation itself adapt to the target and usually wins when there is enough target data.
 
-The split recurs throughout this track: [[contextualized-word-embeddings|ELMo and CoVe]] are used mainly as frozen features, while [[bert]] and [[gpt]] are usually finetuned (though BERT can also be used as a [[bert#bert-as-a-feature-extractor|frozen feature extractor]]).
+The split recurs throughout this track: [[contextualized-word-embeddings|ELMo and CoVe]] are used mainly as frozen features, while [[bert]] and [[gpt]] are usually finetuned. BERT can also be used as a [[bert#bert-as-a-feature-extractor|frozen feature extractor]], which makes the distinction especially clear.
+
+For the largest models, finetuning every weight for each task becomes a storage and serving burden, because each task produces a full copy of the model. This motivates **[[parameter-efficient-finetuning|parameter-efficient adaptation]]**, which freezes the pretrained weights and trains only a small set of added parameters. [[adapter-tuning|Adapter tuning]] first showed this could nearly match finetuning, by inserting small trainable bottleneck modules into the frozen network. [[low-rank-adaptation|LoRA]] is the now-standard refinement: it learns a low-rank update to each weight matrix and folds it back into the weights at inference, so it adds no serving cost while matching full finetuning at a fraction of the parameters.
+
+## Domain adaptation
+
+Domain adaptation handles the case where the task is recognizably the same but the inputs come from a different distribution. A part-of-speech tagger trained on Wall Street Journal text can stumble on tweets. A speech recognizer trained on standard accents can fail on children or non-standard accents. A robot policy trained in simulation can fail on real camera images and real physics.
+
+The target is not a brand-new concept of the task. The problem is that $P(X)$ shifted. The model has learned patterns tied to the source domain, so it needs either target-domain examples, a representation that ignores domain-specific noise, or an explicit adaptation method.
+
+Two important approaches are:
+
+- **Domain-invariant representations.** Learn features that keep the information needed for the task but hide whether an example came from the source or target domain. This often uses unlabeled target-domain data, which is much easier to obtain than target labels.
+- **Domain confusion.** Add a domain classifier that tries to predict whether an example is source or target, then reverse its gradient into the representation layers. The task head learns to solve the task, while the backbone is pushed to make the two domains hard to distinguish.
+
+Sim-to-real learning is the most concrete version. Simulation gives cheap labels and safe exploration, but the target distribution is the physical world. Transfer works only if the representation or policy survives the gap between rendered worlds and real sensors.
 
 ## Transfer learning with language models
 
-In NLP the pretraining task of choice is **[[language-modeling|language modeling]]**: predict tokens from their context. It needs no human labels, only raw text, of which there is effectively an unlimited supply. A model trained to fit a broad enough distribution of text has to learn syntax, facts, and a great deal of world knowledge along the way, and that knowledge transfers to almost any downstream NLP task.
+In NLP the pretraining task of choice is **language modeling**: predict tokens from their context. It needs no human labels, only raw text. A model trained to fit a broad distribution of text has to learn syntax, lexical semantics, facts, discourse patterns, and common task formats along the way, and that knowledge transfers to downstream NLP tasks.
 
-The payoff is data efficiency. Supervised NLP systems used to need millions of labeled examples to learn a task. Starting from a pretrained language model, a few thousand often suffice, because the model no longer has to learn language from scratch, only how to apply what it already knows to the new task.
+The payoff is data efficiency. Supervised NLP systems used to need large labeled datasets for each task. Starting from a pretrained language model, a few thousand examples can be enough because the model no longer has to learn language from scratch, only how to apply what it already knows to the target.
 
-The method that established this recipe for NLP is **ULM-FiT** (2018). It showed that a language model pretrained on a general corpus could be finetuned into a strong classifier for any target task, reusing the whole model rather than just its embeddings, with finetuning tricks (discriminative learning rates that vary per layer, slanted triangular learning-rate schedules, and gradual unfreezing of layers) that keep the pretrained knowledge from being washed out. [[contextualized-word-embeddings|ELMo]] contributed contextual features and ULM-FiT the finetuning discipline, and the [[bert|encoder]] and [[gpt|decoder]] families that followed inherited both.
+The method that established this recipe for NLP is **ULM-FiT** (2018). It showed that a language model pretrained on a general corpus could be finetuned into a strong classifier for any target task, reusing the whole model rather than just its embeddings. Its finetuning tricks, discriminative learning rates, slanted triangular learning-rate schedules, and gradual unfreezing of layers, all protect the pretrained knowledge while adapting it. ELMo contributed contextual features and ULM-FiT the finetuning discipline. The [[bert|encoder]] and [[gpt|decoder]] families that followed inherited both.
 
 The [[transformer]] is what made this practical at scale. It is not always better than a [[recurrent-neural-networks|recurrent network]] on its own, but it pretrains and finetunes far better, which is why it became the standard backbone for large pretrained language models.
 
@@ -51,7 +97,7 @@ Any part of the Transformer can be pretrained as a language model, giving three 
 | Decoder | causal decoder | next-token prediction | [[gpt]] |
 | Encoder-decoder | full seq2seq | text infilling | T5, BART |
 
-Encoders read the whole sequence at once and are strong at understanding tasks (classification, tagging, span extraction). Decoders generate left to right and are strong at generation. Encoder-decoders keep the [[transformer|sequence-to-sequence]] shape and suit tasks framed as mapping one text to another.
+Encoders read the whole sequence at once and are strong at understanding tasks such as classification, tagging, and span extraction. Decoders generate left to right and are strong at generation. Encoder-decoders keep the [[transformer|sequence-to-sequence]] shape and suit tasks framed as mapping one text to another.
 
 ### Text-to-text: T5
 
@@ -61,12 +107,23 @@ T5 is pretrained with a **text infilling** (span corruption) objective: mask out
 
 ![T5 text infilling: contiguous spans are replaced by sentinel tokens (`<X>`, `<Y>`) in the input, and the decoder is trained to produce the spans they stand for.](../../../assets/transfer-learning/t5-text-infilling.png)
 
-T5 was trained (up to 11B parameters) on the **C4** corpus (Colossal Clean Crawled Corpus), about 750 GB of English text filtered from Common Crawl.
+T5 was trained, up to 11B parameters, on the **C4** corpus (Colossal Clean Crawled Corpus), about 750 GB of English text filtered from Common Crawl.
 
-## Multilingual models
+## Multilingual transfer
 
-The same recipe extends across languages: pretrain on text in many languages at once, with a shared, larger vocabulary, and the model implicitly learns to represent all of them in one space. This turns each monolingual model into a multilingual one, BERT into mBERT, RoBERTa into XLM-RoBERTa, T5 into mT5, often with useful zero-shot transfer from high-resource to low-resource languages.
+The same recipe extends across languages: pretrain on text in many languages at once, with a shared, larger vocabulary, and the model implicitly learns to represent all of them in one space. This turns each monolingual model into a multilingual one, BERT into mBERT, RoBERTa into XLM-RoBERTa, T5 into mT5.
+
+The useful transfer is often from high-resource to low-resource languages. A multilingual model may be finetuned on English labeled data, then applied zero-shot to another language because the shared pretraining space has partially aligned them.
+
+## Related settings
+
+Transfer learning sits near several neighboring ideas:
+
+- **Semi-supervised learning** uses unlabeled target data plus limited labeled target data. Semi-supervised domain adaptation is essentially semi-supervised learning under a domain shift.
+- **Multi-task learning** trains jointly on several tasks and usually assumes labeled data for each. Transfer learning cares most about the target task and may train on the source before target data exists.
+- **Continual learning** asks a model to keep learning new tasks over time without forgetting old ones.
+- **Few-shot and zero-shot learning** push transfer to the limit: use one, a few, or no labeled target examples.
 
 ## Evaluating pretrained models
 
-Because the whole point is one model that adapts to many tasks, evaluation uses task suites rather than a single benchmark. **GLUE** (General Language Understanding Evaluation) bundles nine language-understanding tasks (single- and pair-sentence classification, similarity, entailment) with a leaderboard, and became the standard yardstick for transfer-learning models. It was quickly saturated by models nearing human performance, so it was extended to **SuperGLUE** with harder, more diverse tasks.
+Because the whole point is one model that adapts to many tasks, evaluation uses task suites rather than a single benchmark. **GLUE** (General Language Understanding Evaluation) bundles nine language-understanding tasks, including single-sentence classification, sentence-pair classification, similarity, and entailment. It became the standard yardstick for transfer-learning models. It was quickly saturated by models nearing human performance, so it was extended to **SuperGLUE** with harder, more diverse tasks.
