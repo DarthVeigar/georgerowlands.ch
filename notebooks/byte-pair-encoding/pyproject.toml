@@ -3,7 +3,7 @@ name = "nb-byte-pair-encoding"
 version = "0.0.0"
 description = "Byte-pair-encoding playground; cells are embedded into concepts/byte-pair-encoding.md"
 requires-python = ">=3.12"
-dependencies = ["matplotlib>=3.8", "pandas>=2.0", "ipywidgets>=8.1", "anywidget>=0.9"]
+dependencies = ["matplotlib>=3.8", "pandas>=2.0", "ipywidgets>=8.1", "anywidget>=0.9", "tiktoken>=0.7"]
 
 # A notebook member, not an installable package: it only contributes its
 # dependencies to the shared workspace environment.

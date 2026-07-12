@@ -2,10 +2,10 @@
 title: Byte-pair encoding
 type: concept
 created: 2026-06-19
-updated: 2026-07-11
+updated: 2026-07-12
 tags: [transformer, generative, reference]
 status: draft
-sources: ["[[gpt2-2019]]", "src:dd6552b2e3"]
+sources: ["[[gpt2-2019]]", "src:dd6552b2e3", "src:72017c9d05"]
 ---
 
 # Byte-pair encoding
@@ -18,7 +18,7 @@ BPE starts from a base vocabulary of individual symbols and grows it by learning
 
 ## Pre-tokenization can create hard boundaries
 
-Many NLP pipelines use **pre-tokenization** to create boundaries before BPE runs (see [[tokenization-pipeline]]). If BPE is applied independently within each pre-token, it counts and merges pairs only inside that piece. It can count `("u", "g")` inside `hug`, but it never considers a pair that straddles two separate pre-tokens. In this setup, a learned token is a whole pre-token or part of one.
+Many NLP pipelines use **pre-tokenization** to create boundaries before BPE runs (see [[tokenization]]). If BPE is applied independently within each pre-token, it counts and merges pairs only inside that piece. It can count `("u", "g")` inside `hug`, but it never considers a pair that straddles two separate pre-tokens. In this setup, a learned token is a whole pre-token or part of one.
 
 This boundary is a pipeline choice, not an intrinsic rule of BPE. The original compression algorithm can merge any adjacent symbols, and a tokenizer that runs BPE directly over a character or byte stream can learn tokens containing whitespace. Applying it separately to pre-tokens is what prevents cross-boundary merges.
 
@@ -64,6 +64,12 @@ With the merges `u g → ug`, `u n → un`, `h ug → hug`:
 With a character-level vocabulary, an unseen character has no base token, so `mug` → `["[UNK]", "ug"]` and `thug` → `["[UNK]", "hug"]`. A byte-level vocabulary never hits this case because all 256 byte values are already base tokens.
 :::
 
+## BPE dropout: sampling alternate segmentations
+
+Replaying the full merge list always yields the same segmentation of a word, its **canonical tokenization** (see [[tokenization#one-string-many-tokenizations|one string, many tokenizations]]). **BPE dropout** (Provilkov et al., 2020) turns that deterministic replay into a stochastic one: while encoding training text, each merge is skipped with some small probability $p$ (around $0.1$). A dropped merge leaves a word split into smaller pieces, so `hello` might come out as `he llo` or `h e llo` instead of the single token `hello`.
+
+Because different passes over the same corpus produce different segmentations, the model sees a word under many tokenizations rather than only its canonical one. This is a form of regularization, **subword regularization**: it stops the model overfitting to one rigid segmentation, teaches it that a word's pieces compose to the same meaning, and adds robustness to misspellings and to the boundary effects described in [[tokenization]]. The gains are largest with little training data. At inference the dropout is switched off and the ordinary canonical tokenization is used.
+
 ## One notebook implementation
 
 The small corpus above keeps the arithmetic transparent. The example below applies the same procedure to the lead sections of five related Wikipedia articles. It:
@@ -74,6 +80,8 @@ The small corpus above keeps the arithmetic transparent. The example below appli
 4. plots how each merge shortens the encoded corpus.
 
 The filtered count uses [Sebastian Bleier's NLTK English stopword list](https://gist.github.com/sebleier/554280).
+
+The implementation embedded below is compact and educational. For fuller from-scratch versions that add a training loop and can load OpenAI's published GPT-2 or GPT-4 vocabulary and merges, see Karpathy's [minBPE](https://github.com/karpathy/minbpe) and Raschka's [BPE-from-scratch notebook](https://sebastianraschka.com/blog/2025/bpe-from-scratch.html).
 
 ```notebook byte-pair-encoding/explore.ipynb
 cells: corpus, bpe-implementation, bpe-example
@@ -88,6 +96,18 @@ cells: bpe-interactive
 setup: bpe-data-helpers, corpus, bpe-implementation, bpe-widget-helper
 interactive
 ```
+
+### From the toy tokenizer to a real one
+
+The merges above are character level. A production tokenizer is byte level and already trained: it starts from the 256 byte values, so nothing is ever out of vocabulary. The `tiktoken` library that GPT-2 and GPT-4 use lets us see both the raw bytes of a string and how GPT-2's learned vocabulary collapses them.
+
+```notebook byte-pair-encoding/explore.ipynb
+cells: bytes-view, gpt2-tiktoken
+```
+
+The 17 bytes of `"This is some text"` become just four GPT-2 tokens, and `decode(encode(x))` returns the original string. GPT-2's first 256 ids are exactly the byte values, so the learned merges begin at id 256, where `' t'` and `' a'` show that even the earliest merges are already multi-character pieces. The next section unpacks what byte level buys over character level.
+
+To explore this interactively without any code, [Tiktokenizer](https://tiktokenizer.vercel.app/) shows the live token split (and ids) for a pasted string across GPT-2, GPT-4, and other models.
 
 ## Character level versus byte level
 
@@ -107,5 +127,27 @@ In the general case, pre-tokenization is what keeps punctuation and whitespace t
 [[gpt2-2019]] makes this explicit. It calls BPE "a practical middle ground between character and word level language modeling," but notes that "directly applying BPE to the byte sequence results in sub-optimal merges": the greedy frequency heuristic would learn "many versions of common words like dog" such as `dog.`, `dog!`, `dog?`, wasting vocabulary slots. Its fix is a rule: "prevent BPE from merging across character categories for any byte sequence," with "an exception for spaces." So letters never merge with the following punctuation, but a leading space may attach to a word. In the released GPT-2 code this rule is implemented by a pre-tokenization regular expression that first splits the text into runs of letters (with an optional leading space), runs of digits, runs of punctuation, contractions (`'s`, `'t`, ...), and whitespace, and only then runs BPE inside each run.
 
 The payoff, in the paper's words, is that the model can "assign a probability to any Unicode string," letting it "evaluate our LMs on any dataset regardless of pre-processing, tokenization, or vocab size." GPT-2's final vocabulary is **50,257** tokens: 256 base byte values, 50,000 learned merges, and one special `<|endoftext|>` token. Because every byte is already in the base vocabulary, GPT-2 has no unknown token.
+
+## Implementations in practice
+
+BPE began as a compression algorithm ([Gage, 1994](http://www.pennelynn.com/Documents/CUJ/HTML/94HTML/19940045.HTM), "A New Algorithm for Data Compression") and was brought to neural machine translation by [Sennrich et al., 2016](https://arxiv.org/abs/1508.07909). Modern tokenizers are refinements of the same merge-based idea, differing in their base units, their vocabulary-learning objective, and whether a tool **learns** a vocabulary or just **applies** an existing one:
+
+- **WordPiece** (BERT family). Close to BPE, but it chooses each merge to maximize the corpus likelihood rather than raw pair frequency, and does not optimize directly for sequence length. Vocabularies are typically around 30K.
+- **GPT-1** used BPE with a vocabulary near 40K. **GPT-2** switched to the byte-level BPE described above, near 50K.
+- **SentencePiece** (Kudo & Richardson, 2018) is a vocabulary **trainer and tokenizer**: it learns a vocabulary from a raw corpus, with **Unigram** language-model segmentation as its default and BPE as an option (see [[tokenization]]). It works over Unicode codepoints, with an optional byte fallback for unseen characters, and encodes whitespace as an ordinary marker (its `▁`) so it needs no language-specific pre-tokenization. It builds the tokenizers for T5, Llama, Mistral/Mixtral, and Gemma.
+- **tiktoken** (OpenAI, 2022) is a fast byte-level BPE **runtime**: it does not learn a vocabulary, it ships OpenAI's pre-computed ones (`cl100k_base` for GPT-3.5 and GPT-4, `o200k_base` for GPT-4o) and only encodes and decodes against them.
+
+This split is the practical point. Building a model means either **learning a vocabulary** from your own corpus (BPE, WordPiece, or a SentencePiece training run) or **adopting a fixed one** (loading a tiktoken encoding). You can still train a language model on tiktoken's output; you are then committing to a vocabulary someone else learned on their data rather than one fit to your corpus. Either way, learning the merges is a separate step from training the language model that later runs on the token ids. A larger vocabulary buys shorter sequences at the cost of a bigger embedding and output table, the tradeoff set by the number of merges.
+
+### Where it stands in modern models
+
+Byte-level BPE has become the default across frontier models, and the changes since GPT-2 are scale and refinement rather than a new algorithm. The clearest trend is vocabulary growth: 50,257 for GPT-2, 100,256 for `cl100k_base` (GPT-3.5 and GPT-4), about 128K for Llama 3 and DeepSeek-V3, 199,997 for `o200k_base` (GPT-4o and the o-series), and 256K for Gemma. A few concrete points:
+
+- **OpenAI** uses `tiktoken` byte-level BPE. The `o200k_base` family (about 200K tokens) backs GPT-4o and the o-series, and an `o200k_harmony` variant adds special tokens for tool use and structured responses.
+- **DeepSeek** ships an open byte-level BPE tokenizer with its weights: 128K tokens for V3 and R1, with a pretokenizer refined to merge punctuation with line breaks and retuned for multilingual compression (DeepSeek-V3 technical report).
+- **Claude** also uses byte-level BPE, but the tokenizer for recent versions is not publicly released, so token counts come from the API rather than a downloadable vocabulary.
+- **Llama** shows the shift directly: Llama 2 used SentencePiece at 32K, and Llama 3 moved to a tiktoken-style byte-level BPE at 128K. **Qwen** uses byte-level BPE near 150K, while **Gemma** stays on SentencePiece at 256K.
+
+Two things absorb most of the per-model tuning: the pretokenization regular expression (how digits, whitespace, code indentation, and punctuation are split) and the special tokens for chat and tools. Research on tokenizer-free byte models continues, but production frontier models remain BPE-based.
 
 This byte-level vocabulary is what feeds the token [[word-embeddings|embeddings]] at the bottom of the [[transformer]] stack.
