@@ -2,10 +2,10 @@
 title: GPT
 type: concept
 created: 2026-07-08
-updated: 2026-07-08
+updated: 2026-07-09
 tags: [transformer, generative, training]
 status: draft
-sources: ["src:7be2edb99d", "[[gpt2-2019]]", "src:d124aefb6f"]
+sources: ["src:7be2edb99d", "[[gpt1-2018]]", "[[gpt2-2019]]", "src:d124aefb6f"]
 ---
 
 # GPT
@@ -22,7 +22,7 @@ using [[multi-head-attention|masked self-attention]] so each position sees only 
 
 ## GPT-1: pretrain then finetune
 
-GPT-1 (2018) established the two-stage template: pretrain the decoder on a large corpus by next-token prediction, then **finetune** on each target task with a small linear head on top of the final token's representation.
+GPT-1 ([[gpt1-2018|Radford et al. 2018]]) established the two-stage template: pretrain the decoder on a large corpus by next-token prediction, then **finetune** on each target task with a small linear head on top of the final token's representation.
 
 The trick for finetuning is to reformat every task as a single token sequence the pretrained decoder can read, wrapped in special delimiters (a start token, delimiters between parts, and an extract token whose output feeds the classifier):
 
@@ -31,14 +31,21 @@ The trick for finetuning is to reformat every task as a single token sequence th
 - **Similarity:** run both orderings of the two sentences and combine.
 - **Multiple choice:** score each answer as `[Start] context [Delim] answer [Extract]` and softmax over the options.
 
-Because only a linear layer and softmax are added, almost all the task's capability comes from what pretraining already learned.
+Because only a linear layer and softmax are added, almost all the task's capability comes from what pretraining already learned. Fine-tuning also keeps the language-model objective as an auxiliary term, $L = L_{\text{task}} + \lambda L_{\text{LM}}$, which improves generalization and speeds convergence. Ablations make the point that pretraining is the load-bearing part: training the same decoder on the tasks with no pretraining costs about 15% average score, and swapping the Transformer for an LSTM loses several points more. GPT-1 even noticed that, with no finetuning at all, the pretrained model could already do some tasks through simple heuristics, and that this zero-shot ability grew with pretraining, the observation GPT-2 would scale up.
+
+Those heuristics are worth naming because they show what "task as language modeling" meant before prompting became explicit. For acceptability, GPT-1 scored a sentence by its average token log-probability and thresholded it. For sentiment, it appended a cue like "very" and compared the restricted next-token probabilities of "positive" and "negative". For multiple-choice reading comprehension, it chose the answer whose full text received the highest average log-probability given the document and question. These are crude probes, but their steady improvement during pretraining was an early sign that a generative model was learning task-relevant structure before any supervised head touched it.
 
 ## GPT-2: zero-shot from scale
 
-GPT-2 (2019) kept the architecture and scaled it up, to 1.5 billion parameters, and showed something new: a large enough language model performs NLP tasks **zero-shot**, with no finetuning and no task-specific training at all.
+GPT-2 ([[gpt2-2019|Radford et al. 2019]]) keeps the GPT-1 decoder but removes the supervised finetuning step from the story. It trains a family of models up to 1.5B parameters on WebText, a 40 GB corpus of web pages gathered from upvoted Reddit outbound links, and evaluates tasks by turning them into prompts.
 
 ![The four GPT-2 sizes differ only in how many decoder blocks are stacked (12 to 48) and the model width (768 to 1600).|560](../../../assets/gpt/gpt2-sizes.png)
- Since any task can be phrased as predicting output text from an input prompt, a model that fits a broad enough text distribution starts to do reading comprehension, translation, and question answering when simply prompted in natural language. Zero-shot performance rises smoothly with model size. See [[gpt2-2019]] for the full results.
+
+Compared with GPT-1, the engineering changes are modest: byte-level [[byte-pair-encoding]], a 1024-token context window, pre-norm [[layer-normalization]], and scaled residual initialization. The conceptual change is larger. A task can be another piece of text in the context: a prompt ending in `A:` invites an answer, `TL;DR:` invites a summary, and example translation pairs invite the next translation.
+
+The paper's zero-shot results are mixed but revealing. LAMBADA accuracy reaches 63.24%, CoQA reaches 55 F1 without the supervised training set, and Natural Questions remains only 4.1% exact match despite useful confidence calibration. Performance rises smoothly with model size across the paper's scaling plots, while failures on summarization, translation, and open-domain QA show that fluent continuation is not the same as robust task competence.
+
+GPT-2 also makes the data and evaluation caveats explicit. WebText contains naturally occurring task demonstrations, so zero-shot transfer is partly learned imitation of text patterns on the web. The paper checks benchmark overlap with 8-gram Bloom filters and finds memorization is not the main source of the headline scores, though generated samples can repeat long strings when the prompt strongly induces them. See [[gpt2-2019]] for the full table and figure pass.
 
 ## GPT-3: in-context learning
 

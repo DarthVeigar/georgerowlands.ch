@@ -2,10 +2,10 @@
 title: Contextualized word embeddings
 type: concept
 created: 2026-07-08
-updated: 2026-07-08
+updated: 2026-07-09
 tags: [embeddings, training, architecture]
 status: draft
-sources: ["src:7be2edb99d"]
+sources: ["src:7be2edb99d", "[[cove-2017]]", "[[elmo-2018]]"]
 ---
 
 # Contextualized word embeddings
@@ -16,10 +16,10 @@ These models were the first successful use of [[transfer-learning|transfer learn
 
 ## CoVe: context vectors from a translation encoder
 
-**CoVe** (Context Vectors, McCann et al. 2018) gets contextual representations as a by-product of machine translation. The recipe has two stages:
+**CoVe** (Context Vectors, [[cove-2017|McCann et al. 2017]]) gets contextual representations as a by-product of machine translation. The motivation is an analogy with computer vision, where deep models are routinely initialized with a CNN pretrained on ImageNet: NLP had been transferring only its lowest layer, the word vectors, so CoVe transfers a whole pretrained encoder instead. The recipe has two stages:
 
-1. Train a sequence-to-sequence translation model whose encoder is a two-layer bidirectional [[long-short-term-memory|LSTM]] (see [[recurrent-neural-networks|bidirectional RNNs]]).
-2. Throw away the decoder and reuse the pretrained encoder as a feature extractor. For a sentence of [[glove|GloVe]] vectors, it emits a sequence of context vectors:
+1. Train an attentional sequence-to-sequence English-to-German translation model whose encoder is a two-layer bidirectional [[long-short-term-memory|LSTM]] (see [[recurrent-neural-networks|bidirectional RNNs]]), the **MT-LSTM**, fed fixed [[glove|GloVe]] vectors.
+2. Throw away the decoder and reuse the frozen MT-LSTM as a feature extractor. For a sentence of GloVe vectors, it emits a sequence of 600-dimensional context vectors:
 
 $$
 \mathrm{CoVe}(w) = \mathrm{MT\text{-}LSTM}(\mathrm{GloVe}(w)).
@@ -31,13 +31,21 @@ $$
 \tilde{w} = [\,\mathrm{GloVe}(w);\ \mathrm{CoVe}(w)\,].
 $$
 
-Adding CoVe on top of GloVe improved sentiment, question classification, entailment, and question answering, with the largest gains where context matters most.
+Adding CoVe on top of GloVe improved sentiment, question classification, entailment, and question answering, with the largest gains where context matters most. A telling detail: the more translation data the MT-LSTM was trained on, the more its context vectors helped downstream, and translation data is far more plentiful than labeled data for most NLP tasks.
 
-![Concatenating CoVe vectors with GloVe improves accuracy across sentiment (SST, IMDb), question classification (TREC), entailment (SNLI), and question answering (SQuAD).](../../../assets/contextualized-word-embeddings/cove-improvements.png)
+![Adding CoVe to GloVe improves downstream accuracy over GloVe alone across sentiment (SST, IMDb), question classification (TREC), entailment (SNLI), and question answering (SQuAD).|560](../../../assets/cove-2017/cove-vs-glove.png)
 
 ## ELMo: context vectors from a language model
 
-**ELMo** (Embeddings from Language Models, 2018) took the same feature-based idea but replaced translation with [[language-modeling|language modeling]] as the pretraining task, which needs no parallel data, only raw text. Because a standard language model is left-to-right and would only see context on one side, ELMo trains **two** LSTMs: a forward LM predicting each token from its left context, and a backward LM predicting it from its right context. Together they form a bidirectional LM (biLM).
+**ELMo** (Embeddings from Language Models, [[elmo-2018|Peters et al. 2018]]) took the same feature-based idea but replaced translation with [[language-modeling|language modeling]] as the pretraining task, which needs no parallel data, only raw text. Because a standard language model is left-to-right and would only see context on one side, ELMo trains **two** LSTMs: a forward LM predicting each token from its left context, and a backward LM predicting it from its right context, sharing their token and softmax layers. Together they form a bidirectional LM (biLM). Its input layer is a character CNN, so the biLM has no fixed vocabulary and can represent even out-of-vocabulary words.
+
+The two directions are trained jointly, maximizing the log-likelihood of each token under both its left and its right context:
+
+$$
+\sum_{k=1}^{N} \Big( \log p(t_k \mid t_1, \dots, t_{k-1};\ \Theta_x, \overrightarrow{\Theta}_{\text{LSTM}}, \Theta_s) + \log p(t_k \mid t_{k+1}, \dots, t_N;\ \Theta_x, \overleftarrow{\Theta}_{\text{LSTM}}, \Theta_s) \Big),
+$$
+
+where the token-representation parameters $\Theta_x$ and the softmax parameters $\Theta_s$ are shared across the two directions, while each keeps its own LSTM weights. Sharing the input and output layers ties the two LMs together rather than training them as fully separate models.
 
 ![ELMo runs a stacked bidirectional LM over the sentence and combines the hidden states of all layers with task-specific weights $s_1, s_2, s_3$ into one embedding per token.](../../../assets/contextualized-word-embeddings/elmo.png)
 
@@ -55,9 +63,11 @@ $$
 \mathbf{ELMo}_k^{\text{task}} = \gamma^{\text{task}} \sum_{j=0}^{L} s_j^{\text{task}}\, \mathbf{h}_{k,j}^{LM},
 $$
 
-where the $s_j^{\text{task}}$ are softmax-normalized layer weights and $\gamma^{\text{task}}$ is a scalar scale. This matters because different layers capture different things (lower layers lean syntactic, higher layers lean semantic), so a parsing task and a sentiment task can each dial in the mixture they need.
+where the $s_j^{\text{task}}$ are softmax-normalized layer weights and $\gamma^{\text{task}}$ is a scalar scale. The scale is not cosmetic: it lets the downstream model match the magnitude of the frozen biLM vectors to the rest of its own features. In some tasks the paper also layer-normalizes each biLM layer before weighting, because the token layer, first LSTM layer, and second LSTM layer can have different activation distributions.
 
-To use ELMo in practice, concatenate the ELMo vector for each token with that token's input embedding at the lowest layer of the target model, and train the small task-specific weights on top. On its release ELMo pushed the state of the art on question answering (SQuAD), entailment (SNLI), coreference, named-entity recognition, and sentiment.
+This matters because different layers capture different things (lower layers lean syntactic, higher layers lean semantic), so a parsing task and a sentiment task can each dial in the mixture they need. ELMo showed this concretely by probing the frozen biLM: its **top** layer is best at word-sense disambiguation (a semantic probe), while its **first** layer is best at part-of-speech tagging (a syntactic probe), and on both probes the biLM beats CoVe, which is part of why ELMo transfers better.
+
+To use ELMo in practice, concatenate the ELMo vector for each token with that token's input embedding at the lowest layer of the target model, and train the small task-specific weights on top. Some architectures also benefit from adding ELMo again at the output of the task RNN, especially when an attention layer follows and can attend directly to the biLM features; sequence-labeling tasks can prefer the input-only version, where the task model's own contextual states stay in charge. On its release ELMo pushed the state of the art on question answering (SQuAD), entailment (SNLI), coreference, named-entity recognition, and sentiment.
 
 ## Why BERT superseded them
 
