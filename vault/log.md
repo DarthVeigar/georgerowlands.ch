@@ -601,3 +601,54 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - attention.md: added the scalar self-attention walkthrough (q.k score -> divide by sqrt(d_k) -> softmax weights) to the Q/K/V section
 - transformer.md: added the "inside one encoder layer" figure (self-attention sub-layer then feed-forward sub-layer) to the encoder-stacks section
 - wiki lint clean (82 pages); all three figures verified rendering in-browser
+
+## [2026-07-12] ingest | Tokenization (ETH Zurich, Large Language Models)
+
+- captured the 34-slide deck as src:66632b8539 (immutable); tau/kappa maps, BPE codebook exercise, BPE dropout, implementations, the prompt-boundary numbers (Vieira et al. 2025)
+- generalized tokenization-pipeline.md -> tokenization.md (git mv, title "Tokenization"); the old normalization/pre-tokenization content is now the "before the subword model" front end
+- added to tokenization.md: intro framing (word vs char vs subword, OOV/[UNK]); a "Special tokens" section (BOS/EOS/UNK/PAD/MASK/CLS/SEP) with a dedicated "What [CLS] actually is" clarification; "One string, many tokenizations" (tau/kappa non-inverse, canonical tokenization, sum-over-tokenizations, P(Sigma*)<1) with a prompt-boundary warning callout; an "Inspecting a tokenizer" code demo (name_or_path, class, is_fast, vocab_size, special_tokens_map, backend model); and a closing advantages section
+- authored assets/tokenization/tokenizer-detokenizer.svg (Sigma* -tau-> Delta* -kappa-> Sigma*, id arc); renamed assets/tokenization-pipeline -> assets/tokenization and de-narrowed pipeline.svg (dropped the "covered here" bracket)
+- byte-pair-encoding.md: added "BPE dropout: sampling alternate segmentations" (Provilkov et al. 2020, subword regularization) and "Implementations in practice" (Gage 1994 / Sennrich 2016 lineage, WordPiece, GPT-1/2, SentencePiece, tiktoken, vocab 30K-256K); bumped updated date
+- retargeted inbound [[tokenization-pipeline]] links -> [[tokenization]] in formal-languages, language-modeling, bert; updated index.md entry and navigation.json slug
+- external papers (Vieira 2025, BPE-Dropout, SentencePiece) cited inline only, no papers/ pages added (per request)
+
+## [2026-07-12] enhance | Modern tokenizer landscape in byte-pair-encoding
+
+- tightened the "Implementations in practice" section to separate a vocabulary trainer (SentencePiece: Unigram default, BPE optional, codepoint + byte fallback, ▁ marker) from a runtime that ships fixed vocabularies (tiktoken: byte-level BPE, no vocabulary learning); clarified that training the tokenizer is separate from training the LM
+- added a "Where it stands in modern models" subsection: vocab-size progression 50K->256K and byte-level-BPE convergence, with OpenAI (o200k_base/o200k_harmony), DeepSeek-V3/R1 (open 128K BPE), Claude (byte-level BPE, tokenizer not public), and the Llama 2->3 SentencePiece->tiktoken shift; noted tokenizer-free byte models remain non-production
+- external facts cited inline (DeepSeek-V3 technical report, tiktoken); no new papers/ pages; wiki lint clean
+
+## [2026-07-12] ingest | Raschka "BPE from scratch" article (byte grounding + real GPT-2)
+
+- captured src:72017c9d05 (faithful condensed capture: prose/structure intact, the 600-line from-scratch class summarized, canonical GitHub link kept, mojibake origin noted); most of the article overlaps the existing notebook + concept page
+- took the two genuinely additive pieces into notebooks/byte-pair-encoding/explore.ipynb: a byte-view cell (text -> bytearray -> 256-valued ids, 17 chars/17 bytes) and a gpt2-tiktoken cell (real GPT-2 collapses the same 17 bytes to [1212,318,617,2420], vocab 50257, decode round-trip True, ids 256/257 = ' t'/' a'); added tiktoken>=0.7 to the member pyproject and re-executed
+- byte-pair-encoding.md: new "### From the toy tokenizer to a real one" subsection embedding cells bytes-view + gpt2-tiktoken; sharpened the modern-model vocab numbers to exact values (GPT-2 50,257; cl100k_base 100,256; o200k_base 199,997); added the raw article to sources
+- wiki lint clean (84 pages); production build passes; new cell outputs verified present in the built page
+
+## [2026-07-12] amend | Raschka BPE article raw capture -> full verbatim
+
+- replaced the earlier condensed src:72017c9d05 with the full verbatim article as supplied (complete BPETokenizerSimple class and all examples; encoding-artifact mojibake preserved), per user preference for a faithful source capture; synthesis/citations unchanged
+
+## [2026-07-12] enhance | Add Gage 1994 and minBPE references to byte-pair-encoding
+
+- linked the origin citations: Gage (1994) "A New Algorithm for Data Compression" (CUJ) and Sennrich et al. (2016, arXiv:1508.07909) in the "Implementations in practice" section
+- added a pointer in "One notebook implementation" to fuller educational implementations: Karpathy's minBPE and Raschka's BPE-from-scratch notebook
+
+## [2026-07-12] enhance | Add Tiktokenizer interactive reference
+
+- byte-pair-encoding.md: linked the interactive Tiktokenizer playground (tiktokenizer.vercel.app) in the "From the toy tokenizer to a real one" section, where readers can reproduce the GPT-2 token split without code; previously it appeared only in the raw Raschka source
+
+## [2026-07-12] ingest | Raschka "Build an LLM from Scratch" ch. 2 notebook (figures)
+
+- assessed ch02.ipynb (140 cells, 19 figures): topics map onto existing pages (word-embeddings, tokenization, byte-pair-encoding, language-modeling, positional-encoding), most already illustrated; embedded only the two genuine figure gaps
+- captured src:8c138bbe68 (attribution, outline, figure manifest; Apache-2.0 repo, watermarked book figures reused with attribution) and archived seven original .webp in src:eb46eb627a
+- word-embeddings.md: embedded the token-embedding row-lookup figure (assets/word-embeddings/token-embedding-lookup.png) after the E^T e_w prose, plus a sentence that the embedding layer is one-hot encoding followed by a matmul, implemented as a lookup
+- tokenization.md: embedded the special-tokens vocabulary figure (assets/tokenization/special-tokens-vocab.png, <|unk|>/<|endoftext|> appended to a vocab) in the special-tokens section
+- added src:8c138bbe68 to both pages' sources; verified each figure visually before embedding; wiki lint clean (84 pages), production build passes, both images copied into the build
+
+## [2026-07-12] ingest | Vieira et al. 2025, "From Language Models over Tokens to Language Models over Characters"
+
+- wiki fetch 2412.03719 -> src:b89746810f (+ figures to assets/tokens-to-characters-2025/)
+- created thin papers/tokens-to-characters-2025.md: token->character conversion by marginalizing over tokenizations (covering + enum_cover exact, beam-search approximate, budget K), the formalized prompt-boundary problem, and bits/byte compression gains on 4 models (Llama-3.2-1B, Llama-3.1-8B, DeepSeek-R1-Distill-Llama-8B, phi-4); embedded the surprisal-vs-speed result figure; links into tokenization, byte-pair-encoding, language-modeling
+- tokenization.md "One string, many tokenizations": noted the marginal p(y)=sum over tokenizations is computable (this paper), corrected the prompt-boundary example/numbers attribution to [[tokens-to-characters-2025]] (they originate here, not the canonical-BPE paper), and disambiguated the companion arXiv:2506.07956; added the paper to sources
+- registered in index.md (Papers) and navigation.json; user chose not to add a separate page for the canonical-BPE companion

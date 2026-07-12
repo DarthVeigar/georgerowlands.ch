@@ -11,7 +11,7 @@
               "pages": [
                 "language-modeling",
                 "logits",
-                "tokenization-pipeline",
+                "tokenization",
                 "byte-pair-encoding",
                 "beam-search",
                 "sampling"
@@ -152,6 +152,7 @@
       "pages": [
         "attention-2017",
         "gpt2-2019",
+        "tokens-to-characters-2025",
         "cove-2017",
         "elmo-2018",
         "bert-2018",

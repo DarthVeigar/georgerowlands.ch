@@ -57,7 +57,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
 - [[beam-search]]: decoding as search; greedy decoding vs keeping the k best hypotheses.
 - [[sampling]]: decoding by drawing from the distribution; temperature, top-k, and top-p (nucleus).
-- [[tokenization-pipeline]]: normalization and pre-tokenization, the shared front end before the subword model.
+- [[tokenization]]: from text to tokens; the normalization and pre-tokenization front end, special tokens (BOS/EOS/UNK/PAD/MASK/CLS/SEP), why one string has many tokenizations (canonicity and the prompt-boundary problem), and inspecting a tokenizer.
 - [[byte-pair-encoding]]: subword and byte-level tokenization.
 
 ### Mathematics
@@ -120,6 +120,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
+- [[tokens-to-characters-2025]]: "From Language Models over Tokens to Language Models over Characters" (Vieira et al., 2025); converting a token-level LM into a character-level one by marginalizing over tokenizations, and the prompt-boundary problem.
 - [[cove-2017]]: "Learned in Translation: Contextualized Word Vectors" (McCann et al., 2017), CoVe; transferring a translation encoder.
 - [[elmo-2018]]: "Deep Contextualized Word Representations" (Peters et al., 2018), ELMo; deep biLM features, a learned combination of all layers.
 - [[bert-2018]]: "BERT: Pre-training of Deep Bidirectional Transformers" (Devlin et al., 2018), the finetuned bidirectional encoder.
