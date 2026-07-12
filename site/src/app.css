@@ -792,8 +792,7 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	display: none;
 }
 
-/* the BPE anywidget control, themed to the site. The widget's own _css is only a fallback
-   for standalone Jupyter; these higher-specificity rules win on the page. */
+/* the BPE anywidget control, themed to the site. All widget styling lives here. */
 .note .nb-live .bpe {
 	font-family: inherit;
 	color: var(--fg);
@@ -809,6 +808,7 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	color: var(--muted);
+	min-width: 10rem;
 }
 .note .nb-live .bpe-slider {
 	-webkit-appearance: none;
@@ -839,6 +839,18 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	color: var(--accent);
 	font-weight: 600;
 	min-width: 2.5ch;
+}
+.note .nb-live .bpe-word {
+	width: min(300px, 100%);
+	border: 1px solid var(--line);
+	background: var(--surface);
+	color: var(--fg);
+	font: inherit;
+	padding: 6px 8px;
+	outline: none;
+}
+.note .nb-live .bpe-word:focus {
+	border-color: var(--accent);
 }
 .note .nb-live .bpe-out {
 	margin: 0;

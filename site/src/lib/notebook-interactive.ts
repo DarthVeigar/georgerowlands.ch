@@ -111,8 +111,15 @@ export function enhanceNotebooks(root: HTMLElement): () => void {
 			try {
 				// Pyodide has no anywidget/ipywidgets preinstalled (unlike the notebook env), so
 				// install them at runtime first; the authored cell stays clean for standalone use.
-				mount.appendChild(executableCell('%pip install -q anywidget ipywidgets', 'nb-setup'));
-				mount.appendChild(executableCell(decodeBase64Utf8(cell.dataset.nbSrc ?? ''), 'nb-widget'));
+				mount.appendChild(
+					executableCell('%pip install -q anywidget ipywidgets', 'nb-setup')
+				);
+				const setup = decodeBase64Utf8(cell.dataset.nbSetup ?? '');
+				const source = decodeBase64Utf8(cell.dataset.nbSrc ?? '');
+				// Run prerequisites and the invocation as one cell so setup failures surface
+				// directly instead of appearing later as an undefined widget class.
+				const liveSource = setup.trim() ? `${setup}\n\n${source}` : source;
+				mount.appendChild(executableCell(liveSource, 'nb-widget'));
 
 				const thebe = await loadThebe();
 				const { notebook } = await bootstrapOnce(thebe);

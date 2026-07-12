@@ -143,7 +143,7 @@ fn check_notebooks(page: &Page, vault: &Vault, out: &mut Vec<Finding>) {
         }
         match read_notebook(&file) {
             Ok((tags, kinds)) => {
-                for token in &emb.tags {
+                for token in emb.tags.iter().chain(&emb.setup_tags) {
                     if let Some((lo, hi)) = parse_index_range(token) {
                         let total = kinds.len();
                         if lo < 1 || hi > total {

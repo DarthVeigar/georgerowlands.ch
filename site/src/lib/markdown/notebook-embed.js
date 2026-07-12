@@ -1,7 +1,7 @@
 // A Svelte markup preprocessor for notebook embeds. A concept page writes:
 //
 //     ```notebook byte-pair-encoding/explore.ipynb
-//     cells: merge-loop, vocab-growth
+//     cells: corpus, bpe-implementation, bpe-example
 //     ```
 //
 // and this expands it, at build time, into one block per referenced cell: a fenced
@@ -120,6 +120,10 @@ function expand(
 	// an `interactive` line opts the cell into a live, in-page kernel (thebe-lite) mounted
 	// client-side by notebook-interactive.ts; the widget can't render statically.
 	const interactive = /(^|\n)[ \t]*interactive[ \t]*(:.*)?$/m.test(joined);
+	// Interactive cells may reuse earlier notebook cells without copying their source. The
+	// setup cells execute invisibly in the same browser kernel before the visible widget cell.
+	const setupMatch = joined.match(/(?:^|\n)[ \t]*setup\s*:\s*(.+)/);
+	const setupTokens = setupMatch ? setupMatch[1].split(/[\s,]+/).filter(Boolean) : [];
 
 	const file = resolveNotebook(filename, rel);
 	/** @type {any} */
@@ -140,6 +144,13 @@ function expand(
 
 	/** @type {string[]} */
 	const out = [];
+	const setupSources = [];
+	for (const tag of setupTokens) {
+		const p = posOfTag(tag);
+		if (p < 0) out.push(...missing(`${rel}: no setup cell tagged "${tag}"`));
+		else setupSources.push(asText(cells[p].source));
+	}
+	const setupSource = setupSources.join('\n\n');
 	/** Emit one resolved code cell (code plate, plus static output or a live slot). */
 	const render = (/** @type {any} */ cell, /** @type {string} */ label) => {
 		const source = asText(cell.source);
@@ -149,9 +160,13 @@ function expand(
 		const plate = [`${fence}python title="${base}:${label}"`, source, fence, ''];
 		if (interactive) {
 			// runs live client-side (notebook-interactive.ts) from this base64 source; a live
-			// ipywidget has no static output, so just mount a slot for it
+			// ipywidget has no static output, so just mount a slot for it. Optional setup cells
+			// are executed first in the same kernel but remain hidden.
 			const b64 = Buffer.from(source, 'utf-8').toString('base64');
-			out.push(`<div class="nb-cell nb-interactive" data-nb-src="${b64}">${ghLink}`, '', ...plate, '<div class="nb-live"></div>', '', '</div>', '');
+			const setupAttr = setupSource
+				? ` data-nb-setup="${Buffer.from(setupSource, 'utf-8').toString('base64')}"`
+				: '';
+			out.push(`<div class="nb-cell nb-interactive" data-nb-src="${b64}"${setupAttr}>${ghLink}`, '', ...plate, '<div class="nb-live"></div>', '', '</div>', '');
 		} else {
 			const outputs = renderOutputs(cell);
 			out.push(`<div class="nb-cell">${ghLink}`, '', ...plate);

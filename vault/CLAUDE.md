@@ -58,7 +58,7 @@ raw: raw/papers/<file>.md   # the immutable source, if captured
 
   ````
   ```notebook byte-pair-encoding/explore.ipynb
-  cells: merge-loop, vocab-growth
+  cells: corpus, bpe-implementation, bpe-example
   ```
   ````
 
@@ -70,12 +70,13 @@ raw: raw/papers/<file>.md   # the immutable source, if captured
 
   ````
   ```notebook byte-pair-encoding/explore.ipynb
-  cells: merge-interactive
+  cells: bpe-interactive
+  setup: bpe-data-helpers, corpus, bpe-implementation, bpe-widget-helper
   interactive
   ```
   ````
 
-  The cell must be **self-contained** (define its own data + functions) and use real `ipywidgets`/`anywidget` so it also works when the `.ipynb` is opened in standalone Jupyter. Author the widget with **anywidget** (its `_esm` builds clean DOM, e.g. `.bpe-slider`); put **all styling in `site/src/app.css`** (`.note .nb-live …`), not in the cell's `_css` — the site CSS applies automatically and follows the theme. The thebe runtime is self-hosted: `site/scripts/sync-thebe.mjs` vendors it into `static/thebe/` at build (nothing loads until the reader opts in). It is pure progressive enhancement over the static output.
+  A live cell must either be **self-contained** or declare prerequisite code-cell tags on a `setup:` line. Setup cells execute invisibly in order, in the same browser kernel, before the visible interactive cell. This lets a normal multi-cell notebook reuse one corpus and implementation without copying them into the widget cell. Keep setup cells limited to data, imports, and definitions that the live cell needs. In the standalone `.ipynb`, place those cells before the widget and run the notebook in order. Use real `ipywidgets`/`anywidget` so the widget works in both environments. Author the widget with **anywidget** (its `_esm` builds clean DOM, e.g. `.bpe-slider`); put **all styling in `site/src/app.css`** (`.note .nb-live …`), not in the cell's `_css`. The thebe runtime is self-hosted: `site/scripts/sync-thebe.mjs` vendors it into `static/thebe/` at build (nothing loads until the reader opts in). It is pure progressive enhancement over the static output.
 - **Page size:** keep pages focused; split a topic when it grows past a couple screens.
 - **Where decisions live:** this contract and `[[style-guide]]` are the single source of truth for conventions and design decisions. They are version-controlled and shared, so durable rules (folder layout, writing style, taxonomy, workflow) belong here, not stashed only in the agent's local memory. When a decision is made, record it in the relevant version-controlled doc; use local memory only for things that genuinely cannot live in the repo.
 

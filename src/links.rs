@@ -20,6 +20,8 @@ pub struct NotebookRef {
     pub path: String,
     /// Requested cell tags (the `cells:` line).
     pub tags: Vec<String>,
+    /// Prerequisite code-cell tags for a live cell (the optional `setup:` line).
+    pub setup_tags: Vec<String>,
     /// 1-based line of the opening fence.
     pub line: usize,
 }
@@ -114,10 +116,18 @@ pub fn notebook_embeds(body: &str) -> Vec<NotebookRef> {
         // collect this fence's body (every directive or ordinary fence ends the same way)
         let mut j = i + 1;
         let mut tags = Vec::new();
+        let mut setup_tags = Vec::new();
         while j < lines.len() && !is_fence_close(lines[j].trim_start(), ch, len) {
             if is_notebook {
                 if let Some(rest) = lines[j].trim_start().strip_prefix("cells:") {
                     tags.extend(
+                        rest.split([',', ' ', '\t'])
+                            .filter(|s| !s.is_empty())
+                        .map(str::to_string),
+                    );
+                }
+                if let Some(rest) = lines[j].trim_start().strip_prefix("setup:") {
+                    setup_tags.extend(
                         rest.split([',', ' ', '\t'])
                             .filter(|s| !s.is_empty())
                             .map(str::to_string),
@@ -130,6 +140,7 @@ pub fn notebook_embeds(body: &str) -> Vec<NotebookRef> {
             out.push(NotebookRef {
                 path: info["notebook".len()..].trim().to_string(),
                 tags,
+                setup_tags,
                 line: i + 1,
             });
         }
@@ -199,6 +210,7 @@ mod tests {
         assert_eq!(got, vec![NotebookRef {
             path: "bpe/explore.ipynb".into(),
             tags: vec!["merge-loop".into(), "vocab-growth".into()],
+            setup_tags: vec![],
             line: 2,
         }]);
     }
@@ -208,6 +220,18 @@ mod tests {
         let body = "```notebook n.ipynb\ncells: 2, 3-5, setup..plot, merge-loop\n```";
         let got = notebook_embeds(body);
         assert_eq!(got[0].tags, vec!["2", "3-5", "setup..plot", "merge-loop"]);
+    }
+
+    #[test]
+    fn notebook_embed_extracts_setup_tags() {
+        let body = "```notebook n.ipynb\n\
+                    cells: widget\n\
+                    setup: corpus, implementation\n\
+                    interactive\n\
+                    ```";
+        let got = notebook_embeds(body);
+        assert_eq!(got[0].tags, vec!["widget"]);
+        assert_eq!(got[0].setup_tags, vec!["corpus", "implementation"]);
     }
 
     #[test]
@@ -225,6 +249,7 @@ mod tests {
         assert_eq!(got, vec![NotebookRef {
             path: "real/n.ipynb".into(),
             tags: vec!["a".into()],
+            setup_tags: vec![],
             line: 6,
         }]);
     }

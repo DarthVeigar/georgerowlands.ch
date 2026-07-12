@@ -40,7 +40,7 @@ A concept page then embeds it with:
 
 ````markdown
 ```notebook byte-pair-encoding/explore.ipynb
-cells: merge-loop, vocab-growth
+cells: corpus, bpe-implementation, bpe-example
 ```
 ````
 

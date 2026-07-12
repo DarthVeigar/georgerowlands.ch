@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-07-03
+updated: 2026-07-11
 tags: [reference, math]
 status: mature
 sources: []
@@ -61,7 +61,7 @@ When the **output** is the payoff (a printed result that confirms a worked examp
 
 ````
 ```notebook byte-pair-encoding/explore.ipynb
-cells: merge-loop, vocab-growth
+cells: corpus, bpe-implementation, bpe-example
 ```
 ````
 
