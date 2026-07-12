@@ -5,6 +5,10 @@
       "children": [
         {
           "label": "machine-learning",
+          "pages": [
+            "representation-learning",
+            "transfer-learning"
+          ],
           "children": [
             {
               "label": "natural-language-processing",
@@ -20,7 +24,6 @@
             {
               "label": "embeddings",
               "pages": [
-                "representation-learning",
                 "word-embeddings",
                 "word2vec",
                 "negative-sampling",
@@ -46,7 +49,6 @@
                 "layer-normalization",
                 "transformer",
                 "kv-cache",
-                "transfer-learning",
                 "contextualized-word-embeddings",
                 "bert",
                 "gpt",

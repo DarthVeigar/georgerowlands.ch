@@ -47,7 +47,7 @@ The clean mental model is **proxy-task pretraining learns a representation that 
 
 In vision, ImageNet classification became useful because solving it forces a convolutional network to learn general structure of natural images. Early layers learn edges, color contrasts, and textures. Middle layers learn motifs and parts. Later layers become more class-specific. For a new vision task, you discard the ImageNet classifier head, keep the backbone as a representation extractor, and train a new head for the target labels. If you have enough target data, you also finetune part or all of the backbone with a smaller learning rate.
 
-![Transfer learning trains a reusable backbone on a large source task, then replaces the source head with a target head and either freezes or finetunes the backbone.|720](../../../assets/transfer-learning/source-target-transfer.svg)
+![Transfer learning in vision: a convolutional backbone trained to classify the large ImageNet dataset is reused for a small medical imaging task, keeping its learned features and swapping the source head for a new target head.|720](../../assets/transfer-learning/source-target-transfer.jpeg)
 
 The source labels are not the thing being transferred. The useful object is the internal representation: a hierarchy of features that makes many target tasks easier. In language, the same role is played by representations learned from [[language-modeling|language modeling]], translation, masked-token prediction, or text infilling. A good pretraining task is a proxy problem whose solution requires structure that many later tasks also need.
 
@@ -105,7 +105,7 @@ The encoder-decoder family is exemplified by **T5** (Text-to-Text Transfer Trans
 
 T5 is pretrained with a **text infilling** (span corruption) objective: mask out spans of contiguous tokens, replace each with a single **sentinel** token added to the vocabulary, and train the model to generate the missing spans. It generalizes [[bert#pretraining-objectives|masked language modeling]] from single tokens to variable-length spans.
 
-![T5 text infilling: contiguous spans are replaced by sentinel tokens (`<X>`, `<Y>`) in the input, and the decoder is trained to produce the spans they stand for.](../../../assets/transfer-learning/t5-text-infilling.png)
+![T5 text infilling: contiguous spans are replaced by sentinel tokens (`<X>`, `<Y>`) in the input, and the decoder is trained to produce the spans they stand for.](../../assets/transfer-learning/t5-text-infilling.png)
 
 T5 was trained, up to 11B parameters, on the **C4** corpus (Colossal Clean Crawled Corpus), about 750 GB of English text filtered from Common Crawl.
 
