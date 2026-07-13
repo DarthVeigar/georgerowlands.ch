@@ -17,7 +17,7 @@ The core difficulty is choosing what a token should be. Text is a sequence of sy
 - **Whole words.** The vocabulary can never be complete. Spelling mistakes, proper names, invented words ("blamestorming"), numbers, and emojis are all **out of vocabulary (OOV)**. The early fix, a single `[UNK]` token for anything unseen, throws away information: "The calender is too full" (a misspelling) loses the word entirely, and a name like "Vladimir" that should be copied through a translation system becomes `[UNK]`.
 - **Characters (or bytes).** Nothing is ever OOV, but sequences get very long, so the model spends its context and compute on many tiny steps.
 
-**Subword** tokenization is the middle ground: a finite vocabulary of characters, frequent subwords, and whole common words. A word in the vocabulary is one token; a rare word breaks into known pieces. [[byte-pair-encoding|Byte-pair encoding]] is the dominant way to build such a vocabulary, and byte-level BPE removes OOV entirely by starting from the 256 byte values.
+**Subword** tokenization is the middle ground: a finite vocabulary of characters, frequent subwords, and whole common words. A word in the vocabulary is one token, and a rare word breaks into known pieces. This is the compromise worth making: average sequence length is far shorter than with characters, frequent patterns collapse into single tokens, and both tokenization and detokenization run in linear time. [[byte-pair-encoding|Byte-pair encoding]] is the dominant way to build such a vocabulary, and byte-level BPE removes OOV entirely by starting from the 256 byte values.
 
 ## The tokenization pipeline
 
@@ -63,23 +63,75 @@ After preprocessing, the subword algorithm turns the remaining symbol sequences 
 
 Whichever approach is used, the tokenizer maps text to token ids that a model can turn into [[word-embeddings|embedding vectors]]. The preprocessing choices are part of the tokenizer itself, not properties of the downstream model architecture.
 
+## One string, many tokenizations
+
+It is tempting to think of a tokenizer as a reversible encoding, but it is not a bijection. Write the tokenizer as a function $\tau : \Sigma^* \to \Delta^*$ from character strings over the alphabet $\Sigma$ to token strings over the token vocabulary $\Delta$, and the detokenizer as $\kappa : \Delta^* \to \Sigma^*$ going back. Reading tokens back out always recovers the text, so $\kappa \circ \tau = \mathrm{id}_{\Sigma^*}$:
+
+![The tokenizer τ maps text to one token string and the detokenizer κ maps back, and the round trip κ∘τ recovers the original text, but τ∘κ does not, because many token strings decode to the same text.|520](../../../assets/tokenization/tokenizer-detokenizer.svg)
+
+The reverse composition is **not** the identity. Many different token strings decode to the same text, and $\tau$ picks exactly one of them. Take the BPE codebook `{forest, lo, est, a…z}`. It tokenizes `forest` as the single token `[forest]`, but `[f, o, r, est]` and `[f, o, r, e, s, t]` also decode to "forest". BPE emits the one produced by replaying its learned merges in order, the **canonical tokenization**. So $\tau$ is far from surjective: the vast majority of token strings in $\Delta^*$ are valid decodings that $\tau$ would never produce. These units are an artifact of a greedy compressor, chosen to shorten sequences rather than to be linguistically meaningful.
+
+This has two consequences for the model's probabilities:
+
+- **The principled probability of a string is a sum over tokenizations.** The probability a token-level model assigns to a piece of text should marginalize over every way to tokenize it,
+   $$
+   p(\mathbf{y}) = \sum_{\mathbf{t}\,:\,\kappa(\mathbf{t}) = \mathbf{y}} p_\Delta(\mathbf{t}).
+   $$
+   In practice models train and score on the single canonical tokenization instead. This empirical shortcut works well but is not the same quantity. [[tokens-to-characters-2025|Vieira et al. (2025)]] show the marginal is actually computable, exactly or approximately with a beam, which converts a token-level model into a genuine character-level one and even improves its compression rate.
+- **Probability leaks onto noncanonical strings.** The model is a distribution over all of $\Delta^*$, so it places some mass on the noncanonical token strings that $\tau$ never emits and that never appeared in training. That mass is wasted, so the probability assigned to canonically reachable text is strictly less than one, $P(\Sigma^*) < 1$.
+
+:::example Putting numbers on the two consequences
+Take a model whose vocabulary can spell the word `at` two ways, as the single token `[at]` or as the pair `[a, t]` (both decode to "at"), and suppose it assigns
+
+$$
+p_\Delta([\texttt{at}]) = 0.6, \qquad p_\Delta([\texttt{a}, \texttt{t}]) = 0.1,
+$$
+
+with the remaining $0.3$ spread over token strings that spell other text.
+
+**Consequence 1.** The probability of the *text* "at" is the mass on every token string that decodes to it:
+
+$$
+p(\text{"at"}) = p_\Delta([\texttt{at}]) + p_\Delta([\texttt{a}, \texttt{t}]) = 0.6 + 0.1 = 0.7.
+$$
+
+Scoring only the canonical `[at]` reports $0.6$ and misses the $0.1$ hiding on `[a, t]`.
+
+**Consequence 2.** That $0.1$ sits on a token string $\tau$ can never output, because $\tau(\text{"at"}) = [\texttt{at}]$ every time. So if you score every possible text by its canonical tokenization alone and add the results up, each stray bit of noncanonical mass is left out and the total falls short of one:
+
+$$
+\sum_{y \in \Sigma^*} p_\Delta(\tau(y)) = 1 - (\text{mass on noncanonical token strings}) < 1.
+$$
+
+Here that leaves $0.6 + 0.3 = 0.9$. The model spent $0.1$ describing "at" a second way, and from the canonical point of view that probability is simply lost.
+:::
+
+### The prompt boundary problem
+
+The two consequences come back to bite at inference in the **prompt boundary problem**. When you send a prompt as text, the tokenizer commits to its canonical tokenization $\tau(\text{prompt})$, which locks in one token path. But the text you want next can re-tokenize *across* that boundary, so that $\tau(\text{prompt} + \text{continuation}) \ne \tau(\text{prompt}) + (\text{tokens of the continuation})$. You are then conditioning the model on a prefix that is not the canonical tokenization of any full string, and those noncanonical prefixes are exactly the ones it never saw in training, so it gives the natural continuation almost no probability. The classic trigger is a **trailing space**.
+
+:::warning A trailing space wrecks the continuation
+Take the prompt `"In the kingdom of the blind, the"`. Its canonical BPE encoding ends with `␠the` (space-then-"the") as one token, id 262, and the model continues fluently, assigning the natural next token `␠one` (id 530) probability $0.98$.
+
+Add one trailing space, `"In the kingdom of the blind, the "`. Now that space is its own token (id 220), and `␠the␠` is no longer a canonical prefix of `␠the␠one`: the model would have to continue with a token that starts mid-word (`one`, id 505). The probability of the sensible continuation collapses to about $5\times10^{-7}$, and the model instead produces something incoherent. (Example and numbers from [[tokens-to-characters-2025|Vieira et al., 2025]].)
+
+Practical rule: do not end a prompt with a trailing space. Strip it, and let the model add the space as part of its next token.
+:::
+
+There is a training-time counterpart. **BPE dropout** deliberately randomly drops merges while encoding training text, so the model sees many noncanonical segmentations of the same word rather than only the canonical one. This teaches it that a word has multiple tokenizations, softening boundary effects and adding robustness to misspellings (see [[byte-pair-encoding]]).
+
 ## Special tokens
 
-Not every token comes from the text. **Special tokens** are vocabulary entries the tokenizer inserts to carry structure, not content. The subword compressor never learns them and the model does not emit them in ordinary positions (with the exception of an end token). Common ones:
-
-- **`[BOS]` / `[EOS]`** (also written `<s>` / `</s>`): beginning-of-sequence and end-of-sequence markers. `[BOS]` gives the first real token a left context to attend to. `[EOS]` is how an autoregressive model signals that generation is finished, which is what [[beam-search]] and [[sampling]] watch for to stop. GPT-2 folds both roles into a single `<|endoftext|>` token that also separates documents (see [[byte-pair-encoding]]).
-- **`[UNK]`**: the fallback for input the vocabulary cannot represent. It is only needed by character-level or word-level vocabularies; byte-level BPE has no unknown token because every byte is already in the base vocabulary.
-- **`[PAD]`**: filler that makes every sequence in a batch the same length. The attention mask zeroes it out so it never influences other positions.
-- **`[MASK]`**: the placeholder at corrupted positions in masked language modeling. [[bert|BERT]] predicts the hidden token the same way `[CLS]` drives classification: it reads the final-layer vector **at the masked position** and passes it through a head, here a softmax over the whole vocabulary, to recover the original token. The head outputs a token rather than a class label, but the read-a-position-then-attach-a-head mechanism is identical (see [[language-modeling]]).
-- **`[CLS]` and `[SEP]`**: BERT's classification and separator tokens (below).
+Not every token comes from the text. **Special tokens** are vocabulary entries the tokenizer inserts to carry structure, not content. The subword compressor never learns them and the model does not emit them in ordinary positions (with the exception of an end token).
 
 ![Special tokens are entries appended to the vocabulary. Here a word-level vocabulary is extended with `<|unk|>` (id 783) for out-of-vocabulary words and `<|endoftext|>` (id 784) to separate documents. Figure from Raschka, Build a Large Language Model (From Scratch), ch. 2.|520](../../../assets/tokenization/special-tokens-vocab.png)
 
-### What `[CLS]` actually is
+The common ones:
 
-`[CLS]` is a single dummy token that [[bert|BERT]] prepends to every input. It has **no meaning drawn from the text**; it is a fixed symbol occupying position zero. What makes it useful is that training gives that position a job. BERT's next-sentence-prediction objective and every downstream classification head read the final-layer vector **at the `[CLS]` position**, so gradients push the encoder to route whole-sequence information into it. After training, that vector serves as a pooled, sequence-level representation for classification.
-
-The important caveat is that this is learned, not automatic. Before finetuning, the raw `[CLS]` vector is **not** a good sentence embedding; it becomes one only because a task trains that slot to summarize the input. `[SEP]` is the companion token: it marks the boundary between two packed segments (sentence A and sentence B) and the end of the input, and a learned segment embedding tells the model which side each token is on.
+- **`[BOS]` / `[EOS]`** (also written `<s>` / `</s>`): beginning-of-sequence and end-of-sequence markers. `[BOS]` gives the first real token a left context to attend to. `[EOS]` is how an autoregressive model signals that generation is finished, which is what [[beam-search]] and [[sampling]] watch for to stop. GPT-2 folds both roles into a single `<|endoftext|>` token that also separates documents (see [[byte-pair-encoding]]).
+- **`[UNK]`**: the fallback for input the vocabulary cannot represent. It is only needed by character-level or word-level vocabularies. Byte-level BPE has no unknown token because every byte is already in the base vocabulary.
+- **`[PAD]`**: filler that makes every sequence in a batch the same length. The attention mask zeroes it out so it never influences other positions.
+- **`[CLS]` and `[SEP]`**: BERT's **classification** and **separator** tokens. `[CLS]` is a single dummy token prepended to every input. It has **no meaning drawn from the text**: it is a fixed symbol occupying position zero. What makes it useful is that training gives that position a job: BERT's next-sentence-prediction objective and every downstream classification head read the final-layer vector at the `[CLS]` position, so gradients push the encoder to route whole-sequence information into it. This is learned, not automatic. Before finetuning the raw `[CLS]` vector is **not** a good sentence embedding, and it becomes one only because a task trains that slot to summarize the input. `[SEP]` marks the boundary between two packed segments (sentence A and sentence B) and the end of the input, and a learned segment embedding tells the model which side each token is on.
 
 :::example The [CLS] token as a fixed handle for classification
 Say we want to label a movie review as positive or negative. The tokenizer wraps the sentence in the special tokens [[bert|BERT]] was trained with:
@@ -96,8 +148,12 @@ $$
 
 and a softmax over $\mathbf{z}$ gives $P(\text{positive})$ and $P(\text{negative})$.
 
-The point of the dedicated token is that classification gets **one fixed position to read**, whatever the input length: you always take the output at index 0 instead of pooling over a variable number of word vectors. During finetuning, the cross-entropy loss on $\mathbf{z}$ back-propagates through $\mathbf{h}_{\texttt{[CLS]}}$, and that is exactly what teaches the encoder to pack a sentence-level summary into that slot. The word positions keep their own vectors for token-level tasks like tagging; `[CLS]` is the one reserved for whole-sequence decisions.
+The point of the dedicated token is that classification gets **one fixed position to read**, whatever the input length: you always take the output at index 0 instead of pooling over a variable number of word vectors. During finetuning, the cross-entropy loss on $\mathbf{z}$ back-propagates through $\mathbf{h}_{\texttt{[CLS]}}$, and that is exactly what teaches the encoder to pack a sentence-level summary into that slot. The word positions keep their own vectors for token-level tasks like tagging, while `[CLS]` is reserved for whole-sequence decisions.
 :::
+
+One more special token reuses that exact mechanism:
+
+- **`[MASK]`**: the placeholder at corrupted positions in masked language modeling. It is read by the same mechanism shown for `[CLS]` in the example above, with only the head and the target changed: [[bert|BERT]] reads the final-layer vector **at each masked position** and passes it through a head that is a softmax over the whole vocabulary, trained to recover the original hidden token rather than to pick a class label. Same read-the-vector-then-attach-a-head picture, different output space (see [[language-modeling]]).
 
 ## Chat templates
 
@@ -127,37 +183,6 @@ Hi!<|im_end|>
 
 `apply_chat_template` inserts the role delimiters and, with `add_generation_prompt=True`, appends the opening `<|im_start|>assistant` line so the model knows it is its turn to continue. Different families use different delimiters (Llama, Mistral, and Gemma each have their own), which is why you let the tokenizer's template build the prompt rather than hard-coding a format. The [Transformers chat-templating guide](https://huggingface.co/docs/transformers/en/chat_templating) documents the API and how to write or override a template.
 
-## One string, many tokenizations
-
-It is tempting to think of a tokenizer as a reversible encoding, but it is not a bijection. Write the tokenizer as a function $\tau : \Sigma^* \to \Delta^*$ from character strings over the alphabet $\Sigma$ to token strings over the token vocabulary $\Delta$, and the detokenizer as $\kappa : \Delta^* \to \Sigma^*$ going back. Reading tokens back out always recovers the text, so $\kappa \circ \tau = \mathrm{id}_{\Sigma^*}$:
-
-![The tokenizer τ maps text to one token string and the detokenizer κ maps back; the round trip κ∘τ recovers the original text, but τ∘κ does not, because many token strings decode to the same text.|520](../../../assets/tokenization/tokenizer-detokenizer.svg)
-
-The reverse composition is **not** the identity. Many different token strings decode to the same text, and $\tau$ picks exactly one of them. Take the BPE codebook `{forest, lo, est, a…z}`. It tokenizes `forest` as the single token `[forest]`, but `[f, o, r, est]` and `[f, o, r, e, s, t]` also decode to "forest". BPE emits the one produced by replaying its learned merges in order, the **canonical tokenization**. So $\tau$ is far from surjective: the vast majority of token strings in $\Delta^*$ are valid decodings that $\tau$ would never produce.
-
-Two consequences follow:
-
-- **The principled probability of a string is a sum over tokenizations.** The probability a token-level model assigns to a piece of text should marginalize over every way to tokenize it,
-   $$
-   p(\mathbf{y}) = \sum_{\mathbf{t}\,:\,\kappa(\mathbf{t}) = \mathbf{y}} p_\Delta(\mathbf{t}).
-   $$
-   In practice models train and score on the single canonical tokenization instead. This empirical shortcut works well but is not the same quantity. [[tokens-to-characters-2025|Vieira et al. (2025)]] show the marginal is actually computable, exactly or approximately with a beam, which converts a token-level model into a genuine character-level one and even improves its compression rate.
-- **Probability leaks onto noncanonical strings.** The model is a distribution over all of $\Delta^*$, so it places some mass on the noncanonical token strings that $\tau$ never emits and that never appeared in training. That mass is wasted, so the probability assigned to canonically reachable text is strictly less than one, $P(\Sigma^*) < 1$.
-
-### The prompt boundary problem
-
-The most visible symptom is the **prompt boundary problem**: because the model has only ever seen canonical tokenizations, a prompt that is not a canonical prefix of the intended continuation throws it off. The classic trigger is a **trailing space**.
-
-:::warning A trailing space wrecks the continuation
-Take the prompt `"In the kingdom of the blind, the"`. Its canonical BPE encoding ends with `␠the` (space-then-"the") as one token, id 262, and the model continues fluently, assigning the natural next token `␠one` (id 530) probability $0.98$.
-
-Add one trailing space, `"In the kingdom of the blind, the "`. Now that space is its own token (id 220), and `␠the␠` is no longer a canonical prefix of `␠the␠one`: the model would have to continue with a token that starts mid-word (`one`, id 505). The probability of the sensible continuation collapses to about $5\times10^{-7}$, and the model instead produces something incoherent. (Example and numbers from [[tokens-to-characters-2025|Vieira et al., 2025]].)
-
-Practical rule: do not end a prompt with a trailing space. Strip it, and let the model add the space as part of its next token.
-:::
-
-There is a training-time counterpart. **BPE dropout** deliberately randomly drops merges while encoding training text, so the model sees many noncanonical segmentations of the same word rather than only the canonical one. This teaches it that a word has multiple tokenizations, softening boundary effects and adding robustness to misspellings (see [[byte-pair-encoding]]).
-
 ## Inspecting a tokenizer
 
 When you load a model with `AutoTokenizer`/`AutoModel`, the returned tokenizer object carries its own identity and configuration, so you can check which tokenizer and vocabulary you actually got rather than guessing from the model name.
@@ -178,7 +203,3 @@ tok.backend_tokenizer.model.__class__.__name__   # 'BPE'
 ```
 
 The exact values are version-dependent, but the fields are stable: `name_or_path` traces the source checkpoint, the class name and `is_fast` identify the implementation, `special_tokens_map` lists the structural tokens the model expects, and `backend_tokenizer.model` names the subword algorithm. Full metadata also lives in the `tokenizer_config.json` on the model's Hub page, and `AutoConfig.from_pretrained(...)` returns the matching model config.
-
-## Why tokenize, in the end
-
-Subword tokenization is a compromise that keeps the vocabulary finite while covering any input, and it pays off in three ways: average sequence length is far shorter than characters, frequent patterns collapse into single tokens, and both tokenization and detokenization run in linear time. The cost is everything in the section above. The units are an artifact of a compressor rather than linguistically meaningful pieces, the model's probabilities are over canonical token strings rather than over text directly, and boundary effects like the trailing space can surprise you.
