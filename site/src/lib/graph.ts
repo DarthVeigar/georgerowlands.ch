@@ -28,7 +28,7 @@ const seen = new Set<string>();
 for (const [path, text] of Object.entries(raw)) {
 	const from = indexBySlug.get(slugOf(path))!;
 	for (const match of text.matchAll(WIKILINK)) {
-		const to = indexBySlug.get(match[1].trim());
+		const to = indexBySlug.get(match[1].trim().split('#')[0]);
 		if (to === undefined || to === from) continue;
 		const key = from < to ? `${from}:${to}` : `${to}:${from}`;
 		if (seen.has(key)) continue;

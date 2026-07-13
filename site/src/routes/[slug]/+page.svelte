@@ -75,7 +75,7 @@
 	<aside class="side">
 		<Toc headings={data.headings} slug={data.slug} />
 		<div class="kg">
-			<div class="toc-h"><span class="p">$</span> wiki graph</div>
+			<div class="toc-h"><span class="p">$</span> wiki graph --hops 2</div>
 			<div class="kg-title">{kgTitle}</div>
 			<div class="kg-stage"><KnowledgeGraph current={data.slug} bind:title={kgTitle} /></div>
 		</div>

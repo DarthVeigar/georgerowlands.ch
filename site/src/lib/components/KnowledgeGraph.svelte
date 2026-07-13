@@ -15,7 +15,37 @@
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-		const { nodes, edges } = graph;
+		// On a note page (`current` set), restrict the sidebar graph to the current node's
+		// 2-hop neighborhood so it stays legible; the homepage and notes index keep the full graph.
+		let nodes = graph.nodes;
+		let edges = graph.edges;
+		const curFull = nodes.findIndex((n) => n.slug === current);
+		if (current && curFull >= 0) {
+			const fadj: number[][] = nodes.map(() => []);
+			for (const [a, b] of edges) {
+				fadj[a].push(b);
+				fadj[b].push(a);
+			}
+			const dist = new Map<number, number>([[curFull, 0]]);
+			const order = [curFull];
+			for (let qi = 0; qi < order.length; qi++) {
+				const u = order[qi];
+				const d = dist.get(u)!;
+				if (d >= 2) continue; // keep nodes within two hops of the current node
+				for (const v of fadj[u])
+					if (!dist.has(v)) {
+						dist.set(v, d + 1);
+						order.push(v);
+					}
+			}
+			const keep = [...dist.keys()];
+			const local = new Map(keep.map((g, i) => [g, i]));
+			nodes = keep.map((g) => graph.nodes[g]);
+			edges = graph.edges
+				.filter(([a, b]) => local.has(a) && local.has(b))
+				.map(([a, b]) => [local.get(a)!, local.get(b)!] as [number, number]);
+		}
+
 		const adj: number[][] = nodes.map(() => []);
 		for (const [a, b] of edges) {
 			adj[a].push(b);
