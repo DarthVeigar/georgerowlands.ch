@@ -70,5 +70,3 @@ A model with a learned positional embedding has a trained vector only for each i
 ## Absolute vs relative position
 
 Sinusoidal encodings and learned position tables are both **absolute**: each index gets its own vector, injected once at the input, and the model must infer offsets from it. But what attention usually needs is **relative** position ("the subject is three tokens back"), and the absolute design only serves that indirectly, through the linear-shift property noted above. Relative schemes encode the offset itself, for example by adding a learned bias to the attention score of each query-key pair as a function of their distance $i - j$, so that "three tokens back" no longer has to be reconstructed from two absolute codes. Many later models moved to relative schemes, but the absolute sinusoidal form remains the cleanest place to understand what positional information is and how a model can use it.
-
-Positional encoding is one of the components added on top of [[transformer]]'s attention and feed-forward sub-layers to make a working sequence model.
