@@ -22,7 +22,7 @@ $$
 \Delta\mathbf{W} = \mathbf{B}\mathbf{A}, \qquad \mathbf{B} \in \mathbb{R}^{d \times r},\quad \mathbf{A} \in \mathbb{R}^{r \times k},\quad r \ll \min(d, k).
 $$
 
-Here $r$ is the **rank** of the adaptation, the single knob that sets its capacity. During training $\mathbf{W}_0$ is frozen and receives no gradient; only $\mathbf{A}$ and $\mathbf{B}$ are learned. Because the frozen path and the update path both act on the same input and are summed, the modified layer computes
+Here $r$ is the **rank** of the adaptation, the single knob that sets its capacity. During training $\mathbf{W}_0$ is frozen and receives no gradient, and only $\mathbf{A}$ and $\mathbf{B}$ are learned. Because the frozen path and the update path both act on the same input and are summed, the modified layer computes
 
 $$
 \mathbf{h} = \mathbf{W}_0\mathbf{x} + \Delta\mathbf{W}\mathbf{x} = \mathbf{W}_0\mathbf{x} + \mathbf{B}\mathbf{A}\mathbf{x}.

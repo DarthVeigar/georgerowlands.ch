@@ -45,7 +45,7 @@ s^*(w, c) = \log \frac{\#(w, c)\, |D|}{\#(w)\, \#(c)} - \log k = \mathrm{PMI}(w,
 $$
 
 :::proof Why the other root is discarded
-The stationary condition is a quadratic in $y = e^{s}$ with roots $y = -1$ and $y = \frac{\#(w,c)\,|D|}{\#(w)\,\#(c)\,k}$. Since $y = e^{s} > 0$, the negative root is impossible, so the second one is taken; its logarithm is $\mathrm{PMI}(w,c) - \log k$.
+The stationary condition is a quadratic in $y = e^{s}$ with roots $y = -1$ and $y = \frac{\#(w,c)\,|D|}{\#(w)\,\#(c)\,k}$. Since $y = e^{s} > 0$, the negative root is impossible, so the second one is taken, and its logarithm is $\mathrm{PMI}(w,c) - \log k$.
 :::
 
 So stacking the word vectors as the rows of a matrix $\mathbf{W}$ and the context vectors as the rows of $\mathbf{C}$, the optimum satisfies
@@ -54,7 +54,7 @@ $$
 \big(\mathbf{W}\mathbf{C}^\top\big)_{wc} = \mathrm{PMI}(w, c) - \log k.
 $$
 
-SGNS is therefore an implicit low-rank factorization of the **shifted PMI matrix**, the matrix of PMI values minus the constant $\log k$. With a single negative ($k = 1$) it factorizes the PMI matrix exactly; more negatives shift every entry down by $\log k$. This is the rigorous form of the statement that [[negative-sampling]] only gestured at, and it explains why nearby vectors mean similar words: training packs the corpus's mutual-information statistics into a $d$-dimensional space.
+SGNS is therefore an implicit low-rank factorization of the **shifted PMI matrix**, the matrix of PMI values minus the constant $\log k$. With a single negative ($k = 1$) it factorizes the PMI matrix exactly, while more negatives shift every entry down by $\log k$. This is the rigorous form of the statement that [[negative-sampling]] only gestured at, and it explains why nearby vectors mean similar words: training packs the corpus's mutual-information statistics into a $d$-dimensional space.
 
 ### What the clean result assumes: unigram negatives
 
@@ -72,7 +72,7 @@ This is deliberate, and it is the same $3/4$ from [[negative-sampling]] viewed f
 
 ## Count versus predict, unified
 
-The result collapses the apparent gulf between "count-based" and "prediction-based" word vectors. The classic NLP recipe builds an explicit word-context association matrix, usually PMI or a variant, and reduces its dimension; SGNS reaches the same PMI target implicitly through stochastic gradient steps. [[glove]] sits in the same family, fitting the log co-occurrence count, a close cousin of PMI. All three are low-rank factorizations of a transformed co-occurrence matrix; they differ mainly in the transform and in how each entry is weighted.
+The result collapses the apparent gulf between "count-based" and "prediction-based" word vectors. The classic NLP recipe builds an explicit word-context association matrix, usually PMI or a variant, and reduces its dimension; SGNS reaches the same PMI target implicitly through stochastic gradient steps. [[glove]] sits in the same family, fitting the log co-occurrence count, a close cousin of PMI. All three are low-rank factorizations of a transformed co-occurrence matrix, differing mainly in the transform and in how each entry is weighted.
 
 ## Practical variants: PPMI, SPPMI, SVD
 

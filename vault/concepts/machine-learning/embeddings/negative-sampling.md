@@ -30,11 +30,11 @@ $$
 \log \sigma\big(s(w, c)\big) + \sum_{i=1}^{k} \mathbb{E}_{c_i \sim P_n}\big[\log \sigma\big(-s(w, c_i)\big)\big],
 $$
 
-where $\sigma(x) = 1/(1 + e^{-x})$ is the sigmoid and $k$ is the number of negative samples drawn per true pair. The first term rewards a high score for the observed pair $(w, c)$; each of the $k$ terms rewards a low score for a word $w$ paired with a random word $c_i$. There is no sum over the vocabulary, so a step costs $O(k)$ with $k$ a small constant.
+where $\sigma(x) = 1/(1 + e^{-x})$ is the sigmoid and $k$ is the number of negative samples drawn per true pair. The first term rewards a high score for the observed pair $(w, c)$, and each of the $k$ terms rewards a low score for a word $w$ paired with a random word $c_i$. There is no sum over the vocabulary, so a step costs $O(k)$ with $k$ a small constant.
 
 ## Why it works: distinguishing data from noise
 
-[[word2vec-explained-2014]] derives the objective by reframing the task. Forget modeling $p(c \mid w)$; instead ask a binary question: did the pair $(w, c)$ come from the real corpus, or was it made up? Model that probability with a sigmoid of the score,
+[[word2vec-explained-2014]] derives the objective by reframing the task. Forget modeling $p(c \mid w)$. Instead ask a binary question: did the pair $(w, c)$ come from the real corpus, or was it made up? Model that probability with a sigmoid of the score,
 
 $$
 p(D = 1 \mid w, c) = \sigma\big(s(w, c)\big).
@@ -70,7 +70,7 @@ Suppose the sentence window gives the true pair `(cat, sat)`. Negative sampling 
 | cat | policy | 0 |
 | cat | engine | 0 |
 
-The model scores each row with a dot product and sigmoid: $\sigma(\mathbf{v}_{\text{cat}}^\top \mathbf{v}'_{\text{candidate}})$. The positive row updates the vectors for `cat` and `sat` so their dot product rises. The negative rows update `cat` away from the sampled context vectors so their dot products fall. A full-softmax skip-gram step would touch every context word in the vocabulary; this step touches only the true context plus a few sampled impostors.
+The model scores each row with a dot product and sigmoid: $\sigma(\mathbf{v}_{\text{cat}}^\top \mathbf{v}'_{\text{candidate}})$. The positive row updates the vectors for `cat` and `sat` so their dot product rises. The negative rows update `cat` away from the sampled context vectors so their dot products fall. A full-softmax skip-gram step would touch every context word in the vocabulary, while this step touches only the true context plus a few sampled impostors.
 :::
 
 ![One skip-gram-with-negative-sampling step: the input word is scored against its true context (target 1) and a few random negatives (target 0) by dot product; each score is squashed by a sigmoid, the error is target minus that score, and the error updates the input vector and the involved context vectors (the highlighted rows of the Embedding and Context tables).|560](../../../assets/negative-sampling/word2vec-training-update.png)
@@ -87,4 +87,4 @@ works best (with $U(w)$ the unigram frequency and $Z$ a normalizer). The exponen
 
 ## Relationship to NCE and hierarchical softmax
 
-Negative sampling is a simplified noise-contrastive estimation (NCE). NCE provably approximates the log-softmax but needs the numerical noise probabilities; negative sampling keeps only the samples and drops the normalization, because for learning embeddings we only want good vectors, not a calibrated distribution. Empirically it beats hierarchical softmax on the analogy task: in [[word2vec-phrases-2013]], negative sampling with $k = 15$ reached 61% total accuracy versus 47% for hierarchical softmax under the same setup. Because each word keeps a separate input vector and context vector, a later result (Levy and Goldberg, 2014) showed this objective implicitly factorizes a shifted [[pointwise-mutual-information]] matrix ([[implicit-mf-2014]]), tying word2vec back to classic count-based methods; [[glove]] makes that kind of factorization explicit.
+Negative sampling is a simplified noise-contrastive estimation (NCE). NCE provably approximates the log-softmax but needs the numerical noise probabilities, while negative sampling keeps only the samples and drops the normalization, because for learning embeddings we only want good vectors, not a calibrated distribution. Empirically it beats hierarchical softmax on the analogy task: in [[word2vec-phrases-2013]], negative sampling with $k = 15$ reached 61% total accuracy versus 47% for hierarchical softmax under the same setup. Because each word keeps a separate input vector and context vector, a later result (Levy and Goldberg, 2014) showed this objective implicitly factorizes a shifted [[pointwise-mutual-information]] matrix ([[implicit-mf-2014]]), tying word2vec back to classic count-based methods, and [[glove]] makes that kind of factorization explicit.

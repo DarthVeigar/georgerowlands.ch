@@ -48,7 +48,7 @@ The loss never says that synonyms should be close. That structure still helps: r
 
 Two kinds of structure emerge in a well-trained embedding space.
 
-**Similarity as distance.** How close two vectors count as is set by a chosen **similarity measure**; it is a design decision, not a fixed property of the space. The usual default is **cosine similarity**, which compares only the angle between two vectors and ignores their magnitudes:
+**Similarity as distance.** How close two vectors count as is set by a chosen **similarity measure**. That is a design decision, not a fixed property of the space. The usual default is **cosine similarity**, which compares only the angle between two vectors and ignores their magnitudes:
 
 $$
 \cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u}^\top \mathbf{v}}{\lVert\mathbf{u}\rVert_2 \, \lVert\mathbf{v}\rVert_2}.
@@ -93,7 +93,7 @@ $$
 \mathbf{v}_{\text{woman}} \approx \mathbf{b} + \mathbf{g}_{\text{f}}.
 $$
 
-Then $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}}$ cancels the base and the gender term, leaving the royalty direction $\mathbf{r}$; adding $\mathbf{v}_{\text{woman}}$ gives $\mathbf{b} + \mathbf{r} + \mathbf{g}_{\text{f}} \approx \mathbf{v}_{\text{queen}}$. Subtraction isolates the dimension a pair differs on, and the same offset transfers to any other word.
+Then $\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}}$ cancels the base and the gender term, leaving the royalty direction $\mathbf{r}$, and adding $\mathbf{v}_{\text{woman}}$ gives $\mathbf{b} + \mathbf{r} + \mathbf{g}_{\text{f}} \approx \mathbf{v}_{\text{queen}}$. Subtraction isolates the dimension a pair differs on, and the same offset transfers to any other word.
 :::
 
 This linear structure is not just a schematic. Project real skip-gram vectors down to two dimensions and the country-to-capital offset is visibly the same arrow for every pair:
@@ -106,4 +106,4 @@ A single space holds many such directions at once: singular to plural, present t
 
 ## Where embeddings sit in a model
 
-An embedding is usually the first layer of a network: a lookup table from token id to vector, trained jointly with everything stacked above it. The feedforward neural net language model learned word vectors as a by-product of [[language-modeling]]; [[word2vec]] strips the model down so the vectors can be learned directly and cheaply. Not every method predicts: [[glove]] instead fits vectors to global co-occurrence counts, reaching a similar space from corpus statistics. In a [[transformer]] the same mechanism appears as the token embedding at the bottom of the stack, over [[byte-pair-encoding]] subword units and combined with [[positional-encoding]]. [[representation-learning]] develops the broader idea, including shared spaces across languages and modalities.
+An embedding is usually the first layer of a network: a lookup table from token id to vector, trained jointly with everything stacked above it. The feedforward neural net language model learned word vectors as a by-product of [[language-modeling]], while [[word2vec]] strips the model down so the vectors can be learned directly and cheaply. Not every method predicts: [[glove]] instead fits vectors to global co-occurrence counts, reaching a similar space from corpus statistics. In a [[transformer]] the same mechanism appears as the token embedding at the bottom of the stack, over [[byte-pair-encoding]] subword units and combined with [[positional-encoding]]. [[representation-learning]] develops the broader idea, including shared spaces across languages and modalities.

@@ -73,4 +73,4 @@ Instead of touching existing weights, insert new trainable pieces into the froze
 | Additive | Prefix tuning | prepended prefix activations | ~0.1% | uses up sequence length |
 | Reparam. | LoRA | low-rank weight update | ~0.01-1% | none (merged into weights) |
 
-The families trade off along two axes: how few parameters they train, and what they cost at inference. BitFit and diff pruning are the leanest but constrained; adapters and prefix tuning are flexible but add serving overhead; LoRA is the one that reaches full-finetuning quality with a tiny footprint and no added inference cost, which is why it became the default.
+The families trade off along two axes: how few parameters they train, and what they cost at inference. BitFit and diff pruning are the leanest but constrained. Adapters and prefix tuning are flexible but add serving overhead. LoRA is the one that reaches full-finetuning quality with a tiny footprint and no added inference cost, which is why it became the default.

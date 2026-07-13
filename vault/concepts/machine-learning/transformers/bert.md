@@ -42,7 +42,7 @@ BERT is pretrained on two self-supervised losses at once.
 
 **Next sentence prediction (NSP).** Given two sentences A and B, predict from the `[CLS]` vector whether B actually followed A in the corpus. Training data is built so that 50% of pairs are genuine successors (`IsNext`) and 50% pair A with a random sentence (`NotNext`). The goal is to teach BERT relationships between sentences, which helps tasks like entailment and question answering. A side effect is that the `[CLS]` output is trained to carry sequence-level information.
 
-That does **not** mean `[CLS]` is automatically a good sentence embedding before adaptation. The BERT paper notes that the raw `[CLS]` vector is not a meaningful sentence representation without fine-tuning; it becomes useful when a downstream classifier, or a feature-extraction setup trained on top of it, gives that position a task-specific reason to summarize the input.
+That does **not** mean `[CLS]` is automatically a good sentence embedding before adaptation. The BERT paper notes that the raw `[CLS]` vector is not a meaningful sentence representation without fine-tuning. It becomes useful when a downstream classifier, or a feature-extraction setup trained on top of it, gives that position a task-specific reason to summarize the input.
 
 ![Next sentence prediction: the `[CLS]` vector classifies whether sentence B (after `[SEP]`) genuinely follows sentence A.](../../../assets/bert/nsp.png)
 

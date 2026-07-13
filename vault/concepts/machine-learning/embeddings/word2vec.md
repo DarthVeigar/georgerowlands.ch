@@ -48,7 +48,7 @@ because one center word produces several predictions.
 
 ## Training and its refinements
 
-Both models slide a window over the corpus and adjust the word vectors by stochastic gradient descent with backpropagation, raising the probability of the correct word or words. There are two vector tables, one for words as input and one for words as context (output); the input table is the embedding kept and used afterward.
+Both models slide a window over the corpus and adjust the word vectors by stochastic gradient descent with backpropagation, raising the probability of the correct word or words. There are two vector tables, one for words as input and one for words as context (output), and the input table is the embedding kept and used afterward.
 
 ![Two matrices, `Embedding` and `Context`, each with a row per vocabulary word; after training the `Context` matrix is discarded and `Embedding` is kept.|420](../../../assets/word2vec/embedding-context-matrix.png) A single pass or a few passes over the data suffice. The original paper learned 300 to 600 dimensional vectors from hundreds of millions to billions of words in hours to a few days, far faster than the NNLM and recurrent baselines.
 
