@@ -58,7 +58,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[beam-search]]: deterministic decoding as bounded probability search, covering greedy failures, explicit beam updates and stopping conditions, length penalties, and neural degeneration.
 - [[sampling-adapters]]: decoding by sampling; ancestral sampling and its unbiasedness, scoring-function adapters (temperature, top-k, top-p, mirostat, locally typical, η), contrastive decoding, and the precision-recall tradeoff.
 - [[controlled-generation]]: steering a frozen LM toward an external target; the Bayesian posterior and its intractable normalizer, heuristic scoring functions (FUDGE, DExperts, self-debiasing) vs heuristic algorithms (energy-based sampling), and constrained decoding for grammars, JSON, and tool calling.
-- [[prompting]]: in-context learning as a change of scoring function; demonstrations, prompt tuning, chain-of-thought, and why prompting works (context lowers entropy).
+- [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 - [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as entropy-reducing stages, and the reward-model link to best-of-N.
 - [[tokenization]]: from text to tokens; the normalization and pre-tokenization front end, special tokens (BOS/EOS/UNK/PAD/MASK/CLS/SEP), why one string has many tokenizations (canonicity and the prompt-boundary problem), and inspecting a tokenizer.
 - [[byte-pair-encoding]]: subword and byte-level tokenization.
@@ -122,8 +122,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ## Papers
 
+- [[align-and-translate-2014]]: "Neural Machine Translation by Jointly Learning to Align and Translate" (Bahdanau et al., 2014); attention invented to fix the fixed-length-vector bottleneck, and the alignment matrix that made it legible.
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
+- [[gpt3-2020]]: "Language Models are Few-Shot Learners" (Brown et al., 2020), GPT-3; in-context learning and the zero/one/few-shot settings, and the aggregate plot showing larger models use their context better.
+- [[zero-shot-reasoners-2022]]: "Large Language Models are Zero-Shot Reasoners" (Kojima et al., 2022); "Let's think step by step" as a task-agnostic trigger, its two-prompt structure, and where reasoning aloud helps or hurts.
+- [[faithful-cot-2023]]: "Faithful Chain-of-Thought Reasoning" (Lyu et al., 2023); a symbolic chain executed by a deterministic solver, faithful by construction, plus the cleanest head-to-head of Standard, CoT, least-to-most, and Faithful CoT.
+- [[sample-consistency-2024]]: "Calibrating Large Language Models with Sample Consistency" (Lyu et al., 2024); confidence read off how much sampled generations agree, and, as a by-product, the broadest accuracy comparison of prompting strategies across eight models.
 - [[neural-text-degeneration-2020]]: "The Curious Case of Neural Text Degeneration" (Holtzman et al., 2020), degeneration under maximization and nucleus sampling.
 - [[tokens-to-characters-2025]]: "From Language Models over Tokens to Language Models over Characters" (Vieira et al., 2025); converting a token-level LM into a character-level one by marginalizing over tokenizations, and the prompt-boundary problem.
 - [[cove-2017]]: "Learned in Translation: Contextualized Word Vectors" (McCann et al., 2017), CoVe; transferring a translation encoder.

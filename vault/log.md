@@ -801,3 +801,96 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - fixed a real rendering bug: the `___` blanks on prompting and entropy were parsed as emphasis delimiters, so the prose between two of them rendered bold-italic. Escaped to `\_\_\_`, verified in the browser
 - removed 11 prose semicolons across prompting, sampling-adapters, controlled-generation, and logits (style-guide violation the earlier semicolon pass missed)
 - style-guide: added a binding "Sequences and language models" notation table so the track cannot drift again, including the one documented exception (tokenization's two alphabets)
+
+## [2026-07-15] ingest | Prompting and zero-shot inference (ETH Zurich, Large Language Models)
+
+- raw: added src:74516fef65 (the annotated original) and src:7c9a9defa9 (text capture, with the handwritten marginalia recorded as [margin] notes)
+- assets: pulled 7 figures out of the PDF as embedded originals rather than page screenshots, which sidesteps the blue-ink annotation layer and keeps full resolution
+- prompting: added the cloze framing (template + label-word mapping, the masked-LM formula, why the label-word row beats a fresh head), the dark-art section (BoolQ/WiC templates, mining/paraphrase/learned rewriting), and the in-context-learning scaling result
+- prompting: the "why it works" section now carries both accounts, Dai et al. 2022 (meta-gradients / implicit finetuning) and Min et al. 2022 (random labels barely hurt, so demonstrations locate the task rather than teach it). The slides only gave the first; the second came from the user's margin note and is the stronger counterweight
+- created concept chain-of-thought: zero-shot step-by-step, few-shot rationales, least-to-most, program of thought, the comparison, and a warning that a rationale is not a transcript of the computation
+- correction vs source: the slides credit "Let's think step by step" to Wei et al. 2022; it is Kojima et al. 2022. Wei et al. 2022 is few-shot CoT with rationale demonstrations. The concept page uses the correct attribution and the raw capture notes the discrepancy
+- the slides' "Lyu et al. (2024)" nine-dataset comparison is cited without a link: could not verify the exact paper (the closest search hit, Hebenstreit et al. 2024 in PeerJ, is six datasets and different models), so no URL was invented
+
+## [2026-07-15] lint | Verified the prompting lecture's formulas and tables against rendered slides
+
+- rendered slides 9, 10, 17, 23, 29, 30 as page images (PyMuPDF at 170 dpi) and checked every transcribed formula and number against them, rather than trusting the PDF text layer
+- verified correct: the masked-LM prompting formula p(y|x_in) = exp(w_M(y).h_[MASK]) / sum_y' exp(w_M(y').h_[MASK]), the self-consistency argmax_a sum_i 1(a_i = a), the full Kojima step-by-step table, and the full Lyu comparison table
+- fixed a factual error in chain-of-thought: it claimed the "program-based and faithful variants take the lead on some of the closed models". Program of thought is best in *no* row of that table. Faithful CoT wins on Codex, GPT-4, and Mistral-7B-instruct; plain CoT wins every other row. Rewrote the passage and explained what Faithful CoT is, which also ties back to the page's warning that a rationale is not a transcript
+- the step-by-step table's cells hold two "/"-separated numbers with no legend on the slide. Confirmed from the Kojima et al. 2022 abstract that left = InstructGPT text-davinci-002 (175B), right = PaLM 540B. chain-of-thought now names the model instead of quoting a bare number; the raw capture records the convention as a [NOTE]
+
+## [2026-07-15] revise | Make the prompting page's cloze section concrete
+
+- replaced the vague "upstream of temperature or truncation" with what it meant: the prompt decides which distribution the model produces, and the adapters reshape whatever that turns out to be, so the two compose without interfering
+- the "lower bound" claim now says what it is for: a prompt that succeeds proves the model can do the task, a prompt that fails proves nothing, so a prompted score is a floor and never a ceiling
+- rebuilt the M(y) section around one concrete task (label "No reason to watch." positive or negative). Authored head-vs-prompt.svg contrasting the two routes end to end, since the source's own figure did not make the difference legible on its own; added a worked example carrying the actual arithmetic (0.40 and 0.05 renormalized to 0.89 / 0.11)
+- the payoff sentence is now explicit: both routes are read-a-vector, dot against one weight vector per label, softmax. The only difference is that the head's weights are random until trained while w_great and w_terrible were built by pretraining. Also noted the cost of M: "boring" and "bad" are evidence too and get thrown away
+- dropped assets/prompting/template-label-mapping.png, superseded by the SVG
+- cut the hedging paragraph after the Dai/Min bullets and softened the setup from "two leading and partly opposed accounts" to "two results mark out the space"
+
+## [2026-07-15] ingest | GPT-3 paper, and prompting rebuilt around the scale evidence
+
+- wiki fetch 2005.14165 --slug gpt3-2020: PDF + LaTeX source into raw/papers/. The fetch copied 75 figures preserving the source's subdirs; kept only the 4 actually used and renamed them to the vault's hyphenated style, deleting the rest
+- created papers/gpt3-2020.md (thin), which the contract requires once a paper lands in raw/ and which gives prompting a [[gpt3-2020]] target instead of a bare arXiv URL
+- prompting: merged chain-of-thought back in as "Prompting for intermediate steps" and deleted the standalone page; its assets moved to assets/prompting/
+- prompting: removed "Downstream tasks as conditional language modeling". Its one real idea (a task is p_task(y_out | y_in, task), and prompting vs SFT reach it differently) now opens the page in two sentences, where it motivates everything instead of restating it two screens later
+- prompting: new "Zero-shot, one-shot, few-shot" section built on GPT-3 Figure 2.1, which defines the settings before the plots that compare them
+- prompting: new "It takes scale" section. GPT-2 Figure 1 (every curve rises, every curve is still bad) as the promise, then GPT-3's aggregate plot as the payoff, then GPT-3 Figure 1.2 for the per-task version
+- corrected a misreading: the old TriviaQA passage claimed the few-shot benefit is "roughly a constant offset rather than something that grows". The aggregate plot shows the opposite, the gap widening from ~0 at 0.1B to ~15 points at 175B, which is the paper's actual claim. Dropped in-context-scaling.png
+- reordered for flow: what it is -> mechanics -> why it works -> the settings -> scale -> writing prompts -> intermediate steps -> soft prompts -> limits. The "Kinds of prompting" bullet list dissolved into the sections that now cover each kind
+
+## [2026-07-15] revise | Replace the unverifiable Lyu 2024 table with the source papers' own evaluations
+
+- could not resolve the slides' "Lyu et al. (2024)": the deck has no full reference and no hyperlinks on any of its 31 pages. Ruled out Faithful CoT (arXiv 2301.13379, last version Sep 2023, 10 benchmarks, no Mistral) and Hebenstreit et al. 2024 (PeerJ cs.1999, which compares zero-shot CoT *phrasings* across 6 models and 6 datasets, not CoT vs LtM vs PoT)
+- rewrote "Which one to use" on the originals instead, every number checked against the paper's own abstract: Wei et al. 2022 (GSM8K 18 -> 57), Zhou et al. 2022 (SCAN, code-davinci-002, >=99% with 14 exemplars vs 16% for CoT), Chen et al. 2022 (~12% average over CoT across 5 math + 3 financial QA), Lyu et al. 2023 (9 of 10 benchmarks, +6.3% MWP, +21.4% relational inference)
+- the section is arguably better for it: each paper's headline gives its method's *win condition*, which is more actionable than an averaged margin. Added the caveat that each result is self-reported, and the observation that the one non-self-serving claim is the shared baseline, since direct prediction loses to every method in every paper by more than the methods differ from each other
+- dropped the GPT-4 79.3 -> 88.3 and LLaMA-70B 58.0 -> 82.0 figures, which existed only in the unresolvable table
+- raw capture records the dead end as a [NOTE] so the citation is not chased again
+
+## [2026-07-15] ingest | Kojima 2022 and Lyu 2023, and the prompting page's tables
+
+- wiki fetch 2205.11916 --slug zero-shot-reasoners-2022 and 2301.13379 --slug faithful-cot-2023; thin paper pages for both, indexed and linked from prompting
+- tables are page crops at 300 dpi, not markdown. Bounds came from each PDF's rule geometry (get_drawings, horizontal rules) rather than eyeballing: Kojima Tables 1 and 2 (p6) and Lyu Table 1 (p7)
+- correction: Kojima's Table 1 caption says the two "/"-separated values are two answer-extraction prompts on the same model (text-davinci-002), NOT two models. The earlier [NOTE] in the raw capture claiming left = text-davinci-002 / right = PaLM 540B was wrong and is fixed. The slide had cropped the caption off, which is exactly why the ambiguity survived the text layer
+- Lyu Table 1 turns out to be the head-to-head I had earlier concluded did not exist: Standard / CoT / LtM / Faithful CoT over the same ten datasets under two decoders. "Which one to use" now rests on it instead of on four self-reported abstracts, and it shows LtM collapsing on GSM8K (38.3 vs 63.3), which no abstract mentions
+- removed gsm8k-solve-rate.png as requested, and also standard-vs-cot.png: Kojima's Figure 1 is a 2x2 of all four settings that supersedes it and answers the user's margin note on how CoT differs from step-by-step
+- notation pass: the intro used y_in/y_out for input/output while the rest of the page used x for the conditioning context. Unified on x = what you condition on, y = what the model produces. Defined the label set Y, which was used but never introduced. Dropped $T$ for the template (introduced once, never reused). h_[MASK] and w_M(y) already matched the style guide
+- flow: moved "Zero-shot, one-shot, few-shot" ahead of "Why prompting works", which had been explaining demonstrations before introducing them. Final order: what it is -> scoring function -> task as cloze -> the settings -> why it works -> scale -> writing prompts -> intermediate steps -> soft prompts -> limits
+
+## [2026-07-15] revise | Unpack the unembedding row, answer the verbalizer question, sharpen GPT-3's claim
+
+- w_great was named without ever being explained. Now spelled out: the masked-LM head has one unembedding row per word, scores a word by dotting its row with the context vector, and pretraining fit that row to fire exactly where the word belongs. So w_great *is* a linear classifier for "does 'great' go here?", trained on the whole corpus and sitting unused in the output layer. That is what makes the two routes the same arithmetic
+- added "One word per label, or a set?" answering the user's question, which was a good one: the mapping is a **verbalizer** and multi-word verbalizers are a real line of work. Knowledgeable prompt-tuning (Hu et al. 2022, arXiv 2108.02035) expands each label into a set from a knowledge base and prunes with the model itself. Also gave the two reasons the one-word version stays the default: label words must be single tokens to fit one [MASK], and aggregation reintroduces set choice, weighting, and frequency bias
+- "GPT-3 named the settings that are still used" was vacuous. Now defines each setting by K and states the actual claim: the settings are about *where task adaptation happens*. Fine-tuning spends an example on a gradient step and leaves a specialized model; in-context spends it by reading, so the same frozen model switches task on the next call. GPT-3 showed that at 175B this sometimes reaches competitiveness with finetuned SOTA using a few dozen examples and no weight change, which is why the interface rather than the architecture is what people built on
+
+## [2026-07-15] revise | Overclaim on scale, paraphrase intuition, CoT heading, least-to-most mechanism
+
+- "None of this works on a small model" was false and the section's own text contradicted it. What needs scale is not prompting (conditioning on text works at any size) but the ability to *learn from* the context. Reworded to match the evidence below it
+- prompt automation: made the shared intuition explicit, since all three methods chase the same thing, the wording closest to how the model saw the task in pretraining. Mining goes to the model's idiom directly, paraphrasing starts from your wording and searches its neighborhood (which is why a round trip through another language works: it resamples the sentence from a distribution over ways to say the same thing), learned rewriting trains the translator
+- renamed "Prompting for intermediate steps" -> "Chain of thought", the name people actually use. Updated the anchor in faithful-cot-2023 and verified /prompting#chain-of-thought resolves
+- least-to-most: the page asserted the stages without saying how the subquestions appear. Checked the paper: decomposition is *itself few-shot prompted* with exemplars whose answers are lists of subproblems, and stage 2 rebuilds its prompt per subquestion from constant exemplars, the already-answered subquestions paired with the model's own answers, and the next subquestion. Wrote that up, since the accumulation is the actual difference from CoT
+- flow fix found while reviewing: the cloze section is a masked-LM framing sitting between two generative sections, with the switch unsignposted. Added a bridge, since the [MASK] is incidental and a decoder-only model does the same thing by putting the blank at the end of the string, which is also what lets the answer grow from one word into a derivation
+
+## [2026-07-15] ingest | Course-script sources (ETH Zurich, Large Language Models), and the Lyu 2024 citation finally resolved
+
+- raw: added src:c6d6b32575/ (src:c6d6b32575, src:c6d6b32575, src:c6d6b32575 verbatim, plus a README recording provenance and the citations they resolve). These are the script counterpart to the slide deck and are more precise than it in several places
+- **the mystery citation is solved by the script's bibkey**: the slides' bare "Lyu et al. (2024)" is `calibrating-consistency` = Lyu, Shridhar, Malaviya, Zhang, Elazar, Tandon, Apidianaki, Sachan & Callison-Burch, "Calibrating Large Language Models with Sample Consistency", arXiv:2402.13904 (AAAI 2025). One of the course's lecturers is a co-author, which is why the course cites it. Every earlier search failed because it is a *calibration* paper and the strategy comparison is a by-product of the real experiment
+- wiki fetch 2402.13904 --slug sample-consistency-2024; thin paper page; cropped its Table 4 (rules-detected bounds, 320 dpi) into the prompting page's "Which one to use", which now pairs the Faithful CoT per-dataset table with this per-model one. That fixes the weakness I had flagged in the section, since the first table is the FCoT authors reporting on FCoT and this one is not about prompting at all
+- updated the raw capture's [NOTE] from "could not be resolved" to the resolution, keeping the ruled-out candidates so the dead ends are not re-walked
+- from the script, added: AutoPrompt and gradient-based trigger search (Shin et al. 2020), which also marginalizes over a set of label tokens per class and so is the multi-word verbalizer arrived at from the other direction; the cloze-vs-prefix prompt distinction with the Liu et al. 2023 survey vocabulary, which generalizes the [MASK]-is-incidental bridge I had hand-rolled; and "emergent behavior" as the standard name for in-context learning appearing with scale
+- did NOT import the script's Liu et al. terminology table (f_prompt, x', [X]/[Z], z, f_fill). The page already teaches template and verbalizer with better intuition, and adding a second formal vocabulary would be notation bloat against the clean-notation goal
+
+## [2026-07-15] revise | Editorial pass over prompting: four real defects
+
+- **conceptual**: the opening equated prompting with in-context learning, which the page's own scale section contradicts (zero-shot prompting is prompting but not in-context learning, and ICL is the emergent part). Now separated, with the distinction doing work: prompting works at any size, in-context learning does not
+- **structural**: the H3 "One word per label, or a set?" had swallowed two paragraphs that close the whole section (the LM-BFF coda and the cloze-to-prefix bridge), so a reader in a subsection about verbalizer size was handed the section's handoff to the generative view. Moved the LM-BFF coda up to sit with the head-vs-prompt comparison it belongs to, and gave the bridge its own H3, "From cloze to prefix"
+- **broken referent**: "Demonstrations are what fill those lines" pointed at wording that no longer preceded it. Rewritten, and it now also names "exemplar" as the synonym, since the page used both words and only introduced one
+- **evidence in the wrong subsection**: the few-shot CoT claim leaned on "the baseline table below", which lives under the *next* H3. Cut the forward reference so the subsection stands alone, and rewrote the Kojima Table 2 paragraph to price all four settings against each other, including the finetuned GPT-3 rows that the few-shot claim was implicitly clearing. Verified 78.7 / 33.8 / 93.0 / 33 / 56.9 against the table image
+
+## [2026-07-15] ingest | Alammar seq2seq/attention article, and the Bahdanau origin story
+
+- the user's read was right: almost nothing in the article is additive. Its RNN mechanics, word embeddings, and encoder-decoder shape are already covered by [[recurrent-neural-networks]], [[word-embeddings]], and [[attention]], and its payload is animations (mp4) that cannot be captured. Saved to src:bd743a9fc8 with the animations noted by name and the clipping's mojibake repaired
+- but it surfaced a real gap. attention.md motivates attention from the *self-attention* side (a bag of embeddings cannot represent "actors good, movie bad") and never tells the historical origin, while mentioning "before the Transformer, encoder-decoder models mostly used additive attention" with no source. The vault had no Bahdanau page at all
+- wiki fetch 1409.0473 --slug align-and-translate-2014; thin paper page. The fixed-length-vector bottleneck is the paper's own stated conjecture, quoted from its abstract
+- the alignment matrix now sits in attention.md's cross-attention section, which already claimed "entry (i, j) says how much target position i reads from source position j" without ever showing one. Converted from the paper's own figures/EEA.pdf (vector, 200 dpi) rather than screenshotting the article's copy of it
+- kept the article's one genuinely good observation, that the model is not mindlessly aligning position i to position i but learned the alignment: "European Economic Area" -> "zone economique europeenne" reverses and the weights cross over to follow, with nothing supervising it
