@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-07-11
+updated: 2026-07-15
 tags: [reference, math]
 status: mature
 sources: []
@@ -135,6 +135,25 @@ Notes:
 - A function: $f:\ \mathbb{R}^m \to \mathbb{R}^n$.
 - Composition: $f \circ g$.
 - Common activations upright: $\mathrm{ReLU}$, $\mathrm{softmax}$, $\sigma$ (sigmoid).
+
+### Sequences and language models
+
+The `natural-language-processing` track shares one vocabulary of symbols. Reuse these rather than inventing a synonym, because the pages are read in sequence and a second name for the same object reads as a second object.
+
+| Object | Notation | Notes |
+| --- | --- | --- |
+| Vocabulary | $\Sigma$ | Finite. A symbol may be a character, subword, or word. |
+| Vocabulary plus stop symbol | $\Sigma_{\mathrm{EOS}} = \Sigma \cup \{\mathrm{EOS}\}$ | $\mathrm{EOS}$ is not an ordinary token. |
+| Complete string | $\mathbf{y} = (y_1,\dots,y_n) \in \Sigma^*$ | Bold for the string, italic $y_t$ for one token. |
+| Prefix before position $t$ | $\mathbf{y}_{<t}$ | |
+| Empty string / empty prefix | $\epsilon$ | Never `BOS`, which is a *token* some implementations feed to realize $\epsilon$. |
+| Next-symbol distribution | $p_{\mathrm{SM}}(a \mid \mathbf{y}_{<t})$ | The sequence model. Not $p_\theta$, unless the parameters are the point. |
+| Probability of a complete string | $p_{\mathrm{LN}}(\mathbf{y})$ | The locally normalized construction. What decoders work with. |
+| A distribution over $\Sigma^*$, abstractly | $p_{\mathrm{LM}}$ | The *definition* of a language model. Equals $p_{\mathrm{LN}}$ only when tight. |
+| Probability simplex | $\Delta(\Sigma_{\mathrm{EOS}})$ | Always $\Delta(\cdot)$, never $\Delta^{n-1}$. |
+| Small positive tolerance | $\varepsilon$ | `\varepsilon`, kept distinct from the empty string $\epsilon$. |
+
+One deliberate exception: `tokenization` is the only page that must see characters and tokens at once, so there $\Sigma$ is the character alphabet and $\Delta$ is the token vocabulary. Any page doing that has to say so explicitly, and say which symbol the rest of the track would use.
 
 ### Rules
 
