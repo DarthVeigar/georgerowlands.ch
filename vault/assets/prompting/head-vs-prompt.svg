@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 706" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Head-based finetuning versus prompting for sentiment classification</title>
+  <desc id="desc">Two ways to label the review "No reason to watch." as negative. On the left, head-based finetuning reads the CLS vector and multiplies it by a new randomly initialized classifier head that must be learned from labeled data. On the right, prompting wraps the input in the template "It was [MASK] ." and multiplies the mask vector by the pretrained unembedding rows, which are already the model's representations of the words great and terrible; the label word mapping keeps only those two rows and renormalizes them.</desc>
+  <rect width="900" height="706" rx="18" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <text x="230" y="28" text-anchor="middle" fill="#b45309" font-size="16" font-weight="700">Head-based finetuning</text>
+  <text x="670" y="28" text-anchor="middle" fill="#4338ca" font-size="16" font-weight="700">Prompting</text>
+
+  <!-- input strings -->
+  <rect x="34" y="46" width="392" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="230" y="72" text-anchor="middle" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1e293b">[CLS] No reason to watch . [SEP]</text>
+
+  <rect x="474" y="46" width="392" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="670" y="72" text-anchor="middle" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <tspan fill="#1e293b">[CLS] No reason to watch . </tspan><tspan fill="#4338ca" font-weight="700">It was [MASK] .</tspan><tspan fill="#1e293b"> [SEP]</tspan>
+  </text>
+  <text x="670" y="106" text-anchor="middle" fill="#4338ca" font-size="12.5">the template adds the slot the answer goes in</text>
+
+  <line x1="230" y1="88" x2="230" y2="122" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="670" y1="114" x2="670" y2="134" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- BERT -->
+  <rect x="150" y="122" width="160" height="38" rx="8" fill="#eef2ff" stroke="#64748b" stroke-width="2"/>
+  <text x="230" y="147" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">BERT</text>
+  <rect x="590" y="134" width="160" height="38" rx="8" fill="#eef2ff" stroke="#64748b" stroke-width="2"/>
+  <text x="670" y="159" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">BERT</text>
+
+  <line x1="230" y1="160" x2="230" y2="190" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="670" y1="172" x2="670" y2="202" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <text x="230" y="210" text-anchor="middle" fill="#475569" font-size="14">read the vector at <tspan font-family="ui-monospace, monospace" fill="#1e293b">[CLS]</tspan></text>
+  <text x="670" y="222" text-anchor="middle" fill="#475569" font-size="14">read the vector at <tspan font-family="ui-monospace, monospace" fill="#1e293b">[MASK]</tspan></text>
+
+  <line x1="230" y1="222" x2="230" y2="250" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="670" y1="234" x2="670" y2="262" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- the contrast: where the scoring weights come from -->
+  <rect x="34" y="250" width="392" height="86" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="230" y="276" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">score against a new head</text>
+  <text x="230" y="300" text-anchor="middle" fill="#92400e" font-size="13.5">its weights start random and mean nothing,</text>
+  <text x="230" y="320" text-anchor="middle" fill="#92400e" font-size="13.5">so they must be learned from labeled data</text>
+
+  <rect x="474" y="262" width="392" height="86" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+  <text x="670" y="288" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">score against the pretrained word rows</text>
+  <text x="670" y="312" text-anchor="middle" fill="#065f46" font-size="13.5">these already exist: one row per vocabulary word,</text>
+  <text x="670" y="332" text-anchor="middle" fill="#065f46" font-size="13.5">and nothing is trained</text>
+
+  <line x1="230" y1="336" x2="230" y2="366" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="670" y1="348" x2="670" y2="378" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- outputs -->
+  <rect x="90" y="366" width="280" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="230" y="390" text-anchor="middle" fill="#1e293b" font-size="14">2 scores, one per label</text>
+  <text x="230" y="410" text-anchor="middle" fill="#475569" font-size="13.5">positive / negative</text>
+
+  <rect x="474" y="378" width="392" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="670" y="400" text-anchor="middle" fill="#1e293b" font-size="14">a probability for every word in the vocabulary</text>
+  <text x="670" y="424" text-anchor="middle" font-size="13.5" font-family="ui-monospace, monospace" fill="#475569">… <tspan fill="#059669" font-weight="700">great</tspan> .05 … boring .11 … <tspan fill="#b45309" font-weight="700">terrible</tspan> .40 …</text>
+
+  <line x1="670" y1="436" x2="670" y2="466" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- label word mapping -->
+  <rect x="474" y="466" width="392" height="96" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/>
+  <text x="670" y="491" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">the label word mapping M keeps two rows</text>
+  <text x="578" y="518" text-anchor="middle" font-size="12.5" font-family="ui-monospace, monospace" fill="#1e293b">M(positive) = <tspan fill="#059669" font-weight="700">great</tspan></text>
+  <text x="754" y="518" text-anchor="middle" font-size="12.5" font-family="ui-monospace, monospace" fill="#1e293b">M(negative) = <tspan fill="#b45309" font-weight="700">terrible</tspan></text>
+  <text x="670" y="544" text-anchor="middle" fill="#475569" font-size="13.5">drop the other ~30,000 words and renormalize</text>
+
+  <line x1="670" y1="562" x2="670" y2="592" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="530" y="592" width="280" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="670" y="616" text-anchor="middle" fill="#1e293b" font-size="14">2 scores, one per label</text>
+  <text x="670" y="636" text-anchor="middle" fill="#475569" font-size="13.5">positive .11 / negative <tspan fill="#b45309" font-weight="700">.89</tspan></text>
+
+  <text x="230" y="452" text-anchor="middle" fill="#b45309" font-size="14" font-weight="700">needs labeled examples</text>
+  <text x="670" y="678" text-anchor="middle" fill="#059669" font-size="14" font-weight="700">needs none</text>
+</svg>
