@@ -77,7 +77,8 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 ## [2026-06-26] feature | Notebook embeds (executed cells in concept pages)
 
 - added a repo-level notebooks/ uv workspace (shared lock, per-topic members with their own deps; Jupyter in the workspace dev group); first member byte-pair-encoding/explore.ipynb runs BPE on the tiny-Shakespeare corpus, tagged cells (corpus, word-counts, merge-loop, vocab-growth, tokenize-demo), executed in place via notebooks/run.py (nbconvert --execute --inplace) so outputs are committed (datasets re-download on demand, gitignored)
-- site: new notebook-embed.js Svelte preprocessor expands a fenced `notebook` directive (a notebook path plus a `cells:` tag list) into a python code plate (reusing the existing Prism/codeplate pipeline) plus a styled .nb-output block (stdout, matplotlib PNG as a data URI, HTML tables); registered in svelte.config.js; .nb-cell/.nb-output styling in app.css
+- site: new notebook-embed.js Svelte preprocessor expands a fenced 
+otebook` directive (a notebook path plus a `cells:` tag list) into a python code plate (reusing the existing Prism/codeplate pipeline) plus a styled .nb-output block (stdout, matplotlib PNG as a data URI, HTML tables); registered in svelte.config.js; .nb-cell/.nb-output styling in app.css
 - cells are addressed by tag, never index, and read from the committed executed .ipynb, so the static site builds with no Python runtime
 - wiki lint: new check_notebooks (links::notebook_embeds, fence-aware) errors on a missing notebook, an unknown cell tag, or an empty cells:; added 2 link tests plus a manual negative check
 - enriched byte-pair-encoding.md with a "Running it on real text" section embedding word-counts + merge-loop + vocab-growth (a pandas word-count table, the first merges on real text: th/ou/an/er/in then th+e->the, and a corpus-compression plot); preprocessor renders pandas text/html tables (strips pandas' scoped `style` block)
@@ -87,7 +88,8 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 
 - goal: a cell can be `interactive` (a live ipywidget, e.g. a "number of merges" slider) that works both in a standalone notebook and on the site, rendered in-page with the site's own styling (not a Jupyter iframe). Spiked thebe-lite + ipywidgets/anywidget first (apps/simple demo) and confirmed live recompute works before building
 - notebook: added a self-contained `merge-interactive` cell to byte-pair-encoding/explore.ipynb using anywidget (real ipywidget; runs in standalone Jupyter). Its `_esm` builds the slider DOM; **no `_css`** in the cell — all styling lives in site app.css (.note .nb-live .bpe-*), which applies automatically and follows the theme. Added ipywidgets + anywidget deps to the member
-- site: `interactive` marker in the `notebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot; notebook-interactive.ts (mirrors enhanceFigures) adds a "make interactive" button that lazily side-loads thebe-lite then thebe, runs `%pip install anywidget ipywidgets` + the cell via a JupyterLite/Pyodide kernel, and shows only the widget (run/restart toolbar, %pip cell, and code editor hidden). Nothing loads until opt-in
+- site: `interactive` marker in the 
+otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot; notebook-interactive.ts (mirrors enhanceFigures) adds a "make interactive" button that lazily side-loads thebe-lite then thebe, runs `%pip install anywidget ipywidgets` + the cell via a JupyterLite/Pyodide kernel, and shows only the widget (run/restart toolbar, %pip cell, and code editor hidden). Nothing loads until opt-in
 - vendoring: thebe + thebe-lite are devDeps, copied into static/thebe/ by scripts/sync-thebe.mjs at build (gitignored, like static/assets); thebe-lite cannot be served from a CDN
 - embed: a "Try it live" subsection on byte-pair-encoding.md with the interactive slider; docs in CLAUDE.md + style-guide.md (when to use interactive; styling belongs in site app.css, not the cell)
 - known benign warning: thebe-lite's service worker 404s (registered at site root, vendored under /thebe/); only disables kernel-filesystem persistence, which is unused. Pyodide loads from the jsdelivr CDN on activation
@@ -652,3 +654,150 @@ Append-only. Newest entries at the bottom. One block per operation (see `CLAUDE.
 - created thin papers/tokens-to-characters-2025.md: token->character conversion by marginalizing over tokenizations (covering + enum_cover exact, beam-search approximate, budget K), the formalized prompt-boundary problem, and bits/byte compression gains on 4 models (Llama-3.2-1B, Llama-3.1-8B, DeepSeek-R1-Distill-Llama-8B, phi-4); embedded the surprisal-vs-speed result figure; links into tokenization, byte-pair-encoding, language-modeling
 - tokenization.md "One string, many tokenizations": noted the marginal p(y)=sum over tokenizations is computable (this paper), corrected the prompt-boundary example/numbers attribution to [[tokens-to-characters-2025]] (they originate here, not the canonical-BPE paper), and disambiguated the companion arXiv:2506.07956; added the paper to sources
 - registered in index.md (Papers) and navigation.json; user chose not to add a separate page for the canonical-BPE companion
+
+## [2026-07-13] ingest | Generating text from a language model (ETH Zurich, Large Language Models)
+
+- captured src:14566a02bb (63-slide deck; locally normalized LMs, deterministic vs sampling paradigms, sampling adapters, controlled generation, sequence-level methods; handwritten annotations preserved)
+- created concept text-generation.md as the decoding hub: LM as a distribution over the countably infinite Sigma* (links [[formal-languages]]), the locally normalized p_LN via p_SM with the EOS factor and tightness, the goal (good strings under p_LN using only p_SM), why the argmax over Sigma* is intractable, the three families (deterministic search / sampling / sequence-level), the "deterministic" paradigm framing, and sequence-level methods (self-consistency majority voting, best-of-N with a reward model)
+- expanded beam-search.md: added greedy's two failure modes with authored SVGs, non-termination (one-state a:2/3 / EOS:1/3 automaton where greedy never halts but ancestral sampling halts w.p.1) and unbounded suboptimality (greedy takes the heavy first edge into a flat subtree while the argmax hangs off the lighter edge; ratio -> 0 as the fan widens); added the "even beam search degenerates" section (Holtzman et al. 2020 neural degeneration: mode is not human-like + repetition is a self-reinforcing probability attractor); added [[text-generation]] framing links and the lecture to sources
+- rewrote sampling.md around the lecture: ancestral sampling and its unbiasedness (P[run = y] = p_LN(y) by construction, LLN convergence, TV distance) with a computed ancestral-tv.png; reframed temperature/top-k/top-p as sampling adapters (simplex-to-simplex maps, defined the probability simplex, authored simplex.svg); added computed temperature.png and truncation.png (fixed-k reaches into the tail / clips good tokens vs the adaptive nucleus); noted locally typical + eta sampling; added the precision-recall tradeoff section (Meister et al. 2024, forward vs reverse cross entropy)
+- created controlled-generation.md: Bayesian posterior p(y|good) with the intractable infinite-sum normalizer, FUDGE prefix scorer (local reweighting avoids p(good)), constrained decoding as a 0/1-classifier truncation, the plt.* python example (authored constrained-decoding.svg), and the programming/tool-calling framing (grammar/JSON/schema = "good means parses"; Picard/Scholak 2021, Dekoninck 2023, Loula 2025 SMC correction for local greediness)
+- figures produced by real computation (matplotlib) or authored as schematic SVGs per the figure rules; SVGs verified by rasterizing with the site's playwright-core
+- registered text-generation and controlled-generation in index.md (Language models) and navigation.json; refreshed the beam-search/sampling index blurbs
+
+## [2026-07-13] fix | Visually verify the text-generation slides and correct the greedy-suboptimality figure
+
+- rendered all 63 slides from the source PDF (PyMuPDF) and visually inspected the diagram/formula/handwriting slides rather than relying on the PDF text layer; confirmed every typeset formula (LN def slide 5, argmax slide 10, adapter/simplex slide 37, temperature slide 38, top-k slide 42, nucleus slide 47, Bayes+FUDGE slide 55), all citations (Holtzman 2020, Meister 2023/2024, Hewitt 2022, Yang 2021, Scholak 2021, Dekoninck 2023, Loula 2025, Wang 2023, Gao 2023), the beam-search example numbers (slide 26), and the motivating examples (J'aime vim, 404 page, cat, plt.*) match the pages as written
+- corrected greedy-suboptimal-tree.svg: the invented a:0.6-fan / b:0.4-0.9 construction did not match the slides. Redrew it to the actual slide 13/21 example (a:2/3 into a forced a|1 chain with no EOS -> non-terminating, probability 0; b:1/3 into the bushy subtree holding all the terminating strings), and rewrote the beam-search "arbitrarily suboptimal" paragraph and alt text to match (greedy's output is infinitely worse, not worse by a bounded factor)
+- controlled-generation.md: aligned the valid plt.* token list to the slide (added "text", changed "savefig" to "save")
+- corrected the raw source's paraphrase of the slide-13 trie to the faithful construction
+- re-lint clean; production build passes
+
+## [2026-07-14] revise | Rework text-generation.md for flow and depth (user feedback)
+
+- clarified "locally normalized": each per-step softmax is normalized over the vocabulary, contrasted with a globally normalized model whose partition function sums over all of Sigma* (the sum we cannot compute)
+- added the formal definition of tightness (sum_{y in Sigma*} p_LN(y) = 1, i.e. emits EOS in finite time w.p. 1; Du et al. 2023), with the geometric-EOS sufficient condition and the non-tight forced-token branch
+- countability now shown by enumeration (length then lexicographic order), explicitly noting diagonalization does not apply (Sigma* is countable, not uncountable)
+- replaced the bare "intractable because countably infinite" with real intuition: countability is not the obstacle; exponential branching (|Sigma|^n) + no decomposition (choosing y_t changes later conditionals, so the best first token need not begin the best string) + NP-hardness. Added assets/text-generation/local-vs-global.svg illustrating local-best != global-best
+- merged the duplicated "three families" + "two paradigms" into one section "Turning the model into strings"; reframed sequence-level methods as a wrapper that merges sampling (candidates) with search-like selection, and stated why it is called sequence-level (decision over whole sequences, not tokens; decoder-agnostic)
+- removed the forced "Where this fits" section; wove the beam-search/sampling/controlled-generation/language-modeling/formal-languages links into the natural exposition. Fixed "treat as a multinomial distribution"; removed "the next two pages"
+- lint clean (87 pages); build passes (KaTeX renders; diagram copied)
+
+## [2026-07-14] revise | Rework beam-search.md (notation, cat example, greedy-failure precision) + text-generation tweak
+
+- text-generation.md: removed the diagonalization sentence (kept the concise enumeration argument for countability)
+- beam-search.md: harmonized all notation to the text-generation convention (p_SM(y | y_<t), p_LN, Sigma, EOS, |Sigma|, y_t, y_hat; dropped the old t_i / x / V / <eos> and the P(...) capital)
+- shortened the intro now that text-generation carries the framing (dropped the V^m counting derivation, kept a one-line whole-string probability and a pointer)
+- introduced "One day a cat decided to climb a tree but ..." as the running example; kept the French J'ai example as the local-miss callout; used the cat repetition as the degeneration illustration (new assets/beam-search/repetition-loop.svg) in place of the "Just got back from vacation" text
+- rewrote the greedy-failure section for precision: "arbitrarily bad" now defined (no constant c with p(greedy) >= c*p(argmax); ratio driven to 0), clarified that p(a)=1 is a valid but degenerate distribution making the branch non-tight, and explained the figure's "probability 0" (an infinite string is not in Sigma*, so p_LN gives it 0). Removed "myopia" and "forecloses"
+- updated greedy-suboptimal-tree.svg label to spell out the probability-0 meaning
+- lint clean (87 pages); build passes (KaTeX renders; figures copied)
+
+## [2026-07-14] revise | Verified citations, cat local-vs-global figure, caption-free SVGs, cross-page flow
+
+- verified every named citation's arXiv id against the abstract page and added links: Holtzman 1904.09751 (title corrected to "Neural Text Degeneration"), Du 2212.10502, Wang 2203.11171, Gao 2210.10760, Meister "On the Efficacy of Sampling Adapters" 2307.03749 (year corrected 2024->2023), Meister "Locally Typical Sampling" 2202.00666, Hewitt 2210.15191, Yang & Klein FUDGE 2104.05218, Scholak PICARD 2109.05093 (name corrected Picard->PICARD), Dekoninck 2311.14479, Loula 2504.13139
+- redrew local-vs-global.svg as the cat example (was : 0.6 -> weak continuations 0.09; got : 0.4 -> "got stuck" 0.36 argmax) and updated the text-generation figure caption/prose to match
+- made the "arbitrarily bad" bound explicit in beam-search.md (for every c > 0 there is a model with p_LN(greedy) < c * p_LN(argmax)); trimmed the forced degeneration closing to one sentence
+- removed the in-figure explanatory captions from all six authored SVGs (greedy-nontermination, greedy-suboptimal-tree, simplex, local-vs-global, constrained-decoding, repetition-loop), keeping only functional labels; the markdown figure captions carry the explanation. Fixed the beam-search prose that referenced the removed "probability 0" label
+- dissolved the remaining forced "Where this fits" sections in sampling.md and controlled-generation.md, weaving the controlled-generation and formal-languages links into the natural exposition
+- harmonized controlled-generation's FUDGE formula to p_SM for the base next-token; fixed a garbled sentence ("may follow deletes the rest")
+- notation now consistent across text-generation / beam-search / sampling / controlled-generation (p_SM, p_LN, y_<t, Sigma, EOS, |y|); lint clean (87 pages), build passes, all four pages' KaTeX renders and arXiv links resolve
+
+## [2026-07-14] ingest | Generating Text from Language Models (ACL 2023 tutorial, Cotterell/Meister/Pimentel/Amini/Hewitt/Malagutti)
+
+- captured src:c60e7e643b (141 slides; cross-checked slide text, a visual figure pass, and the extracted PDF text layer). Notebooks in Downloads noted for later cell embeds (not this pass, per request: content + figures first)
+- restructure: folded the foundational LM theory into [[language-modeling]] (distribution over Sigma*, locally normalized sequence model, EOS, tightness w/ Du et al. 2023, the probability simplex, |Sigma|^m); trimmed [[text-generation]] to the decoding hub and added the algorithm+scoring-function taxonomy and the typical-vs-mode (high-entropy argmax) pitfall
+- renamed sampling -> [[sampling-adapters]] (title "Sampling adapters"); reframed around scoring functions (ancestral = identity adapter), added why-alternative-scoring (exposure bias, softmax, mean-seeking -> unreliable tail), mirostat, locally typical, eta, and contrastive decoding; moved assets/sampling -> assets/sampling-adapters and rewired inbound [[sampling]] links across the vault
+- expanded [[controlled-generation]]: control target c framing, two families (heuristic scoring functions vs heuristic algorithms), DExperts, self-debiasing, and energy-based sampling (EBM, Langevin, MuCoLa, Structured Voronoi Sampling)
+- new page [[entropy]] (probability-statistics): entropy/surprisal, bits, relation to cross-entropy/KL/perplexity, high/low-entropy token decisions, context lowers entropy, task entropy spectrum, modes and typicality; entropy-bars.png (computed)
+- new page [[prompting]]: in-context learning as a scoring-function change, demonstrations, prompt tuning (links prefix-tuning), chain-of-thought, why it works (context lowers entropy); prompting-lowers-entropy.svg
+- new page [[instruction-tuning]]: SFT + RLHF as entropy-reducing fine-tuning, reward-model link to best-of-N, mode-collapse/KL regularization; pipeline.svg
+- verified arXiv ids live for Mirostat (2007.14966) and Contrastive Decoding (2210.15097); WebFetch monthly quota was hit mid-task, so a few newer ids (Zhao 2102.09690, Lester 2104.08691, FLAN 2109.01652, DExperts 2105.03023, self-debiasing 2103.00453, MuCoLa 2205.12558) were linked from memory and Structured Voronoi Sampling is cited unlinked pending verification
+- updated index.md and navigation.json (sampling -> sampling-adapters; added prompting, instruction-tuning, entropy)
+
+## [2026-07-14] ingest | The Curious Case of Neural Text Degeneration
+
+- fetched arXiv:1904.09751 with `wiki fetch`, preserving the PDF as src:f0749cc4db and the full LaTeX source tree as src:e65c12e75c, with paper figures copied to assets/neural-text-degeneration-2020
+- created thin papers/neural-text-degeneration-2020.md with the maximization-versus-tail diagnosis, nucleus sampling contribution, main comparison table, HUSE caveat, and scoped takeaways
+- promoted the paper to a source for text-generation.md, beam-search.md, and sampling-adapters.md, then embedded the paper's measured repetition-feedback plot in beam-search.md
+- registered the paper in index.md and navigation.json
+
+## [2026-07-14] merge | Text generation into language modeling
+
+- folded the decoding goal, intractable and atypical argmax, algorithm-plus-scoring-function taxonomy, search and sampling families, and sequence-level methods into language-modeling.md
+- retargeted every live text-generation wikilink to the matching language-modeling section while preserving the sequence-level-methods anchor
+- moved local-vs-global.svg to assets/language-modeling and simplex.svg to assets/sampling-adapters, then removed the obsolete text-generation page and navigation entry
+
+## [2026-07-14] revise | Formalize sequence and language models
+
+- rebuilt the opening of language-modeling.md to define the vocabulary, sequence model, language model, global normalization, local normalization, and tightness as separate mathematical objects
+- kept the model labels parameter-free as p_SM, p_LN, p_LM, and p_GN; introduced theta only where maximum likelihood explicitly maximizes corpus log-likelihood or minimizes negative log-likelihood
+- expanded global and local normalization to derive positive weights with exp, distinguish global and prefix-specific partition functions, and show that exponentiate-then-normalize is softmax
+- connected the output layer to MLE and the earlier definitions through the prefix -> hidden vector -> logits -> softmax -> p_SM chain
+- standardized the page on y for strings and tokens and lowercase p for distributions throughout training, decoding, perplexity, entropy, and downstream-task sections
+- replaced the misleading enumerable-versus-tabulated claim with a note explaining that countability only justifies sums over Sigma-star and does not make them computationally tractable
+- added assets/language-modeling/next-token-simplex.svg to visualize the triangular simplex and its one-hot vertices for three possible next symbols
+- clarified that a globally normalized complete-string logit can come from a neural network, wrote the global softmax explicitly, and retained the intractable all-string partition function
+- reordered the core narrative to output layer -> MLE -> perplexity -> decoding, with transitions between construction, training, evaluation, and generation
+- made local-vs-global.svg a fully normalized seven-suffix example and labeled the four omitted branches, resolving the misleading three-branch view
+- expanded the tightness proof into a prefix-wise survival argument with an EOS exit interpretation, geometric bound, numerical example, and explanation that independence is unnecessary
+- aligned the MLE notation with [[maximum-likelihood-estimation]]: calligraphic L for likelihood, lowercase ell for log-likelihood, and plain capital L for loss; removed the redundant token-loss symbol and rewrote perplexity as exponentiated average validation or test loss, with an intuitive derivation from the geometric mean
+- restructured normalization around a shared softmax definition followed by global and local specializations, removed prompt-shaped asides and forward comparisons, and rewrote the output-layer and decoding transitions to read naturally from top to bottom
+- replaced the numbered MLE steps with a continuous chain of likelihood, log-likelihood, local-factorization, and NLL equalities; derived perplexity directly from validation probabilities without introducing G_val; connected its finite-corpus geometric-mean interpretation to population cross-entropy; moved downstream tasks as conditional language modeling into [[prompting]] and contrasted prompting with supervised fine-tuning
+
+## [2026-07-14] revise | Beam search
+
+- rebuilt beam-search.md around separate prefix and complete-string log-scores consistent with p_SM and p_LN in [[language-modeling]]
+- replaced the non-tight greedy counterexample with a finite tight construction whose approximation ratio tends to zero, and redrew greedy-suboptimal-tree.svg to match
+- defined active and completed hypotheses, EOS scoring, fixed-width pruning, raw-score early stopping, the k=1 equivalence to greedy, and length-cap behavior
+- reframed length normalization as a deliberate change of decoding objective, aligned beam-tree.svg with the worked French example, and clarified that repetition raises conditional phrase probability rather than cumulative log-probability
+- restored the opening sequence-model to locally normalized complete-string distribution to tight language-model chain before defining search scores
+
+## [2026-07-15] revise | Beam search probability flow and degeneration
+
+- removed the prefix-score and full-score symbols in favor of the accumulated prefix probability and the explicitly factorized language-model probability
+- rewrote the algorithm around the candidate set, the explicit beam update B_t = top-k(C_t), and separate normal, safe early, and length-cap stopping behavior
+- replaced the repetition schematic with the paper's "I don't know" diagnostic and explained how rising next-copy conditionals create a feedback loop without increasing the probability of the entire growing prefix
+- changed the beam-tree labels from cumulative log probabilities to cumulative probabilities
+
+## [2026-07-15] revise | Visible source links on paper pages
+
+- added a visible arXiv abstract link or canonical PDF link directly below the title on all 15 paper pages
+- added the visible-link requirement to the paper-page contract so future ingests do not rely only on hidden frontmatter
+## [2026-07-15] revise | Simplify repetition-loop figure
+
+- reduced repetition-loop.svg to three states and a short feedback-loop label, removed repeated explanatory text, and shortened the figure caption
+- placed the loop label on an opaque pill so the return arrow no longer crosses through the text
+
+## [2026-07-15] revise | Beam-search notation and Holtzman degeneration figure
+
+- beam-search: renamed the beam-hypothesis symbol from $\mathbf{h}$ to $\mathbf{y}$ throughout the algorithm and stopping rules, since $\mathbf{h}$ is the hidden state elsewhere in the vault (logits, language-modeling, long-short-term-memory) and a hypothesis is just a string
+- beam-search: added Holtzman et al.'s positive-feedback-loop sentence as an attributed epigraph, noted that the paper proposed nucleus sampling, and embedded the per-method loop-rate plot (Figure 8) with the paper's repetition criterion
+- neural-text-degeneration-2020: dropped the loop-rate figure (its caption described the wrong axes) and pointed at beam-search instead, keeping the paper page thin
+
+## [2026-07-15] revise | Ancestral sampling, total variation, and the adapter simplex
+
+- sampling-adapters: explained the "ancestral" name (topological order over a directed graphical model, whose chain case is left-to-right generation), moved the "adapters give this up" sentence directly after the unbiasedness claim, and added a proof callout deriving Pr[run = y] = p_LN(y) from the multiplication rule
+- sampling-adapters: added the estimator reading (E[p-hat_n(y)] = p_LN(y) at every n) linking [[estimators]] and [[conditional-probability]], and a new subsection explaining total variation distance as the max disagreement over all events, why it is not an MSE analogue, and what it adds over the law of large numbers
+- sampling-adapters: bulleted the three tail-mass forces, expanded the high-entropy/mode intuition (flat distribution, argmax is a near-tie winner broken the same way every time)
+- sampling-adapters: regenerated simplex.svg on the same geometry and base point (0.45, 0.35, 0.20) as language-modeling's next-token-simplex.svg, adding computed adapter landings (T = 0.25 interior, drop-EOS on the a-b face); coordinates generated from a script, not eyeballed
+- language-modeling: made "why the mode can be undesirable" concrete (mass splits across the many ways of being interesting, so the argmax selects for strings with few variants)
+
+## [2026-07-15] revise | Decoding-page trims and a precise grammar for constrained decoding
+
+- sampling-adapters: put inline math in the proof callout title (the ::: preprocessor runs renderInlineMath on titles), dropped "temperature composes with the truncation methods below" and the forward/reverse cross-entropy measurement clauses, and reworded the precision-recall closing away from "a point on a frontier"
+- controlled-generation: defined the context-free grammar G = (V, Sigma, R, S) and the kept set C(y_<t) as the symbols keeping a valid string reachable, and gave the plt. example an actual grammar fragment to derive it from; noted the terminal-vs-subword-token wrinkle, linking [[byte-pair-encoding]]
+- controlled-generation: removed the "Programming and tool calling" section; its motivation was already in the intro, PICARD and the SMC/local-greediness point moved into the constrained-decoding prose, and the Dekoninck attribute-control bullet dropped as a duplicate of the scoring-function family
+
+## [2026-07-15] lint | Semantic pass over the NLP track: notation and flow
+
+- unified the empty prefix on $\epsilon$: sampling-adapters drew $y_1$ from BOS while language-modeling and beam-search used $\epsilon$. Reconciled the two ideas in tokenization's [BOS] bullet (the theory conditions on $\epsilon$; BOS is how an implementation hands that to a net needing an input vector)
+- freed $\epsilon$ for the empty string only: sampling-adapters' typical-set tolerance and eta-sampling floor are now $\varepsilon$, matching language-modeling's tightness proof
+- unified the complete-string probability on $p_{\mathrm{LN}}$ (14 replacements in beam-search, which aliased it to $p_{\mathrm{LM}}$). $p_{\mathrm{LM}}$ now only means the abstract "distribution over Sigma*" it is defined as in language-modeling
+- unified the next-symbol distribution on $p_{\mathrm{SM}}$: prompting and controlled-generation used $p_\theta$
+- simplex is always $\Delta(\Sigma_{\mathrm{EOS}})$; sampling-adapters used $\Delta^{n-1}$ with $n$ undefined and colliding with its own $n$ samples
+- kept tokenization's Sigma=characters / Delta=tokens (it is the one page needing both levels) but made both pages say so explicitly, per the user's call: language-modeling now states a symbol may be a character, subword, or word, and tokenization states what the rest of the track calls Sigma
+- logits keeps $V$ (it is not an LM-only page) with an explicit $V = |\Sigma_{\mathrm{EOS}}|$ bridge
+- fixed a real rendering bug: the `___` blanks on prompting and entropy were parsed as emphasis delimiters, so the prose between two of them rendered bold-italic. Escaped to `\_\_\_`, verified in the browser
+- removed 11 prose semicolons across prompting, sampling-adapters, controlled-generation, and logits (style-guide violation the earlier semicolon pass missed)
+- style-guide: added a binding "Sequences and language models" notation table so the track cannot drift again, including the one documented exception (tokenization's two alphabets)

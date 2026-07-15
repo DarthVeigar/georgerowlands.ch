@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-11
+updated: 2026-07-15
 tags: [reference]
 status: mature
 sources: []
@@ -53,10 +53,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Language models
 
-- [[language-modeling]]: autoregressive factorization, the maximum-likelihood derivation, neural output layers, perplexity and entropy, self-supervised pretraining, and downstream tasks as conditional LM.
+- [[language-modeling]]: sequence models versus language models, global and local normalization, tightness, the next-token simplex, maximum-likelihood training, perplexity, pretraining, and decoding.
 - [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
-- [[beam-search]]: decoding as search; greedy decoding vs keeping the k best hypotheses.
-- [[sampling]]: decoding by drawing from the distribution; temperature, top-k, and top-p (nucleus).
+- [[beam-search]]: deterministic decoding as bounded probability search, covering greedy failures, explicit beam updates and stopping conditions, length penalties, and neural degeneration.
+- [[sampling-adapters]]: decoding by sampling; ancestral sampling and its unbiasedness, scoring-function adapters (temperature, top-k, top-p, mirostat, locally typical, η), contrastive decoding, and the precision-recall tradeoff.
+- [[controlled-generation]]: steering a frozen LM toward an external target; the Bayesian posterior and its intractable normalizer, heuristic scoring functions (FUDGE, DExperts, self-debiasing) vs heuristic algorithms (energy-based sampling), and constrained decoding for grammars, JSON, and tool calling.
+- [[prompting]]: in-context learning as a change of scoring function; demonstrations, prompt tuning, chain-of-thought, and why prompting works (context lowers entropy).
+- [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as entropy-reducing stages, and the reward-model link to best-of-N.
 - [[tokenization]]: from text to tokens; the normalization and pre-tokenization front end, special tokens (BOS/EOS/UNK/PAD/MASK/CLS/SEP), why one string has many tokenizations (canonicity and the prompt-boundary problem), and inspecting a tokenizer.
 - [[byte-pair-encoding]]: subword and byte-level tokenization.
 
@@ -97,6 +100,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[concentration-inequalities]]: Markov, Chebyshev, Jensen, and Chernoff bounds on tail probabilities.
 - [[joint-distributions]]: several variables together; joint PMF/PDF, marginals, conditionals, independence and conditional independence.
 - [[multivariate-gaussian]]: the normal distribution for a random vector; mean vector and covariance matrix, Gaussian marginals/conditionals, affine closure.
+- [[entropy]]: average surprisal of a distribution; bits, uniform maximizes it, the relation to cross-entropy/KL/perplexity, and the entropy lens for text generation (high/low-entropy steps, modes, typicality).
 - [[markov-chains]]: memoryless state processes; transition matrix, distribution evolution, stationary distributions and convergence, PageRank and MCMC.
 
 ### Limit theorems and statistics
@@ -120,6 +124,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
+- [[neural-text-degeneration-2020]]: "The Curious Case of Neural Text Degeneration" (Holtzman et al., 2020), degeneration under maximization and nucleus sampling.
 - [[tokens-to-characters-2025]]: "From Language Models over Tokens to Language Models over Characters" (Vieira et al., 2025); converting a token-level LM into a character-level one by marginalizing over tokenizations, and the prompt-boundary problem.
 - [[cove-2017]]: "Learned in Translation: Contextualized Word Vectors" (McCann et al., 2017), CoVe; transferring a translation encoder.
 - [[elmo-2018]]: "Deep Contextualized Word Representations" (Peters et al., 2018), ELMo; deep biLM features, a learned combination of all layers.

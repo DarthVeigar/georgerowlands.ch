@@ -7,7 +7,8 @@
           "label": "machine-learning",
           "pages": [
             "representation-learning",
-            "transfer-learning"
+            "transfer-learning",
+            "instruction-tuning"
           ],
           "children": [
             {
@@ -18,7 +19,9 @@
                 "tokenization",
                 "byte-pair-encoding",
                 "beam-search",
-                "sampling"
+                "sampling-adapters",
+                "controlled-generation",
+                "prompting"
               ]
             },
             {
@@ -109,7 +112,8 @@
                     "correlation",
                     "joint-distributions",
                     "conditional-expectation",
-                    "multivariate-gaussian"
+                    "multivariate-gaussian",
+                    "entropy"
                   ]
                 },
                 {
@@ -154,6 +158,7 @@
       "pages": [
         "attention-2017",
         "gpt2-2019",
+        "neural-text-degeneration-2020",
         "tokens-to-characters-2025",
         "cove-2017",
         "elmo-2018",
