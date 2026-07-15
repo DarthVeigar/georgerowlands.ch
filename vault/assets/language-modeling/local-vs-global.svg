@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">A locally best token can lead to a worse complete string</title>
+  <desc id="desc">The token was has probability 0.6 but seven possible complete continuation suffixes whose maximum conditional probability is 0.15. The token got has probability 0.4 and leads to stuck with probability 0.9, producing the better complete path.</desc>
+  <rect x="0" y="0" width="560" height="210" fill="#ffffff"/>
+  <defs>
+    <marker id="lvI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6366f1"/>
+    </marker>
+    <marker id="lvG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+    <marker id="lvS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- prefix -->
+  <rect x="8" y="90" width="96" height="34" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text x="56" y="112" text-anchor="middle" fill="#0f172a" font-size="12" font-style="italic">…tree but</text>
+
+  <!-- "was": locally best next token -->
+  <line x1="106" y1="98" x2="150" y2="58" stroke="#6366f1" stroke-width="3" marker-end="url(#lvI)"/>
+  <text x="84" y="60" fill="#6366f1" font-size="13" font-weight="700">was : 0.6</text>
+  <text x="84" y="74" fill="#4338ca" font-size="10.5">locally best</text>
+  <circle cx="168" cy="52" r="15" fill="#eef2ff" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="168" y="56" text-anchor="middle" fill="#0f172a" font-size="10.5">was</text>
+  <line x1="182" y1="46" x2="248" y2="28" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#lvS)"/>
+  <line x1="184" y1="52" x2="248" y2="52" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#lvS)"/>
+  <line x1="182" y1="58" x2="248" y2="76" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#lvS)"/>
+  <text x="196" y="15" fill="#64748b" font-size="10">shown suffixes = 0.15</text>
+  <circle cx="260" cy="28" r="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="260" cy="52" r="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="260" cy="76" r="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="260" y="101" text-anchor="middle" fill="#94a3b8" font-size="12">...</text>
+  <text x="278" y="102" fill="#64748b" font-size="9.5">4 omitted: 3 × 0.15 + 0.10</text>
+  <text x="298" y="56" fill="#334155" font-size="12">best "was …" = 0.6 × 0.15 = <tspan font-weight="700">0.09</tspan></text>
+
+  <!-- "got": lesser next token that begins the argmax -->
+  <line x1="106" y1="116" x2="150" y2="156" stroke="#059669" stroke-width="3" marker-end="url(#lvG)"/>
+  <text x="92" y="150" fill="#059669" font-size="13" font-weight="700">got : 0.4</text>
+  <circle cx="168" cy="162" r="15" fill="#dcfce7" stroke="#059669" stroke-width="2.5"/>
+  <text x="168" y="166" text-anchor="middle" fill="#0f172a" font-size="10.5">got</text>
+  <line x1="183" y1="158" x2="250" y2="152" stroke="#059669" stroke-width="3" marker-end="url(#lvG)"/>
+  <text x="198" y="144" fill="#059669" font-size="11" font-weight="600">stuck : 0.9</text>
+  <line x1="182" y1="168" x2="250" y2="188" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#lvS)"/>
+  <text x="205" y="188" fill="#94a3b8" font-size="10">0.1</text>
+  <rect x="262" y="140" width="252" height="26" rx="7" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+  <text x="272" y="158" fill="#065f46" font-size="12" font-weight="600">"got stuck" = 0.4 × 0.9 = 0.36  ★ argmax</text>
+</svg>
