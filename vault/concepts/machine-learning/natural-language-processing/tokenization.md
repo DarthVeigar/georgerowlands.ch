@@ -2,7 +2,7 @@
 title: Tokenization
 type: concept
 created: 2026-06-24
-updated: 2026-07-12
+updated: 2026-07-15
 tags: [transformer, reference]
 status: draft
 sources: ["src:c339df2c87", "src:66632b8539", "src:8c138bbe68", "[[tokens-to-characters-2025]]"]
@@ -12,7 +12,7 @@ sources: ["src:c339df2c87", "src:66632b8539", "src:8c138bbe68", "[[tokens-to-cha
 
 **Tokenization** turns raw text into the sequence of discrete units a model actually consumes. A **token** is an entry in a fixed **vocabulary**, and a **tokenizer** maps a string to a list of token ids that index into that vocabulary. Everything downstream, the [[word-embeddings|embedding]] lookup and the whole [[language-modeling|language model]], operates on those ids, never on characters directly.
 
-The core difficulty is choosing what a token should be. Text is a sequence of symbols from an alphabet, written $\mathbf{y}\in\Sigma^*$ (see [[formal-languages]] for $\Sigma^*$), and the vocabulary has to be finite. Two obvious choices each fail:
+The core difficulty is choosing what a token should be. Text is a sequence of symbols from an alphabet, written $\mathbf{y}\in\Sigma^*$ (see [[formal-languages]] for $\Sigma^*$), and the vocabulary has to be finite. On this page $\Sigma$ always means the **character** alphabet, single symbols and nothing larger, because tokenization is precisely the question of how those characters get grouped. Two obvious choices each fail:
 
 - **Whole words.** The vocabulary can never be complete. Spelling mistakes, proper names, invented words ("blamestorming"), numbers, and emojis are all **out of vocabulary (OOV)**. The early fix, a single `[UNK]` token for anything unseen, throws away information: "The calender is too full" (a misspelling) loses the word entirely, and a name like "Vladimir" that should be copied through a translation system becomes `[UNK]`.
 - **Characters (or bytes).** Nothing is ever OOV, but sequences get very long, so the model spends its context and compute on many tiny steps.
@@ -69,6 +69,8 @@ It is tempting to think of a tokenizer as a reversible encoding, but it is not a
 
 ![The tokenizer τ maps text to one token string and the detokenizer κ maps back, and the round trip κ∘τ recovers the original text, but τ∘κ does not, because many token strings decode to the same text.|520](../../../assets/tokenization/tokenizer-detokenizer.svg)
 
+Two alphabets are in play here, and keeping them apart is the whole point of this section: $\Sigma$ holds characters, $\Delta$ holds tokens, and a language model is a distribution over $\Delta^*$, never over $\Sigma^*$. Every other page in this track only ever needs the token level, so it drops the distinction and calls the model's alphabet $\Sigma$. What [[language-modeling]] writes as $\Sigma$ is what this page writes as $\Delta$.
+
 The reverse composition is **not** the identity. Many different token strings decode to the same text, and $\tau$ picks exactly one of them. Take the BPE codebook `{forest, lo, est, a…z}`. It tokenizes `forest` as the single token `[forest]`, but `[f, o, r, est]` and `[f, o, r, e, s, t]` also decode to "forest". BPE emits the one produced by replaying its learned merges in order, the **canonical tokenization**. So $\tau$ is far from surjective: the vast majority of token strings in $\Delta^*$ are valid decodings that $\tau$ would never produce. These units are an artifact of a greedy compressor, chosen to shorten sequences rather than to be linguistically meaningful.
 
 This has two consequences for the model's probabilities:
@@ -100,7 +102,7 @@ Scoring only the canonical `[at]` reports $0.6$ and misses the $0.1$ hiding on `
 **Consequence 2.** That $0.1$ sits on a token string $\tau$ can never output, because $\tau(\text{"at"}) = [\texttt{at}]$ every time. So if you score every possible text by its canonical tokenization alone and add the results up, each stray bit of noncanonical mass is left out and the total falls short of one:
 
 $$
-\sum_{y \in \Sigma^*} p_\Delta(\tau(y)) = 1 - (\text{mass on noncanonical token strings}) < 1.
+\sum_{\mathbf{y} \in \Sigma^*} p_\Delta(\tau(\mathbf{y})) = 1 - (\text{mass on noncanonical token strings}) < 1.
 $$
 
 Here that leaves $0.6 + 0.3 = 0.9$. The model spent $0.1$ describing "at" a second way, and from the canonical point of view that probability is simply lost.
@@ -128,7 +130,7 @@ Not every token comes from the text. **Special tokens** are vocabulary entries t
 
 The common ones:
 
-- **`[BOS]` / `[EOS]`** (also written `<s>` / `</s>`): beginning-of-sequence and end-of-sequence markers. `[BOS]` gives the first real token a left context to attend to. `[EOS]` is how an autoregressive model signals that generation is finished, which is what [[beam-search]] and [[sampling]] watch for to stop. GPT-2 folds both roles into a single `<|endoftext|>` token that also separates documents (see [[byte-pair-encoding]]).
+- **`[BOS]` / `[EOS]`** (also written `<s>` / `</s>`): beginning-of-sequence and end-of-sequence markers. `[BOS]` gives the first real token a left context to attend to. This is worth lining up with the theory: the first draw of a generated string conditions on the **empty prefix** $\epsilon$, and `[BOS]` is how an implementation hands that empty prefix to a network that needs at least one input vector to run. So $p_{\mathrm{SM}}(\cdot \mid \epsilon)$ on the decoding pages and "condition on `[BOS]`" in code are the same step. `[EOS]` is the other end, how an autoregressive model signals that generation is finished, which is what [[beam-search]] and [[sampling-adapters]] watch for to stop. GPT-2 folds both roles into a single `<|endoftext|>` token that also separates documents (see [[byte-pair-encoding]]).
 - **`[UNK]`**: the fallback for input the vocabulary cannot represent. It is only needed by character-level or word-level vocabularies. Byte-level BPE has no unknown token because every byte is already in the base vocabulary.
 - **`[PAD]`**: filler that makes every sequence in a batch the same length. The attention mask zeroes it out so it never influences other positions.
 - **`[CLS]` and `[SEP]`**: BERT's **classification** and **separator** tokens. `[CLS]` is a single dummy token prepended to every input. It has **no meaning drawn from the text**: it is a fixed symbol occupying position zero. What makes it useful is that training gives that position a job: BERT's next-sentence-prediction objective and every downstream classification head read the final-layer vector at the `[CLS]` position, so gradients push the encoder to route whole-sequence information into it. This is learned, not automatic. Before finetuning the raw `[CLS]` vector is **not** a good sentence embedding, and it becomes one only because a task trains that slot to summarize the input. `[SEP]` marks the boundary between two packed segments (sentence A and sentence B) and the end of the input, and a learned segment embedding tells the model which side each token is on.

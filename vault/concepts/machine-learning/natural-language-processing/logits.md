@@ -2,7 +2,7 @@
 title: Logits
 type: concept
 created: 2026-07-09
-updated: 2026-07-09
+updated: 2026-07-15
 tags: [math, training]
 status: draft
 sources: ["src:d124aefb6f"]
@@ -12,11 +12,11 @@ sources: ["src:d124aefb6f"]
 
 Logits are the raw, unnormalized scores a network produces at its final layer, just before a $\mathrm{softmax}$ (for a multi-class output) or a sigmoid (for a binary one). They are real numbers with no bound: a logit can be negative, zero, or large and positive. The softmax or sigmoid is what turns them into a probability distribution, so the logits are the model's opinion expressed on an unconstrained additive scale, before that opinion is squashed into $[0, 1]$.
 
-![A linear layer scores the last hidden state against the vocabulary to produce logits; softmax normalizes them into probabilities.|620](../../../assets/logits/logits-pipeline.svg)
+![A linear layer scores the last hidden state against the vocabulary to produce logits, and softmax normalizes them into probabilities.|620](../../../assets/logits/logits-pipeline.svg)
 
 ## Where they come from
 
-In a [[transformer]] doing [[language-modeling]], the model turns the context into a hidden vector $\mathbf{h} \in \mathbb{R}^d$ and projects it onto the vocabulary with an unembedding matrix $\mathbf{W}_u \in \mathbb{R}^{V \times d}$, where $V$ is the vocabulary size. The result is the logit vector $\mathbf{z} = \mathbf{W}_u \mathbf{h} \in \mathbb{R}^V$, one score per token, and the softmax normalizes it:
+In a [[transformer]] doing [[language-modeling]], the model turns the context into a hidden vector $\mathbf{h} \in \mathbb{R}^d$ and projects it onto the vocabulary with an unembedding matrix $\mathbf{W}_u \in \mathbb{R}^{V \times d}$, where $V$ is the vocabulary size. (Language modeling writes that vocabulary as $\Sigma_{\mathrm{EOS}}$, the tokens plus the stop symbol, so $V = |\Sigma_{\mathrm{EOS}}|$ there. This page keeps $V$ because logits are not particular to language models.) The result is the logit vector $\mathbf{z} = \mathbf{W}_u \mathbf{h} \in \mathbb{R}^V$, one score per token, and the softmax normalizes it:
 
 $$
 \mathbf{z} = \mathbf{W}_u \mathbf{h}, \qquad p_i = \frac{\exp(z_i)}{\sum_{j=1}^{V} \exp(z_j)}.
@@ -42,8 +42,8 @@ For the multi-class case the term is a loose generalization. Softmax is the mult
 
 Because logits live on an unbounded additive scale, several operations are clean there that would be awkward after the softmax has compressed everything into $[0, 1]$:
 
-- **Temperature.** Dividing logits by $T$ before the softmax, $p_i \propto \exp(z_i / T)$, sharpens or flattens the distribution. This is the temperature knob in [[sampling]] and the softened targets in [[knowledge-distillation]].
+- **Temperature.** Dividing logits by $T$ before the softmax, $p_i \propto \exp(z_i / T)$, sharpens or flattens the distribution. This is the temperature knob in [[sampling-adapters]] and the softened targets in [[knowledge-distillation]].
 - **Masking.** Setting a logit to $-\infty$ (in practice a large negative number) drops a token, giving it zero probability after softmax. This is how causal masks and forbidden-token constraints are applied.
-- **Numerical stability.** Training does not softmax then take a log; it computes the cross-entropy loss directly from the logits with the log-sum-exp trick, which avoids overflow and underflow. This is why deep-learning libraries pair a loss with logits (for example "cross-entropy with logits") rather than with probabilities. The cross-entropy objective of [[language-modeling]] and [[maximum-likelihood-estimation]] is defined in these terms.
+- **Numerical stability.** Training does not softmax then take a log. It computes the cross-entropy loss directly from the logits with the log-sum-exp trick, which avoids overflow and underflow. This is why deep-learning libraries pair a loss with logits (for example "cross-entropy with logits") rather than with probabilities. The cross-entropy objective of [[language-modeling]] and [[maximum-likelihood-estimation]] is defined in these terms.
 
 In short, the logits carry all the information of the output distribution in a form that is easy to reshape, so most of the machinery around a model's predictions operates on logits and applies the softmax only at the very end.
