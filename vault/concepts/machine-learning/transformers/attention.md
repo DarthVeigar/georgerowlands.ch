@@ -2,10 +2,10 @@
 title: Attention (scaled dot-product)
 type: concept
 created: 2026-06-19
-updated: 2026-07-11
+updated: 2026-07-15
 tags: [attention, transformer, architecture]
 status: draft
-sources: ["[[attention-2017]]", "src:198ae4c724", "src:ac3682e5b7", "src:d124aefb6f"]
+sources: ["[[attention-2017]]", "[[align-and-translate-2014]]", "src:198ae4c724", "src:ac3682e5b7", "src:d124aefb6f", "src:bd743a9fc8"]
 ---
 
 # Attention (scaled dot-product)
@@ -99,6 +99,14 @@ Self-attention connects any two positions with a constant number of sequential o
 When the queries come from one sequence and the keys and values from another, the layer is doing **cross-attention**. The target sequence (length $n$) supplies the queries and the source sequence (length $m$) supplies the keys and values, so the score matrix $\mathbf{Q}\mathbf{K}^\top \in \mathbb{R}^{n \times m}$ is rectangular: entry $(i, j)$ says how much target position $i$ reads from source position $j$.
 
 Translation makes the role split concrete. Translating "Alice played tennis" to German "Alice hat Tennis gespielt", the decoder position generating "gespielt" issues a query that is matched against the keys of every English source token and lands on "played", pulling in its value, even though the two words sit at different positions in their sentences. This is how a [[transformer]] decoder reads the encoder's output. The same pattern connects a question to the passages of a document in question answering, and caption tokens to image patches in vision-language models. The two sequences may differ in length, role, and even modality. Attention only needs their queries and keys to meet in the shared dimension $d_k$.
+
+Translation is also where attention was invented, and for exactly this reason ([[align-and-translate-2014|Bahdanau et al. 2014]]). Encoder-decoder models used to compress the whole source sentence into **one fixed-length vector** and generate the translation from that alone, which gives a fifty-word sentence the same budget as a five-word one. Attention was the repair: keep one state per source word and let each decoding step build its own context vector by scoring all of them. The score matrix above is that repair generalized, which is why cross-attention still looks like a translation model even when the two sequences are a question and a document.
+
+That also means the rectangular score matrix can be looked at, since for a translation pair it is an alignment between two sentences.
+
+![Alignment matrix for "The agreement on the European Economic Area was signed in August 1992" against its French translation. Each cell is the attention weight of a source word for a target word, white being high. The weights run down the diagonal except at "European Economic Area", where they cross over to follow the reversed French "zone économique européenne".|420](../../../assets/align-and-translate-2014/alignment-matrix.png)
+
+The diagonal is unsurprising, since English and French largely share word order. The interesting part is where it breaks: "European Economic Area" becomes "zone économique européenne", the adjectives reverse, and the weights cross to follow. Nothing supervised that. No alignment was annotated, and the weights are learned jointly with the translation objective, so the model reordered those three words because doing so translated them better. It is a useful reminder of what the $(i, j)$ entries mean: not positions the model was told to connect, but positions it found worth connecting.
 
 ## The quadratic bill
 
