@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="760" height="250" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6366f1"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="25" y="24" width="190" height="145" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="120" y="51" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">REPEATED CONTEXT</text>
+  <text x="48" y="87" fill="#0f172a" font-size="15">I don&apos;t know.</text>
+  <text x="48" y="119" fill="#0f172a" font-size="15">I don&apos;t know.</text>
+  <text x="48" y="151" fill="#4338ca" font-size="15" font-weight="700">I don&apos;t know.</text>
+
+  <line x1="215" y1="97" x2="249" y2="97" stroke="#6366f1" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+  <rect x="255" y="24" width="270" height="145" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="390" y="51" text-anchor="middle" fill="#4338ca" font-size="12" font-weight="700">CONDITIONAL PROBABILITIES</text>
+
+  <rect x="270" y="83" width="34" height="34" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+  <text x="287" y="105" text-anchor="middle" fill="#312e81" font-size="12">I &#8593;</text>
+  <rect x="312" y="83" width="42" height="34" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+  <text x="333" y="105" text-anchor="middle" fill="#312e81" font-size="12">do &#8593;</text>
+  <rect x="362" y="83" width="44" height="34" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+  <text x="384" y="105" text-anchor="middle" fill="#312e81" font-size="12">n&apos;t &#8593;</text>
+  <rect x="414" y="83" width="58" height="34" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+  <text x="443" y="105" text-anchor="middle" fill="#312e81" font-size="12">know &#8593;</text>
+  <rect x="480" y="83" width="30" height="34" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+  <text x="495" y="105" text-anchor="middle" fill="#312e81" font-size="12">. &#8593;</text>
+
+  <line x1="525" y1="97" x2="559" y2="97" stroke="#6366f1" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+  <rect x="565" y="24" width="170" height="145" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="650" y="51" text-anchor="middle" fill="#047857" font-size="12" font-weight="700">BEAM RETAINS</text>
+  <text x="650" y="108" text-anchor="middle" fill="#065f46" font-size="18" font-weight="700">I don&apos;t know.</text>
+
+  <path d="M650,169 C650,225 120,225 120,171" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <rect x="330" y="204" width="100" height="25" rx="12" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="380" y="221" text-anchor="middle" fill="#047857" font-size="12" font-weight="700">feedback loop</text>
+</svg>
