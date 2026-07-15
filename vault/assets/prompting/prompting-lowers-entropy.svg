@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 290" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="620" height="290" fill="#ffffff"/>
+  <defs>
+    <marker id="ph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="pg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Row 1: no prompt, high entropy -->
+  <rect x="16" y="40" width="196" height="38" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="26" y="64" fill="#0f172a" font-size="12.5">The capital of Canada is</text>
+  <g stroke="#94a3b8" stroke-width="1.8">
+    <line x1="214" y1="52" x2="300" y2="18" marker-end="url(#ph)"/>
+    <line x1="214" y1="57" x2="300" y2="40" marker-end="url(#ph)"/>
+    <line x1="214" y1="60" x2="300" y2="60" marker-end="url(#ph)"/>
+    <line x1="214" y1="63" x2="300" y2="80" marker-end="url(#ph)"/>
+    <line x1="214" y1="68" x2="300" y2="100" marker-end="url(#ph)"/>
+  </g>
+  <text x="308" y="22" fill="#334155" font-size="12.5">Ottawa</text>
+  <text x="308" y="44" fill="#334155" font-size="12.5">my</text>
+  <text x="308" y="64" fill="#334155" font-size="12.5">located</text>
+  <text x="308" y="84" fill="#334155" font-size="12.5">voting</text>
+  <text x="308" y="104" fill="#334155" font-size="12.5">in</text>
+  <text x="410" y="60" fill="#4338ca" font-size="12.5" font-weight="600">high entropy:</text>
+  <text x="410" y="78" fill="#4338ca" font-size="12.5" font-weight="600">many continuations</text>
+
+  <!-- divider -->
+  <line x1="16" y1="140" x2="604" y2="140" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Row 2: one demonstration, low entropy -->
+  <rect x="16" y="190" width="300" height="56" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="26" y="212" fill="#0f172a" font-size="12">The capital of Germany is Berlin.</text>
+  <text x="26" y="232" fill="#0f172a" font-size="12">The capital of Canada is</text>
+  <line x1="318" y1="212" x2="404" y2="206" stroke="#059669" stroke-width="3" marker-end="url(#pg)"/>
+  <line x1="318" y1="222" x2="404" y2="236" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#ph)"/>
+  <text x="412" y="210" fill="#065f46" font-size="13" font-weight="700">Ottawa</text>
+  <text x="412" y="240" fill="#94a3b8" font-size="11">(others tiny)</text>
+  <text x="500" y="212" fill="#065f46" font-size="12.5" font-weight="600">low entropy:</text>
+  <text x="500" y="230" fill="#065f46" font-size="12.5" font-weight="600">mostly Ottawa</text>
+</svg>
