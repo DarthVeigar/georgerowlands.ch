@@ -2,7 +2,7 @@
 title: "GloVe: Global Vectors for Word Representation"
 type: paper
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-15
 tags: [paper, embeddings, theory]
 status: draft
 sources: ["src:c67dd6181d"]
@@ -14,6 +14,8 @@ raw: src:c67dd6181d
 ---
 
 # GloVe: Global Vectors for Word Representation
+
+**Paper:** [PDF](https://nlp.stanford.edu/pubs/glove.pdf)
 
 GloVe learns [[word-embeddings]] by regressing word vectors onto global word-word co-occurrence counts. It was written to unify the two competing families of the time, count-based matrix factorization (LSA) and prediction-based windows ([[word2vec]]), and to explain *why* word vectors carry linear analogy structure. The model itself is on [[glove]].
 

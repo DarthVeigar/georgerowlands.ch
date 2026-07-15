@@ -2,7 +2,7 @@
 title: "Parameter-Efficient Transfer Learning for NLP"
 type: paper
 created: 2026-07-11
-updated: 2026-07-11
+updated: 2026-07-15
 tags: [paper, transformer, training, optimization]
 status: draft
 sources: ["src:7889e34caf"]
@@ -14,6 +14,8 @@ raw: src:7889e34caf
 ---
 
 # Parameter-Efficient Transfer Learning for NLP
+
+**Paper:** [arXiv](https://arxiv.org/abs/1902.00751)
 
 This paper introduced **adapter tuning** for NLP: adapt a frozen pretrained [[transformer]] to a task by inserting small bottleneck modules and training only those. The module design, placement, and analysis live in the concept page [[adapter-tuning]]; this page is the view over the paper.
 

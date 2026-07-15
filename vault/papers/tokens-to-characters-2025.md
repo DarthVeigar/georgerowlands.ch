@@ -2,7 +2,7 @@
 title: "From Language Models over Tokens to Language Models over Characters"
 type: paper
 created: 2026-07-12
-updated: 2026-07-12
+updated: 2026-07-15
 tags: [paper, generative, theory]
 status: draft
 sources: ["src:b89746810f"]
@@ -14,6 +14,8 @@ raw: src:b89746810f
 ---
 
 # From Language Models over Tokens to Language Models over Characters
+
+**Paper:** [arXiv](https://arxiv.org/abs/2412.03719)
 
 A neural language model is mathematically a distribution over **token** strings, but users think in **characters**. This paper gives algorithms to convert a token-level model into a genuine character-level one by marginalizing over tokenizations, and formalizes the prompt-boundary problem that conversion fixes. The setup (the tokenizer $\tau$ and detokenizer $\kappa$, canonical tokenizations, and why one string has many) lives in [[tokenization]]; this page is the view over the paper.
 

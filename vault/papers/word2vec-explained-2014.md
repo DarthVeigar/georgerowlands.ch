@@ -2,7 +2,7 @@
 title: "word2vec Explained"
 type: paper
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-15
 tags: [paper, embeddings, theory]
 status: draft
 sources: ["src:36e55674ee", "src:c526331b52"]
@@ -14,6 +14,8 @@ raw: src:36e55674ee
 ---
 
 # word2vec Explained: Deriving Mikolov et al.'s Negative-Sampling Word-Embedding Method
+
+**Paper:** [arXiv](https://arxiv.org/abs/1402.3722)
 
 A short technical note that does one thing well: it derives the [[negative-sampling]] objective (equation 4 of [[word2vec-phrases-2013]]) from first principles, because the original papers state it without explanation. It is the clearest reference for what skip-gram with negative sampling actually optimizes.
 

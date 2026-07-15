@@ -2,7 +2,7 @@
 title: "Efficient Estimation of Word Representations in Vector Space"
 type: paper
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-15
 tags: [paper, embeddings, theory]
 status: draft
 sources: ["src:a44d7e22d2", "src:47e740c558"]
@@ -14,6 +14,8 @@ raw: src:a44d7e22d2
 ---
 
 # Efficient Estimation of Word Representations in Vector Space
+
+**Paper:** [arXiv](https://arxiv.org/abs/1301.3781)
 
 This paper introduces [[word2vec]], two log-linear architectures (CBOW and continuous skip-gram) for learning [[word-embeddings]] cheaply from very large corpora. It is the work that turned dense word vectors into a standard tool and popularized their linear analogy structure.
 

@@ -2,7 +2,7 @@
 title: "Distributed Representations of Words and Phrases"
 type: paper
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-15
 tags: [paper, embeddings, theory]
 status: draft
 sources: ["src:b21848e7b9", "src:5eaeac5d20"]
@@ -14,6 +14,8 @@ raw: src:b21848e7b9
 ---
 
 # Distributed Representations of Words and Phrases and their Compositionality
+
+**Paper:** [arXiv](https://arxiv.org/abs/1310.4546)
 
 The NIPS 2013 follow-up to [[word2vec-2013]]. It keeps the skip-gram model of [[word2vec]] but makes it faster and better with two training refinements, then extends it from words to phrases. The new training recipe here, not the original paper's, is what most later work means by "word2vec".
 

@@ -45,6 +45,8 @@ url: https://arxiv.org/abs/...
 raw: raw/papers/<file>.md   # the immutable source, if captured
 ```
 
+Immediately below the page's H1 title, include a visible canonical source link. Use `**Paper:** [arXiv](https://arxiv.org/abs/...)` when an arXiv abstract page exists. Otherwise use `**Paper:** [PDF](https://...)` with the canonical external PDF. The `url` frontmatter field alone is not sufficient because readers do not see it in the page body.
+
 ## Conventions
 
 - **Writing:** follow `[[style-guide]]` for prose (no em dashes, sentence-case headings, define symbols on first use, active voice, one concept per page).

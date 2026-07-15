@@ -2,7 +2,7 @@
 title: "Attention Is All You Need"
 type: paper
 created: 2026-06-19
-updated: 2026-06-19
+updated: 2026-07-15
 tags: [paper, transformer, attention, architecture]
 status: draft
 sources: ["src:bdfaa68d89", "src:fc91269e65"]
@@ -14,6 +14,8 @@ raw: src:bdfaa68d89
 ---
 
 # Attention Is All You Need
+
+**Paper:** [arXiv](https://arxiv.org/abs/1706.03762)
 
 This paper introduces the [[transformer]], a sequence transduction model built entirely from [[attention]], with no recurrence or convolution. It is the architecture underneath nearly all modern large language models.
 

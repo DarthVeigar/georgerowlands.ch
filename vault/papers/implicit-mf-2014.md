@@ -2,7 +2,7 @@
 title: "Neural Word Embedding as Implicit Matrix Factorization"
 type: paper
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-07-15
 tags: [paper, embeddings, theory]
 status: draft
 sources: ["src:71876d3258"]
@@ -14,6 +14,8 @@ raw: src:71876d3258
 ---
 
 # Neural Word Embedding as Implicit Matrix Factorization
+
+**Paper:** [PDF](https://proceedings.neurips.cc/paper_files/paper/2014/file/b78666971ceae55a8e87efb7cbfd9ad4-Paper.pdf)
 
 This paper opens up the black box of [[word2vec]]. It proves that skip-gram with [[negative-sampling]] (SGNS) is implicitly factorizing a word-context matrix whose entries are [[pointwise-mutual-information]] values, shifted by a constant. It is the bridge between predictive neural embeddings and the older count-based, matrix-factorization tradition.
 
