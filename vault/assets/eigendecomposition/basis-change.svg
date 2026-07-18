@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" role="img" aria-labelledby="title desc">
+  <title id="title">Eigendecomposition as a change of basis</title>
+  <desc id="desc">A vector starts in the original coordinates, changes to eigenvector coordinates, is scaled by the diagonal eigenvalue matrix, and returns to the original coordinates.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box { stroke-width: 1.8; }
+      .original { fill: #eef2ff; stroke: #4f46e5; }
+      .eigen { fill: #fff7ed; stroke: #ea580c; }
+      .arrow { fill: none; stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
+      .symbol { fill: #172033; font: 600 25px system-ui, sans-serif; text-anchor: middle; }
+      .space { fill: #64748b; font: 13px system-ui, sans-serif; text-anchor: middle; }
+      .map { fill: #334155; font: 600 18px system-ui, sans-serif; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="900" height="250" rx="16" fill="#ffffff"/>
+
+  <rect x="45" y="76" width="150" height="96" rx="14" class="box original"/>
+  <text x="120" y="119" class="symbol">x</text>
+  <text x="120" y="147" class="space">original basis</text>
+
+  <rect x="265" y="76" width="150" height="96" rx="14" class="box eigen"/>
+  <text x="340" y="119" class="symbol">c</text>
+  <text x="340" y="147" class="space">eigenbasis</text>
+
+  <rect x="485" y="76" width="150" height="96" rx="14" class="box eigen"/>
+  <text x="560" y="119" class="symbol">Λc</text>
+  <text x="560" y="147" class="space">scaled coordinates</text>
+
+  <rect x="705" y="76" width="150" height="96" rx="14" class="box original"/>
+  <text x="780" y="119" class="symbol">Ax</text>
+  <text x="780" y="147" class="space">original basis</text>
+
+  <path d="M195 124 H265" class="arrow"/>
+  <path d="M415 124 H485" class="arrow"/>
+  <path d="M635 124 H705" class="arrow"/>
+
+  <text x="230" y="103" class="map">V⁻¹</text>
+  <text x="450" y="103" class="map">Λ</text>
+  <text x="670" y="103" class="map">V</text>
+</svg>

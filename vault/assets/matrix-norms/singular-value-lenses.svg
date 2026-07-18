@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 390" role="img" aria-labelledby="title desc">
+  <title id="title">Four readings of one singular-value spectrum</title>
+  <desc id="desc">The same singular values determine spectral norm, Frobenius norm, nuclear norm, and rank through maximum, root-sum-square, sum, and nonzero count.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .source { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.6; }
+      .target { stroke-width: 1.7; }
+      .spectral { fill: #eef2ff; stroke: #4f46e5; }
+      .frobenius { fill: #ecfeff; stroke: #0891b2; }
+      .nuclear { fill: #fff7ed; stroke: #ea580c; }
+      .rank { fill: #f0fdf4; stroke: #16a34a; }
+      .arrow { fill: none; stroke: #94a3b8; stroke-width: 1.8; marker-end: url(#arrow); }
+      .heading { fill: #172033; font: 700 17px system-ui, sans-serif; text-anchor: middle; }
+      .formula { fill: #334155; font: 19px system-ui, sans-serif; text-anchor: middle; }
+      .value { fill: #4f46e5; font: 600 19px system-ui, sans-serif; text-anchor: middle; }
+      .small { fill: #64748b; font: 13px system-ui, sans-serif; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="940" height="390" rx="16" fill="#ffffff"/>
+
+  <rect x="352" y="24" width="236" height="96" rx="14" class="source"/>
+  <text x="470" y="52" class="heading">singular values</text>
+  <text x="470" y="84" class="value">σ₁  σ₂  ···  σᵣ</text>
+  <text x="470" y="106" class="small">one spectrum</text>
+
+  <path d="M405 120 C355 150 225 158 180 198" class="arrow"/>
+  <path d="M450 120 C430 153 400 164 385 198" class="arrow"/>
+  <path d="M490 120 C510 153 540 164 555 198" class="arrow"/>
+  <path d="M535 120 C585 150 715 158 760 198" class="arrow"/>
+
+  <rect x="70" y="198" width="210" height="130" rx="14" class="target spectral"/>
+  <text x="175" y="230" class="heading">spectral</text>
+  <text x="175" y="270" class="formula">‖A‖₂ = σ₁</text>
+  <text x="175" y="302" class="small">largest</text>
+
+  <rect x="300" y="198" width="210" height="130" rx="14" class="target frobenius"/>
+  <text x="405" y="230" class="heading">Frobenius</text>
+  <text x="405" y="270" class="formula">‖A‖F = √Σσᵢ²</text>
+  <text x="405" y="302" class="small">energy</text>
+
+  <rect x="530" y="198" width="210" height="130" rx="14" class="target nuclear"/>
+  <text x="635" y="230" class="heading">nuclear</text>
+  <text x="635" y="270" class="formula">‖A‖* = Σσᵢ</text>
+  <text x="635" y="302" class="small">total</text>
+
+  <rect x="760" y="198" width="110" height="130" rx="14" class="target rank"/>
+  <text x="815" y="230" class="heading">rank</text>
+  <text x="815" y="270" class="formula">r</text>
+  <text x="815" y="302" class="small">nonzero</text>
+</svg>
