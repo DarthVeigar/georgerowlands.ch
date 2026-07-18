@@ -78,6 +78,62 @@
               ]
             },
             {
+              "label": "linear-algebra",
+              "pages": [
+                "linear-equations",
+                "vectors",
+                "inner-product",
+                "matrices",
+                "hadamard-product",
+                "broadcasting",
+                "matrix-multiplication",
+                "vector-spaces",
+                "linear-transformations",
+                "matrix-rank"
+              ],
+              "children": [
+                {
+                  "label": "linear-systems",
+                  "pages": [
+                    "gaussian-elimination",
+                    "lu-decomposition",
+                    "determinant",
+                    "matrix-inverse"
+                  ]
+                },
+                {
+                  "label": "orthogonality-and-least-squares",
+                  "pages": [
+                    "fundamental-subspaces",
+                    "orthogonality",
+                    "orthogonal-projections",
+                    "least-squares",
+                    "qr-decomposition"
+                  ]
+                },
+                {
+                  "label": "eigenvalues-and-quadratic-forms",
+                  "pages": [
+                    "complex-linear-algebra",
+                    "eigenvalues-and-eigenvectors",
+                    "eigendecomposition",
+                    "quadratic-forms",
+                    "matrix-definiteness",
+                    "cholesky-decomposition"
+                  ]
+                },
+                {
+                  "label": "singular-values-and-low-rank",
+                  "pages": [
+                    "singular-value-decomposition",
+                    "matrix-norms",
+                    "moore-penrose-pseudoinverse",
+                    "principal-component-analysis"
+                  ]
+                }
+              ]
+            },
+            {
               "label": "probability-statistics",
               "children": [
                 {

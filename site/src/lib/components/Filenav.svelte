@@ -55,9 +55,6 @@
 		<span class="label">{dir.name}/</span>
 	</button>
 	{#if isOpen(key)}
-		{#each dir.dirs as sub (sub.name)}
-			{@render branch(sub, depth + 1, `${key}/${sub.name}`)}
-		{/each}
 		{#each dir.notes as note (note.slug)}
 			<a
 				href="/{note.slug}"
@@ -66,6 +63,9 @@
 			>
 				<span class="label file-label">{note.title}</span>
 			</a>
+		{/each}
+		{#each dir.dirs as sub (sub.name)}
+			{@render branch(sub, depth + 1, `${key}/${sub.name}`)}
 		{/each}
 	{/if}
 {/snippet}

@@ -894,3 +894,57 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - wiki fetch 1409.0473 --slug align-and-translate-2014; thin paper page. The fixed-length-vector bottleneck is the paper's own stated conjecture, quoted from its abstract
 - the alignment matrix now sits in attention.md's cross-attention section, which already claimed "entry (i, j) says how much target position i reads from source position j" without ever showing one. Converted from the paper's own figures/EEA.pdf (vector, 200 dpi) rather than screenshotting the article's copy of it
 - kept the article's one genuinely good observation, that the model is not mindlessly aligning position i to position i but learned the alignment: "European Economic Area" -> "zone economique europeenne" reverses and the weights cross over to follow, with nothing supervising it
+
+## [2026-07-18] ingest | Completed the linear algebra garden
+
+- completed the ingestion of the ten original garden articles as thirteen mature concept pages while retaining the source order, examples, terminology, and voice where mathematically sound
+- added [[fundamental-subspaces]] to cover the missing latter half of the vector-spaces source, including all four subspaces, basis and membership tests, rank-nullity, affine solution sets, Gram products, and the augmented-matrix construction
+- kept the deliberate splits into [[inner-product]], [[matrix-multiplication]], and [[lu-decomposition]] because each owns a reusable concept and the resulting pages satisfy the one-concept contract
+- completed the unfinished matrix-family sections for Householder, block, banded, bidiagonal, tridiagonal, Toeplitz, and Hankel matrices without creating thin standalone pages, and filled the inverse-method placeholders with Gauss-Jordan, adjugate, determinant, eigenvalue, and singular-value treatments
+- corrected mathematical issues in the partial ingestion, including the inverse signs, Gaussian-elimination example, rectangular-system scope, composition order, outer-product rank edge cases, rank-sum conditions, pivoting claims, and fundamental-subspace dimensions and orthogonality
+- added the complete linear-algebra track to the index and reader-order navigation, repaired deep links, and promoted all thirteen pages to mature
+- verified the result with a clean wiki lint over 119 pages, all 16 Rust tests, zero Svelte diagnostics, and a successful production site build
+
+## [2026-07-18] revise | Connected linear equations to their graphs
+
+- expanded [[linear-equations]] with a graph-reading guide for slope, rise over run, axis intercepts, point membership, coefficient changes, and equivalent scaled equations
+- added a labeled graph of $2x+y=4$ that derives $y=-2x+4$ and reads its slope and intercepts visually
+- added a system graph that reads the intersection $(2,2)$ from the axes and verifies that the point satisfies both equations
+- validated all linear-equation SVGs as XML, ran a clean wiki lint over 119 pages, found zero Svelte diagnostics, and completed a production site build
+
+## [2026-07-18] revise | Simplified the linear-equation figures
+
+- added a number-line visualization showing the single solution of $3x=6$
+- removed the explanatory side panels and substitution checks from the slope and system figures so the surrounding prose owns the derivations
+- replaced overlapping on-line labels with compact legends and repositioned the intercept and slope annotations
+- validated the SVGs, ran a clean wiki lint and Svelte check, and completed a production site build
+
+## [2026-07-18] ingest | Finished the advanced linear algebra garden
+
+- preserved all thirteen remaining garden articles as immutable MDX sources and imported nineteen referenced source figures under concept-owned asset directories
+- added sixteen mature pages in reader order: [[broadcasting]], [[orthogonality]], [[orthogonal-projections]], [[least-squares]], [[qr-decomposition]], [[determinant]], [[complex-linear-algebra]], [[eigenvalues-and-eigenvectors]], [[eigendecomposition]], [[quadratic-forms]], [[matrix-definiteness]], [[cholesky-decomposition]], [[singular-value-decomposition]], [[matrix-norms]], [[moore-penrose-pseudoinverse]], and [[principal-component-analysis]]
+- split the oversized projection and eigendecomposition sources by concept ownership so prerequisites now build from orthogonality through projection, least squares, QR, eigenvectors, diagonalization, definiteness, SVD, norms, pseudoinverses, and PCA
+- completed the source stubs for quadratic forms, definiteness, and PCA, and added the missing spectral, Frobenius, nuclear, rank-one atomic, and Schatten norm treatment with spectral-nuclear duality, rank inequalities, stable rank, and the nuclear norm as a convex rank surrogate
+- corrected source issues involving orthogonal zero vectors, rectangular orthonormal matrices, least-squares rank assumptions, ridge regularization, QR triangular entries and inverse order, signed determinant geometry, orthogonal-matrix eigenvalues, transpose eigenvectors, SVD dimensions and subspaces, and tall versus wide pseudoinverse cases
+- connected exact rank to singular values, stable rank, and nuclear regularization on [[matrix-rank]], then added all pages to the index and reader-order navigation
+- verified a clean wiki lint over 135 pages, zero Svelte diagnostics, valid KaTeX rendering for the new pages, and a successful production site build
+
+## [2026-07-18] revise | Added visual flow to advanced linear algebra
+
+- replaced the inherited eigendecomposition figure with a minimal SVG showing the original basis, eigenbasis coordinates, diagonal scaling, and return map
+- added a computed SVD plot showing the unit circle after right-basis alignment, singular-value scaling, and the final left rotation
+- added a singular-value SVG that connects one spectrum to spectral, Frobenius, and nuclear norms and to rank without duplicating the surrounding derivations
+- added computed contour plots for positive-definite, positive-semidefinite, and indefinite quadratic forms, plus a computed PCA projection plot with orthogonal residuals
+- kept labels inside the figures to short stage names and formulas, leaving explanation to nearby prose and captions
+
+## [2026-07-18] revise | Integrated linear-algebra links into the exposition
+
+- removed the `Related concepts` footers from all sixteen advanced linear-algebra pages
+- retained useful connections at their first meaningful mention and removed reciprocal or tangential links that added no reading value
+- made the no-link-dump convention explicit in the style guide so future pages keep links inside explanatory prose
+
+## [2026-07-18] revise | Grouped the linear-algebra navigation
+
+- kept the ten foundational pages from linear equations through matrix rank directly at the Linear Algebra root
+- grouped the remaining pages into linear systems, orthogonality and least squares, eigenvalues and quadratic forms, and singular values and low-rank methods
+- mirrored the hierarchy in the catalog and changed tree rendering so root pages appear before child groups

@@ -75,11 +75,11 @@
 
 {#snippet branch(dir: TreeDir, depth: number)}
 	<div class="dir" style="padding-left: {depth * 16}px">{dir.name}/</div>
-	{#each dir.dirs as sub (sub.name)}
-		{@render branch(sub, depth + 1)}
-	{/each}
 	{#each dir.notes as note (note.slug)}
 		<a href="/{note.slug}" style="padding-left: {(depth + 1) * 16}px">{note.title}</a>
+	{/each}
+	{#each dir.dirs as sub (sub.name)}
+		{@render branch(sub, depth + 1)}
 	{/each}
 {/snippet}
 

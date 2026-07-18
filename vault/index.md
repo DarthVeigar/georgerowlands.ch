@@ -71,6 +71,50 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
 - [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
 
+### Linear algebra
+
+- [[linear-equations]]: linear constraints, their flat solution sets, systems, and substitution or elimination.
+- [[vectors]]: vectors as lists, arrows, and movements, including addition, scaling, subtraction, linear combinations, and independence.
+- [[inner-product]]: dot products, norms, normalization, angles, orthogonality, Cauchy-Schwarz, the triangle inequality, and the 3D cross product.
+- [[matrices]]: rectangular arrays, common matrix families, addition, scaling, transposes, permutation matrices, trace, and orthogonal structure.
+- [[hadamard-product]]: elementwise matrix multiplication, NumPy broadcasting, algebraic properties, gates, masks, and activation derivatives.
+- [[broadcasting]]: trailing-dimension shape compatibility, virtual expansion, row and column alignment, and outer products.
+- [[matrix-multiplication]]: dimension rules, element, row, column, and outer-product views, algebraic properties, efficient powers, and matrix chains.
+- [[vector-spaces]]: fields, vector-space axioms, subspaces, span, independence, bases, coordinates, dimension, and the Steinitz exchange lemma.
+- [[linear-transformations]]: linear maps and their matrix representations, kernels, images, composition, bijections, and rotations.
+- [[matrix-rank]]: independent rows and columns, row-rank equals column-rank, rank inequalities, transpose products, and regularization.
+
+#### Linear systems
+
+- [[gaussian-elimination]]: elementary row operations, row echelon and reduced row echelon forms, general solution sets, CR decomposition, and inversion.
+- [[lu-decomposition]]: elimination matrices, triangular solves, partial and full pivoting, LDU, LDL?, and the route to Cholesky.
+- [[determinant]]: signed volume, row-operation rules, products, block matrices, permutations, cofactors, adjugates, and Cramer's rule.
+- [[matrix-inverse]]: existence, uniqueness, inverse identities, special matrix families, nilpotence, and one-sided inverses.
+
+#### Orthogonality and least squares
+
+- [[fundamental-subspaces]]: column, row, null, and left-null spaces, orthogonal complements, rank-nullity, and affine solution sets.
+- [[orthogonality]]: orthogonal vectors and subspaces, complements, orthonormal bases, and orthogonal matrices.
+- [[orthogonal-projections]]: closest points in subspaces, projector matrices, complementary projections, and the four fundamental spaces.
+- [[least-squares]]: normal equations, projection geometry, full-rank and rank-deficient solutions, polynomial fitting, and ridge regularization.
+- [[qr-decomposition]]: Gram-Schmidt, reduced and full QR, triangular coordinates, linear solves, and stable least squares.
+
+#### Eigenvalues and quadratic forms
+
+- [[complex-linear-algebra]]: complex vectors, conjugate transposes, Hermitian and unitary matrices, and conjugate eigenpairs.
+- [[eigenvalues-and-eigenvectors]]: invariant directions, characteristic polynomials, eigenspaces, multiplicities, trace, determinant, and special matrix families.
+- [[eigendecomposition]]: eigenbasis changes, diagonalizability, powers and matrix functions, similarity, the spectral theorem, and Rayleigh quotients.
+- [[quadratic-forms]]: symmetric representations, eigenbasis geometry, Rayleigh quotients, and quadratic objectives.
+- [[matrix-definiteness]]: sign classifications, eigenvalue and principal-minor tests, Gram matrices, geometry, and convexity.
+- [[cholesky-decomposition]]: positive-definite triangular factorization, construction, solves, determinants, and semidefinite caveats.
+
+#### Singular values and low-rank methods
+
+- [[singular-value-decomposition]]: full and compact forms, singular triplets, fundamental subspaces, low-rank approximation, and conditioning.
+- [[matrix-norms]]: spectral, Frobenius, nuclear, atomic, and Schatten norms, their rank inequalities, and stable rank.
+- [[moore-penrose-pseudoinverse]]: SVD construction, Moore-Penrose conditions, least-squares and minimum-norm solutions, and projection matrices.
+- [[principal-component-analysis]]: centered covariance, maximum-variance directions, SVD scores, explained variance, and optimal low-rank reconstruction.
+
 ### Probability
 
 - [[probability-spaces]]: the $(\Omega, \mathcal{F}, \mathbb{P})$ triple; sample space, sigma-algebras, Kolmogorov axioms, union bound, continuity, Laplace and Bernoulli experiments.
