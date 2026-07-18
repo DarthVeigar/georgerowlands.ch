@@ -1,0 +1,384 @@
+---
+title: Inner product
+type: concept
+created: 2026-07-17
+updated: 2026-07-18
+tags: [linear-algebra, math]
+status: mature
+sources: ["src:3335e81c5c", "src:4f3b39dc41"]
+---
+
+# Inner product
+
+The [[vectors|vector]] operations seen so far, addition and scalar multiplication, never multiply two vectors together. This page introduces the dot product, the most common way to multiply vectors, and builds the geometric toolkit on top of it: lengths (norms), angles, orthogonality, and two inequalities that show up constantly in analysis and machine learning.
+
+## The dot product
+
+The **dot product**, also called the **inner product**, takes two vectors of the same dimension and returns a single number. Writing the first vector as a row via the transpose, it is computed exactly like a $1 \times n$ times $n \times 1$ [[matrix-multiplication|matrix product]]. For $\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$:
+
+$$
+\langle \mathbf{x}, \mathbf{y} \rangle = \mathbf{x} \cdot \mathbf{y} = \mathbf{x}^\top\mathbf{y} = \begin{bmatrix} x_1 & x_2 & \dots & x_n \end{bmatrix} \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix} = x_1y_1 + x_2y_2 + \dots + x_ny_n = \sum_{i=1}^n x_iy_i
+$$
+
+The notation $\langle \mathbf{x}, \mathbf{y} \rangle$ is common in more abstract settings, while $\mathbf{x} \cdot \mathbf{y}$ and $\mathbf{x}^\top\mathbf{y}$ emphasize the computational view. Because the result is a scalar, the dot product is also called the **scalar product**, not to be confused with scalar multiplication.
+
+:::example
+$$
+\begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix} \cdot \begin{bmatrix} 4 \\ 5 \\ 6 \end{bmatrix} = 1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 4 + 10 + 18 = 32
+$$
+:::
+
+Unlike matrix multiplication in general, the dot product is commutative: the order of the two vectors does not matter.
+
+:::note Why is the dot product commutative?
+Each component pair is multiplied together, and multiplication of real numbers is commutative, so both orders produce the same sum:
+
+$$
+\mathbf{x} \cdot \mathbf{y} = \sum_{i=1}^n x_iy_i = \sum_{i=1}^n y_ix_i = \mathbf{y} \cdot \mathbf{x}
+$$
+
+In the transpose view this says $\mathbf{x}^\top\mathbf{y} = \mathbf{y}^\top\mathbf{x}$, since the two row-column products pair up exactly the same components.
+:::
+
+Two more properties are worth internalizing. Scalars can be factored out freely:
+
+$$
+s\mathbf{x} \cdot \mathbf{y} = s(\mathbf{x} \cdot \mathbf{y}) = \mathbf{x} \cdot s\mathbf{y}
+$$
+
+and the dot product distributes over addition:
+
+$$
+\mathbf{x} \cdot (\mathbf{y} + \mathbf{z}) = \mathbf{x} \cdot \mathbf{y} + \mathbf{x} \cdot \mathbf{z}
+$$
+
+:::proof
+Expand the definition and split the sum:
+
+$$
+\begin{aligned}
+\mathbf{x} \cdot (\mathbf{y} + \mathbf{z}) &= \sum_{i=1}^n x_i(y_i + z_i) \\
+&= \sum_{i=1}^n (x_iy_i + x_iz_i) \\
+&= \sum_{i=1}^n x_iy_i + \sum_{i=1}^n x_iz_i \\
+&= \mathbf{x} \cdot \mathbf{y} + \mathbf{x} \cdot \mathbf{z}
+\end{aligned}
+$$
+:::
+
+Finally, the dot product of a vector with itself is never negative, since it is a sum of squares:
+
+$$
+\mathbf{x} \cdot \mathbf{x} = \sum_{i=1}^n x_i^2 \geq 0
+$$
+
+with equality exactly when $\mathbf{x} = \mathbf{0}$. This fact is what makes the Euclidean norm below well defined.
+
+## Norms
+
+A **norm** is a function $\lVert \cdot \rVert$ that assigns each vector a real number, intuitively its length, and satisfies a short list of properties:
+
+- it is non-negative, assigning every vector a length of zero or more
+- it is definite: $\lVert\mathbf{x}\rVert = 0$ if and only if $\mathbf{x} = \mathbf{0}$
+- it is absolutely scalable: $\lVert s\mathbf{x} \rVert = |s|\,\lVert\mathbf{x}\rVert$ for any $s \in \mathbb{R}$, so scaling a vector scales its length by the absolute value of the scalar
+- it satisfies the triangle inequality, which is proved later on this page
+
+There are many norms, but the most common are the $L_1$ and $L_2$ norms, also known as the Manhattan and Euclidean norms, and the $L_p$ norm generalizes both. The subscript marks the type, as in $\lVert\mathbf{x}\rVert_1$ or $\lVert\mathbf{x}\rVert_2$, and when the subscript is omitted the $L_2$ norm is meant.
+
+### The Manhattan norm
+
+The **Manhattan norm** or **$L_1$ norm** is the sum of the [[absolute-value|absolute values]] of the components:
+
+$$
+\lVert\mathbf{x}\rVert_1 = |x_1| + |x_2| + \dots + |x_n| = \sum_{i=1}^n |x_i|
+$$
+
+The name comes from thinking of the vector as a journey between two points in a city with a grid layout: no matter which route you take along the streets, the distance travelled along the axes is always the same.
+
+![The Manhattan norm measures distance along a grid, so every monotone path between two points has the same length.|360](../../../assets/inner-product/vector-manhattan-norm.png)
+
+:::example
+For $\mathbf{x} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}$:
+
+$$
+\lVert\mathbf{x}\rVert_1 = |1| + |2| + |3| = 6
+$$
+:::
+
+### The Euclidean norm
+
+The **Euclidean norm** or **$L_2$ norm** is the straight-line distance between two points. In 2D it is exactly the Pythagorean theorem, the length of the hypotenuse of the right-angled triangle formed by the components:
+
+$$
+\lVert\mathbf{x}\rVert_2 = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2} = \sqrt{\sum_{i=1}^n x_i^2}
+$$
+
+![The Euclidean norm in 2D and 3D is the straight-line length of the vector.|520](../../../assets/inner-product/vector-euclidean-norm.png)
+
+Comparing with the definition of the dot product shows that the Euclidean norm is the square root of the dot product of the vector with itself:
+
+$$
+\lVert\mathbf{x}\rVert_2 = \sqrt{\mathbf{x} \cdot \mathbf{x}} = \sqrt{\langle \mathbf{x}, \mathbf{x} \rangle}
+$$
+
+This is consistent: the norm must be non-negative, and the dot product of a vector with itself is always non-negative, so the square root always exists.
+
+A vector is called a **unit vector** if its norm is one, $\lVert\mathbf{x}\rVert_2 = 1$. The set of all unit vectors in 2D forms a circle of radius one around the origin, the **unit circle**.
+
+### The p-norm
+
+The **$L_p$ norm** generalizes the previous two:
+
+$$
+\lVert\mathbf{x}\rVert_p = \left(|x_1|^p + |x_2|^p + \dots + |x_n|^p\right)^{\frac{1}{p}} = \left(\sum_{i=1}^n |x_i|^p\right)^{\frac{1}{p}}
+$$
+
+Arbitrary values of $p$ are rare in practice, where $p = 1$ and $p = 2$ dominate. One further case does see use, the **$L_\infty$ norm**, which simply takes the largest component in absolute value:
+
+$$
+\lVert\mathbf{x}\rVert_\infty = \max_i |x_i|
+$$
+
+The personality of each norm is visible in its unit circle, the set of vectors with norm one: a diamond for $L_1$, a circle for $L_2$, and a square for $L_\infty$.
+
+![The unit circles of the L1, L2, and L-infinity norms: a diamond, a circle, and a square.|600](../../../assets/inner-product/vector-norms.png)
+
+:::note Norms as regularization in machine learning
+In machine learning these norms are used for regularization, limiting the size of the weights to prevent overfitting. An $L_1$ penalty tends to push individual weights all the way to zero, which gives sparse models. In linear regression this produces the lasso. A squared $L_2$ penalty shrinks weights smoothly toward zero and gives ridge regression in the linear case. In deep learning the related practice is weight decay, and modern [[optimizers]] such as AdamW apply it decoupled from the gradient update rather than treating it as an ordinary $L_2$ gradient term.
+:::
+
+:::example
+For $\mathbf{x} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}$, the $L_4$ norm is
+
+$$
+\lVert\mathbf{x}\rVert_4 = \left(|1|^4 + |2|^4 + |3|^4\right)^{\frac{1}{4}} = \left(1 + 16 + 81\right)^{\frac{1}{4}} = 98^{\frac{1}{4}} \approx 3.15
+$$
+
+and the $L_\infty$ norm is
+
+$$
+\lVert\mathbf{x}\rVert_\infty = \max\{|1|, |2|, |3|\} = 3
+$$
+:::
+
+## Normalization
+
+Normalizing a vector means scaling it so that its length becomes one, which is just division by a scalar. The normalized version of $\mathbf{x}$ is written with a hat:
+
+$$
+\hat{\mathbf{x}} = \frac{\mathbf{x}}{\lVert\mathbf{x}\rVert_2}
+$$
+
+The result points in the same direction as the original but has length one. Stripping away the length means a direction can be identified uniquely by a single vector, which makes it possible to compare vectors by direction alone, ignoring magnitude. All such normalized vectors are unit vectors, and placed at the origin in 2D their tips trace out the unit circle.
+
+![Normalization scales vectors onto the unit circle: same directions, equal lengths.|520](../../../assets/inner-product/vector-normalization.png)
+
+## The angle between two vectors
+
+What does the dot product actually measure? It is not just a formula, it encodes how two vectors point relative to each other. To see this, derive the relationship between the dot product and the angle between two vectors.
+
+Since the angle between two vectors depends neither on their lengths nor on a simultaneous rotation of both, it is enough to look at the case $\mathbf{v} = \mathbf{e}_1$ and $\mathbf{w}$ a unit vector making an angle $\theta$ with it. Both have length one, and from trigonometry the components of $\mathbf{w}$ are $\cos(\theta)$ and $\sin(\theta)$. The triangle with hypotenuse $\lVert\mathbf{v} - \mathbf{w}\rVert$ has legs $\sin(\theta)$ and $1 - \cos(\theta)$, so the Pythagorean theorem gives:
+
+$$
+\begin{aligned}
+\lVert\mathbf{v} - \mathbf{w}\rVert^2 &= \sin^2(\theta) + (1 - \cos(\theta))^2 \\
+&= \sin^2(\theta) + 1 - 2\cos(\theta) + \cos^2(\theta) \\
+&= 2 - 2\cos(\theta)
+\end{aligned}
+$$
+
+Expanding the same quantity with the dot product, using that $\mathbf{v}$ and $\mathbf{w}$ are unit vectors:
+
+$$
+\begin{aligned}
+(\mathbf{v} - \mathbf{w}) \cdot (\mathbf{v} - \mathbf{w}) &= \mathbf{v} \cdot \mathbf{v} - 2\mathbf{v} \cdot \mathbf{w} + \mathbf{w} \cdot \mathbf{w} \\
+&= 2 - 2\mathbf{v} \cdot \mathbf{w}
+\end{aligned}
+$$
+
+Comparing the two expressions leaves a remarkably simple statement: for unit vectors,
+
+$$
+\mathbf{v} \cdot \mathbf{w} = \cos(\theta)
+$$
+
+![The geometry behind the dot product: for unit vectors, the dot product is the cosine of the angle between them.|420](../../../assets/inner-product/vector-dot-product-angle.png)
+
+Because the angle does not depend on lengths, the general case follows by normalizing both vectors. For any two nonzero vectors $\mathbf{x}$ and $\mathbf{y}$:
+
+$$
+\cos(\theta) = \frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}
+$$
+
+Rearranging gives the geometric form of the dot product:
+
+$$
+\mathbf{x} \cdot \mathbf{y} = \lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert \cos(\theta)
+$$
+
+and solving for the angle itself:
+
+$$
+\theta = \cos^{-1}\left(\frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}\right)
+$$
+
+where $\cos^{-1}$ is the inverse cosine, also written $\arccos$. In machine learning the ratio $\frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}$ is used directly under the name cosine similarity, for example to compare embedding vectors as in [[word-embeddings]].
+
+:::example
+For
+
+$$
+\mathbf{x} = \begin{bmatrix} 3 \\ -2 \end{bmatrix} \quad \text{and} \quad \mathbf{y} = \begin{bmatrix} 1 \\ 7 \end{bmatrix}
+$$
+
+the angle between them is
+
+$$
+\begin{aligned}
+\theta &= \cos^{-1}\left(\frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}\right) \\
+&= \cos^{-1}\left(\frac{3 \cdot 1 + (-2) \cdot 7}{\sqrt{3^2 + (-2)^2} \sqrt{1^2 + 7^2}}\right) \\
+&= \cos^{-1}\left(\frac{-11}{\sqrt{13} \sqrt{50}}\right) \\
+&\approx 115.6^\circ
+\end{aligned}
+$$
+:::
+
+### Orthogonal vectors
+
+Two vectors are **orthogonal** if the angle between them is $90^\circ$, that is they are perpendicular. Since $\cos(90^\circ) = 0$, orthogonality has a clean algebraic test:
+
+$$
+\mathbf{x} \cdot \mathbf{y} = 0
+$$
+
+:::example
+$$
+\begin{bmatrix} 1 \\ 2 \end{bmatrix} \cdot \begin{bmatrix} -2 \\ 1 \end{bmatrix} = 1 \cdot (-2) + 2 \cdot 1 = -2 + 2 = 0
+$$
+
+and likewise
+
+$$
+\begin{bmatrix} 4 \\ 2 \end{bmatrix} \cdot \begin{bmatrix} -1 \\ 2 \end{bmatrix} = 4 \cdot (-1) + 2 \cdot 2 = -4 + 4 = 0
+$$
+:::
+
+## The Cauchy-Schwarz inequality
+
+The **Cauchy-Schwarz inequality** states that the absolute value of the dot product never exceeds the product of the norms:
+
+$$
+|\mathbf{x} \cdot \mathbf{y}| \leq \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2
+$$
+
+Dividing both sides by $\lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2$ shows what the inequality really says: the ratio in the angle formula above always lies between $-1$ and $1$. Geometrically it is the statement $|\cos(\theta)| \leq 1$, and it is exactly what guarantees the angle formula is well defined in any dimension. It is also one of the most useful tools in all of mathematics for bounding quantities.
+
+:::proof
+The proof proceeds in three cases.
+
+**Case 1: one vector is the zero vector.** Then both sides are zero, since the dot product vanishes and one of the norms is zero, and $0 \leq 0$ holds.
+
+**Case 2: both vectors are unit vectors.** The inequality becomes $|\mathbf{x} \cdot \mathbf{y}| \leq 1$. For unit vectors the dot product is the cosine of the angle,
+
+$$
+\mathbf{x} \cdot \mathbf{y} = \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2 \cos(\theta) = \cos(\theta)
+$$
+
+and the cosine always lies between $-1$ and $1$, so $|\mathbf{x} \cdot \mathbf{y}| = |\cos(\theta)| \leq 1$.
+
+**Case 3: arbitrary nonzero vectors.** Normalize both:
+
+$$
+\mathbf{u} = \frac{\mathbf{x}}{\lVert\mathbf{x}\rVert_2} \quad \text{and} \quad \mathbf{v} = \frac{\mathbf{y}}{\lVert\mathbf{y}\rVert_2}
+$$
+
+Division by zero is not a concern because case 1 already covered zero vectors. From case 2, $|\mathbf{u} \cdot \mathbf{v}| \leq 1$, and factoring the norms out of the dot product gives
+
+$$
+\begin{aligned}
+\mathbf{x} \cdot \mathbf{y} &= \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2 (\mathbf{u} \cdot \mathbf{v}) \\
+|\mathbf{x} \cdot \mathbf{y}| &= \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2 \, |\mathbf{u} \cdot \mathbf{v}| \\
+|\mathbf{x} \cdot \mathbf{y}| &\leq \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2
+\end{aligned}
+$$
+:::
+
+One remark on logic: case 2 of the proof borrows the cosine formula, which in 2D was derived from geometry, so within the plane the argument is a consistency check rather than an independent proof. The inequality itself holds in every dimension without any appeal to angles, and it is precisely what licenses using $\cos(\theta) = \frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}$ to define the angle between vectors in higher dimensions, where no geometric picture is available. Combining the two:
+
+$$
+\begin{aligned}
+|\mathbf{x} \cdot \mathbf{y}| &\leq \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2 \\
+\left|\frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2}\right| &\leq 1 \\
+-1 &\leq \cos(\theta) \leq 1
+\end{aligned}
+$$
+
+## The triangle inequality
+
+The **triangle inequality** states that the norm of a sum never exceeds the sum of the norms:
+
+$$
+\lVert\mathbf{x} + \mathbf{y}\rVert_2 \leq \lVert\mathbf{x}\rVert_2 + \lVert\mathbf{y}\rVert_2
+$$
+
+In 2D this is the familiar fact that the direct path between two points is never longer than a detour through a third point: one side of a triangle is always shorter than the other two sides combined.
+
+![The triangle inequality in 2D: the direct side is never longer than the other two sides together.|420](../../../assets/inner-product/vector-triangle-inequality.png)
+
+:::proof
+Both sides are non-negative, so it suffices to compare the squares. Expand the left side with the dot product:
+
+$$
+\begin{aligned}
+\lVert\mathbf{x} + \mathbf{y}\rVert_2^2 &= (\mathbf{x} + \mathbf{y}) \cdot (\mathbf{x} + \mathbf{y}) \\
+&= \mathbf{x} \cdot \mathbf{x} + \mathbf{x} \cdot \mathbf{y} + \mathbf{y} \cdot \mathbf{x} + \mathbf{y} \cdot \mathbf{y} \\
+&= \lVert\mathbf{x}\rVert_2^2 + 2\mathbf{x} \cdot \mathbf{y} + \lVert\mathbf{y}\rVert_2^2
+\end{aligned}
+$$
+
+Apply the Cauchy-Schwarz inequality to the middle term, $2\mathbf{x} \cdot \mathbf{y} \leq 2\lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2$, and the right side becomes a perfect square:
+
+$$
+\begin{aligned}
+\lVert\mathbf{x} + \mathbf{y}\rVert_2^2 &\leq \lVert\mathbf{x}\rVert_2^2 + 2\lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2 + \lVert\mathbf{y}\rVert_2^2 \\
+&= (\lVert\mathbf{x}\rVert_2 + \lVert\mathbf{y}\rVert_2)^2
+\end{aligned}
+$$
+
+Taking square roots on both sides gives the triangle inequality.
+:::
+
+## Orthonormal vectors
+
+Combining orthogonality with normalization gives **orthonormal** vectors: vectors that are pairwise orthogonal and each have length one.
+
+![Orthogonal versus orthonormal vectors: perpendicularity alone, and perpendicularity with unit length.|420](../../../assets/inner-product/vector-orthonormal.png)
+
+## Standard unit vectors
+
+The canonical example of orthonormal vectors are the **standard unit vectors**, the vectors corresponding to the axes of a coordinate system. Later we will see that they span any vector space and form its standard basis. They are written $\mathbf{e}_i$, where the index $i$ marks the single component that is one while all others are zero:
+
+$$
+\mathbf{e}_i = \begin{bmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{bmatrix}
+$$
+
+The ambient dimension is inferred from context: $\mathbf{e}_1$ means $\begin{bmatrix} 1 \\ 0 \end{bmatrix}$ in $\mathbb{R}^2$ and $\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}$ in $\mathbb{R}^3$.
+
+That the standard unit vectors are orthonormal is immediate: distinct pairs have dot product zero and each has length one. It is equally direct that every vector is a linear combination of them, $\mathbf{x} = \sum_i x_i \mathbf{e}_i$, which is why they become central when discussing vector spaces and bases.
+
+![The standard unit vectors i, j, k in 3D: every vector is a linear combination of them.|420](../../../assets/inner-product/vector-standard-unit-vectors.png)
+
+## The cross product
+
+There is a second way to multiply vectors, the familiar **cross product** $\mathbf{x} \times \mathbf{y}$. Unlike the dot product, this vector-valued operation is not defined in arbitrary dimensions. Its standard elementary form lives in three-dimensional space, returns a vector orthogonal to both inputs, and follows the right-hand rule. Its magnitude is the area of the parallelogram spanned by the two vectors:
+
+$$
+\lVert\mathbf{x} \times \mathbf{y}\rVert = \lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert \sin(\theta)
+$$
+
+In components, for $\mathbf{x}, \mathbf{y} \in \mathbb{R}^3$:
+
+$$
+\mathbf{x} \times \mathbf{y} = \begin{bmatrix} x_2y_3 - x_3y_2 \\ x_3y_1 - x_1y_3 \\ x_1y_2 - x_2y_1 \end{bmatrix}
+$$
+
+The cross product is a workhorse of 3D physics and computer graphics, but it plays almost no role in machine learning, where vectors live in spaces of thousands of dimensions. Higher-dimensional geometry uses related constructions such as the exterior product, but there is no standard cross product with these same inputs and outputs in every dimension. The dot product, which works in every dimension, is the operation that matters there.
