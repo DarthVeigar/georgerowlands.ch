@@ -105,7 +105,7 @@ Two small facts fall out of the entrywise picture. The all-ones matrix is the id
 
 The elementwise product is how networks gate and mask. A **gate** is a vector $\mathbf{g} \in [0,1]^n$ of multipliers applied entrywise to another vector, $\mathbf{g} \odot \mathbf{h}$: entries of $\mathbf{g}$ near one pass their entry of $\mathbf{h}$ through, entries near zero block it. The [[long-short-term-memory|LSTM]] is built from three such gates, each a sigmoid output multiplied $\odot$-wise onto the cell state or a candidate update, and dropout is the same move with a random $\{0,1\}$ mask in place of a learned gate.
 
-The same operation sits at the centre of the backward pass. Propagating an error signal back through a layer multiplies it entrywise by the activation derivative, which [[backpropagation]] writes as
+The same operation sits at the centre of the backward pass. Propagating an error signal back through a layer multiplies it entrywise by the activation derivative, which can be written as
 
 $$
 \boldsymbol{\delta}_{\mathbf{a}} = \boldsymbol{\delta} \odot \phi'(\mathbf{a}),
@@ -113,4 +113,4 @@ $$
 
 where $\mathbf{a} = \mathbf{W}\mathbf{z} + \mathbf{b}$ is the layer's pre-activation, $\phi$ the activation function, and $\boldsymbol{\delta}$ the error signal at the layer's output. The factor $\phi'(\mathbf{a})$ is a gate in the sense above: for $\mathrm{ReLU}$ it is $1$ where the pre-activation was positive and $0$ elsewhere, so the backward pass reuses the routing decisions the forward pass already made.
 
-Worth landing, because it makes two pictures one: multiplying a vector by a diagonal matrix *is* a Hadamard product, $\mathrm{diag}(\boldsymbol{\chi})\,\mathbf{v} = \boldsymbol{\chi} \odot \mathbf{v}$. The Jacobian of a componentwise activation is exactly the diagonal matrix $\mathrm{diag}(\phi'(\mathbf{a}))$, so the vector-Jacobian step in the [[backpropagation#the-layer-jacobian|backpropagation recurrence]] and the $\odot$ in the equation above are the same computation. The gate picture and the Jacobian picture describe one thing.
+Worth landing, because it makes two pictures one: multiplying a vector by a diagonal matrix *is* a Hadamard product, $\mathrm{diag}(\boldsymbol{\chi})\,\mathbf{v} = \boldsymbol{\chi} \odot \mathbf{v}$. The Jacobian of a componentwise activation is exactly the diagonal matrix $\mathrm{diag}(\phi'(\mathbf{a}))$, so the vector-Jacobian step in the backward recurrence and the $\odot$ in the equation above are the same computation. The gate picture and the Jacobian picture describe one thing.

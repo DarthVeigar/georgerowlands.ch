@@ -143,7 +143,7 @@ The personality of each norm is visible in its unit circle, the set of vectors w
 ![The unit circles of the L1, L2, and L-infinity norms: a diamond, a circle, and a square.|600](../../../assets/inner-product/vector-norms.png)
 
 :::note Norms as regularization in machine learning
-In machine learning these norms are used for regularization, limiting the size of the weights to prevent overfitting. An $L_1$ penalty tends to push individual weights all the way to zero, which gives sparse models. In linear regression this produces the lasso. A squared $L_2$ penalty shrinks weights smoothly toward zero and gives ridge regression in the linear case. In deep learning the related practice is weight decay, and modern [[optimizers]] such as AdamW apply it decoupled from the gradient update rather than treating it as an ordinary $L_2$ gradient term.
+In machine learning these norms are used for regularization, limiting the size of the weights to prevent overfitting. An $L_1$ penalty tends to push individual weights all the way to zero, which gives sparse models. In linear regression this produces the lasso. A squared $L_2$ penalty shrinks weights smoothly toward zero and gives ridge regression in the linear case. In deep learning the related practice is weight decay, and modern optimizers such as AdamW apply it decoupled from the gradient update rather than treating it as an ordinary $L_2$ gradient term.
 :::
 
 :::example
