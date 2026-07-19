@@ -24,7 +24,7 @@ $$
 
 The sign gives the direction of the linear relationship. A positive value means large $X$ tends to appear with large $Y$. A negative value means large $X$ tends to appear with small $Y$. The magnitude gives the strength of that linear relationship, with $+1$ and $-1$ meaning a perfect line. A value near $0$ means **uncorrelated**, not necessarily unrelated.
 
-![Scatter plots with positive, negative, and weak linear correlation|560](../../../assets/correlation/linear-correlation.png)
+![Scatter plots with positive, negative, and weak linear correlation|560](../../../../assets/correlation/linear-correlation.png)
 
 Common strength labels such as "weak", "moderate", and "strong" are only rules of thumb. The same coefficient can be impressive in a noisy social-science setting and weak in a calibrated physical measurement.
 
@@ -100,11 +100,11 @@ The data have a strong positive linear association: higher GPAs tend to appear w
 
 Pearson correlation is a linear summary. It can miss a strong nonlinear relationship, because upward and downward deviations can cancel.
 
-![Scatter plots where linear correlation misses nonlinear structure|600](../../../assets/correlation/nonlinear-correlation.png)
+![Scatter plots where linear correlation misses nonlinear structure|600](../../../../assets/correlation/nonlinear-correlation.png)
 
 It is also sensitive to outliers. One extreme point can create or destroy a linear trend, so scatter plots matter more than the single coefficient.
 
-![An outlier changing the apparent correlation|460](../../../assets/correlation/outlier-effect.png)
+![An outlier changing the apparent correlation|460](../../../../assets/correlation/outlier-effect.png)
 
 ## Spearman rank correlation
 
@@ -118,7 +118,7 @@ $$
 
 With ties, use average ranks and compute Pearson correlation on the ranked data directly.
 
-![Pearson and Spearman correlation compared on curved monotone data|560](../../../assets/correlation/spearman-vs-pearson.png)
+![Pearson and Spearman correlation compared on curved monotone data|560](../../../../assets/correlation/spearman-vs-pearson.png)
 
 ## Correlation matrices
 

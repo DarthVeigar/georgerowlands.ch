@@ -948,3 +948,11 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - kept the ten foundational pages from linear equations through matrix rank directly at the Linear Algebra root
 - grouped the remaining pages into linear systems, orthogonality and least squares, eigenvalues and quadratic forms, and singular values and low-rank methods
 - mirrored the hierarchy in the catalog and changed tree rendering so root pages appear before child groups
+
+## [2026-07-19] revise | Deepened and organized probability and statistics
+
+- expanded [[probability-spaces]] from the original garden note into a worked measure-theory path: algebras versus sigma-algebras, the semiring-to-sigma-field ladder, pre-measures, outer measure, Carathéodory measurability and extension, and Dynkin's pi-lambda uniqueness mechanism
+- preserved the original explanation and examples, then used the formal-language-modeling measure primer and Kashlak's course notes and lectures to fill the construction gap rather than turning the page into a reference summary
+- grouped the 29 probability and statistics pages into probability foundations, distributions, moments and dependence, and asymptotics and inference, with [[multivariate-gaussian]] beside the other distributions and [[markov-chains]] at the end of the asymptotic sequence
+- updated every moved image path, the sidebar's reader order, and the vault contract for the additional folder depth
+- verified the result with a clean wiki lint over 135 pages

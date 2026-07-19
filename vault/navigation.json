@@ -156,7 +156,8 @@
                     "hypergeometric-distribution",
                     "uniform-distribution",
                     "exponential-distribution",
-                    "normal-distribution"
+                    "normal-distribution",
+                    "multivariate-gaussian"
                   ]
                 },
                 {
@@ -166,9 +167,8 @@
                     "variance",
                     "covariance",
                     "correlation",
-                    "joint-distributions",
                     "conditional-expectation",
-                    "multivariate-gaussian",
+                    "joint-distributions",
                     "entropy"
                   ]
                 },
@@ -180,12 +180,9 @@
                     "central-limit-theorem",
                     "concentration-inequalities",
                     "estimators",
-                    "maximum-likelihood-estimation"
+                    "maximum-likelihood-estimation",
+                    "markov-chains"
                   ]
-                },
-                {
-                  "label": "stochastic-processes",
-                  "pages": ["markov-chains"]
                 }
               ]
             }

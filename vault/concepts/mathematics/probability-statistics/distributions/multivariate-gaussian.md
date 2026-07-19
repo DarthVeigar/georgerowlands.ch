@@ -31,7 +31,7 @@ It is pinned down by just two parameters:
 
 The quadratic form $(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1}(\mathbf{x} - \boldsymbol{\mu})$ is a squared, covariance-weighted distance from the mean (a Mahalanobis distance), and its level sets are **ellipses** oriented by $\boldsymbol{\Sigma}$.
 
-![Bivariate Gaussians: with Σ = I the contours are circles; adding off-diagonal covariance tilts and stretches them into ellipses.|560](../../../assets/multivariate-gaussian/covariance-shapes.png)
+![Bivariate Gaussians: with Σ = I the contours are circles; adding off-diagonal covariance tilts and stretches them into ellipses.|560](../../../../assets/multivariate-gaussian/covariance-shapes.png)
 
 Crucially the parameter count grows only **quadratically**: $\boldsymbol{\mu}$ has $n$ entries, and $\boldsymbol{\Sigma}$ is symmetric so it has $\tfrac{n(n+1)}{2}$ free entries, a total of $O(n^2)$ versus the exponential discrete count.
 
@@ -75,7 +75,7 @@ $$
 
 Two things to read off. The mean **shifts** toward the observation by an amount set by how correlated the blocks are, $\boldsymbol{\Sigma}_{AB}\boldsymbol{\Sigma}_{BB}^{-1}(\mathbf{x}_B - \boldsymbol{\mu}_B)$; if the blocks are uncorrelated ($\boldsymbol{\Sigma}_{AB} = \mathbf{0}$) it stays put. The covariance **shrinks** by a positive semi-definite amount (observing reduces uncertainty), and, notably, the conditional covariance does **not** depend on the observed value $\mathbf{x}_B$, only on the correlation structure. This all follows by completing the square in the exponent (a Schur-complement identity on $\boldsymbol{\Lambda}$).
 
-![Correlated bivariate Gaussian: observing $X_2$ gives a conditional (purple) with a shifted mean and smaller spread than the marginal (black); with no correlation the conditional would equal the marginal.|560](../../../assets/multivariate-gaussian/marginal-conditional.png)
+![Correlated bivariate Gaussian: observing $X_2$ gives a conditional (purple) with a shifted mean and smaller spread than the marginal (black); with no correlation the conditional would equal the marginal.|560](../../../../assets/multivariate-gaussian/marginal-conditional.png)
 
 ## Affine transformations
 

@@ -88,7 +88,7 @@ $$
 
 with $p_X(a) = 0$ for any $a$ outside the range. Because the value-events $\{X = a\}$ partition $\Omega$, the masses sum to one.
 
-![The PMF of a discrete random variable is a set of spikes, one per attainable value, whose heights are the probabilities.|420](../../../assets/random-variables/pmf.png)
+![The PMF of a discrete random variable is a set of spikes, one per attainable value, whose heights are the probabilities.|420](../../../../assets/random-variables/pmf.png)
 
 :::proof The PMF sums to one
 Let $A_a = \{\omega : X(\omega) = a\}$ for each $a \in W$. Different values give disjoint events, and together they cover $\Omega$ (every outcome has exactly one value), so by countable additivity
@@ -108,7 +108,7 @@ $$
 
 For a discrete variable it is a **step function**: flat between values, jumping by $p_X(a)$ at each attainable $a$. The CDF is the accumulated height of the PMF.
 
-![The CDF of a discrete variable is a right-continuous staircase rising from 0 to 1, jumping by the PMF at each value.|420](../../../assets/random-variables/cdf.png)
+![The CDF of a discrete variable is a right-continuous staircase rising from 0 to 1, jumping by the PMF at each value.|420](../../../../assets/random-variables/cdf.png)
 
 Every CDF, discrete or not, has three defining properties, each inherited from the probability measure:
 

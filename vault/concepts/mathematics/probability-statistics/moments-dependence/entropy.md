@@ -24,7 +24,7 @@ For text generation it is arguably the single most useful property of a distribu
 
 Entropy is highest when the distribution is uniform (maximally uncertain, $H = \log|\mathcal{X}|$) and zero when all mass is on one outcome (no uncertainty). Two next-token distributions over the same ten tokens:
 
-![Two next-token distributions over ten tokens: a peaked one (low entropy, 0.9 bits) where one token dominates, and a flat one (high entropy, 3.3 bits) where mass is spread widely.|560](../../../assets/entropy/entropy-bars.png)
+![Two next-token distributions over ten tokens: a peaked one (low entropy, 0.9 bits) where one token dominates, and a flat one (high entropy, 3.3 bits) where mass is spread widely.|560](../../../../assets/entropy/entropy-bars.png)
 
 A subtlety worth internalizing: entropy is not the *count* of nonzero outcomes. The distribution $[0.5, 0.5, 0, 0]$ has exactly 1 bit (as uncertain as two equal options), and $[0.75, 0.2, 0.05, 0]$ also has about 1 bit despite having three nonzero outcomes. Entropy weights each outcome by how much probability it actually carries.
 

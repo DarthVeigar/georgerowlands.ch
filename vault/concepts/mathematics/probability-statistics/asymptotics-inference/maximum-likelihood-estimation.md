@@ -31,7 +31,7 @@ Same expression, opposite question:
 
 For a coin tossed three times giving $(1, 0, 1)$ with $X_i \sim \mathrm{Ber}(\theta)$, the likelihood is $\mathcal{L}(\theta) = \theta \cdot (1-\theta) \cdot \theta = \theta^2(1-\theta)$. Evaluating it, $\mathcal{L}(0.5) = 0.125$, $\mathcal{L}(0.7) = 0.147$, $\mathcal{L}(0.9) = 0.081$: the data $(1,0,1)$ is most plausibly explained by $\theta$ near $\tfrac23$.
 
-![The likelihood of the data (1, 0, 1) as a function of θ, peaking at the maximum-likelihood estimate θ = 2/3.|440](../../../assets/maximum-likelihood-estimation/likelihood-curve.png)
+![The likelihood of the data (1, 0, 1) as a function of θ, peaking at the maximum-likelihood estimate θ = 2/3.|440](../../../../assets/maximum-likelihood-estimation/likelihood-curve.png)
 
 ## Maximizing the likelihood
 

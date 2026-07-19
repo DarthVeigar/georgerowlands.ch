@@ -20,7 +20,7 @@ $$
 
 The condition $\mathbb{P}(B) \neq 0$ avoids dividing by zero. The formula has a clean reading: **restrict the universe to $B$** (the outcomes now known to be possible), and ask what fraction of that restricted world also lies in $A$. The numerator counts outcomes that are in both $A$ and $B$ (what we want and can still happen), the denominator counts all outcomes still possible (everything in $B$).
 
-![Conditioning on B discards everything outside B and rescales: B is the new sample space, and only the A-and-B slice counts toward A.|420](../../../assets/conditional-probability/conditional-restrict.svg)
+![Conditioning on B discards everything outside B and rescales: B is the new sample space, and only the A-and-B slice counts toward A.|420](../../../../assets/conditional-probability/conditional-restrict.svg)
 
 :::example
 Roll a fair die. Let $A = \{6\}$ (shows a six) and $B = \{2,4,6\}$ (shows even), so $A \cap B = \{6\}$. Since the die is a Laplace experiment,
@@ -116,7 +116,7 @@ $$
 
 Different colours is the complement, $\mathbb{P}(\text{different}) = 1 - \tfrac{7}{15} = \tfrac{8}{15}$, which also equals $\mathbb{P}(WS) + \mathbb{P}(SW)$.
 
-![Tree for the two draws without replacement: the first draw (2/3 black, 1/3 white) sets the branch probabilities for the second, which differ per branch because the urn changed.|300](../../../assets/conditional-probability/multi-stage-tree.png)
+![Tree for the two draws without replacement: the first draw (2/3 black, 1/3 white) sets the branch probabilities for the second, which differ per branch because the urn changed.|300](../../../../assets/conditional-probability/multi-stage-tree.png)
 :::
 
 ## Law of total probability

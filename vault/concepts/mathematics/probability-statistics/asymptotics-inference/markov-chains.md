@@ -32,7 +32,7 @@ $$
 
 The whole history is summarized by the present. Not every process qualifies: modelling weather as depending on the last several days, not just today, breaks the property. It is the process-level version of the memorylessness seen in the [[geometric-distribution]].
 
-![A Markov chain is a set of states with transition probabilities; here each step moves right with probability $p$ and left with $1-p$.|540](../../../assets/markov-chains/chain-generic.png)
+![A Markov chain is a set of states with transition probabilities; here each step moves right with probability $p$ and left with $1-p$.|540](../../../../assets/markov-chains/chain-generic.png)
 
 ## The transition matrix
 
@@ -59,7 +59,7 @@ $$
 
 so a sunny day stays sunny with probability $0.8$, and each row sums to one.
 
-![The weather chain as a directed graph: nodes are the three states and edge weights are the transition probabilities (self-loops for staying put).|400](../../../assets/markov-chains/weather-graph.webp)
+![The weather chain as a directed graph: nodes are the three states and edge weights are the transition probabilities (self-loops for staying put).|400](../../../../assets/markov-chains/weather-graph.webp)
 :::
 
 ## Evolving the distribution

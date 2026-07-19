@@ -81,7 +81,7 @@ $$
 
 So the fraction of points inside estimates $\pi/4$, and multiplying by 4 estimates $\pi$; by the LLN it converges to the true value as more points are thrown. The "integral" you might not have seen is exactly this area, being sampled by indicator averages.
 
-![Random points in the square: the fraction landing inside the circle approximates the area ratio π/4, so four times it approximates π.|300](../../../assets/law-of-large-numbers/monte-carlo-pi.png)
+![Random points in the square: the fraction landing inside the circle approximates the area ratio π/4, so four times it approximates π.|300](../../../../assets/law-of-large-numbers/monte-carlo-pi.png)
 :::
 
 The LLN promises the average lands on $\mu$, but not how fast or how it fluctuates on the way. That finer question is answered by the [[central-limit-theorem]].

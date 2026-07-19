@@ -130,7 +130,7 @@ it does **not** follow that $\dfrac{a_1 + a_2}{b_1 + b_2} > \dfrac{c_1 + c_2}{d_
 
 The paradox is not a contradiction in the data, it is a question the data alone cannot answer: **should you stratify or aggregate?** That depends on the causal story, specifically on whether $S$ is a **confounder**, a variable influencing both the treatment chosen and the outcome.
 
-![Stone size is a confounder: it influences both which treatment is chosen and the chance of recovery, so it must be held fixed to compare treatments fairly.|430](../../../assets/independence/confounder-dag.svg)
+![Stone size is a confounder: it influences both which treatment is chosen and the chance of recovery, so it must be held fixed to compare treatments fairly.|430](../../../../assets/independence/confounder-dag.svg)
 
 Because stone size affects both the treatment assignment and the recovery chance, comparing raw treatment totals mixes the effect of the treatment with the effect of severity. To isolate the treatment you must **hold the confounder fixed**, that is compare within each stone-size group, which points to treatment A. A blunt sanity check makes it obvious: if you have a small stone you prefer A, and if you have a large stone you prefer A, and you must have one or the other, so you always prefer A.
 
