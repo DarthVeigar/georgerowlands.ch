@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Backward routes through a plain chain versus a residual stack</title>
+  <desc id="desc">In a plain chain the backward signal has one route that crosses every Jacobian. In a residual stack the product of identity-plus-branch factors expands into many routes, including a lone identity route that skips every learned branch.</desc>
+  <defs>
+    <marker id="fwd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="grad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ea580c"/>
+    </marker>
+    <style>
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; }
+      .heading { fill: #1e293b; font-size: 15px; font-weight: 700; text-anchor: middle; }
+      .label { fill: #334155; font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .small { fill: #64748b; font-size: 11px; text-anchor: middle; }
+      .factor { fill: #c2410c; font-size: 12.5px; font-weight: 650; text-anchor: middle; }
+      .input { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.6; }
+      .state { fill: #e0e7ff; stroke: #4f46e5; stroke-width: 1.6; }
+      .branch { fill: #fef3c7; stroke: #d97706; stroke-width: 1.6; }
+      .output { fill: #ffedd5; stroke: #ea580c; stroke-width: 1.6; }
+      .fwd { fill: none; stroke: #64748b; stroke-width: 1.8; marker-end: url(#fwd); }
+      .gradient { fill: none; stroke: #ea580c; stroke-width: 2.2; stroke-dasharray: 6 4; marker-end: url(#grad); }
+    </style>
+  </defs>
+
+  <rect width="960" height="350" rx="14" fill="#ffffff"/>
+  <rect x="18" y="18" width="430" height="300" rx="12" class="panel"/>
+  <rect x="466" y="18" width="476" height="300" rx="12" class="panel"/>
+
+  <!-- Plain chain -->
+  <text x="233" y="50" class="heading">plain chain</text>
+  <rect x="40" y="120" width="46" height="38" rx="7" class="input"/>
+  <text x="63" y="139" class="label">h_k</text>
+  <rect x="120" y="120" width="46" height="38" rx="7" class="state"/>
+  <text x="143" y="139" class="label">F₁</text>
+  <rect x="200" y="120" width="46" height="38" rx="7" class="state"/>
+  <text x="223" y="139" class="label">F₂</text>
+  <rect x="280" y="120" width="46" height="38" rx="7" class="state"/>
+  <text x="303" y="139" class="label">F₃</text>
+  <rect x="360" y="120" width="46" height="38" rx="7" class="output"/>
+  <text x="383" y="139" class="label">h_L</text>
+  <path d="M86 139 H120" class="fwd"/>
+  <path d="M166 139 H200" class="fwd"/>
+  <path d="M246 139 H280" class="fwd"/>
+  <path d="M326 139 H360" class="fwd"/>
+  <path d="M383 216 H63" class="gradient"/>
+  <text x="233" y="243" class="factor">J₁ᵀ J₂ᵀ J₃ᵀ</text>
+  <text x="233" y="270" class="small">one route, and it crosses every factor</text>
+
+  <!-- Residual stack -->
+  <text x="704" y="50" class="heading">residual stack</text>
+  <!-- states on the residual stream -->
+  <rect x="486" y="113" width="46" height="34" rx="7" class="input"/>
+  <text x="509" y="130" class="label">h_k</text>
+  <rect x="880" y="113" width="46" height="34" rx="7" class="output"/>
+  <text x="903" y="130" class="label">h_L</text>
+  <!-- the stream (forward), with + nodes -->
+  <path d="M532 130 H607" class="fwd"/>
+  <path d="M633 130 H707" class="fwd"/>
+  <path d="M733 130 H807" class="fwd"/>
+  <path d="M833 130 H880" class="fwd"/>
+  <circle cx="620" cy="130" r="13" class="branch"/><text x="620" y="131" class="label">+</text>
+  <circle cx="720" cy="130" r="13" class="branch"/><text x="720" y="131" class="label">+</text>
+  <circle cx="820" cy="130" r="13" class="branch"/><text x="820" y="131" class="label">+</text>
+  <!-- F branches: read down, write up -->
+  <rect x="556" y="180" width="64" height="32" rx="7" class="state"/><text x="588" y="196" class="label">F₁</text>
+  <rect x="656" y="180" width="64" height="32" rx="7" class="state"/><text x="688" y="196" class="label">F₂</text>
+  <rect x="756" y="180" width="64" height="32" rx="7" class="state"/><text x="788" y="196" class="label">F₃</text>
+  <path d="M570 130 V180" class="fwd"/>
+  <path d="M670 130 V180" class="fwd"/>
+  <path d="M770 130 V180" class="fwd"/>
+  <path d="M620 180 V145" class="fwd"/>
+  <path d="M720 180 V145" class="fwd"/>
+  <path d="M820 180 V145" class="fwd"/>
+  <!-- backward identity route along the stream -->
+  <path d="M903 106 H509" class="gradient"/>
+  <text x="706" y="94" class="factor">identity route I: skips every branch</text>
+  <text x="704" y="250" class="factor">(I + J₃)(I + J₂)(I + J₁) = I + branch routes</text>
+  <text x="704" y="274" class="small">the lone I is a clean wire back to h_k</text>
+
+  <!-- Legend -->
+  <path d="M330 334 H370" class="fwd"/>
+  <text x="426" y="338" class="small">forward computation</text>
+  <path d="M556 334 H516" class="gradient"/>
+  <text x="612" y="338" class="small">backward route</text>
+</svg>
