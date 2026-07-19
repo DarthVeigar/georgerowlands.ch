@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Stacked recurrent neural network</title>
+  <desc id="desc">A three-layer recurrent network unrolled across four time steps. Each layer has its own horizontal recurrent chain, and each hidden state feeds vertically into the layer above.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .heading { fill: #1e293b; font-size: 14px; font-weight: 700; }
+      .subheading { fill: #64748b; font-size: 11px; }
+      .axis-label { fill: #475569; font-size: 11px; font-weight: 600; }
+      .node-label { font-size: 13px; text-anchor: middle; dominant-baseline: middle; }
+      .input { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.6; }
+      .input-text { fill: #14532d; }
+      .state { fill: #e0e7ff; stroke: #4f46e5; stroke-width: 1.6; }
+      .state-text { fill: #312e81; }
+      .output { fill: #fef3c7; stroke: #d97706; stroke-width: 1.6; }
+      .output-text { fill: #7c2d12; }
+      .arrow { fill: none; stroke: #64748b; stroke-width: 1.6; marker-end: url(#arrow); }
+      .guide { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3 4; }
+    </style>
+  </defs>
+
+  <rect width="640" height="360" rx="14" fill="#ffffff"/>
+  <text x="320" y="24" class="heading" text-anchor="middle">depth through time and depth through layers</text>
+  <text x="320" y="43" class="subheading" text-anchor="middle">horizontal arrows reuse a layer through time; vertical arrows pass representations up the stack</text>
+
+  <text x="40" y="101" class="axis-label">output</text>
+  <text x="40" y="145" class="axis-label">layer 3</text>
+  <text x="40" y="205" class="axis-label">layer 2</text>
+  <text x="40" y="265" class="axis-label">layer 1</text>
+  <text x="40" y="325" class="axis-label">input</text>
+
+  <line x1="100" y1="150" x2="570" y2="150" class="guide"/>
+  <line x1="100" y1="210" x2="570" y2="210" class="guide"/>
+  <line x1="100" y1="270" x2="570" y2="270" class="guide"/>
+
+  <!-- Horizontal recurrent connections -->
+  <path d="M160 150 H230" class="arrow"/>
+  <path d="M290 150 H360" class="arrow"/>
+  <path d="M420 150 H490" class="arrow"/>
+  <path d="M160 210 H230" class="arrow"/>
+  <path d="M290 210 H360" class="arrow"/>
+  <path d="M420 210 H490" class="arrow"/>
+  <path d="M160 270 H230" class="arrow"/>
+  <path d="M290 270 H360" class="arrow"/>
+  <path d="M420 270 H490" class="arrow"/>
+
+  <!-- Time step 1 -->
+  <text x="130" y="67" class="axis-label" text-anchor="middle">t = 1</text>
+  <rect x="108" y="76" width="44" height="28" rx="5" class="output"/>
+  <text x="130" y="91" class="node-label output-text">o₁</text>
+  <rect x="100" y="134" width="60" height="32" rx="6" class="state"/>
+  <text x="130" y="151" class="node-label state-text">h₁³</text>
+  <rect x="100" y="194" width="60" height="32" rx="6" class="state"/>
+  <text x="130" y="211" class="node-label state-text">h₁²</text>
+  <rect x="100" y="254" width="60" height="32" rx="6" class="state"/>
+  <text x="130" y="271" class="node-label state-text">h₁¹</text>
+  <rect x="108" y="314" width="44" height="30" rx="5" class="input"/>
+  <text x="130" y="330" class="node-label input-text">x₁</text>
+  <path d="M130 314 V286" class="arrow"/>
+  <path d="M130 254 V226" class="arrow"/>
+  <path d="M130 194 V166" class="arrow"/>
+  <path d="M130 134 V104" class="arrow"/>
+
+  <!-- Time step 2 -->
+  <text x="260" y="67" class="axis-label" text-anchor="middle">t = 2</text>
+  <rect x="238" y="76" width="44" height="28" rx="5" class="output"/>
+  <text x="260" y="91" class="node-label output-text">o₂</text>
+  <rect x="230" y="134" width="60" height="32" rx="6" class="state"/>
+  <text x="260" y="151" class="node-label state-text">h₂³</text>
+  <rect x="230" y="194" width="60" height="32" rx="6" class="state"/>
+  <text x="260" y="211" class="node-label state-text">h₂²</text>
+  <rect x="230" y="254" width="60" height="32" rx="6" class="state"/>
+  <text x="260" y="271" class="node-label state-text">h₂¹</text>
+  <rect x="238" y="314" width="44" height="30" rx="5" class="input"/>
+  <text x="260" y="330" class="node-label input-text">x₂</text>
+  <path d="M260 314 V286" class="arrow"/>
+  <path d="M260 254 V226" class="arrow"/>
+  <path d="M260 194 V166" class="arrow"/>
+  <path d="M260 134 V104" class="arrow"/>
+
+  <!-- Time step 3 -->
+  <text x="390" y="67" class="axis-label" text-anchor="middle">t = 3</text>
+  <rect x="368" y="76" width="44" height="28" rx="5" class="output"/>
+  <text x="390" y="91" class="node-label output-text">o₃</text>
+  <rect x="360" y="134" width="60" height="32" rx="6" class="state"/>
+  <text x="390" y="151" class="node-label state-text">h₃³</text>
+  <rect x="360" y="194" width="60" height="32" rx="6" class="state"/>
+  <text x="390" y="211" class="node-label state-text">h₃²</text>
+  <rect x="360" y="254" width="60" height="32" rx="6" class="state"/>
+  <text x="390" y="271" class="node-label state-text">h₃¹</text>
+  <rect x="368" y="314" width="44" height="30" rx="5" class="input"/>
+  <text x="390" y="330" class="node-label input-text">x₃</text>
+  <path d="M390 314 V286" class="arrow"/>
+  <path d="M390 254 V226" class="arrow"/>
+  <path d="M390 194 V166" class="arrow"/>
+  <path d="M390 134 V104" class="arrow"/>
+
+  <!-- Time step 4 -->
+  <text x="520" y="67" class="axis-label" text-anchor="middle">t = 4</text>
+  <rect x="498" y="76" width="44" height="28" rx="5" class="output"/>
+  <text x="520" y="91" class="node-label output-text">o₄</text>
+  <rect x="490" y="134" width="60" height="32" rx="6" class="state"/>
+  <text x="520" y="151" class="node-label state-text">h₄³</text>
+  <rect x="490" y="194" width="60" height="32" rx="6" class="state"/>
+  <text x="520" y="211" class="node-label state-text">h₄²</text>
+  <rect x="490" y="254" width="60" height="32" rx="6" class="state"/>
+  <text x="520" y="271" class="node-label state-text">h₄¹</text>
+  <rect x="498" y="314" width="44" height="30" rx="5" class="input"/>
+  <text x="520" y="330" class="node-label input-text">x₄</text>
+  <path d="M520 314 V286" class="arrow"/>
+  <path d="M520 254 V226" class="arrow"/>
+  <path d="M520 194 V166" class="arrow"/>
+  <path d="M520 134 V104" class="arrow"/>
+</svg>
