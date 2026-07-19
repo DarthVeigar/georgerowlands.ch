@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="760" height="392" fill="#ffffff"/>
+  <defs>
+    <marker id="rr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#3b82f6"/>
+    </marker>
+    <marker id="rr-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ec4899"/>
+    </marker>
+  </defs>
+
+  <text x="380" y="34" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700">The score depends on the gap, not the absolute angles</text>
+
+  <!-- LEFT: positions m, n -->
+  <text x="200" y="72" text-anchor="middle" fill="#334155" font-size="14" font-weight="700">positions m, n</text>
+  <circle cx="200" cy="212" r="118" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="76" y1="212" x2="324" y2="212" stroke="#e2e8f0" stroke-width="1.5"/>
+  <line x1="200" y1="336" x2="200" y2="88" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- q at angle 22 deg, k at 82 deg -->
+  <line x1="200" y1="212" x2="309" y2="168" stroke="#3b82f6" stroke-width="4" marker-end="url(#rr-blue)"/>
+  <text x="316" y="164" fill="#2563eb" font-size="13" font-weight="700">q at m</text>
+  <line x1="200" y1="212" x2="216" y2="95" stroke="#ec4899" stroke-width="4" marker-end="url(#rr-pink)"/>
+  <text x="150" y="86" fill="#db2777" font-size="13" font-weight="700">k at n</text>
+
+  <path d="M255 190 A60 60 0 0 0 208 152" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="243" y="140" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="700">(n &#8722; m)&#969;</text>
+
+  <!-- RIGHT: positions m+s, n+s -->
+  <text x="560" y="72" text-anchor="middle" fill="#334155" font-size="14" font-weight="700">positions m + s, n + s</text>
+  <circle cx="560" cy="212" r="118" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="436" y1="212" x2="684" y2="212" stroke="#e2e8f0" stroke-width="1.5"/>
+  <line x1="560" y1="336" x2="560" y2="88" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- both shifted by +52 deg: q at 74, k at 134 -->
+  <line x1="560" y1="212" x2="593" y2="98" stroke="#3b82f6" stroke-width="4" marker-end="url(#rr-blue)"/>
+  <text x="600" y="96" fill="#2563eb" font-size="13" font-weight="700">q at m + s</text>
+  <line x1="560" y1="212" x2="478" y2="127" stroke="#ec4899" stroke-width="4" marker-end="url(#rr-pink)"/>
+  <text x="404" y="120" fill="#db2777" font-size="13" font-weight="700">k at n + s</text>
+
+  <path d="M583 148 A60 60 0 0 0 520 156" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="560" y="128" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="700">(n &#8722; m)&#969;</text>
+
+  <text x="380" y="372" text-anchor="middle" fill="#475569" font-size="13.5">Shifting both tokens by s rotates each vector further, but the angle between them is the same &#8212; so q &#183; k is unchanged.</text>
+</svg>

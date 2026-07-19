@@ -22,6 +22,9 @@ notebooks/.venv
 notebooks/*/data/
 **/.ipynb_checkpoints
 
+# Kimi Code project-local settings (machine-specific workspace dirs)
+.kimi-code/local.toml
+
 # OS
 .DS_Store
 
@@ -31,3 +34,6 @@ notebooks/*/data/
 # already existing elements were commented out
 
 #/target
+
+# temporary files
+.tmp/

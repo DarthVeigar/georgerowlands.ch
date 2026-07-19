@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 700" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Building the probability space of a locally normalized model</title>
+  <desc id="desc">A four-step chain. Start from the set of all infinite sequences over the vocabulary plus EOS. Cylinder sets turn it into an algebra. The sequence model's conditional probabilities define a pre-measure on that algebra. Caratheodory's extension theorem extends the pre-measure to a measure on the generated sigma-algebra. Finally a random variable that cuts each sequence at its first EOS pushes the measure forward onto finite strings together with infinite sequences, which is a sequence model.</desc>
+
+  <defs>
+    <marker id="pah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f46e5"/>
+    </marker>
+  </defs>
+
+  <rect width="660" height="700" rx="18" fill="#ffffff"/>
+
+  <!-- arrows -->
+  <g stroke="#4f46e5" stroke-width="2.5" fill="none">
+    <line x1="190" y1="84" x2="190" y2="158" marker-end="url(#pah)"/>
+    <line x1="190" y1="234" x2="190" y2="308" marker-end="url(#pah)"/>
+    <line x1="190" y1="384" x2="190" y2="458" marker-end="url(#pah)"/>
+    <line x1="190" y1="534" x2="190" y2="608" marker-end="url(#pah)"/>
+  </g>
+
+  <!-- arrow labels -->
+  <g fill="#4f46e5" font-size="15" font-weight="700" text-anchor="start">
+    <text x="372" y="118">cylinder sets</text>
+    <text x="372" y="268">the conditionals</text>
+    <text x="372" y="422">Carathéodory's</text>
+    <text x="372" y="568">the random variable X,</text>
+  </g>
+  <g fill="#64748b" font-size="15" text-anchor="start">
+    <text x="372" y="138">fix a finite prefix</text>
+    <text x="372" y="288">of the sequence model</text>
+    <text x="372" y="442">extension theorem</text>
+    <text x="372" y="588">which cuts at the first EOS</text>
+  </g>
+
+  <!-- box 1 -->
+  <rect x="30" y="16" width="320" height="62" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="190" y="44" text-anchor="middle" fill="#1e293b" font-size="18" font-weight="700">Σ<tspan font-size="12" dy="4">EOS</tspan><tspan font-size="13" dy="-13">∞</tspan></text>
+  <text x="190" y="66" text-anchor="middle" fill="#64748b" font-size="14">a bare set, no structure yet</text>
+
+  <!-- box 2 -->
+  <rect x="30" y="166" width="320" height="62" rx="12" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+  <text x="190" y="194" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">algebra</text>
+  <text x="190" y="216" text-anchor="middle" fill="#334155" font-size="16">(Σ<tspan font-size="11" dy="3">EOS</tspan><tspan font-size="12" dy="-12">∞</tspan><tspan dy="9">, C</tspan><tspan font-size="11" dy="3">EOS</tspan><tspan dy="-3">)</tspan></text>
+
+  <!-- box 3 -->
+  <rect x="30" y="316" width="320" height="62" rx="12" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+  <text x="190" y="344" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">pre-measure</text>
+  <text x="190" y="366" text-anchor="middle" fill="#334155" font-size="16">(Σ<tspan font-size="11" dy="3">EOS</tspan><tspan font-size="12" dy="-12">∞</tspan><tspan dy="9">, C</tspan><tspan font-size="11" dy="3">EOS</tspan><tspan dy="-3">, ℙ</tspan><tspan font-size="11" dy="3">0</tspan><tspan dy="-3">)</tspan></text>
+
+  <!-- box 4 -->
+  <rect x="30" y="466" width="320" height="62" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="190" y="494" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">measure</text>
+  <text x="190" y="516" text-anchor="middle" fill="#334155" font-size="16">(Σ<tspan font-size="11" dy="3">EOS</tspan><tspan font-size="12" dy="-12">∞</tspan><tspan dy="9">, σ(C</tspan><tspan font-size="11" dy="3">EOS</tspan><tspan dy="-3">), ℙ)</tspan></text>
+
+  <!-- box 5 -->
+  <rect x="30" y="616" width="320" height="66" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+  <text x="190" y="644" text-anchor="middle" fill="#14532d" font-size="15" font-weight="700">sequence model</text>
+  <text x="190" y="667" text-anchor="middle" fill="#166534" font-size="16">(Σ* ∪ Σ<tspan font-size="12" dy="-8">∞</tspan><tspan dy="8">, σ(C), ℙ′)</tspan></text>
+
+  <text x="372" y="650" text-anchor="start" fill="#15803d" font-size="15" font-weight="700">the object we wanted:</text>
+  <text x="372" y="670" text-anchor="start" fill="#64748b" font-size="15">a language model iff ℙ′(Σ<tspan font-size="12" dy="-7">∞</tspan><tspan dy="7">) = 0</tspan></text>
+</svg>

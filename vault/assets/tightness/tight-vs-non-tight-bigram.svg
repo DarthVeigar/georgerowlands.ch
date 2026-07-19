@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">A non-tight and a tight bigram model</title>
+  <desc id="desc">Two state machines over the alphabet a, b. In the left machine the b state loops to itself with probability 1 and has no EOS arc, so any string reaching b never terminates and only one third of the probability mass lands on finite strings. In the right machine the b state loops with probability 0.9 and takes an EOS arc with probability 0.1, and all probability mass lands on finite strings.</desc>
+
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="400" rx="18" fill="#ffffff"/>
+
+  <!-- ============ left panel: non-tight ============ -->
+  <text x="220" y="36" text-anchor="middle" fill="#1e293b" font-size="18" font-weight="700">non-tight</text>
+  <text x="220" y="60" text-anchor="middle" fill="#dc2626" font-size="15">finite strings hold only 1/3 of the mass</text>
+
+  <!-- start arrow -->
+  <line x1="52" y1="230" x2="88" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="50" y="222" text-anchor="end" fill="#64748b" font-size="14">start</text>
+
+  <!-- a self loop -->
+  <path d="M 105 204 C 66 136 174 136 135 204" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="120" y="144" text-anchor="middle" fill="#334155" font-size="14">a / 0.7</text>
+
+  <!-- a -> b -->
+  <line x1="143" y1="218" x2="253" y2="163" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="188" y="180" text-anchor="middle" fill="#334155" font-size="14" transform="rotate(-26.6 188 180)">b / 0.2</text>
+
+  <!-- a -> EOS -->
+  <line x1="143" y1="242" x2="250" y2="299" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="192" y="286" text-anchor="middle" fill="#334155" font-size="14" transform="rotate(28 192 286)">EOS / 0.1</text>
+
+  <!-- b self loop (the trap) -->
+  <path d="M 306 135 C 372 102 372 198 306 165" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#ahr)"/>
+  <text x="364" y="155" text-anchor="start" fill="#dc2626" font-size="14" font-weight="700">b / 1</text>
+
+  <!-- states -->
+  <circle cx="120" cy="230" r="26" fill="#eef2ff" stroke="#475569" stroke-width="2.5"/>
+  <text x="120" y="236" text-anchor="middle" fill="#1e293b" font-size="17" font-weight="700">a</text>
+
+  <circle cx="280" cy="150" r="26" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="280" y="156" text-anchor="middle" fill="#7f1d1d" font-size="17" font-weight="700">b</text>
+
+  <circle cx="280" cy="315" r="30" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <circle cx="280" cy="315" r="25" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="280" y="321" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">EOS</text>
+
+  <text x="280" y="378" text-anchor="middle" fill="#dc2626" font-size="14">no way out of b</text>
+
+  <!-- divider -->
+  <line x1="440" y1="30" x2="440" y2="370" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- ============ right panel: tight ============ -->
+  <text x="660" y="36" text-anchor="middle" fill="#1e293b" font-size="18" font-weight="700">tight</text>
+  <text x="660" y="60" text-anchor="middle" fill="#15803d" font-size="15">finite strings hold all of it</text>
+
+  <line x1="492" y1="230" x2="528" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="490" y="222" text-anchor="end" fill="#64748b" font-size="14">start</text>
+
+  <path d="M 545 204 C 506 136 614 136 575 204" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="560" y="144" text-anchor="middle" fill="#334155" font-size="14">a / 0.7</text>
+
+  <line x1="583" y1="218" x2="693" y2="163" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="628" y="180" text-anchor="middle" fill="#334155" font-size="14" transform="rotate(-26.6 628 180)">b / 0.2</text>
+
+  <line x1="583" y1="242" x2="690" y2="299" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="632" y="286" text-anchor="middle" fill="#334155" font-size="14" transform="rotate(28 632 286)">EOS / 0.1</text>
+
+  <path d="M 746 135 C 812 102 812 198 746 165" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="806" y="155" text-anchor="start" fill="#334155" font-size="14">b / 0.9</text>
+
+  <!-- b -> EOS : the added exit -->
+  <line x1="720" y1="150" x2="720" y2="285" stroke="#15803d" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="732" y="228" text-anchor="start" fill="#15803d" font-size="14" font-weight="700">EOS / 0.1</text>
+
+  <circle cx="560" cy="230" r="26" fill="#eef2ff" stroke="#475569" stroke-width="2.5"/>
+  <text x="560" y="236" text-anchor="middle" fill="#1e293b" font-size="17" font-weight="700">a</text>
+
+  <circle cx="720" cy="150" r="26" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+  <text x="720" y="156" text-anchor="middle" fill="#14532d" font-size="17" font-weight="700">b</text>
+
+  <circle cx="720" cy="315" r="30" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <circle cx="720" cy="315" r="25" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="720" y="321" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">EOS</text>
+
+  <text x="660" y="378" text-anchor="middle" fill="#15803d" font-size="14">one arc added, and the leak closes</text>
+</svg>

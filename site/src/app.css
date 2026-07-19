@@ -252,15 +252,23 @@ kbd {
 }
 .note ul li {
 	margin: 0 0 9px;
+	position: relative;
 }
 .note ul li::before {
 	content: '◇';
-	display: inline-block;
+	position: absolute;
+	left: -22px;
+	top: 0;
 	width: 22px;
-	margin-left: -22px;
 	color: var(--muted);
 	font-size: 11px;
+	line-height: inherit;
 	text-align: center;
+}
+/* a list item that wraps its content in <p> (a "loose" list, e.g. one with an
+   embedded figure) must not push the marker onto its own line */
+.note ul li > p:first-child {
+	margin-top: 0;
 }
 
 .note table {

@@ -123,6 +123,20 @@ Notes:
 | Dot product | $\mathbf{x}^\top\mathbf{y}$ | `\mathbf{x}^\top\mathbf{y}` |
 | Norm | $\lVert\mathbf{x}\rVert_2$ | `\lVert\mathbf{x}\rVert_2` |
 
+### Losses, likelihoods, and log-likelihoods
+
+These three collide constantly in the literature, because statistics and optimization each claim $\mathcal{L}$ for their own quantity. The vault settles it once:
+
+| Object | Notation | Notes |
+| --- | --- | --- |
+| Loss (the thing minimized) | $L$ | Plain capital. $L(\boldsymbol{\theta})$ over a dataset, $L_i$ for one example. Qualify with a subscript when a page has several, as in $L_{\mathrm{NLL}}$. |
+| Likelihood (the thing maximized) | $\mathcal{L}$ | `\mathcal{L}`. $\mathcal{L}(\theta) = \prod_i p(x_i;\theta)$, as in `maximum-likelihood-estimation`. |
+| Log-likelihood | $\ell$ | `\ell`, the "small mathcal". $\ell = \log\mathcal{L}$. |
+
+So a page that both maximizes a likelihood and minimizes a loss can say so without ambiguity: $L_{\mathrm{NLL}} = -\ell = -\log\mathcal{L}$. Never use $\mathcal{L}$ for a loss, however standard that is in deep-learning papers, and never use $\ell$ for a per-example loss (write $L_i$).
+
+One consequence worth knowing, since it bites immediately: **the smoothness constant cannot also be $L$.** Convex-optimization texts write "$L$-smooth" precisely because they call the loss $f$. With the loss taking $L$, the vault uses $\beta$-smooth and $\mu$-strongly-convex, so the condition number is $\kappa = \beta/\mu$. That pairing is itself standard (Bubeck), and it keeps $\nabla^2 L \preceq \beta\mathbf{I}$ readable, where $\nabla^2 L \preceq L\mathbf{I}$ would not be.
+
 ### Calculus and probability
 
 - Derivative and gradient: $\dfrac{dy}{dx}$, $\nabla_{\mathbf{x}} f$ (`\nabla_{\mathbf{x}} f`).
@@ -153,8 +167,15 @@ The `natural-language-processing` track shares one vocabulary of symbols. Reuse 
 | A distribution over $\Sigma^*$, abstractly | $p_{\mathrm{LM}}$ | The *definition* of a language model. Equals $p_{\mathrm{LN}}$ only when tight. |
 | Probability simplex | $\Delta(\Sigma_{\mathrm{EOS}})$ | Always $\Delta(\cdot)$, never $\Delta^{n-1}$. |
 | Small positive tolerance | $\varepsilon$ | `\varepsilon`, kept distinct from the empty string $\epsilon$. |
+| Context encoding function | $\mathrm{enc}(\mathbf{y}_{<t})$ | The slot each architecture fills. Upright, like $\mathrm{softmax}$. Prefer it to $h$ in architecture-agnostic settings: $h$ connotes a neural hidden state, and the framework covers n-gram models too. A page specifically about neural models (`language-modeling`'s output layer) may keep $\mathbf{h}_t = h(\mathbf{y}_{<t})$, which is idiomatic there. |
+| Input embedding matrix | $\mathbf{E}$ | Rows are the representations a model reads **in**. |
+| Unembedding matrix | $\mathbf{W}_u$ | Rows are the representations a model scores **out** against. |
+
+$\mathbf{E}$ and $\mathbf{W}_u$ are **different matrices** and must not be conflated: they coincide only under **weight tying** ($\mathbf{W}_u = \mathbf{E}$, as in GPT-2), which is a modelling choice and not a general fact. Sources vary here, and several (including `formal-aspects-2023`) write $\mathbf{E}$ for the output matrix. Translate such a source to $\mathbf{W}_u$ on import rather than adopting its letter, or the page will silently assert weight tying.
 
 One deliberate exception: `tokenization` is the only page that must see characters and tokens at once, so there $\Sigma$ is the character alphabet and $\Delta$ is the token vocabulary. Any page doing that has to say so explicitly, and say which symbol the rest of the track would use.
+
+A second deliberate exception, to the bold-uppercase-means-matrix rule above: `long-short-term-memory` writes the **LSTM cell state** as $\mathbf{C}_t$ (bold capital) to match the canonical LSTM diagrams, even though it is a *vector*, the same shape as $\mathbf{h}_t$, not a matrix. It is the one place a bold capital is not a matrix; the page states this outright. Do not "correct" it to $\mathbf{c}_t$.
 
 ### Rules
 

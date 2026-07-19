@@ -895,6 +895,299 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - the alignment matrix now sits in attention.md's cross-attention section, which already claimed "entry (i, j) says how much target position i reads from source position j" without ever showing one. Converted from the paper's own figures/EEA.pdf (vector, 200 dpi) rather than screenshotting the article's copy of it
 - kept the article's one genuinely good observation, that the model is not mindlessly aligning position i to position i but learned the alignment: "European Economic Area" -> "zone economique europeenne" reverses and the weights cross over to follow, with nothing supervising it
 
+## [2026-07-15] ingest | Formal Aspects of Language Modeling (Cotterell et al.), chapter 2: Probabilistic Foundations
+
+- new raw layer `raw/books/` for book-length sources, with a README carrying the chapter map and an "ingested" column, since the user is working through this script chapter by chapter. `wiki fetch 2311.04329` puts things in `raw/papers/`, so the capture was moved to `src:374ad67cd7`, `src:103893715e`. No `papers/` page: this is a course script, following the precedent set by src:c6d6b32575 and the ACL 2023 tutorial
+- dropped the pre-copied `assets/2311.04329/`. All of chapter 2's figures are inline TikZ, so the 13 embeddable ones belong to chapters not yet ingested; `wiki fetch` can re-copy them later
+- **new page [[tightness]]**, which is the chapter's actual payload and too big to sit inside language-modeling. The measure-theoretic construction (cylinder sets -> algebra -> pre-measure -> Caratheodory -> the random variable that cuts at the first EOS), then what it buys: the prefix weight is provably the probability of *starting with* a string, p_LN(y) is provably the probability of the string, and the deficit is provably an event. Plus the exact characterization from Du et al. 2023 (arXiv 2212.10502): tight iff the per-step stopping chances form a divergent series
+- **the example the authors left as a TODO.** `src:851bfe2049` carries a live `\Anej{Add example of ...}` margin note; their sketch indexes so that p(EOS | a^0) = 1, which stops immediately with probability 1 and is degenerate. Reindexed to p(EOS | a^k) = 1/(k+2) and 1/(k+2)^2. Both then have exact closed forms that telescope: pi(a^n) = 1/(n+1) summing to 1, and pi(a^n) = (n+2)/(2(n+1)) summing to 1/2, so the non-tight twin leaks *exactly half* its mass onto a^infinity while never once setting the EOS probability to zero. Arithmetic is ours, not the script's, and was verified numerically as well as by hand
+- corrected a defect this fixed in [[language-modeling]]: the old tightness section presented the uniform-epsilon floor and said only that it is "sufficient, not necessary". That undersells it and leaves the wrong intuition (that what matters is whether an exit exists). What matters is whether the exits *add up*: epsilon is just the case f(t) = epsilon, whose series diverges trivially. The 45-line (1-epsilon)^m derivation is now subsumed by the general infinite-product argument on the new page and was cut rather than duplicated
+- also added to [[language-modeling]]: prefix probability and the theorem that *every* language model can be locally normalized (the telescoping proof), which completes a picture the page had left half-drawn. It contrasted global vs local normalization but never said that the local form loses no expressiveness, only the guarantee. Plus "normalizable" and the energy-based synonym, with the sign convention spelled out
+- added "Algebras and pre-measures" to [[probability-spaces]], covering algebra vs sigma-algebra, pre-measures, and Caratheodory's extension theorem. A real gap the page set up itself: it ended by saying to use the Borel sigma-algebra and the Lebesgue measure without ever saying where such a measure comes from
+- **notation decision:** the script writes the two cylinder collections as C-bar (over Sigma_EOS) and C (over Sigma). Used `\mathcal{C}_{\mathrm{EOS}}` and `\mathcal{C}` instead, matching the vault's established Sigma / Sigma_EOS convention for "the EOS-augmented version of this object". Prompted by the overbar being unrenderable in the SVG (a combining macron dropped, and `text-decoration="overline"` mispositions under baseline shifts), but it is the better name regardless: it says *what* distinguishes them
+- three hand-authored SVGs (all schematic, no plots): the tight/non-tight bigram pair as state machines, the cylinder set as a shaded subtree of the prefix tree, and the four-step construction pipeline. Verified in a real browser: 0 KaTeX errors, figures load, anchors resolve
+- one thing the script glosses that the page states: for the pre-measure to be defined at all, p_SM needs a value on histories already containing EOS. The convention is that EOS is absorbing, which the script only ever shows as a self-loop in a figure caption
+- flagged but not chased: `src:851bfe2049` postpones the non-sufficiency counterexample to the RNN chapter ("Add this part to RNNs and put a forward-reference here"), so chapter 5 will likely want a link back to [[tightness]]
+
+## [2026-07-15] revise | Rebuild "Algebras and pre-measures" in probability-spaces: it was a summary, not an explanation
+
+- the user could not follow it, and was right. The section stated the algebra axioms without ever saying that the weakened one replaces *countable* union, asserted "on [0,1], finite unions of intervals form one" with no worked instance, and compressed Caratheodory plus sigma(A) plus uniqueness into two sentences of notation. Roughly 4x longer now, and it teaches rather than reports
+- dropped the "the section above quietly skips a question" opening. It framed the section as an errand rather than an idea. It now picks up the two phrases the "Uncountable" case had left as promises (*generated by* intervals, Lebesgue measure as *length*) and pays them off, so the two sections read continuously
+- the algebra/sigma-algebra axioms now sit in one aligned array with the union column visibly different, which is the entire distinction. Then: every sigma-algebra is an algebra, the converse is what fails, and that failure is the point
+- worked example spine, one thread all the way through, on Omega = (0,1] with the half-open interval algebra: a typical member and its complement (both explicit), the comb E = union of (1/(2n+1), 1/(2n)] that escapes the algebra (infinitely many gaps, and every member has finitely many), length as the pre-measure with numbers, then (0,1] = union of (1/(n+1), 1/n] as a countable union that *does* land back in the algebra, so the axiom's escape clause has teeth and telescopes to 1
+- answered the user's direct question in the text: a pre-measure is the probability measure axioms **verbatim**, on an algebra, with countable additivity made conditional. And the reason is not taste: on an algebra the union might not be in the domain, and an axiom cannot constrain an undefined quantity
+- sigma(A) now explained rather than cited: the operator reading, why a *smallest* one exists (intersect all sigma-algebras containing A, using that an intersection of sigma-algebras is one, with the power set guaranteeing the family is non-empty), and why the definition works from above (you cannot reach sigma(A) from below in finitely many rounds of complement-and-countable-union)
+- Caratheodory broken into its three separate claims, with uniqueness called out as the strongest and most skimmed: committing to the length of every interval already fixes the measure of every Borel set. Added the outer measure as the intuition, the cheapest countable cover, and noted it is defined on every subset but only additive on the good ones, which is what the Vitali set already mentioned earlier on the page is about
+- payoff example closing the arc: the extension measures sets the algebra could not even name. Singletons are not in A, are in sigma(A) as countable intersections, so Q ∩ (0,1] is Borel, and covering q_n by an interval of length eps/2^n forces its measure to 0. Nothing was chosen, it fell out of interval lengths plus the demand to be a measure
+- the closing paragraph now maps the three stages onto the sequence case explicitly (interval -> cylinder, length -> prefix weight, comb -> "never stops"), which is the analogy [[tightness]] depends on
+- used a `:::theorem` callout for the statement, not a `>` blockquote: the wording is a paraphrase, and a blockquote would read as a verbatim quotation of a source. Verified the unstyled type falls back correctly (accent colour, type name as title) as the style guide says it does
+- verified in a browser at width: 0 KaTeX errors, the axiom array renders side by side, no horizontal overflow, lint clean
+
+## [2026-07-15] ingest | Kashlak, "Probability and Measure" (STAT 571) plus its two lecture videos
+
+- user-supplied, and a direct hit on the section revised earlier today. `src:6f36d06d5c` (Adam B. Kashlak, U. Alberta, 2022, 52pp) with a chapter map in the books README. Its lecture videos ("Cache Lack Math & Stats Lectures", L1 *What is a Measure?* 50min, L2 *Carathéodory's Extension Theorem* 94min) are recorded in `src:7681d21f68`
+- **no verbatim transcripts stored**, deliberately, and the capture says why: 2.5h of someone's lecture is a large reproduction, the script carries every claim in better form, and auto-captions render all notation phonetically ("mu star", "a b bracket") so they are unquotable anyway. The capture holds provenance, a timestamped outline of both lectures, and the five framings that actually changed the pages, so the reasoning stays traceable without warehousing the text
+- transcript tooling, recorded so it is not re-litigated: `youtube-transcript-api` is the natural tool and the user suggested it, but its fetch is currently broken against YouTube (lists tracks fine, then empty `timedtext` body -> ParseError). `yt-dlp --sub-format json3` returns the same structured non-overlapping segments. Worth noting I had first cleaned the VTT format with a hand-rolled dedup for YouTube's rolling captions; comparing against json3 showed it had *over*-counted by ~0.6% (leftover duplicate fragments, not lost text), but json3 needs no heuristic at all
+- **the real defect this fixed:** the section asserted the algebra was "finite unions of half-open intervals" and never said why not just the intervals. Because the intervals are a **semiring**, not an algebra: closed under intersection, but a set difference of two intervals is *two* intervals. New subsection "Why 'finite unions of' intervals" with the ladder semiring -> ring -> field -> sigma-field as a table, so the example's shape is now derived rather than stipulated. Also records that field = algebra and sigma-field = sigma-algebra, since Kashlak says field throughout and the vault says algebra
+- new subsection "What a set function can be", which is the taxonomy the user singled out: increasing, additive, countably additive, countably subadditive. Its payoff is the asymmetry that makes Carathéodory make sense, **subadditivity is cheap and additivity is expensive**: covers overlap, so covering always double-counts and can only overshoot, and equality is the thing you have to work for
+- replaced a hand-wave I had left in the morning ("Carathéodory's contribution is to isolate the sets on which it does behave") with the actual mu*-measurability criterion, plus the reading that makes it not-opaque: B is a knife, E is anything, and B is measurable iff slicing E with it never leaves waste. The <= direction is automatic by subadditivity, so the whole content is the >=
+- uniqueness now has a mechanism rather than an assertion: Dynkin's pi-lambda theorem, needing only that A is closed under finite intersection (a pi-system, which every algebra is), plus the caveat that it can genuinely fail without finiteness. Kashlak proves this where Cotterell et al. only cite it
+- deliberately **not** imported: the rectangle-area opening of L1 (probability-spaces motivates from the probability side and already has its own opening), and the Vitali set derivation from §1.3.1 (the page mentions it in passing, and expanding it would be a page of its own). Both noted in the books README as the source if wanted later
+- flagged for a future pass in the books README: ch2 (measurable/simple functions, integration) is the natural source for [[random-variables]] and [[expectation]], and ch3 overlaps [[concentration-inequalities]], [[convergence-of-random-variables]], [[law-of-large-numbers]], [[central-limit-theorem]], with a fuller Borel-Cantelli than the sketch in [[tightness]]
+- verified: lint clean at 96 pages, 0 KaTeX errors, the ladder table renders, no horizontal overflow
+
+## [2026-07-16] ingest | Formal Aspects of Language Modeling, chapter 3 §3.1: Representation-based Language Models
+
+- **new page [[representation-based-models]]**, the chapter's thesis: nearly every LM is represent -> compare -> project, and architectures differ in exactly one slot (the context encoder h). The vault had the *mechanics* of this in language-modeling's "output layer" (h -> W_u h + b -> softmax) but never said what the chain means: the unembedding multiply is |Sigma_EOS| similarity measurements run in parallel, and the softmax is a *choice* of projection
+- **notation: deliberately reused the vault's symbols, not the source's.** The script writes E for the symbol-representation matrix and enc(.) for the context encoder. Those are the same objects language-modeling already calls W_u and h(.), so the page uses W_u and h and says so. Introducing E/enc would have been a second vocabulary for one set of objects, which is the defect the prompting page was already fixed for once
+- the gem, and the reason the page is worth having: the **variational characterization**, softmax(x) = argmax_p (p·x + tau·H(p)). The softmax is the distribution best agreeing with the scores, penalized for confidence, with temperature as the exchange rate. Both temperature limits then fall out of *one* fact rather than needing separate arguments (tau->0 switches the entropy term off leaving argmax; tau->infty lets it swamp the scores leaving uniform). Also explains why a softmax can never emit a hard zero, hence why these models cannot rule any string out
+- **corrected a sign error in the source.** It says the sparsemax is recovered from the regularized-prediction family argmax_p (p·x - Omega(p)) by Omega(p) = -||p||_2^2. That is wrong and not merely cosmetic: with that sign the objective *maximizes* ||p||^2 over the simplex, which is a convex maximization attained at a vertex, so it would always return a one-hot. The correct regularizer is Omega(p) = (1/2)||p||_2^2, which turns the objective into argmin ||p - x||^2, the Euclidean projection, which is sparsemax's actual definition. The softmax case (Omega = -tau·H) is stated correctly in the source
+- **the source's tightness theorem is stated more loosely than its own proof.** Theorem "Prop 5.9 in Du et al." claims tight if s·z_max <= log t, but (a) the proof carries an undefined constant k where s is meant, and (b) the proof actually establishes the condition only for all t >= N for some N, which the statement drops. Stated here as "for all large enough t", matching what is proven
+- that result is the page's payoff and ties back to [[tightness]]: it makes tightness *geometric and checkable*. s = furthest any symbol's representation sits from EOS's, z_max(t) = largest context-representation norm at length t. Divide the softmax through by the EOS term so the absolute scores become gaps relative to EOS, bound the gaps by Cauchy-Schwarz, and you get an EOS floor depending only on t, which is exactly the shape tightness.md's divergent-lower-bound proposition wants. Corollary (Welleck et al. 2020): bounded encodings => tight, which is why most architectures are tight for free via their activations
+- kept the Hilbert-space ladder because the source's sqrt(2) example earns it: a 1-D RNN recursion h_t = h_{t-1}/2 + 1/h_{t-1} is Newton's method on x^2-2, so over Q every iterate is rational but the limit is not. Completeness matters here specifically because contexts are arbitrarily long, so context representations are exactly the kind of infinite sequence that can converge out of the space
+- figures: the three-step pipeline as a hand-authored SVG (schematic, allowed), and the temperature sweep as a **matplotlib PNG from real computation** (a plot of a function, so per the style guide never hand-drawn). Both limits verified numerically against the plot: tau=0.02 -> [1,0,0,0], tau=1000 -> [0.2503, 0.2501, 0.2499, 0.2496]
+- caught only by rendering: the page 404'd... actually 500'd, with "navigation.json lists missing page". Not a content bug, a stale Vite `import.meta.glob` in a dev server started before the file existed. Restarting fixed it. Worth remembering, since lint passes happily while the site is broken
+- verified: lint clean at 97 pages, 0 KaTeX errors, both figures load, all 14 internal links and all 3 deep anchors resolve, no horizontal overflow
+## [2026-07-16] ingest | The user's own garden notes on backprop, gradient descent and optimizers -> a new optimization track
+
+- three notes supplied by the user from `georgerowlands.ch/content/garden/ml/`, copied verbatim into the raw layer as `src:e513b3b742`, `src:bfa6742977`, `src:b0a467ca6a`, matching the existing `garden-*` convention. Copied from the repo rather than retyped, so the capture is exact
+- **new track `concepts/machine-learning/optimization/`**, the vault's first. Six pages, slotted into navigation *before* recurrent-networks so the machinery precedes the architectures that depend on it: [[gradient-descent]], [[gradient-descent-convergence]], [[backpropagation]], [[automatic-differentiation]], [[vanishing-gradients]], [[optimizers]]
+- **the split (6, not 3) was decided on evidence, not taste.** Two sub-topics had inbound demand already waiting. [[vanishing-gradients]] earns a page because recurrent-neural-networks and long-short-term-memory both already cover it for the recurrent case, residual-connections exists *to fix it*, layer-normalization mitigates it, and formal-aspects-2023 has a whole vanishing-gradient.tex; it sat inside backprop.md only because that is where the Jacobian product happens to appear. [[automatic-differentiation]] earns one as the generalization of backprop from layers to arbitrary elementary ops. Splitting GD mechanics from GD convergence theory keeps two ~500-line pages from becoming one ~900-line page
+- wrote [[vanishing-gradients]] to *complement* rather than duplicate the RNN page, which already has a good recurrent-specific callout (product of Jacobians across time, shared W). The new page carries the general mechanism and the **depth** axis, and names the unifying point the sources leave implicit: vanishing gradients is one mechanism seen along two axes, and three of its four standard remedies (ReLU, normalization, residual connections) are the same idea, get a factor of one into the product. Added a link from the RNN callout, since a reader there would genuinely want it
+- **figure decision reversed mid-task, correctly.** I had proposed regenerating all ~15 plots from real runs, on the assumption the originals were unavailable. The user pointed out they are in `workspace/georgerowlands.ch/assets/images/ml/`. The style guide ranks figure sources explicitly and "an existing image from a source or the user, used as-is" is **priority 1**, while a one-time matplotlib run is priority 3 — so the option I recommended was the one the guide ranks lowest. All 15 imported as-is, renamed to the vault's lowercase-hyphenated convention (optimizerNesterovDecomp.png -> optimizers/nesterov-lookahead.png etc.). computationalGraph.png keeps its "adapted from the PyTorch blog" attribution in the alt text, matching how word-embeddings credits its Raschka figure
+- deliberately **kept the maths asides inline as callouts** (Lipschitz continuity, the chain rule, the multivariate chain rule, derivative/gradient/Jacobian/Hessian, EMA) rather than extracting them to `mathematics/`. The user has calculus notes still to come; creating stub maths pages now would only collide with that ingest. Flagged as the extraction candidates when those land, along with Cauchy-Schwarz and the spectral theorem, which the notes cite and the vault has no page for
+- notation reconciled to the vault: the notes' $\ell$ for the loss vs the vault's $\mathcal{L}$, and the notes' cross-links to a Hugo garden (`/garden/ml/...`, `/garden/maths/...`) rewritten as wikilinks or dropped where the vault has no target yet. Kept $\boldsymbol{\delta}$, $\mathbf{J}$, $\kappa$, $L$-smooth, $\mu$-PL as-is, all standard
+- verified: lint clean at **103 pages** (was 97), and in a real browser all six render with 0 KaTeX errors, all 15 figures loading, all 35 internal links plus every deep anchor resolving, and no horizontal overflow
+- this also unblocks the *other* half of the pending work: [[language-modeling]] chapter 3 §3.2's practice survey (SGD, ADAM, initialization, early stopping, weight decay, label smoothing, dropout, normalization) can now **link into this track** instead of re-explaining it shallowly, which is exactly why the user asked for these first
+
+## [2026-07-16] revise | Rebuilt the RNN page from the user's detailed review; ingested the d2l recurrent chapters as the source
+
+- user reviewed [[recurrent-neural-networks]] closely and gave ~18 points. Pointed me at **Dive into Deep Learning** (d2l.ai) chapters `chapter_recurrent-neural-networks` and `chapter_recurrent-modern` as the source. Captured the 5 relevant files verbatim into `src:70734fcdcd` (bptt, rnn, sequence, bi-rnn, deep-rnn) with a README; the other chapter files (gru, lstm, seq2seq, beam-search, language-model, ...) are noted there as a not-yet-done follow-up that maps onto existing pages
+- **wording/framing fixes**: dropped "Reading a chunk of network" and "ordered stream" (now "sequence", since that is the task); led with the *recurrent* word and why it names the thing; added the two-inputs/two-outputs intuition (x_t and h_{t-1} in, output and h_t out) with the zero initial state h_0; renamed "Input and output shapes" -> "Topologies"
+- **new "Why carry a state" section** answering the missing-benefits complaint: parameters independent of length, and (the headline) run-memory constant in sequence length because the model holds only the fixed-size h_t, versus a transformer whose per-step work and KV memory grow with context. Framed the fixed-size state as the very bottleneck that causes the long-range problem
+- **new BPTT section with the full derivation** (from d2l/Werbos 1990), which the user explicitly asked to make precise: the weight-tying rule (a shared weight's gradient sums over every step), the scalar recurrence ∂h_t/∂w = direct + through-the-past unrolled to the product-of-Jacobians, and the clean linear-matrix result ∂L/∂h_t = Σ_i (W_h^T)^{T-i} W_y^T ∂L/∂o, plus truncated BPTT. The (W_h^T)^power is the explicit seed of the next section
+- **bidirectional and deep expanded with real formulas** (from d2l): forward/backward states with their own weights, **concatenation** to R^{2h} and a 2h-wide readout, and the point that it cannot stream so its home is encoding-with-full-context (BERT-like), not generation. Deep RNN: per-layer recurrence H_t^(l) with H_t^(0)=x_t, readout from the top layer. **Answered the user's question: deep RNN == stacked RNN** (d2l's own class is StackedRNNScratch); noted the two indices (t along the sequence, l up the stack)
+- **vanishing/exploding deepened**: kept the Jacobian-product argument, added a scalar worked example (w^50 for w = 0.5/0.9/1.1/1.5, from 9e-16 to 6e8) and a **real computed plot** (`gradient-through-time.png`, matplotlib) of the operator norm of the accumulated Jacobian product over 60 steps for three spectral radii, verified numerically (vanish -> 1e-12, critical ~ 1, explode -> 1e6). Papers linked to live PDFs: Hochreiter 1991 thesis (Schmidhuber-hosted) and Bengio et al. 1994 (umontreal), both HEAD-checked 200
+- **gradient clipping highlighted** as the user asked: its own callout-worthy paragraph with the rescale formula g <- g·min(1, θ/‖g‖), framed as a cheap near-universal default that is standard in Transformer training too, not an RNN-only trick
+- **recursive-neural-networks removed** entirely (user had never heard of them and they did not fit): deleted the page + assets, purged refs from representation-learning, index.md, navigation. The "Recurrent is not recursive" section is gone
+- **the bullet-point bug** in the screenshot: `.note ul li::before` was an inline-block marker, so in a "loose" list (any item with an embedded block image) every marker floated onto its own line above the text. Fixed in `site/src/app.css` with `position: absolute` + `li > p:first-child { margin-top: 0 }`. Verified the marker now aligns to the first text line (liTop 3937 vs firstLineTop 3941)
+- **replaced the five separate topology PNGs with one clean combined SVG** (also sidesteps the loose-list layout), and removed the six now-orphaned images (5 type-*.png + the schematic gradient-clipping.png the user disliked). SVG subtitle bug caught in-browser: literal `$T_x=T_y$` since SVG cannot render KaTeX, fixed to Unicode "Tx = Ty" / "Tx ≠ Ty"
+- verified in a browser: 0 KaTeX errors across all the new equations, all 9 figures load, 9 links resolve with 0 dead, no overflow, bullet markers aligned, topology figure legible. Lint clean apart from the pre-existing linear-algebra WIP errors
+- **user decided the two open questions:** associative memory -> **skip for now** (stays logged as open); next -> **enrich the LSTM page from d2l**, done below
+
+## [2026-07-16] revise | Enrich long-short-term-memory from d2l lstm.md + gru.md
+
+- the page was already strong (colah-based: cell state, three gates, update, GRU variant), so this was surgical enrichment, not a rewrite. Pulled `src:66a0dc190a` and `src:c7b6aaf75e` into the existing d2l capture
+- added d2l's **name-origin** intuition as a callout: a vanilla RNN has long-term memory in its slowly-changing weights and short-term memory in its ephemeral activations; the LSTM's cell is an intermediate store, a short-term memory made to last long. That is the "long short-term memory"
+- sharpened the cell-state section with d2l's precise framing: the cell is an **internal node with a self-connected recurrent edge of fixed weight one**, contrasted with the RNN multiplying by learned $W_h$ each step. Linked to the RNN page's new gradient derivation via a deep anchor
+- **turned the "why it beats vanishing gradient" claim into a real derivation** (the user's recurring "don't take it at face value" theme, now applied here too): differentiated the cell update to $\partial c_t/\partial c_{t-1} = \operatorname{diag}(f_t) + \text{small}$, chained to $\prod \operatorname{diag}(f_s)$, a product of forget gates rather than a power of $W_h$ with no $\tanh'$ squeeze. Tied it explicitly to [[residual-connections]] (same additive-identity trick across depth) and [[vanishing-gradients]] (same cure: a Jacobian factor near the identity). One-line contrast: RNN multiplies by a fixed learned $W_h$ and cannot help vanishing; LSTM multiplies by a per-step learned near-one gate and can keep the channel open when it matters
+- Hochreiter & Schmidhuber 1997 now links the canonical JKU PDF; d2l sources added to frontmatter
+- verified in a browser: 0 KaTeX errors, all figures load, all 8 links resolve including the two deep anchors into the RNN gradient section, no overflow. Lint clean apart from the pre-existing linear-algebra WIP
+- GRU was already well covered on the page (reset gate inside the candidate, coupled update = update gate), so d2l's gru.md added nothing new to import; noted for completeness
+- **still open from the d2l chapters:** seq2seq, encoder-decoder, language-model, text-sequence, and the from-scratch/concise RNN files, still captured in `src:70734fcdcd` and flagged not-yet-ingested (map onto transformer, language-modeling, tokenization)
+
+## [2026-07-16] revise | Beam-search page: added the compute-cost spectrum from d2l (the page was already strong)
+
+- user asked to ingest d2l's beam-search "although this should already be pretty strong" — and it was (greedy, suboptimality proofs, non-termination, the full beam algorithm with safe early stopping, length penalty, the Holtzman degeneration story). So this was a small honest addition, not a rewrite
+- the one genuinely additive thing d2l has: the **three-way computational-cost spectrum**, which the page gestured at ("large beam becomes exhaustive") but never stated. Added a table: greedy $O(|Σ_{EOS}|T)$, beam $O(k|Σ_{EOS}|T)$, exhaustive $O(|Σ_{EOS}|^T)$ — beam is greedy times the width $k$, exhaustive is exponential and never used, so $k$ is the compute-vs-search dial
+- also reconciled the length penalty: the page had the GNMT $((5+m)/6)^\alpha$ smoother; added d2l's plainer $1/m^\alpha$ form (α≈0.75) and framed both as tuning an exponent that interpolates raw objective (α=0) to geometric mean (α=1)
+- verified in a browser: 0 KaTeX errors, the new table renders, all figures load, 9 links resolve, no overflow. Lint clean apart from the pre-existing linear-algebra WIP
+- of the d2l recurrent chapters, this leaves only seq2seq/encoder-decoder (-> transformer/attention) and the language-model/text-sequence files (-> language-modeling/tokenization) uningested
+
+## [2026-07-16] revise | Readability pass over the RNN page using d2l's sharper framings
+
+- user asked to adopt any better wordings from the d2l notes. Two of d2l's framings were genuinely clearer than the current pages, applied surgically:
+- **the n-gram -> latent-variable motivation** (d2l rnn.md), added to "Why carry a state": an n-gram conditioning on the last n-1 tokens must store ~|Σ|^n numbers, so seeing one token further back multiplies the parameter count; the RNN sidesteps the blow-up by storing not the history but a fixed-size *summary* h_t, which with a powerful enough recurrence is in principle lossless. Tied to the latent-variable view p(y_t | y_<t) ≈ p(y_t | h_{t-1}) that underlies [[language-modeling]] (new cross-link). This is a sharper baseline than the page's original "feed-forward forgets everything", and it reconciles with the later bottleneck point (lossless in principle, a bottleneck in practice)
+- **"already deep through time" framing** (d2l deep-rnn.md), added to the deep-RNN section: even a single-layer RNN is deep in one direction (an input at step 1 passes through T applications before reaching the output at step T), so a deep RNN adds depth in a *second* direction, up the stack, to express richer same-step input->output relationships. Makes the word "deep" precise and reinforces the two-index (t along the sequence, l up the stack) distinction
+- checked LSTM and beam-search too: their d2l counterparts had no wording clearly better than the current strong pages, so left unchanged (no churn)
+- verified: 0 KaTeX errors on the new inline math, all figures load, 9 links resolve, no overflow, lint clean apart from the linear-algebra WIP
+
+## [2026-07-16] restructure | ML folder rebuilt around a large-language-models area; probability-statistics grouped into 4 sub-tracks
+
+- **the reframe (user's):** the wiki's `machine-learning/` had grown NLP-shaped, but the user's garden (georgerowlands.ch/garden/ml) organizes ML into areas, `bayesian/ computerVision/ llms/ rl/`, plus loose general notes. So today's whole ML folder is really just the `llms/` corner. I had first proposed `pretrained-models/` and `adaptation/` tracks; the user rejected both names and asked for a `large-language-models` folder. Confirmed two decisions via AskUserQuestion before moving anything
+- **new ML layout.** `machine-learning/optimization/` stays a general track (backprop/gradient-descent/optimizers are shared, and future bayesian/CV/RL areas will use them, exactly as the garden keeps them loose at ml/ top level). Everything else went under `machine-learning/large-language-models/` in 7 tracks named from the user's own index.md headings: `language-modeling`, `embeddings`, `tokenization`, `recurrent-networks`, `transformers`, `decoding`, `transfer-learning`. The old 15-page `transformers` dumping ground (architecture + pretrained models + PEFT) split into `transformers` (attention machinery only), `transfer-learning` (bert/gpt/elmo/distillation/PEFT/adapter/prefix/lora/instruction-tuning/prompting), leaving `natural-language-processing/` empty and removed. The 3 root floaters (representation-learning, transfer-learning, instruction-tuning) got homes
+- **prob-stat.** Gave `probability-statistics/` real disk sub-folders (it was 28 files flat with only a navigation grouping) and merged 5 groups to 4: `probability-foundations`(5), `distributions`(9, gained multivariate-gaussian which was misfiled under moments), `moments-dependence`(7), `asymptotics-inference`(7, absorbed the 1-page stochastic-processes = markov-chains). Also added the `linear-algebra` track (hadamard-product, linear-equations) to navigation, which existed on disk but was unlisted
+- **what actually breaks on a move, and what doesn't.** Verified up front: wikilinks are slug-based (never break), and NO page references another by folder path, so links survived untouched. The only breakage vector is image embeds (relative). Pages moving deeper needed their `../` counts bumped: LLM track pages +1 (`../../../` -> `../../../../`), the 3 floaters +2 (they were only 2 deep), prob-stat pages +1. 64 pages moved, 42 asset-shifted, all delta-computed per page
+- **execution gotcha:** many of the moved pages were untracked (`??`) so `git mv` failed; switched to `shutil.move` + `git add -A`, made idempotent (find-by-slug, skip if already at destination) after the first run half-completed
+- CLAUDE.md updated: the layout note now documents the area level and the sub-track level, and the deeper `../../../../assets/` depth; the Images section too. This is a durable folder-layout decision so it belongs in the contract, not just here
+- **verified in a browser, not just lint:** the depth-shift is exactly the kind of thing lint-plus-eyeball misses, so I drove 18 pages including all 3 two-level floaters. 65 images loaded, 0 KaTeX errors, 0 dead links. Lint clean except 6 pre-existing broken links in the user's WIP `linear-algebra` pages (dangling `[[matrix-multiplication]]` etc. to unwritten targets), which predate this work and are theirs to resolve
+- the structure now has room for the rest of the garden: `bayesian/`, `computer-vision/`, `reinforcement-learning/`, `graph/`, classical-ML would come in as siblings of `large-language-models/` under `machine-learning/`
+
+## [2026-07-16] ingest | Formal Aspects chapter 3 §3.2: Estimating a Language Model from Data. Chapter 3 complete
+
+- **new page [[training-objectives]]**. Both halves done in one pass, which is why it waited: the practice half is now *links* into the optimization track rather than a shallow re-explanation, which is exactly what ingesting the user's garden notes first bought
+- the page's thesis, and the reason it is not a duplicate of language-modeling's MLE section: **the training objective is a choice of divergence**, and the choice has consequences. language-modeling derives MLE -> NLL -> cross-entropy (the *what*); this page asks *why that objective* and reframes it. It takes the MLE derivation as given rather than repeating it
+- **corrected two sign errors in the source**, both verified against the script's own prose:
+  - **KL.** It writes `KL(p1||p2) = sum p1 log p2 - p1 log p1`, which equals `sum p1 log(p2/p1) = -KL(p1||p2)`: the *negative* divergence, always <= 0. That contradicts its own footnote requiring `D(p||q) >= 0` *and* its own description of KL as "the additional number of bits". Written here with the terms the right way round
+  - **Confidence penalty.** It says the penalty adds `H(p_theta)` to the loss "to encourage high entropy". Adding entropy to a *minimized* loss rewards **low** entropy, i.e. more confidence, which is the opposite of a confidence penalty and contradicts the sentence's own stated intent. The term enters as `-beta*H(p_theta)` (Pereyra et al.). Both flagged in `:::warning` callouts so a reader comparing against the PDF is not left thinking the page is wrong
+- the strongest thing the chapter has, made explicit: **why nobody uses reverse KL.** Not because mode-seeking is worse for generation (it is arguably better), but because forward KL takes its expectation over the data, so a Monte Carlo estimate is just the corpus average, whereas reverse KL needs to *query* p_LM for the probability of strings the model invents, and a dataset gives samples, not access. The choice is forced by what a dataset **is**. That also explains why mode-seeking methods end up in reinforcement learning, with a reward model standing in for the query
+- mean-seeking is now derived rather than asserted: cross-entropy is infinite if the model misses any observed string, but strings absent from the data drop out of the sum entirely, so the pressure is one-directional, cover everything at no cost for over-covering. Tied to [[representation-based-models]], since the softmax cannot emit an exact zero, so the model *cannot* rule anything out even in principle
+- misspecification framed as the normal case rather than a caveat: since p_LM is essentially never in the model family, the **information projection** reading is what a trained model always *is*, and the choice of divergence defines *which* wrong model you get when no right one exists
+- stated flatly what the source hedges: **a masked language model is not a language model.** It defines no distribution over Sigma*, so nothing in [[tightness]] applies to it. Useful encoder, category error to call it a language model
+- notation follows the rule settled earlier today: loss `L`, likelihood `\mathcal{L}`, log-likelihood `\ell`. The MLM pseudolikelihood is `\ell_MLM` (a log-likelihood, correctly `\ell`), and the empirical distribution is `\tilde{p}`
+- verified: lint clean at **104 pages**, and in a browser training-objectives plus the four pages it touches render with 0 KaTeX errors, all 72 internal links and every deep anchor resolving, no overflow
+- **chapter 3 is now complete.** Remaining from this book: ch4 (classical LMs: n-gram, finite-state, context-free) and ch5 (neural LMs: RNN/transformer expressivity, vanishing gradients, state-space models). Ch5's `vanishing-gradient.tex` now has a page waiting for it in [[vanishing-gradients]]
+- still outstanding and unchanged: the user's **calculus notes**, which the maths callouts across the optimization track are staged to be extracted into (Lipschitz continuity, chain rule, Jacobian/Hessian, Taylor, Cauchy-Schwarz, spectral theorem) Its conceptual half is genuinely additive (the empirical distribution as Dirac deltas; the objective as a *choice of divergence*; cross-entropy = KL = MLE; mean-seeking vs mode-seeking and why reverse KL is intractable given only samples; consistency and the information-projection reading of misspecification). Its second half (data splits, SGD/momentum/ADAM, initialization, early stopping, weight decay, label smoothing, dropout, batch/layer norm) is a generic-ML survey that the source itself calls "a more general overview", and ingesting it would mean opening a training/optimization track in the vault off a source that treats it shallowly. Recommend doing the conceptual half and leaving the practice survey
+
+## [2026-07-16] ingest | New n-gram-models page: the classical language model that was used everywhere but defined nowhere
+
+- prompted by the user's question: n-grams were leaned on as a known baseline in representation-based-models ("throws away all but the last few symbols"), training-objectives ("a pile of simplices, one per context"), and the RNN page's new |Σ|^n motivation, but were **never actually defined**. A real gap with clear inbound demand, so a dedicated page rather than a buried section (one concept per page; language-modeling is already ~800 lines)
+- fetched d2l ch1 `language-model.md` into the existing capture; wrote [[n-gram-models]] from it: the chain-rule factorization, the Markov assumption p(y_t|y_<t) ≈ p(y_t|last n-1), the unigram/bigram/trigram table, **learning as counting** (MLE = ratio of corpus counts, with a worked toy-corpus bigram), the sparsity wall (unseen n-grams → zero probability → one bad trigram vetoes a sentence), Laplace add-ε smoothing with the ε→uniform limit, and the three reasons it lost to neural models (storage |Σ|^n, no cross-word generalization cat/feline, long contexts always novel)
+- placed it to *pay off* the existing references rather than duplicate: it states explicitly that the n-gram is the crudest [[representation-based-models]] encoder (throw away all but last n-1, look up a table) and the concrete case of training-objectives' "pile of simplices", and closes with the note that a bigram is a probabilistic finite-state automaton, which is the object [[tightness]]'s worked examples use. Cross-linked to [[markov-chains]] (the assumption), [[maximum-likelihood-estimation]] (the counts are the MLE), [[word-embeddings]] (what fixes the no-similarity problem), RNN and transformer (what replaced it)
+- reader links added from the three pages that used n-grams as a baseline, so a reader hits the definition: recurrent-neural-networks, representation-based-models, training-objectives. Navigation places it right after language-modeling (the classical predecessor, before the theory pages that reference it); index.md catalog entry added
+- verified: 0 KaTeX errors, the order table renders, 10 links + all deep anchors resolve, no overflow, all three inbound links confirmed pointing here. Lint clean apart from the linear-algebra WIP (now 13 errors, down from 17 as the user has been filling in that track)
+
+## [2026-07-16] revise | Added the neural probabilistic LM (Bengio 2003) to n-gram-models, the missing "first neural language model"
+
+- user asked whether the n-gram next-word predictor that is one of the first language models was included. It was not: the just-written n-gram page jumped from count-based n-grams straight to RNN/transformer, and the **feedforward neural net language model (NNLM, Bengio et al. 2003)** was only referenced obliquely elsewhere (word2vec gives its cost formula; word-embeddings calls it "learned word vectors as a by-product"), never explained
+- added a "The first neural language model" section: it keeps the n-gram window of n-1 tokens but replaces the count table with a small net, x = concat of shared embeddings E·y, then softmax(b + Wx + U tanh(d + Hx)). Sourced from the JMLR paper (link HEAD-checked 200)
+- framed it as the hinge of the whole track: two of the n-gram's three walls fall from the shared embedding E alone, generalization across words (Bengio's own "the cat is walking in the bedroom" -> "a dog was running in a room" example) and the sparsity wall (a smooth function interpolates unseen n-grams instead of assigning zero), while the third wall, the fixed window, is what the RNN later removed. Noted the embeddings that were a by-product here became the target once word2vec stripped the hidden layer, and the represent-compare-project shape survived to the transformer
+- reader links: word2vec and word-embeddings' "feedforward neural net language model" mentions now deep-link to the new section (its definitional home). Verified both anchor links resolve
+- verified: 0 KaTeX errors, NNLM anchor present, Bengio JMLR link present, all 23 internal links resolve, no overflow. Lint clean at 112 pages, 0 warnings (only the linear-algebra WIP errors remain, now 11)
+
+## [2026-07-18] revise | Reordered and corrected the recurrent neural networks page
+
+- moved loop unrolling before the cell equations so the rolled diagram first becomes a time-ordered computation graph, then the page zooms into one shared recurrent step
+- separated hidden state from task output, qualified initial-state choices and constant-memory inference, and clarified the one-to-many and encoder-decoder topologies
+- placed the architectural variants before training, rewrote the linear BPTT recurrence with direct indexing, and corrected the nonlinear analysis so changing activation Jacobians are not described as powers of one fixed matrix
+- distinguished the finite-state representation bottleneck from the gradient optimization problem; moved TBPTT to the final practical-responses section and explained that it limits cost and long Jacobian paths but sets cross-boundary gradients to zero rather than curing vanishing gradients
+- verified the RNN page has no wiki-lint findings and compiles through the site renderer. The repository still has 11 unrelated broken links and one failing deep anchor in the in-progress linear-algebra pages
+
+## [2026-07-18] revise | Unified the RNN diagrams and replaced the gradient plot with a measured experiment
+
+- replaced the old bright PNGs for the bidirectional and deep variants with accessible 640-pixel SVGs that reuse the topology figure's green inputs, indigo hidden states, amber outputs, slate arrows, typography, and rounded geometry
+- the bidirectional SVG makes the two recurrence directions, shared inputs, per-position concatenation, and outputs explicit. The stacked SVG separates horizontal depth through time from vertical depth through three layers
+- regenerated gradient-through-time.png with Python from exact BPTT recurrences through 128 seeded tanh RNN trajectories. The controlled experiment uses hidden width 32, sequence length 60, small Gaussian inputs, and random orthogonal recurrent matrices scaled to 0.7, 1.1, and 1.5, with median curves and 20th-to-80th-percentile bands
+- updated the page prose and alt text to state the experimental setup. XML parsing, PNG verification, asset resolution, and the RNN page's wiki lint all pass. The site still stops at the unrelated existing linear-algebra deep-anchor error during prerender
+
+## [2026-07-18] revise | Replaced the custom RNN gradient plot with the preferred source figure
+
+- replaced the seeded tanh-only simulation with Michael Brenndoerfer's supplied 60-step comparison of tanh and sigmoid gradient decay at recurrent spectral radii 0.80 and 0.95
+- rewrote the visible figure caption to define ρ as the spectral radius of the recurrent weight matrix, the largest absolute eigenvalue, and to explain how it relates to expansion and contraction
+- added a direct credit link to the source chapter and verified the downloaded PNG and page asset reference
+
+## [2026-07-18] revise | Added a computed gradient-clipping visualization
+
+- generated a synthetic two-parameter loss and ran gradient descent twice from the same initialization with the same learning rate, changing only whether global-norm clipping was enabled
+- the upper comparison shows the unclipped optimizer zig-zagging across the steep direction while clipping bounds the update length and produces a controlled path toward the same minimum
+- the lower panel plots the clipped run's raw and applied gradient norms at every step, marks the threshold theta = 4, and makes both the removed excess and the inactive region visible
+- added the figure and interpretation directly after the global-norm formula. The 2088 x 1565 PNG verifies successfully, its asset link resolves, and the RNN page has no lint findings; the repository still reports 7 unrelated broken links in the in-progress linear-algebra pages
+
+## [2026-07-18] revise | Simplified the gradient-clipping figure
+
+- regenerated the Matplotlib figure without the overall title, subtitle, panel headings, footer caption, callout annotations, or trajectory arrowheads
+- retained only the loss surfaces, computed optimization paths, start and minimum markers, gradient-norm curves, axis labels, and compact legends needed to read the comparison
+- verified the replacement 2052 x 1368 PNG successfully
+
+## [2026-07-18] revise | Made the gradient-clipping comparison demonstrate convergence
+
+- adjusted the synthetic loss and learning rate so the unclipped run crosses the basin repeatedly with growing oscillations, then diverges, instead of eventually recovering faster than the clipped run
+- with the same initialization and learning rate, global-norm clipping at theta = 4 bounds the steep outer updates, reaches the locally stable region, and converges to within 0.264 parameter-distance of the minimum in 30 steps
+- updated the surrounding explanation to state the important limitation: clipping cannot rescue a learning rate that remains unstable in the local region where clipping is inactive
+- retained the simplified presentation with only axes and legends; the replacement 2052 x 1404 PNG verifies successfully
+
+## [2026-07-18] revise | Extended both gradient-clipping runs to 30 steps
+
+- replaced the rapidly overflowing quartic outer region with a continuous synthetic loss that has finite steep outer curvature and a flatter locally stable region
+- both the unclipped and clipped optimizers now execute and display all 30 updates from the same start with the same learning rate
+- added the unclipped gradient norm to the lower panel and changed that axis to a logarithmic scale: the unclipped norm grows from about 31 to 413, while the clipped applied norm never exceeds theta = 4 and decays as the trajectory converges
+- updated the figure description and verified the replacement 2052 x 1404 PNG
+
+## [2026-07-18] revise | Linked optimizer descriptions to their primary sources
+
+- added inline source links for Polyak heavy ball, Nesterov acceleration, AdaGrad, Adam, AdamW, and Muon, using archival journal pages, JMLR, or arXiv as appropriate
+- linked RMSProp to Hinton, Srivastava, and Swersky's original lecture 6 notes and stated explicitly that it originated in lecture material rather than a conventional paper
+- linked Muon to both Jordan et al.'s original 2024 release and the 2025 arXiv scaling paper discussed later on the page
+- corrected the velocity-form introduction: it is another notation for Polyak's heavy-ball method, not a separate optimizer originating with the 1986 backpropagation paper
+- verified that the optimizers page has no lint findings; repository-wide lint still reports 5 unrelated missing fundamental-subspaces links in the in-progress linear-algebra pages
+
+## [2026-07-18] revise | Technical and teaching review of the optimizers page
+
+- clarified the page's organizing model: an optimizer converts gradients into updates, with momentum carrying directional history and preconditioning correcting uneven scale coordinatewise or matrixwise
+- replaced the categorical saddle-point account with a more precise distinction between exact saddles and the flat, weak-curvature neighborhoods that usually slow practical training
+- corrected momentum's velocity buffer from an exponential average to an unnormalized exponential sum, removed the "free tenfold acceleration" framing, and explained that momentum and learning rate jointly control stability
+- qualified Nesterov's acceleration guarantees by their smooth-convex assumptions and distinguished the practical fixed-momentum look-ahead equations from the scheduled method used in the proof
+- explained AdaGrad's monotone decay as both its convergence mechanism and its dense, non-stationary limitation; tightened the EMA description so boundedness is not claimed without conditions
+- rewrote Adam in standard paper and library notation with raw gradients, first and second moments, bias correction, and the complete update; replaced the misleading confidence interpretation with a signed consistency-to-scale heuristic
+- made AdamW notation consistent with the revised Adam equations and clarified exactly where coupled L2 regularization enters the moment estimates and adaptive preconditioner
+- corrected Muon's Newton-Schulz explanation: the exact polar factor sets nonzero singular values to one, while the tuned five-step polynomial deliberately returns an approximation in a band around one; also separated empirical motivations and workload-specific scaling results from guarantees
+- added a comparison table covering optimizer state, rescaling geometry, strengths, and trade-offs, and replaced the universal-default recommendation with workload- and parameter-shape-aware guidance
+- the optimizers page compiles through the site renderer with no page-specific KaTeX or link errors. Full prerender still stops on the unrelated existing /matrices#Outer product anchor, and repository lint still reports the 5 unrelated fundamental-subspaces links
+
+## [2026-07-18] revise | Removed the optimizer comparison table and clarified momentum normalization
+
+- removed the comparison table at the user's request while retaining the prose guidance on choosing an optimizer
+- made the velocity unrolling explicit for zero initial velocity and indexed all gradients from 0 through k
+- showed that heavy-ball velocity coefficients sum toward eta/(1-beta), not one, and related the convention exactly to the normalized gradient EMA by v = -eta m/(1-beta)
+- corrected the momentum figure description from "velocity average" to "weighted gradient history"
+
+## [2026-07-18] revise | Deepened the vanishing-gradients explanation
+
+- rewrote the page around realized vector-Jacobian gains, showing both the operator-norm bound and the exact product and log-sum along the gradient direction
+- added a computed sigmoid and derivative comparison with repeated-gain curves, a numerical saturation example, and the important sigmoid-plus-binary-cross-entropy output exception
+- corrected the recurrent derivation to use an ordered product of state-dependent activation and recurrent-weight Jacobians rather than treating backpropagation through time as a pure matrix power
+- added concrete diagnostics and separated the roles of initialization, activation choice, normalization, residual paths, gated memory, clipping, truncated BPTT, adaptive optimizers, and numerical precision
+- added a three-panel SVG comparing plain, residual, and gated gradient paths, plus a computed forget-gate retention plot with the half-life equation and values for gates 0.9, 0.99, and 0.999
+- qualified the explanations of ReLU, residual identity paths, and LSTM gating so none is presented as an unconditional gradient guarantee
+- verified both PNGs, parsed the SVG as XML, and compiled the page through the production renderer. Repository lint retains only 5 unrelated fundamental-subspaces links; full prerender retains the unrelated existing /matrices#Outer product anchor failure
+
+## [2026-07-18] ingest | ETH Transformer-based Language Models lecture
+
+- preserved the 69-slide source as `src:1153cfcdd0` after reading every slide as extracted text and as a rendered image
+- added [[attention-scores]] to separate the pre-Transformer history and the cosine, additive, location, bilinear, dot-product, and scaled-dot-product score families from the already large [[attention]] page
+- added [[attention-masks]] with the exact pre-softmax additive mask and the full visibility mapping for encoder-only, decoder-only, and encoder-decoder models
+- added [[rotary-position-embedding]] with the pairwise rotation construction, the relative-offset derivation, implementation form, comparison with absolute sinusoids, and an extrapolation caveat
+- added a scoped [[representational-capacity]] primer that separates capacity, optimization, and generalization, and qualifies the practical fixed-state bottleneck against ideal infinite-precision theory
+- expanded [[attention]] with the hard-table to soft-lookup derivation and diagram, and expanded [[positional-encoding]] with the recurrence counter, permutation equivariance, causal-mask nuance, and the absolute-sinusoid versus RoPE distinction
+- expanded [[layer-normalization]] with the exact normalization axes, BatchNorm comparison, the limits of the internal-covariate-shift explanation, and RMSNorm
+- expanded [[transformer]] and [[kv-cache]] with architecture-to-mask mapping and the prefill versus decode execution model, including a new schematic
+
+## [2026-07-18] ingest | Jia-Bin Huang RoPE video transcript
+
+- preserved the video's English caption transcript at `src:fcd7fd64b1` and linked the original video from the relevant concept pages
+- expanded [[positional-encoding]] with exact addition, concatenation, projected-concatenation, and learned-mixture alternatives, including why addition is a constrained rather than equivalent form
+- made injection depth explicit: absolute position enters once at the bottom of each original Transformer stack, while RoPE or relative score biases operate inside repeated attention blocks
+- expanded [[rotary-position-embedding]] with learned high- and low-frequency roles, position interpolation, frequency-aware scaling, and the distinction between a mathematically defined phase and a validated extended context
+
+## [2026-07-18] ingest | Outlier RoPE video transcript
+
+- preserved the video's English caption transcript at `src:e265b7f051` and linked the original walkthrough from [[rotary-position-embedding]]
+- added a parameter table separating head width, rotary width, plane index, base, angular frequency, token position, phase, and wavelength
+- derived why 2D is the smallest smooth nontrivial real rotation and why a fixed-axis 3D rotation reduces to one planar rotation plus one unchanged coordinate
+- generalized the argument through the block-diagonal form of real skew-symmetric generators, showing that 2D planes are canonical rather than an arbitrary implementation shortcut
+- clarified that image 2D RoPE and video 3D RoPE refer to input coordinate axes while their channel transforms still use 2-by-2 rotation blocks
+- added a schematic comparing pairwise block rotations with the 2D-plus-1D decomposition of a fixed-axis 3D rotation
+
+## [2026-07-18] revise | Consolidated Transformer concept ownership
+
+- merged the score-function history and all causal, padding, and architecture-to-mask mechanics into [[attention]]
+- merged the complete RoPE explanation, including the canonical 2D-block derivation, parameter map, and context scaling, into [[positional-encoding]]
+- removed the standalone `attention-scores.md`, `attention-masks.md`, and `rotary-position-embedding.md` pages after preserving their content in the parent pages
+- trimmed [[transformer]] to stack composition, sublayers, model families, and the recurrence comparison. Teacher forcing remains in [[training-objectives]], while prefill and decode remain in [[kv-cache]]
+- moved the mask and RoPE diagrams under their new owning concept asset directories and updated the index, navigation, and cross-links
+## [2026-07-18] revise | n-gram models page (review pass)
+- rewrote the intro so the unbounded-context problem is stated plainly, and replaced "finite by fiat" with an explicit-assumption framing
+- derived the unigram and bigram MLE from the corpus likelihood (Lagrange), replacing the bag-of-words prose so "count and divide" is shown, not asserted
+- added a "Where sentences start and stop" subsection covering start/stop boundary markers, and swapped the cat/dog toy corpus for a "she/he drinks" running example
+- dropped the Zipf reference for a counting+language intuition on why higher-n grams get rarer and noisier; added an explicit zero-probability example (*he drinks tea*)
+- sharpened the "no generalization across similar words" claim (the similarity is in the data; a count table over atomic symbols cannot represent it)
+- authored assets/n-gram-models/bengio-nplm.svg and expanded the Bengio NPLM section, tying the *he drinks* zero to the shared-embedding fix
+
+## [2026-07-18] revise | Semantic and reading-flow review of the Transformer track
+
+- reordered [[attention]] so the core operation leads into score functions, self-attention, cross-attention, masks, and computational cost. Moved the worked example after the self-attention definition and qualified naive quadratic-memory claims for memory-efficient kernels
+- rewrote [[multi-head-attention]] with separate notation for model-width inputs and per-head queries, keys, and values. Replaced the categorical runtime claim with an exact fixed-width arithmetic and parameter comparison
+- reordered [[positional-encoding]] so the RoPE relative-score derivation precedes the deeper 2D canonical-form argument. Removed a permutation-symbol collision, clarified sinusoidal notation, and qualified learned-table and extrapolation limits
+- revised [[residual-connections]] and [[layer-normalization]] to distinguish the identity contribution, post-norm, pre-norm, the standardized intermediate, and the learned affine output
+- tightened [[transformer]] and [[kv-cache]] by clarifying layer parameter sharing, convolutional path length, asymptotic cache savings, grouped-query cache width, and hardware-dependent latency
+- reviewed all Transformer-track headings, cross-links, sources, assets, and navigation order. No short link-only sections or repeated long sentences remain
+## [2026-07-18] revise | n-gram models page (review pass 2)
+- promoted the unigram and bigram MLE derivations to :::proof callouts with explicit objective, Lagrangian, derivative-set-to-zero, and solve steps (align*), matching language-modeling's theta/ell notation
+- reframed boundary handling as PAD padding (link to tokenization special tokens) with the "every symbol appears at all positions" 4-gram intuition; dropped the <s>/</s> markers
+- swapped the she/he-drinks corpus for a robin/sparrow running example (repetition only in function words), probabilities in an align*, threaded through the zero example and the generalization point
+- added a note that the unigram is just the word-frequency table, so sampling yields mostly stopwords; added a :::proof that add-epsilon smoothing stays a valid distribution
+- removed the "Why it was replaced" summary section, folding storage into the simplex/warning-sign paragraph and the generalization limit into a bridge into the neural section; rewrote the Bengio intro to stand alone
+
 ## [2026-07-18] ingest | Completed the linear algebra garden
 
 - completed the ingestion of the ten original garden articles as thirteen mature concept pages while retaining the source order, examples, terminology, and voice where mathematically sound
@@ -956,3 +1249,75 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - grouped the 29 probability and statistics pages into probability foundations, distributions, moments and dependence, and asymptotics and inference, with [[multivariate-gaussian]] beside the other distributions and [[markov-chains]] at the end of the asymptotic sequence
 - updated every moved image path, the sidebar's reader order, and the vault contract for the additional folder depth
 - verified the result with a clean wiki lint over 135 pages
+
+## [2026-07-18] revise | recurrent-neural-networks page (review pass)
+- rewrote the BPTT section in matrix notation (dropped the scalar f/g schematic): three explicit steps (delta recurrence, unroll to the Jacobian product, weight gradients), with the linear case as the matrix-power specialization
+- renamed "Long-term dependencies and the gradient" to "Vanishing and exploding gradients"; removed the two sub-headers and merged into problem-then-solution flow; fixed the internal anchor link
+- replaced the clouds/France examples so the short gap (three words) and long gap (dozens of words) are literally different distances
+- clarified seq2seq output length (decoder stops on EOS, not fixed/padded); noted sum/average/multiply as alternatives to concatenation; added readout bias to the deep and bidirectional readouts for consistency
+- reworded the inference-vs-training scaling paragraph; fixed-size/fixed-dimension wording; noted weights (not just the hidden state) count toward memory; dropped "count-based" from the n-gram link
+- rebuilt bidirectional-rnn.svg: forward chain now on the bottom row, and recurrent connections drawn last so their arrowheads render on top of the boxes (previously hidden behind them)
+
+## [2026-07-18] revise | recurrent-neural-networks BPTT detail (review pass 2)
+- expanded the BPTT derivation: component-wise readout Jacobian (o wrt h = W_y), the diag(tanh')·W_h one-step Jacobian shown as a chain-rule composition, the delta recurrence with an align* multi-step unroll that builds up the Jacobian product, and the weight-gradient step
+- switched the preactivation symbol from a to z per the usual ML convention
+- made the norm bound explicit via spectral-norm submultiplicativity (matrix product -> product of scalars -> power over distance)
+- removed the duplicate "Source: Michael Brenndoerfer" from the gradient figure alt so only the italic figure-source line remains
+- clarified which pathology each remedy targets: clipping = explosion only (a vanished gradient can't be rescaled back), gated cells = vanishing (keep the per-step factor near 1), truncation = bounds the Jacobian-product length (limits explosion/compute, zeroes long-range, does not cure vanishing)
+
+## [2026-07-18] revise | LSTM + cross-page anchors after RNN edits
+- removed the Brenndoerfer figure-source line under the gradient-through-time plot (per request)
+- fixed anchors broken by the RNN section renames: LSTM's two links (#why-the-gradient-vanishes-or-explodes -> #vanishing-and-exploding-gradients and #backpropagation-through-time) and vanishing-gradients.md (#practical-responses -> #vanishing-and-exploding-gradients)
+- reviewed LSTM vanishing-gradient derivation: already consistent with the RNN page's Jacobian-product framing (forget-gate product / constant error carousel), no content change needed
+
+## [2026-07-18] revise | RNN/LSTM notation unification
+- RNN page: preactivation z -> a (frees z; avoids clash with GRU update gate), output o_t -> \hat{y}_t (frees o_t; avoids clash with LSTM output gate; distinct from target y_t via the hat)
+- updated rnn-topologies.svg and bidirectional-rnn.svg output labels to ŷ, plus the topologies legend and both alt texts
+- unified vector-concatenation bracket to a semicolon across the LSTM page (10 occurrences) to match the RNN and n-gram pages
+- result: RNN and LSTM share h_t/x_t/W_h/⊙/tanh/σ and now have no symbol meaning two different things across the two pages; lint clean
+
+## [2026-07-19] revise | vanishing & exploding gradients page overhaul
+- LSTM page: added note that W[h;x] block-partitions to W_h h + W_x x, explaining why the LSTM keeps the concatenated form and the RNN keeps the separated form
+- renamed the page title to "Vanishing and exploding gradients" (kept the vanishing-gradients slug so inbound links hold)
+- derived the operator-norm bound from the spectral-norm definition + submultiplicativity instead of asserting it
+- folded the standalone "during training" section into one compact :::note (per-layer gradient-norm logging, temporal-distance plot)
+- split "Activations and initialization" into two subsections; rewrote initialization with the forward-variance recursion motivating Xavier/He
+- rendered relu-derivatives.png (matplotlib) mirroring the sigmoid figure, showing q=1 flat vs the sigmoid's q=0.25 collapse; embedded in the Activations subsection
+- split the single gradient-paths.svg into residual-path.svg and gated-path.svg; deleted the old combined diagram
+- expanded residual (subset-expansion of the (I+J_F) product with the lone identity route), normalization (pre- vs post-norm stacked products), and gating (diag(f) product) with the unrolling made explicit
+
+## [2026-07-19] revise | LSTM page detail + RNN/LSTM references
+- added the vanilla RNN chain image (colah LSTM3-SimpleRNN) before the LSTM chain for direct comparison
+- renamed "The cell state" to "The cell state and the hidden state"; added the top/bottom distinction, roles, why-two, information-highway framing, and a bold-vs-diagram (c_t vs C_t) notation bridge
+- threaded the subject/gender/number running example through the input gate, cell update, and output gate (output reveals number, keeps gender in the cell)
+- added a :::note that forgetting is destructive (cell state is the only memory; ties to residual/identity path)
+- rewrote the BPTT section to be explicit that decay is still possible for f<1 but controllable and switch-off-able at f=1; added a worked example (0.85^100 vs 0.99^100) and the Brenndoerfer RNN-vs-LSTM theoretical-gradient-decay figure
+- added Brenndoerfer guide reference links to both the RNN and LSTM pages
+- downloaded assets: vanilla-rnn-chain.png (colah), lstm-theoretical-gradient-decay.png (Brenndoerfer)
+
+## [2026-07-19] revise | LSTM cell state uppercased (C_t)
+- switched the cell state c_t -> C_t (and candidate ĉ_t -> C̃_t) on the LSTM and vanishing-gradients pages and in gated-path.svg, matching the canonical LSTM diagrams
+- reworked the LSTM notation bridge to state plainly that the capital is styling only: C_t is a vector (same shape as h_t), not a matrix
+- documented the exception in style-guide.md (second deliberate exception, next to the tokenization one): don't "correct" C_t back to c_t
+
+## [2026-07-19] revise | Reviewed RNN, LSTM, and gradient explanations
+- fixed the RNN BPTT preactivation symbol, separated spectral radius from spectral norm, removed a clipping-symbol collision, and qualified what gating and attention do to gradient paths
+- rewrote the LSTM gradient section around the exact direct-path Jacobian, distinguished it from indirect paths, corrected finite sigmoid gates from exact endpoints to limiting values, and clarified the original constant error carousel versus the later forget gate
+- added LSTM state dimensions and initialization, corrected the GRU comparison and update-gate convention, linked the primary architecture and variant sources, and converted the gradient-decay plot into a worked example
+- tightened the general gradient page's telescoping gain derivation, diagnostics, sigmoid notation, initialization assumptions, residual-product ordering, and gate-saturation explanation
+- promoted all three pages to mature, visually reviewed the key computed plots, validated the custom SVGs, ran a clean wiki lint over 135 pages, found zero Svelte diagnostics, and completed a production site build
+
+## [2026-07-19] revise | vanishing-gradients clarity + diagram cleanup
+- removed the "output sigmoid + BCE special case" note (tangential)
+- clarified the per-step gain q (plain-language meaning: factor rescaling the backward error length) and connected the scalar q in the plots to the layer gain q_l
+- regenerated relu-derivatives.png to add the sigmoid derivative (left panel) and sigmoid product-magnitude curves q=0.25 and q=0.105 (right panel) alongside ReLU q=1
+- rewrote the residual product expansion as an align* working out the 3-block case explicitly (cross terms = two-branch products), then the general 2^(L-k) subset sum
+- redesigned residual-path.svg (clean read-down/write-up branches on a residual stream) and gated-path.svg (crisper arrows, backward path drawn on top)
+
+## [2026-07-19] revise | Positional encoding refinement pass (2 rounds)
+- reworked the motivation: swapped the Alice/Bob example for "the dog bit the man" vs "the man bit the dog" and led with the content-only score and permutation-equivariance equations
+- trimmed the recurrence section (dropped the causal-decoder tangent) and the combine-position section (removed the concat-projection identity derivation, the sqrt-scaling/dropout aside, and the injection-point remark, which moved into the sinusoidal section where it belongs)
+- merged "from binary counting to sinusoids" into the Sinusoidal encoding motivation; noted b=10000 is a hyperparameter fixed by attention-2017; clarified the extrapolation phrase and dropped the confusing learned-table warning callout
+- RoPE: removed the parameter table and folded every symbol into prose, expanded rotary-width intuition (pass-through coords are unchanged, not zeroed), integrated the frequency discussion + block-diagonal equation into "From a head vector to rotation planes", added linear-algebra links (orthogonality, inner-product) to "Why the score becomes relative", and gave the implementation section the full-vector Hadamard/rotate-half form
+- removed the "2D RoPE for images" paragraph and the "Absolute sinusoids vs RoPE" comparison section; cut the video walkthroughs to a one-line mention
+- assets: new relative-schemes.svg (additive bias vs rotation, minimal), redrawn relative-rotation.svg (same q-k gap at shifted positions), removed plane-blocks.svg (now an align* block-diagonal equation), added rope-frequencies.gif; visually verified both custom SVGs via Playwright render; clean wiki lint over 135 pages

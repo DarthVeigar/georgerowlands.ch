@@ -5,61 +5,94 @@
       "children": [
         {
           "label": "machine-learning",
-          "pages": [
-            "representation-learning",
-            "transfer-learning",
-            "instruction-tuning"
-          ],
           "children": [
             {
-              "label": "natural-language-processing",
-              "pages": [
-                "language-modeling",
-                "logits",
-                "tokenization",
-                "byte-pair-encoding",
-                "beam-search",
-                "sampling-adapters",
-                "controlled-generation",
-                "prompting"
+              "label": "large-language-models",
+              "children": [
+                {
+                  "label": "language-modeling",
+                  "pages": [
+                    "language-modeling",
+                    "n-gram-models",
+                    "tightness",
+                    "representation-based-models",
+                    "training-objectives",
+                    "logits"
+                  ]
+                },
+                {
+                  "label": "embeddings",
+                  "pages": [
+                    "representation-learning",
+                    "word-embeddings",
+                    "word2vec",
+                    "negative-sampling",
+                    "pointwise-mutual-information",
+                    "glove"
+                  ]
+                },
+                {
+                  "label": "tokenization",
+                  "pages": [
+                    "tokenization",
+                    "byte-pair-encoding"
+                  ]
+                },
+                {
+                  "label": "recurrent-networks",
+                  "pages": [
+                    "recurrent-neural-networks",
+                    "long-short-term-memory"
+                  ]
+                },
+                {
+                  "label": "transformers",
+                  "pages": [
+                    "attention",
+                    "multi-head-attention",
+                    "positional-encoding",
+                    "residual-connections",
+                    "layer-normalization",
+                    "transformer",
+                    "representational-capacity",
+                    "kv-cache"
+                  ]
+                },
+                {
+                  "label": "decoding",
+                  "pages": [
+                    "beam-search",
+                    "sampling-adapters",
+                    "controlled-generation"
+                  ]
+                },
+                {
+                  "label": "transfer-learning",
+                  "pages": [
+                    "transfer-learning",
+                    "contextualized-word-embeddings",
+                    "bert",
+                    "gpt",
+                    "knowledge-distillation",
+                    "parameter-efficient-finetuning",
+                    "adapter-tuning",
+                    "prefix-tuning",
+                    "low-rank-adaptation",
+                    "instruction-tuning",
+                    "prompting"
+                  ]
+                }
               ]
             },
             {
-              "label": "embeddings",
+              "label": "optimization",
               "pages": [
-                "word-embeddings",
-                "word2vec",
-                "negative-sampling",
-                "pointwise-mutual-information",
-                "glove"
-              ]
-            },
-            {
-              "label": "recurrent-networks",
-              "pages": [
-                "recurrent-neural-networks",
-                "recursive-neural-networks",
-                "long-short-term-memory"
-              ]
-            },
-            {
-              "label": "transformers",
-              "pages": [
-                "attention",
-                "multi-head-attention",
-                "positional-encoding",
-                "residual-connections",
-                "layer-normalization",
-                "transformer",
-                "kv-cache",
-                "contextualized-word-embeddings",
-                "bert",
-                "gpt",
-                "knowledge-distillation",
-                "parameter-efficient-finetuning",
-                "adapter-tuning",
-                "prefix-tuning",
-                "low-rank-adaptation"
+                "gradient-descent",
+                "gradient-descent-convergence",
+                "backpropagation",
+                "automatic-differentiation",
+                "vanishing-gradients",
+                "optimizers"
               ]
             }
           ]

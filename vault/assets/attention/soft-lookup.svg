@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="820" height="390" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="205" y="34" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700">Hard lookup</text>
+  <text x="615" y="34" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700">Soft attention lookup</text>
+
+  <text x="54" y="77" fill="#64748b" font-size="12">one-hot address</text>
+  <g transform="translate(48 91)">
+    <rect x="0" y="0" width="46" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+    <rect x="50" y="0" width="46" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+    <rect x="100" y="0" width="46" height="36" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+    <rect x="150" y="0" width="46" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="23" y="24" text-anchor="middle" font-size="14">0</text>
+    <text x="73" y="24" text-anchor="middle" font-size="14">0</text>
+    <text x="123" y="24" text-anchor="middle" font-size="14" font-weight="700">1</text>
+    <text x="173" y="24" text-anchor="middle" font-size="14">0</text>
+  </g>
+
+  <text x="147" y="162" text-anchor="middle" fill="#64748b" font-size="12">value table V</text>
+  <g transform="translate(88 174)">
+    <rect width="118" height="34" rx="5" fill="#eff6ff" stroke="#3b82f6"/>
+    <rect y="40" width="118" height="34" rx="5" fill="#ecfdf5" stroke="#10b981"/>
+    <rect y="80" width="118" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+    <rect y="120" width="118" height="34" rx="5" fill="#fdf2f8" stroke="#ec4899"/>
+    <text x="59" y="22" text-anchor="middle" font-size="13">v1</text>
+    <text x="59" y="62" text-anchor="middle" font-size="13">v2</text>
+    <text x="59" y="102" text-anchor="middle" font-size="13" font-weight="700">v3</text>
+    <text x="59" y="142" text-anchor="middle" font-size="13">v4</text>
+  </g>
+  <line x1="214" y1="271" x2="296" y2="271" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="304" y="245" width="86" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="347" y="276" text-anchor="middle" font-size="15" font-weight="700">v3</text>
+  <text x="205" y="344" text-anchor="middle" fill="#334155" font-size="13">A discrete address selects exactly one row.</text>
+
+  <text x="464" y="77" fill="#64748b" font-size="12">softmax weights</text>
+  <g transform="translate(458 91)">
+    <rect x="0" y="0" width="58" height="36" rx="5" fill="#eff6ff" stroke="#3b82f6"/>
+    <rect x="62" y="0" width="58" height="36" rx="5" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
+    <rect x="124" y="0" width="58" height="36" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+    <rect x="186" y="0" width="58" height="36" rx="5" fill="#fdf2f8" stroke="#ec4899"/>
+    <text x="29" y="24" text-anchor="middle" font-size="12">0.05</text>
+    <text x="91" y="24" text-anchor="middle" font-size="12" font-weight="700">0.65</text>
+    <text x="153" y="24" text-anchor="middle" font-size="12">0.20</text>
+    <text x="215" y="24" text-anchor="middle" font-size="12">0.10</text>
+  </g>
+
+  <text x="557" y="162" text-anchor="middle" fill="#64748b" font-size="12">the same value table V</text>
+  <g transform="translate(498 174)">
+    <rect width="118" height="34" rx="5" fill="#eff6ff" stroke="#3b82f6"/>
+    <rect y="40" width="118" height="34" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="2.5"/>
+    <rect y="80" width="118" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+    <rect y="120" width="118" height="34" rx="5" fill="#fdf2f8" stroke="#ec4899"/>
+    <text x="59" y="22" text-anchor="middle" font-size="13">v1</text>
+    <text x="59" y="62" text-anchor="middle" font-size="13" font-weight="700">v2</text>
+    <text x="59" y="102" text-anchor="middle" font-size="13">v3</text>
+    <text x="59" y="142" text-anchor="middle" font-size="13">v4</text>
+  </g>
+  <line x1="624" y1="271" x2="677" y2="271" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="685" y="238" width="112" height="66" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="2.5"/>
+  <text x="741" y="264" text-anchor="middle" font-size="15">&#931; &#945;&#7522; v&#7522;</text>
+  <text x="741" y="285" text-anchor="middle" fill="#64748b" font-size="12">a convex blend</text>
+  <text x="615" y="344" text-anchor="middle" fill="#334155" font-size="13">A differentiable address blends every row.</text>
+
+  <line x1="410" y1="58" x2="410" y2="353" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="410" y="376" text-anchor="middle" fill="#64748b" font-size="12">one-hot is the limiting hard case of the same weighted-value operation</text>
+</svg>

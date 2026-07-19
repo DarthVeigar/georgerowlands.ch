@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 296" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="720" height="296" fill="#ffffff"/>
+  <defs>
+    <marker id="rs-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#3b82f6"/>
+    </marker>
+    <marker id="rs-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ec4899"/>
+    </marker>
+  </defs>
+
+  <!-- Panel A: additive bias -->
+  <rect x="20" y="20" width="326" height="256" rx="12" fill="#fbfdfe" stroke="#c9d8e1" stroke-width="1.5"/>
+  <text x="44" y="54" fill="#163244" font-size="16" font-weight="700">Additive bias (T5, ALiBi)</text>
+  <text x="183" y="88" text-anchor="middle" fill="#17384b" font-size="16" font-style="italic">s(i, j) = q&#7522; &#183; k&#11388; + b(i &#8722; j)</text>
+
+  <g transform="translate(111 112)">
+    <rect x="0"   y="0"   width="36" height="36" fill="#93c5fd" stroke="#ffffff" stroke-width="2"/>
+    <rect x="36"  y="0"   width="36" height="36" fill="#bfdbfe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="72"  y="0"   width="36" height="36" fill="#dbeafe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="108" y="0"   width="36" height="36" fill="#eff6ff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="0"   y="36"  width="36" height="36" fill="#bfdbfe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="36"  y="36"  width="36" height="36" fill="#93c5fd" stroke="#ffffff" stroke-width="2"/>
+    <rect x="72"  y="36"  width="36" height="36" fill="#bfdbfe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="108" y="36"  width="36" height="36" fill="#dbeafe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="0"   y="72"  width="36" height="36" fill="#dbeafe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="36"  y="72"  width="36" height="36" fill="#bfdbfe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="72"  y="72"  width="36" height="36" fill="#93c5fd" stroke="#ffffff" stroke-width="2"/>
+    <rect x="108" y="72"  width="36" height="36" fill="#bfdbfe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="0"   y="108" width="36" height="36" fill="#eff6ff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="36"  y="108" width="36" height="36" fill="#dbeafe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="72"  y="108" width="36" height="36" fill="#bfdbfe" stroke="#ffffff" stroke-width="2"/>
+    <rect x="108" y="108" width="36" height="36" fill="#93c5fd" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <!-- Panel B: rotation -->
+  <rect x="374" y="20" width="326" height="256" rx="12" fill="#fbfdfe" stroke="#c9d8e1" stroke-width="1.5"/>
+  <text x="398" y="54" fill="#163244" font-size="16" font-weight="700">Rotation (RoPE)</text>
+  <text x="537" y="88" text-anchor="middle" fill="#17384b" font-size="16" font-style="italic">s(i, j) = q&#7522; &#183; R&#11388;&#8331;&#7522; k&#11388;</text>
+
+  <circle cx="536" cy="192" r="62" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="468" y1="192" x2="604" y2="192" stroke="#e2e8f0" stroke-width="1.5"/>
+  <line x1="536" y1="260" x2="536" y2="124" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <line x1="536" y1="192" x2="589" y2="159" stroke="#3b82f6" stroke-width="3.5" marker-end="url(#rs-blue)"/>
+  <text x="596" y="156" fill="#2563eb" font-size="13" font-weight="700">R&#7522; q&#7522;</text>
+  <line x1="536" y1="192" x2="530" y2="130" stroke="#ec4899" stroke-width="3.5" marker-end="url(#rs-pink)"/>
+  <text x="486" y="122" fill="#db2777" font-size="13" font-weight="700">R&#11388; k&#11388;</text>
+
+  <path d="M565 174 A34 34 0 0 0 532 158" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="5 3"/>
+</svg>

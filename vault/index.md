@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-15
+updated: 2026-07-18
 tags: [reference]
 status: mature
 sources: []
@@ -16,13 +16,14 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Architecture and attention
 
-- [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
-- [[attention]]: scaled dot-product attention (queries, keys, values, masking).
+- [[attention]]: soft query-key-value retrieval, score-function history, scaled dot products, and causal or padding masks.
 - [[multi-head-attention]]: parallel attention over multiple projection subspaces.
-- [[positional-encoding]]: injecting word order into an order-agnostic model.
+- [[positional-encoding]]: how Transformers receive order, combining content and position, absolute sinusoids, and RoPE with canonical 2D rotation blocks and context scaling.
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
-- [[layer-normalization]]: per-vector normalization, post-norm vs pre-norm.
-- [[kv-cache]]: reusing keys and values across generation steps; the memory cost of serving.
+- [[layer-normalization]]: per-token normalization, BatchNorm and RMSNorm, post-norm vs pre-norm.
+- [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
+- [[representational-capacity]]: capacity vs optimization and generalization, with recurrent state, token memory, counting, and finite precision.
+- [[kv-cache]]: prefill and decode, reusing keys and values, and the memory cost of serving.
 
 ### Transfer learning and pretrained models
 
@@ -35,6 +36,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[adapter-tuning]]: parameter-efficient transfer; small trainable bottleneck modules inserted into a frozen Transformer, with a near-identity initialization.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
+- [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as entropy-reducing stages, and the reward-model link to best-of-N.
+- [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 
 ### Word representations
 
@@ -48,20 +51,36 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Recurrent networks
 
 - [[recurrent-neural-networks]]: networks with a loop for sequential data; the hidden state, unrolling, input/output topologies, bidirectional and deep variants, backprop through time, and the vanishing-gradient problem.
-- [[recursive-neural-networks]]: tree-structured composition from word vectors to phrase and sentence representations.
 - [[long-short-term-memory]]: gated memory that carries information across long gaps; cell state, forget/input/output gates, GRU and other variants.
 
-### Language models
+### Language modeling
 
 - [[language-modeling]]: sequence models versus language models, global and local normalization, tightness, the next-token simplex, maximum-likelihood training, perplexity, pretraining, and decoding.
+- [[n-gram-models]]: the classical count-based language model; the Markov assumption and unigram/bigram/trigram, learning as counting, the sparsity wall and Laplace smoothing, and why storage, no cross-word generalization, and novel long contexts sent the field to neural models.
+- [[tightness]]: when locally normalized conditionals really do define a distribution over finite strings; the leak to infinite sequences, the cylinder-set construction of the probability space, and the exact condition (the per-step stopping chances must form a divergent series).
+- [[training-objectives]]: what the training objective *is*, namely a choice of divergence between the model and the data; the empirical distribution, cross-entropy = KL = maximum likelihood, why cross-entropy is mean-seeking and reverse KL is out of reach, misspecification as an information projection, teacher forcing and exposure bias.
+- [[representation-based-models]]: the framework nearly every language model instantiates; probability from similarity, Hilbert spaces and why completeness matters, the inner product as compatibility, projection onto the simplex, the softmax as entropy-regularized argmax, sparsemax, and a geometric condition for tightness.
 - [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
+
+### Tokenization
+
+- [[tokenization]]: from text to tokens; the normalization and pre-tokenization front end, special tokens (BOS/EOS/UNK/PAD/MASK/CLS/SEP), why one string has many tokenizations (canonicity and the prompt-boundary problem), and inspecting a tokenizer.
+- [[byte-pair-encoding]]: subword and byte-level tokenization.
+
+### Decoding
+
 - [[beam-search]]: deterministic decoding as bounded probability search, covering greedy failures, explicit beam updates and stopping conditions, length penalties, and neural degeneration.
 - [[sampling-adapters]]: decoding by sampling; ancestral sampling and its unbiasedness, scoring-function adapters (temperature, top-k, top-p, mirostat, locally typical, η), contrastive decoding, and the precision-recall tradeoff.
 - [[controlled-generation]]: steering a frozen LM toward an external target; the Bayesian posterior and its intractable normalizer, heuristic scoring functions (FUDGE, DExperts, self-debiasing) vs heuristic algorithms (energy-based sampling), and constrained decoding for grammars, JSON, and tool calling.
-- [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
-- [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as entropy-reducing stages, and the reward-model link to best-of-N.
-- [[tokenization]]: from text to tokens; the normalization and pre-tokenization front end, special tokens (BOS/EOS/UNK/PAD/MASK/CLS/SEP), why one string has many tokenizations (canonicity and the prompt-boundary problem), and inspecting a tokenizer.
-- [[byte-pair-encoding]]: subword and byte-level tokenization.
+
+### Optimization and training
+
+- [[gradient-descent]]: walking downhill on the loss; why the negative gradient is steepest (Taylor plus Cauchy-Schwarz), what the learning rate really controls, and SGD with the minibatch-unbiasedness proof.
+- [[gradient-descent-convergence]]: when the walk arrives; the local quadratic model, coordinate decoupling, the condition number, smoothness and the descent lemma, the PL condition, and strong convexity.
+- [[backpropagation]]: the gradient of every weight for the price of one forward pass; the error signal, the Jacobian recurrence, vector-Jacobian products, and the outer-product weight gradient.
+- [[automatic-differentiation]]: the computational graph and reverse mode; backprop generalized to arbitrary elementary operations, and why it is dynamic programming.
+- [[vanishing-gradients]]: how realized Jacobian gains compound across depth and time; sigmoid saturation, diagnosis, initialization and normalization, residual paths, gated memory, and the limits of clipping and truncated BPTT.
+- [[optimizers]]: momentum and Nesterov, AdaGrad, RMSProp, Adam and AdamW's decoupled weight decay, and Muon's matrix-level orthogonalization.
 
 ### Mathematics
 
@@ -87,7 +106,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 #### Linear systems
 
 - [[gaussian-elimination]]: elementary row operations, row echelon and reduced row echelon forms, general solution sets, CR decomposition, and inversion.
-- [[lu-decomposition]]: elimination matrices, triangular solves, partial and full pivoting, LDU, LDL?, and the route to Cholesky.
+- [[lu-decomposition]]: elimination matrices, triangular solves, partial and full pivoting, LDU, LDLᵀ, and the route to Cholesky.
 - [[determinant]]: signed volume, row-operation rules, products, block matrices, permutations, cofactors, adjugates, and Cramer's rule.
 - [[matrix-inverse]]: existence, uniqueness, inverse identities, special matrix families, nilpotence, and one-sided inverses.
 
@@ -181,6 +200,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[gpt1-2018]]: "Improving Language Understanding by Generative Pre-Training" (Radford et al., 2018), GPT-1; the pretrain-then-finetune decoder with task-aware input transformations.
 - [[adapters-2019]]: "Parameter-Efficient Transfer Learning for NLP" (Houlsby et al., 2019), adapter tuning; frozen BERT plus small bottleneck modules.
 - [[lora-2021]]: "LoRA: Low-Rank Adaptation of Large Language Models" (Hu et al., 2021), parameter-efficient finetuning via low-rank weight updates.
+- [[nplm-2003]]: "A Neural Probabilistic Language Model" (Bengio et al., 2003); the first neural language model, a next-word predictor over an n-gram window with learned word feature vectors, whose parameters scale linearly rather than as $|\Sigma|^n$.
 - [[word2vec-2013]]: "Efficient Estimation of Word Representations in Vector Space" (Mikolov et al., 2013), word2vec.
 - [[word2vec-phrases-2013]]: "Distributed Representations of Words and Phrases" (Mikolov et al., 2013), negative sampling, subsampling, phrases.
 - [[word2vec-explained-2014]]: "word2vec Explained" (Goldberg & Levy, 2014), derivation of the negative-sampling objective.

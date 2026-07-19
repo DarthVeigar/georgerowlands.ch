@@ -1,0 +1,72 @@
+---
+title: Transformer
+type: concept
+created: 2026-06-19
+updated: 2026-07-18
+tags: [transformer, architecture, attention]
+status: draft
+sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a", "src:ac3682e5b7", "src:1153cfcdd0"]
+---
+
+# Transformer
+
+The **Transformer** ([[attention-2017]]) is a sequence architecture whose blocks alternate [[attention]] with position-wise feed-forward networks, connected by residual paths and normalization. It uses neither recurrence nor convolution for sequence mixing. Dropping recurrence removes the sequential dependency that forced earlier [[recurrent-neural-networks|recurrent models]] to process one position at a time during sequence encoding and training. A Transformer can therefore process all known positions in parallel and connect any two visible positions through one attention layer. Autoregressive generation remains sequential because token $t+1$ does not exist until token $t$ has been chosen.
+
+![The Transformer: a stack of encoder layers (left) and decoder layers (right), each built from multi-head attention and feed-forward sub-layers with residual connections and layer normalization.](../../../../assets/attention-2017/transformer-architecture.png)
+
+## Encoder and decoder stacks
+
+The original Transformer keeps the encoder-decoder shape of sequence-to-sequence models. The encoder maps an input sequence to a sequence of continuous representations. The decoder generates the output one token at a time, consuming its own previous outputs (it is autoregressive, see [[language-modeling]]).
+
+Both halves contain $N=6$ layers with the same structure but separate learned parameters.
+
+- Each **encoder** layer has two sub-layers: [[multi-head-attention]] self-attention, then a position-wise feed-forward network.
+- Each **decoder** layer adds a third sub-layer: cross-attention over the encoder output. Its self-attention uses the autoregressive visibility rule defined with the [[attention#causal-and-padding-masks|attention masks]].
+
+![The encoder stack appears on the left and the decoder stack on the right. The top encoder output feeds the cross-attention of every decoder layer.|460](../../../../assets/transformer/encoder-decoder-stack.png)
+
+The same components form three common model families. An **encoder-only Transformer** retains the encoder stack to build representations from the whole input. A **decoder-only Transformer** retains decoder-style self-attention and feed-forward blocks but omits the encoder and cross-attention, which makes it the standard architecture for autoregressive [[language-modeling]] systems such as [[gpt2-2019]]. An **encoder-decoder Transformer** retains both stacks for source-conditioned generation. The exact full, causal, and padding visibility rules live with the attention operation.
+
+![Inside one encoder layer: the token vectors pass through a self-attention sub-layer and then a position-wise feed-forward sub-layer, each producing new vectors of the same width.|520](../../../../assets/transformer/encoder-sublayers.png)
+
+## The sub-layer recipe
+
+In the original Transformer, every sublayer uses the same **post-norm** wrapper, combining [[residual-connections]] with [[layer-normalization]]:
+
+$$
+\mathrm{output}
+=
+\mathrm{LayerNorm}\!\left(
+\mathbf{x}+\mathrm{Sublayer}(\mathbf{x})
+\right).
+$$
+
+Many later models use pre-norm instead, but the block still consists of a model-width residual stream plus an attention or feed-forward update. To make every residual sum well defined, all sublayers and embeddings produce vectors of the same width, $d_{\text{model}}=512$ in the original model.
+
+![Each sub-layer's output is added back to its input and layer-normalized before flowing on.|440](../../../../assets/transformer/encoder-layer-residual.png)
+
+### Position-wise feed-forward network
+
+Between attention sub-layers, each position passes independently through the same two-layer network with a $\mathrm{ReLU}$ in between:
+
+$$
+\mathrm{FFN}(\mathbf{x}) = \max(0,\ \mathbf{x}\mathbf{W}_1 + \mathbf{b}_1)\,\mathbf{W}_2 + \mathbf{b}_2.
+$$
+
+The inner layer is wider than the model, $d_{\text{ff}} = 2048 = 4\,d_{\text{model}}$ in the original. That fourfold expansion became a common default that many later Transformers retain (GPT-2 small, for instance, expands $768 \to 3072$). Attention mixes information across positions, while this network transforms each position in place. Put another way, each token flows through the encoder on its own path, and the only place those paths interact is self-attention, so the feed-forward step over all positions runs fully in parallel.
+
+### Inputs, position, and outputs
+
+Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{model}}$-dimensional vectors, and a final linear layer produces one score per vocabulary token, the [[logits]], which a $\mathrm{softmax}$ turns into next-token probabilities. Because attention is order-agnostic, the model injects sequence order through [[positional-encoding]]. Absolute methods add position to the embeddings, while relative methods can modify attention internally.
+
+![The decoder ends in a linear layer and softmax that turn each position's vector into a probability distribution over the vocabulary.|520](../../../../assets/transformer/output-softmax.png)
+
+## Why attention instead of recurrence
+
+| Layer type | Cost per layer | Sequential ops | Max path length |
+| --- | --- | --- | --- |
+| Self-attention | $O(n^2 \cdot d)$ | $O(1)$ | $O(1)$ |
+| Recurrent | $O(n \cdot d^2)$ | $O(n)$ | $O(n)$ |
+| Convolutional | $O(k \cdot n \cdot d^2)$ | $O(1)$ | $O(\log_k n)$ |
+
+Here $n$ is the sequence length, $d$ the representation dimension, and $k$ a convolution kernel size. The convolutional path-length entry assumes a dilated stack. Without dilation, connecting positions across a length-$n$ sequence takes $O(n/k)$ layers. Self-attention's constant path length gives distant tokens a direct interaction and gives their learning signal a shorter route. Its constant number of sequential operations also makes full-sequence training highly parallel. These properties improved trainability and helped the Transformer surpass recurrent and convolutional translation baselines. They do not guarantee that every long-range function is represented or learned. [[representational-capacity]] separates direct access, expressivity, optimization, and length generalization.
