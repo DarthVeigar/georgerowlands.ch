@@ -167,7 +167,7 @@ The `natural-language-processing` track shares one vocabulary of symbols. Reuse 
 | A distribution over $\Sigma^*$, abstractly | $p_{\mathrm{LM}}$ | The *definition* of a language model. Equals $p_{\mathrm{LN}}$ only when tight. |
 | Probability simplex | $\Delta(\Sigma_{\mathrm{EOS}})$ | Always $\Delta(\cdot)$, never $\Delta^{n-1}$. |
 | Small positive tolerance | $\varepsilon$ | `\varepsilon`, kept distinct from the empty string $\epsilon$. |
-| Context encoding function | $\mathrm{enc}(\mathbf{y}_{<t})$ | The slot each architecture fills. Upright, like $\mathrm{softmax}$. Prefer it to $h$ in architecture-agnostic settings: $h$ connotes a neural hidden state, and the framework covers n-gram models too. A page specifically about neural models (`language-modeling`'s output layer) may keep $\mathbf{h}_t = h(\mathbf{y}_{<t})$, which is idiomatic there. |
+| Context encoding function | $\mathrm{enc}(\mathbf{y}_{<t})$ | The slot each architecture fills. Upright, like $\mathrm{softmax}$. Prefer it to $h$ generally, since $h$ connotes a neural hidden state and the framework covers n-gram models too. A page specifically about a neural architecture may write $\mathbf{h}_t = \mathrm{enc}(\mathbf{y}_{<t})$ and then use $\mathbf{h}_t$, which is idiomatic there. |
 | Input embedding matrix | $\mathbf{E}$ | Rows are the representations a model reads **in**. |
 | Unembedding matrix | $\mathbf{W}_u$ | Rows are the representations a model scores **out** against. |
 

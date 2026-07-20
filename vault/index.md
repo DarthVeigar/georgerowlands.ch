@@ -55,11 +55,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Language modeling
 
-- [[language-modeling]]: sequence models versus language models, global and local normalization, tightness, the next-token simplex, maximum-likelihood training, perplexity, pretraining, and decoding.
+- [[language-modeling]]: the whole chapter in one page. Sequence models versus language models, global and local normalization, the next-token simplex, tightness (the leak to infinite sequences and the divergent-series condition), the representation-based framework (represent-compare-project, the inner product as compatibility, the softmax as a choice of projection), training (maximum likelihood, the objective as a choice of divergence, why cross-entropy is mean-seeking, label smoothing and the confidence penalty, teacher forcing and exposure bias), perplexity, decoding, and self-supervised pretraining.
 - [[n-gram-models]]: the classical count-based language model; the Markov assumption and unigram/bigram/trigram, learning as counting, the sparsity wall and Laplace smoothing, and why storage, no cross-word generalization, and novel long contexts sent the field to neural models.
-- [[tightness]]: when locally normalized conditionals really do define a distribution over finite strings; the leak to infinite sequences, the cylinder-set construction of the probability space, and the exact condition (the per-step stopping chances must form a divergent series).
-- [[training-objectives]]: what the training objective *is*, namely a choice of divergence between the model and the data; the empirical distribution, cross-entropy = KL = maximum likelihood, why cross-entropy is mean-seeking and reverse KL is out of reach, misspecification as an information projection, teacher forcing and exposure bias.
-- [[representation-based-models]]: the framework nearly every language model instantiates; probability from similarity, Hilbert spaces and why completeness matters, the inner product as compatibility, projection onto the simplex, the softmax as entropy-regularized argmax, sparsemax, and a geometric condition for tightness.
 - [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
 
 ### Tokenization

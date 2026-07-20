@@ -14,9 +14,6 @@
                   "pages": [
                     "language-modeling",
                     "n-gram-models",
-                    "tightness",
-                    "representation-based-models",
-                    "training-objectives",
                     "logits"
                   ]
                 },
