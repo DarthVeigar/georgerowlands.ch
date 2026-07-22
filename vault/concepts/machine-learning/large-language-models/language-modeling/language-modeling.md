@@ -357,7 +357,7 @@ If the sum is smaller than one, the missing mass belongs to infinite token seque
 
 The leak is not a rounding error. It can be most of the distribution.
 
-:::example A bigram model that leaks two thirds of its mass
+:::example A bigram model that leaks, and the repair that plugs it
 Take $\Sigma = \{a,b\}$ and a model whose next-symbol distribution depends only on the last symbol emitted:
 
 $$
@@ -390,7 +390,27 @@ $$
 \frac{1}{3}.
 $$
 
-Two thirds of the probability is gone. Give $b$ its own exit, $p_{\mathrm{SM}}(b \mid \cdots b) = 0.9$ and $p_{\mathrm{SM}}(\mathrm{EOS} \mid \cdots b) = 0.1$, and the total returns to one.
+Two thirds of the probability is gone, trapped on infinite sequences that reach $b$ and then loop on it forever. The repair, drawn on the right of the figure, is to give $b$ its own exit, $p_{\mathrm{SM}}(b \mid \cdots b) = 0.9$ and $p_{\mathrm{SM}}(\mathrm{EOS} \mid \cdots b) = 0.1$. Now the finite strings are $a^n b^m$ for $n\ge1$ and $m\ge0$, and the mass that flows into $b$ escapes instead of pooling:
+
+$$
+\begin{aligned}
+\sum_{\mathbf{y}\in\Sigma^*} p_{\mathrm{LN}}(\mathbf{y})
+&=
+\sum_{n=1}^{\infty}\Bigg[
+\underbrace{(0.7)^{n-1}(0.1)}_{\text{stop after } a^n}
++
+\sum_{m=1}^{\infty}
+\underbrace{(0.7)^{n-1}(0.2)(0.9)^{m-1}(0.1)}_{\text{exit after } a^n b^m}
+\Bigg] \\
+&=
+\sum_{n=1}^{\infty}(0.7)^{n-1}\big[\,0.1 + 0.2\,\big]
+=
+\sum_{n=1}^{\infty} 0.3\,(0.7)^{n-1}
+= 1,
+\end{aligned}
+$$
+
+where the inner sum over $b$-loops collapses because $0.2\cdot 0.1\sum_{m\ge1}(0.9)^{m-1} = 0.2$. Each visit to $a$ now leaks nothing: its direct exit ($0.1$) and its detour through $b$ ($0.2$) together account for all $0.3$ of the non-$a$ mass, where before only the $0.1$ escaped and the $0.2$ was trapped.
 :::
 
 ### A positive exit everywhere is neither necessary nor sufficient
