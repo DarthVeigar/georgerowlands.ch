@@ -2,7 +2,7 @@
 title: Formal languages
 type: concept
 created: 2026-07-01
-updated: 2026-07-02
+updated: 2026-07-23
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -51,6 +51,39 @@ $$
 $$
 
 Assign $\lambda \mapsto 0$, then number all length-1 words, then all length-2 words, and so on. Every word has a finite length, so it appears at some finite position; this gives a bijection $\Sigma^* \to \mathbb{N}$. (Sorting *purely* alphabetically would fail, since infinitely many words, $0, 00, 000, \ldots$, would come before $1$.) This canonical order is reused constantly: "the $n$-th word of a language" always means the $n$-th in this order.
+
+## $\Sigma^\infty$ is uncountable
+
+Everything so far has been about *finite* words. Allowing a word to run forever changes the size of the set completely. Write
+
+$$
+\Sigma^\infty = \{\text{all infinite words } a_1 a_2 a_3 \cdots \text{ over } \Sigma\}
+$$
+
+for the set of one-way infinite sequences over $\Sigma$ (some texts write $\Sigma^\omega$). It is disjoint from $\Sigma^*$: every member of $\Sigma^*$ has finite length, every member of $\Sigma^\infty$ has none. And where $\Sigma^*$ could be listed, $\Sigma^\infty$ cannot: as soon as $\Sigma$ has at least two letters, $\Sigma^\infty$ is **uncountable**. The proof is **Cantor's diagonal argument**, the archetypal way to show a set is too big to enumerate.
+
+:::proof Cantor's diagonal argument
+Two letters are enough: fix $\{0,1\} \subseteq \Sigma$, so a listing of $\Sigma^\infty$ would in particular list all of $\{0,1\}^\infty$. Suppose, for contradiction, that $\{0,1\}^\infty$ *is* countable, so its members can be arranged in a single infinite list $s_1, s_2, s_3, \ldots$, each $s_n = s_{n,1}\, s_{n,2}\, s_{n,3} \cdots$ an infinite binary string. Line them up and read down the diagonal, the $n$-th bit of the $n$-th string:
+
+$$
+\begin{aligned}
+s_1 &= \underline{s_{1,1}}\, s_{1,2}\, s_{1,3}\, \cdots \\
+s_2 &= s_{2,1}\, \underline{s_{2,2}}\, s_{2,3}\, \cdots \\
+s_3 &= s_{3,1}\, s_{3,2}\, \underline{s_{3,3}}\, \cdots \\
+&\ \ \vdots
+\end{aligned}
+$$
+
+Now build one string $d \in \{0,1\}^\infty$ by flipping every diagonal bit,
+
+$$
+d_n = 1 - s_{n,n},
+$$
+
+so $d$ disagrees with $s_n$ in position $n$, for every $n$. Then $d$ cannot equal any $s_n$: whatever row you check, they already differ at the diagonal. So $d$ is an infinite binary string missing from a list that was supposed to contain them all, a contradiction. No enumeration of $\{0,1\}^\infty$ exists, hence none of $\Sigma^\infty$, so $\Sigma^\infty$ is uncountable.
+:::
+
+The flipped diagonal $d$ can be read as the binary expansion of a real number, which is the same construction that makes the interval $[0,1]$, and therefore $\mathbb{R}$, uncountable: there are strictly more infinite binary strings than natural numbers. The single step from "finite words" to "infinite words" is thus the jump from countable to uncountable. That jump has teeth in [[language-modeling]]: a distribution over $\Sigma^*$ is an ordinary discrete distribution, but the probability mass a sequence model can leak onto never-terminating outputs lives on $\Sigma^\infty$, an uncountable set, which is exactly why reasoning about it needs the measure-theoretic machinery of [[probability-spaces]].
 
 ## Languages
 

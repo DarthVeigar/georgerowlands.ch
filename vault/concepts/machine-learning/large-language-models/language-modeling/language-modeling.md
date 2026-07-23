@@ -2,7 +2,7 @@
 title: Language modeling
 type: concept
 created: 2026-06-19
-updated: 2026-07-20
+updated: 2026-07-23
 tags: [generative, training, transformer, theory]
 status: draft
 sources: ["[[gpt2-2019]]", "src:d124aefb6f", "src:82e4796082", "src:14566a02bb", "src:c60e7e643b", "src:f3b866e25b", "src:2760f6c54a", "src:851bfe2049", "src:3e0ad312ac", "src:1341aa5515", "src:57883b56fe", "src:914e62e397", "[[neural-text-degeneration-2020]]"]
@@ -268,7 +268,11 @@ p_{\mathrm{SM}}(\mathrm{EOS}\mid\mathbf{y})
 p_{\mathrm{SM}}(y_t\mid\mathbf{y}_{<t}).
 $$
 
-Every factor comes from a normalized next-symbol distribution. However, this alone does not guarantee that the probabilities of all finite strings sum to one. Some probability may remain on infinite sequences that never emit $\mathrm{EOS}$, which motivates the tightness condition.
+The extra $\mathrm{EOS}$ factor is what lets this be a distribution over strings of *unknown* length, and it is worth seeing why by contrast with a fixed-size object. A density over $\mathbb{R}^D$ factors by the chain rule into exactly $D$ conditionals, $p(\mathbf{x}) = \prod_{d=1}^{D} p(x_d\mid\mathbf{x}_{<d})$, with no stop symbol anywhere: the dimension $D$ is known in advance, so the number of factors is never in question. A string has no fixed length. How many factors there are is itself part of what the model decides, so "the string ends here" must be an outcome it can assign probability to, and $\mathrm{EOS}$ is that outcome: $p_{\mathrm{SM}}(\mathrm{EOS}\mid\mathbf{y})$ is the probability of stopping after $\mathbf{y}$. Without it, a string's probability would be an infinite product of continuation probabilities that need not converge to anything positive.
+
+This also corrects a tempting but wrong intuition, that a longer string is automatically less probable. It need not be. Whether $p_{\mathrm{LN}}(\text{my name is Ryan}) > p_{\mathrm{LN}}(\text{my name is})$ is decided entirely by the stopping probabilities: if the model finds *my name is* an implausible place to stop, $p_{\mathrm{SM}}(\mathrm{EOS}\mid\text{my name is})$ is small and the shorter string keeps little mass, while continuing to *Ryan* and stopping there can carry more.
+
+Every factor comes from a normalized next-symbol distribution. However, this alone does not guarantee that the probabilities of all finite strings sum to one. Some probability may remain on infinite sequences that never emit $\mathrm{EOS}$: these live in $\Sigma^\infty$, the set of infinite strings, which unlike $\Sigma^*$ is [[formal-languages|uncountable]]. That is what motivates the tightness condition.
 
 ### Every language model can be locally normalized
 
@@ -333,6 +337,70 @@ p_{\mathrm{LM}}(\mathbf{y}),
 $$
 
 using $\pi(\epsilon)=1$. Prefixes with $\pi(\mathbf{y})=0$ need no care: they have $p_{\mathrm{LM}}(\mathbf{y})=0$, the product is already zero by the time it reaches them, and the conditionals there may be defined arbitrarily.
+
+### The prefix product, and a sum that is not one
+
+That same telescoping identity, read without its final $\mathrm{EOS}$ factor, names the prefix probability directly. The bare product of continuation probabilities collapses the same way,
+
+$$
+\prod_{t=1}^{n} p_{\mathrm{SM}}(y_t\mid\mathbf{y}_{<t})
+=
+\prod_{t=1}^{n} \frac{\pi(\mathbf{y}_{<t}y_t)}{\pi(\mathbf{y}_{<t})}
+=
+\frac{\pi(\mathbf{y})}{\pi(\epsilon)}
+=
+\pi(\mathbf{y}),
+$$
+
+so for a tight model the product of a string's next-symbol probabilities, stopping short of $\mathrm{EOS}$, *is* its prefix probability $\pi(\mathbf{y})$: the total mass of every complete string that begins with $\mathbf{y}$.
+
+That reading exposes something easy to get wrong. Each $\pi(\mathbf{y})$ is a genuine probability in $[0,1]$, yet they do **not** sum to one over $\Sigma^*$. Writing $\mathbf{y}\preceq\mathbf{z}$ for "$\mathbf{y}$ is a prefix of $\mathbf{z}$" and swapping the order of summation,
+
+$$
+\sum_{\mathbf{y}\in\Sigma^*}\pi(\mathbf{y})
+=
+\sum_{\mathbf{y}\in\Sigma^*}\ \sum_{\mathbf{z}:\,\mathbf{y}\preceq\mathbf{z}} p_{\mathrm{LM}}(\mathbf{z})
+=
+\sum_{\mathbf{z}\in\Sigma^*} p_{\mathrm{LM}}(\mathbf{z})\,\bigl(|\mathbf{z}|+1\bigr)
+=
+\mathbb{E}\big[\,|\mathbf{y}|\,\big] + 1,
+$$
+
+because each complete string $\mathbf{z}$ has exactly $|\mathbf{z}|+1$ prefixes, from $\epsilon$ up to $\mathbf{z}$ itself, so it is counted once for each of them. The total is the expected string length plus one, not one. The reason is that prefix events are **nested, not disjoint**: if $\mathbf{y}_1\preceq\mathbf{y}_2$ then "starts with $\mathbf{y}_2$" sits inside "starts with $\mathbf{y}_1$", so adding $\pi(\mathbf{y}_1)$ and $\pi(\mathbf{y}_2)$ counts their shared strings twice. Only a sum over *disjoint* events is forced to one.
+
+:::example One distribution, three descriptions
+Let $\Sigma=\{a\}$, so the finite strings are $a^n$ for $n\ge0$. The single distribution $p_{\mathrm{LM}}(a^n)=2^{-(n+1)}$ introduced at the top of the page can be written in each of the three forms this section has assembled.
+
+**Directly.** As already checked, $p_{\mathrm{LM}}(a^n)=2^{-(n+1)}$ is nonnegative and sums to one, with no next-token machinery.
+
+**Locally normalized.** Let the sequence model flip a fair coin at every step, continue or stop:
+
+$$
+p_{\mathrm{SM}}(a\mid a^n)=p_{\mathrm{SM}}(\mathrm{EOS}\mid a^n)=\tfrac12 .
+$$
+
+Then the whole-string product reproduces it,
+
+$$
+p_{\mathrm{LN}}(a^n)
+=
+p_{\mathrm{SM}}(\mathrm{EOS}\mid a^n)\prod_{t=1}^{n}p_{\mathrm{SM}}(a\mid a^{t-1})
+=
+\tfrac12\left(\tfrac12\right)^n
+=
+2^{-(n+1)} .
+$$
+
+The stopping probability is a constant $\tfrac12$ at every step, so this model terminates with probability one: it is tight, in the sense defined next.
+
+**Globally normalized.** Give each string the energy $\hat p(a^n)=n\log 2$, so that $\exp[-\hat p(a^n)]=2^{-n}$. The normalizer is a geometric series,
+
+$$
+Z_{\mathrm{global}}=\sum_{n=0}^{\infty}2^{-n}=2 ,
+$$
+
+and dividing through recovers the same distribution, $p_{\mathrm{GN}}(a^n)=2^{-n}/2=2^{-(n+1)}$. One object, three descriptions: the direct distribution, the fair-coin sequence model, and the energy model with $Z_{\mathrm{global}}=2$ agree on every string.
+:::
 
 The picture is therefore asymmetric in an instructive way. A normalizable globally normalized model is always a language model but has an intractable normalizer. A locally normalized model has a tractable normalizer but might not be a language model. And yet every language model can be written in the local form, so nothing is lost in expressiveness by working locally. What is lost is the guarantee, and the name of the missing guarantee is tightness.
 

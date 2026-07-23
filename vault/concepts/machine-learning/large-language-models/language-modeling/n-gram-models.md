@@ -2,7 +2,7 @@
 title: n-gram models
 type: concept
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-07-23
 tags: [generative, probability, training]
 status: draft
 sources: ["src:19b60293fd"]
@@ -165,6 +165,10 @@ The $\varepsilon\,\hat{p}(v)$ added to each numerator is exactly balanced by the
 The parameter $\varepsilon$ dials between two extremes: at $\varepsilon = 0$ it is the raw count estimate, and as $\varepsilon \to \infty$ every conditional flattens toward the unigram (and, if the added mass is uniform, toward $1/m$). A small $\varepsilon$ leaves the seen counts nearly intact while lifting the zeros just off the floor. Better smoothers (Kneser-Ney, and backoff schemes that fall back from a trigram to a bigram to a unigram when counts run out) do the same job more carefully, but the ceiling is the same.
 
 Smoothing rescues the zeros but not the deeper limitation they expose. Look again at *the sparrow flew*. The model had every reason to expect it: it had seen *robin flew*, and *robin* and *sparrow* occur in almost the same contexts. A person reading the count table would spot the resemblance at once. The bigram cannot, because $n(\texttt{robin}, \texttt{flew})$ and $n(\texttt{sparrow}, \texttt{flew})$ are separate cells, and a large count in one places nothing in the other. Each word is an atomic symbol with its own independent row, so *sparrow flew* stays zero however often *robin flew* was seen. The point is not that the similarity is undetectable, it is that a table of counts over atomic symbols has nowhere to store it. That is the wall smoothing cannot touch, and it is exactly the signal [[word-embeddings|learned embeddings]] were built to capture.
+
+:::note Generation can get stuck in a loop
+The same short memory that limits scoring also traps generation. Because each next token depends only on the last $n-1$, the generator is a walk over the model's finite-state machine (the note at the end of the page), and a corpus with repetitive phrasing can leave it in a cycle it cannot leave. Train a bigram where *my dog* is reliably followed by *chased a cat* and *a cat* by *ran towards my dog*. Seeded with *my dog*, it then emits *my dog chased a cat ran towards my dog chased a cat* and on forever: with no memory beyond the current token it cannot notice it is repeating.
+:::
 
 ## The first neural language model
 
