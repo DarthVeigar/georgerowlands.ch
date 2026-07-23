@@ -60,7 +60,7 @@ $$
 \Sigma^\infty = \{\text{all infinite words } a_1 a_2 a_3 \cdots \text{ over } \Sigma\}
 $$
 
-for the set of one-way infinite sequences over $\Sigma$ (some texts write $\Sigma^\omega$). It is disjoint from $\Sigma^*$: every member of $\Sigma^*$ has finite length, every member of $\Sigma^\infty$ has none. And where $\Sigma^*$ could be listed, $\Sigma^\infty$ cannot: as soon as $\Sigma$ has at least two letters, $\Sigma^\infty$ is **uncountable**. The proof is **Cantor's diagonal argument**, the archetypal way to show a set is too big to enumerate.
+for the set of one-way infinite sequences over $\Sigma$ (some texts write $\Sigma^\omega$). It is disjoint from $\Sigma^*$: every member of $\Sigma^*$ has finite length, every member of $\Sigma^\infty$ has none. And where $\Sigma^*$ could be listed, $\Sigma^\infty$ cannot: as soon as $\Sigma$ has at least two letters, $\Sigma^\infty$ is **uncountable**. Two letters are needed for that. A one-letter alphabet gives $\Sigma^\infty$ a single element, the constant sequence $aaa\cdots$, which is a *finite* set and so trivially countable; the size jump only appears once each position carries a genuine choice. The proof for $|\Sigma|\ge 2$ is **Cantor's diagonal argument**, the archetypal way to show a set is too big to enumerate.
 
 :::proof Cantor's diagonal argument
 Two letters are enough: fix $\{0,1\} \subseteq \Sigma$, so a listing of $\Sigma^\infty$ would in particular list all of $\{0,1\}^\infty$. Suppose, for contradiction, that $\{0,1\}^\infty$ *is* countable, so its members can be arranged in a single infinite list $s_1, s_2, s_3, \ldots$, each $s_n = s_{n,1}\, s_{n,2}\, s_{n,3} \cdots$ an infinite binary string. Line them up and read down the diagonal, the $n$-th bit of the $n$-th string:

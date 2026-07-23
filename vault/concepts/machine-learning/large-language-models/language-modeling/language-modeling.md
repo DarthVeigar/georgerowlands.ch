@@ -274,6 +274,18 @@ This also corrects a tempting but wrong intuition, that a longer string is autom
 
 Every factor comes from a normalized next-symbol distribution. However, this alone does not guarantee that the probabilities of all finite strings sum to one. Some probability may remain on infinite sequences that never emit $\mathrm{EOS}$: these live in $\Sigma^\infty$, the set of infinite strings, which unlike $\Sigma^*$ is [[formal-languages|uncountable]]. That is what motivates the tightness condition.
 
+:::example Reading a locally normalized model as a tree
+It helps to picture the whole model as a tree rooted at the empty prefix $\epsilon$ (an implementation feeds a $\mathrm{BOS}$ token here). Each node is a context, each outgoing edge is one possible next symbol carrying its conditional probability $p_{\mathrm{SM}}(\cdot\mid\mathbf{y}_{<t})$, and the $\mathrm{EOS}$ edges are the leaves where a string ends.
+
+Two readings fall straight out. First, the edges leaving any single node are one next-symbol distribution over $\Sigma_{\mathrm{EOS}}$, so they sum to one, at *every* node, however deep, whatever the node before it. Second, a complete string's probability is the product of the edge probabilities along its root-to-$\mathrm{EOS}$ path. A model with $p_{\mathrm{SM}}(\text{The}\mid\epsilon)=0.04$, then $p_{\mathrm{SM}}(\text{best}\mid\text{The})=0.13$, then $p_{\mathrm{SM}}(\mathrm{EOS}\mid\text{The best})=0.22$ assigns
+
+$$
+p_{\mathrm{LN}}(\text{The best}) = 0.04\cdot 0.13\cdot 0.22 = 0.001144 .
+$$
+
+This is also the sharpest way to see the local-versus-global contrast. A locally normalized model places one normalized choice at every node of the tree, cheap to compute but silent about whether the paths ever reach a leaf. A globally normalized model instead scores each *whole* root-to-leaf string at once and normalizes across all of them, which guarantees a distribution but at the cost of the intractable sum over every string.
+:::
+
 ### Every language model can be locally normalized
 
 Local normalization looks like a restriction, as though factoring a distribution into next-symbol steps could only reach some of the distributions over $\Sigma^*$. It is not. Every language model admits such a factorization, and the construction shows where the factors come from.
@@ -422,6 +434,10 @@ p_{\mathrm{LN}}(\mathbf{y}).
 $$
 
 If the sum is smaller than one, the missing mass belongs to infinite token sequences that never emit $\mathrm{EOS}$. The local distributions remain normalized even though the induced weights over finite strings are not.
+
+:::note "Language model" is reserved for the tight object
+This settles a naming ambiguity worth stating once. By definition a language model is a distribution over $\Sigma^*$, so *every* language model is tight; the object that only *might* be one is the locally normalized $p_{\mathrm{LN}}$. Yet the literature routinely calls a non-tight $p_{\mathrm{LN}}$ a "language model" anyway. Here *tight* acts as a non-intersective adjective, the way a *fake* gun is not a gun: a non-tight language model is not, strictly, a language model. Throughout this page "language model" without qualification means the tight object, which is what lets everything below assume $p_{\mathrm{LN}} = p_{\mathrm{LM}}$.
+:::
 
 The leak is not a rounding error. It can be most of the distribution.
 
