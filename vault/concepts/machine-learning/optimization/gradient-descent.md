@@ -2,7 +2,7 @@
 title: Gradient descent
 type: concept
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-07-23
 tags: [optimization, training, math]
 status: draft
 sources: ["src:bfa6742977"]
@@ -107,5 +107,11 @@ The batch size cancels, leaving exactly the full gradient. Note what this does *
 :::
 
 So on average SGD walks the same way full-batch gradient descent does, with random noise around it. The noise is cheap, since each step reads a handful of examples instead of all $n$. It is also, unexpectedly, useful: at a saddle point the gradient nearly vanishes even though the point is not a minimum, and plain gradient descent has nothing to push it off. The noise does that pushing.
+
+:::note In practice the draws are not independent
+The unbiasedness above assumed each minibatch is a fresh uniform sample. Real training does something subtly different: it shuffles the dataset once and sweeps through it in disjoint minibatches, an **epoch**, so within an epoch the examples are drawn *without replacement*. Averaged over the shuffle a single batch is still the full gradient in expectation, but the batches of one epoch form a partition rather than independent draws. Conditioned on the batches already consumed this epoch, the next one can only hold the not-yet-seen examples, so it is a *biased* estimate of the full gradient. The i.i.d. assumption the unbiasedness rests on is broken.
+
+Empirically the bias does not seem to hurt, and it even turns the *order* of the data into a lever. The subfield of **curriculum learning** studies which ordering trains the best model, and even randomly chosen orderings measurably change the final result ([Dodge et al. 2020](https://arxiv.org/abs/2002.06305)).
+:::
 
 That is worth holding onto, because it is a rare case of an approximation being better than the thing it approximates. The convergence analysis in [[gradient-descent-convergence]] is nonetheless written for full-batch descent, which isolates the geometry of the loss from the sampling noise.

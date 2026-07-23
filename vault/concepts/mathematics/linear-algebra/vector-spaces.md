@@ -2,7 +2,7 @@
 title: Vector spaces
 type: concept
 created: 2026-07-17
-updated: 2026-07-18
+updated: 2026-07-23
 tags: [linear-algebra, math, theory]
 status: mature
 sources: ["src:f7ff8fca5b"]
@@ -94,7 +94,7 @@ The set $\mathbb{R}^{m \times n}$ of real $m \times n$ matrices is a vector spac
 :::
 
 :::example Spaces of functions
-Let $C[a,b]$ be the set of continuous functions $f: [a,b] \to \mathbb{R}$, again with pointwise operations, $(f + g)(x) = f(x) + g(x)$ and $(cf)(x) = c\,f(x)$. Sums and scalar multiples of continuous functions are continuous, so the set is closed under both operations, and the axioms hold pointwise because they hold in $\mathbb{R}$, with the zero function as $\mathbf{0}$. Hence $C[a,b]$ is a vector space. The same argument works for $C^k[a,b]$, the $k$-times continuously differentiable functions, since differentiability is preserved by addition and scaling. Unlike the previous examples these spaces have no finite basis: they are infinite-dimensional, a distinction that becomes precise once dimension is defined below.
+Let $C[a,b]$ be the set of continuous functions $f: [a,b] \to \mathbb{R}$, again with pointwise operations, $(f + g)(x) = f(x) + g(x)$ and $(cf)(x) = c\,f(x)$. Sums and scalar multiples of continuous functions are continuous, so the set is closed under both operations, and the axioms hold pointwise because they hold in $\mathbb{R}$, with the zero function as $\mathbf{0}$. Hence $C[a,b]$ is a vector space. The same argument works for $C^k[a,b]$, the $k$-times continuously differentiable functions, since differentiability is preserved by addition and scaling. Unlike the previous examples these spaces have no finite basis: they are infinite-dimensional, a distinction that becomes precise once dimension is defined below. Infinite dimension also raises a question finite spaces never face, whether the limit of an infinite sequence of vectors stays in the space, which needs a notion of distance and is taken up under [[inner-product#completeness-and-hilbert-spaces|completeness]].
 :::
 
 ## Subspaces

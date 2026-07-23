@@ -2,7 +2,7 @@
 title: Inner product
 type: concept
 created: 2026-07-17
-updated: 2026-07-18
+updated: 2026-07-23
 tags: [linear-algebra, math]
 status: mature
 sources: ["src:3335e81c5c", "src:4f3b39dc41"]
@@ -72,6 +72,28 @@ $$
 $$
 
 with equality exactly when $\mathbf{x} = \mathbf{0}$. This fact is what makes the Euclidean norm below well defined.
+
+## Beyond the dot product
+
+The three properties just collected, commutativity, distributing over addition with scalars pulling out, and a strictly positive self-product, are not accidents of the formula $\sum_i x_i y_i$. They are taken as the definition of an inner product on any [[vector-spaces|vector space]]. An **inner product** on a real vector space $V$ is any map $\langle \cdot, \cdot \rangle : V \times V \to \mathbb{R}$ that is
+
+- **symmetric**: $\langle \mathbf{u}, \mathbf{v} \rangle = \langle \mathbf{v}, \mathbf{u} \rangle$;
+- **linear in its first argument**: $\langle a\mathbf{u} + b\mathbf{w}, \mathbf{v} \rangle = a\langle \mathbf{u}, \mathbf{v} \rangle + b\langle \mathbf{w}, \mathbf{v} \rangle$ (symmetry carries this to the second argument too);
+- **positive-definite**: $\langle \mathbf{v}, \mathbf{v} \rangle > 0$ for every $\mathbf{v} \neq \mathbf{0}$.
+
+A vector space carrying such a map is an **inner product space**. The dot product is the standard inner product on $\mathbb{R}^n$, but it is not the only one. (Over a complex vector space the first axiom becomes *conjugate* symmetry, $\langle \mathbf{u}, \mathbf{v} \rangle = \overline{\langle \mathbf{v}, \mathbf{u} \rangle}$, precisely so that $\langle \mathbf{v}, \mathbf{v} \rangle$ stays real and positive and can still be a squared length.)
+
+The reason to name the abstraction is that everything on the rest of this page, the induced norm $\lVert \mathbf{v} \rVert = \sqrt{\langle \mathbf{v}, \mathbf{v} \rangle}$, angles, orthogonality, and the Cauchy-Schwarz and triangle inequalities, is derived from those three axioms alone and never from the component formula. So it all holds verbatim for any inner product, on any vector space.
+
+:::example An inner product on functions
+The [[vector-spaces|vector space]] $C[a,b]$ of continuous functions has no finite basis, yet it carries an inner product just as $\mathbb{R}^n$ does:
+
+$$
+\langle f, g \rangle = \int_a^b f(x)\,g(x)\,dx .
+$$
+
+It is symmetric and linear because the integral is, and positive-definite because $\langle f, f \rangle = \int_a^b f(x)^2\,dx \ge 0$ vanishes only for $f \equiv 0$. Its induced norm $\lVert f \rVert = \sqrt{\int_a^b f(x)^2\,dx}$ measures the size of a function, and two functions count as orthogonal when $\int_a^b f g = 0$, the relation underneath Fourier series. The dot product is the discrete shadow of this integral: replace the integral by a finite sum and functions by their sampled values.
+:::
 
 ## Norms
 
@@ -366,6 +388,47 @@ The ambient dimension is inferred from context: $\mathbf{e}_1$ means $\begin{bma
 That the standard unit vectors are orthonormal is immediate: distinct pairs have dot product zero and each has length one. It is equally direct that every vector is a linear combination of them, $\mathbf{x} = \sum_i x_i \mathbf{e}_i$, which is why they become central when discussing vector spaces and bases.
 
 ![The standard unit vectors i, j, k in 3D: every vector is a linear combination of them.|420](../../../assets/inner-product/vector-standard-unit-vectors.png)
+
+## Completeness and Hilbert spaces
+
+So far we have gone from inner product $\to$ norm $\to$ distance: $\lVert \mathbf{u} - \mathbf{v} \rVert$ is how far apart two vectors are. Having a distance lets us talk about **convergence**, a sequence of vectors closing in on a limit, and that raises a question the algebra alone cannot answer: when a sequence *looks* like it is settling down, is the thing it settles on actually in the space? A space is **complete** when it always is. Precisely, every **Cauchy sequence**, one whose terms eventually stay arbitrarily close to *each other*, converges to a limit that lies **inside the space**. Completeness says the space has no holes for a convergent process to fall through.
+
+This is not a fringe concern, and it does not only matter in infinite dimensions. It is the property that makes the real line usable: $\mathbb{R}$ is complete and $\mathbb{Q}$ is not, and that single fact is why calculus is done over $\mathbb{R}$. Completeness is fully at work in finite dimensions too, $\mathbb{R}^n$ has it and every limit argument leans on it. The reason it stays quiet in ordinary linear algebra is not that it is absent but that for spaces built on $\mathbb{R}$ or $\mathbb{C}$ finite dimension *guarantees* it, so there is nothing to check. It turns into something you must verify in exactly two situations: when the scalars themselves are incomplete, or when the dimension is infinite. A **Hilbert space** is a complete inner product space, the setting where both failures are ruled out and infinite processes over vectors are safe.
+
+:::example Incomplete scalars break completeness already in dimension one
+Take $\mathbb{Q}$ as a one-dimensional inner product space over the field $\mathbb{Q}$, with $\langle x, y \rangle = xy$. Iterate the Babylonian map
+
+$$
+h_{t+1} = \tfrac{1}{2}h_t + \frac{1}{h_t}, \qquad h_0 = 2,
+$$
+
+giving $h_1 = \tfrac{3}{2}$, $h_2 = \tfrac{17}{12}$, $h_3 = \tfrac{577}{408}, \ldots$. Every term is rational and the terms bunch arbitrarily close together, so this is a Cauchy sequence in $\mathbb{Q}$. But its limit is $\sqrt{2}$, which is not rational: the sequence converges to a hole. So $\mathbb{Q}$ is an inner product space that is not a Hilbert space, and its dimension is *one*. Finite dimension did not save it, because the field of scalars was already incomplete.
+:::
+
+:::example Infinite dimension: continuous functions are not complete
+Over the complete field $\mathbb{R}$, completeness can still fail once the space is infinite-dimensional. On $[0,1]$ with the integral inner product $\langle f, g \rangle = \int_0^1 f g$ from before, take the continuous ramps
+
+$$
+f_n(x) = \begin{cases}
+0 & 0 \le x \le \tfrac12, \\[2pt]
+n\!\left(x - \tfrac12\right) & \tfrac12 < x \le \tfrac12 + \tfrac1n, \\[2pt]
+1 & \tfrac12 + \tfrac1n < x \le 1.
+\end{cases}
+$$
+
+Each $f_n$ is continuous, so each lies in $C[0,1]$. They march toward the step function $g$ that is $0$ on $[0,\tfrac12]$ and $1$ on $(\tfrac12, 1]$, and the integral norm makes that precise: the two agree except on the ramp interval, where
+
+$$
+\lVert f_n - g \rVert^2
+= \int_{1/2}^{1/2 + 1/n}\!\big(n(x - \tfrac12) - 1\big)^2 dx
+= \int_0^{1/n}(nu - 1)^2\,du
+= \frac{1}{3n} \xrightarrow{\ n\to\infty\ } 0 .
+$$
+
+So $(f_n)$ is Cauchy, since $\lVert f_n - f_m \rVert \le \lVert f_n - g \rVert + \lVert g - f_m \rVert \to 0$. Yet its limit $g$ jumps at $\tfrac12$, so it is not continuous and not in $C[0,1]$; nor can any continuous function be the limit, since it would have to agree with the step almost everywhere. The Cauchy sequence has nowhere to land inside $C[0,1]$: the space is incomplete. Its completion is $L^2[0,1]$, the square-integrable functions, which *is* a Hilbert space.
+:::
+
+Two facts close the loop. First, every inner product space can be **completed** into a Hilbert space by formally adding the missing limits, the way $\mathbb{R}$ is the completion of $\mathbb{Q}$ and $L^2[0,1]$ is the completion of $C[0,1]$; an incomplete inner product space is for that reason called a *pre-Hilbert* space. Second, this is why representation-based [[language-modeling|language models]] are set in a Hilbert space. A model builds a vector for the context one symbol at a time, and over arbitrarily long strings that construction is an infinite process whose limit must be guaranteed to land somewhere in the space, exactly what completeness provides and an incomplete space cannot.
 
 ## The cross product
 
