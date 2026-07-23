@@ -57,6 +57,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[language-modeling]]: the whole chapter in one page. Sequence models versus language models, global and local normalization, the next-token simplex, tightness (the leak to infinite sequences and the divergent-series condition), the representation-based framework (represent-compare-project, the inner product as compatibility, the softmax as a choice of projection), training (maximum likelihood, the objective as a choice of divergence, why cross-entropy is mean-seeking, label smoothing and the confidence penalty, teacher forcing and exposure bias), perplexity, decoding, and self-supervised pretraining.
 - [[n-gram-models]]: the classical count-based language model; the Markov assumption and unigram/bigram/trigram, learning as counting, the sparsity wall and Laplace smoothing, and why storage, no cross-word generalization, and novel long contexts sent the field to neural models.
+- [[finite-state-language-models]]: language models as weighted finite-state automata; the initial and final weight functions (and why they replace initial/final state sets), path weight versus stringsum versus allsum, the matrix-inverse normalizer and its spectral convergence condition, probabilistic versus globally normalized automata, tightness as accessible-implies-co-accessible, and n-grams as the strictly-local floor of the subregular hierarchy.
 - [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
 
 ### Tokenization

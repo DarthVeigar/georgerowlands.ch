@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">The subregular hierarchy inside the regular languages</title>
+  <desc id="desc">Four nested rounded rectangles showing containment. The outermost is the regular languages, equal to those recognizable by weighted finite-state automata. Inside it sits the subregular languages, inside that the strictly local languages which the n-gram assumption produces, and innermost the finite languages.</desc>
+
+  <rect x="0" y="0" width="560" height="300" rx="18" fill="#ffffff"/>
+
+  <!-- regular -->
+  <rect x="24" y="24" width="512" height="252" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="280" y="48" text-anchor="middle" fill="#334155" font-size="16" font-weight="700">regular = recognizable by a WFSA</text>
+
+  <!-- subregular -->
+  <rect x="66" y="64" width="428" height="188" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="280" y="88" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="700">subregular</text>
+
+  <!-- strictly local -->
+  <rect x="116" y="104" width="328" height="128" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="280" y="128" text-anchor="middle" fill="#3730a3" font-size="14.5" font-weight="700">strictly local (the n-gram assumption)</text>
+
+  <!-- finite -->
+  <rect x="196" y="150" width="168" height="66" rx="10" fill="#c7d2fe" stroke="#4338ca" stroke-width="2"/>
+  <text x="280" y="189" text-anchor="middle" fill="#312e81" font-size="14" font-weight="700">finite</text>
+</svg>

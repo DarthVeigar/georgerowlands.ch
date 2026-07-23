@@ -10,7 +10,7 @@ sources: ["src:affa8c9017"]
 
 # Finite automata
 
-A finite automaton is the simplest interesting machine: it reads an input string once, left to right, and its entire memory is a single state drawn from a finite set. There is no scratch tape, no counter, nothing but "which of my finitely many states am I in". The [[decision-problems|languages]] such machines can recognize are exactly the **regular languages**, and understanding their limits (what a fixed, finite memory cannot do) is the first real theorem in the theory of computation. See [[pumping-lemma]] for those limits, and [[formal-languages]] for the alphabet and word vocabulary used throughout.
+A finite automaton is the simplest interesting machine: it reads an input string once, left to right, and its entire memory is a single state drawn from a finite set. There is no scratch tape, no counter, nothing but "which of my finitely many states am I in". The [[decision-problems|languages]] such machines can recognize are exactly the **regular languages**, and understanding their limits (what a fixed, finite memory cannot do) is the first real theorem in the theory of computation. See [[pumping-lemma]] for those limits, and [[formal-languages]] for the alphabet and word vocabulary used throughout. Attaching real-valued weights to the transitions turns this machine into the [[finite-state-language-models|finite-state language model]], the probabilistic reading that underlies n-gram models.
 
 ## The deterministic model
 
