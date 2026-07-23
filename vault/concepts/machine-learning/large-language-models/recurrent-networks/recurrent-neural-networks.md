@@ -10,9 +10,7 @@ sources: ["src:8dd387a22b", "src:a9615966ac", "src:da59f9489c", "src:fb24d5bc9a"
 
 # Recurrent Neural Networks
 
-A **recurrent neural network** (RNN) reads a **sequence** one element at a time while carrying information forward. Its defining feature is a recurrent connection: the hidden state produced at one step becomes an input to the next step, and the same computation repeats across the sequence.
-
-*Reference: [Brenndoerfer, A guide to RNN architectures](https://mbrenndoerfer.com/writing/rnn-architecture-recurrent-neural-networks-guide) is a complementary, code-first walkthrough.*
+A **recurrent neural network** (RNN) reads a **sequence** one element at a time while carrying information forward. Its defining feature is a recurrent connection: the hidden state produced at one step becomes an input to the next step, and the same computation repeats across the sequence. I  highly suggest reading Andrej Karpathy's [The Unreasonable Effectiveness of Recurrent Neural Networks](https://karpathy.github.io/2015/05/21/rnn-effectiveness/) who nicely shows how RNNs improve step by step at next-character prediction on text as data fed to the model increases.
 
 A standard feed-forward layer has no persistent state from one sequence position to the next. That is a poor fit for words in a sentence or frames in a film, where interpreting the current element can depend on what came before. An RNN adds a **hidden state** $\mathbf{h}_t$, a fixed-size running summary of the prefix through step $t$.
 
@@ -64,13 +62,21 @@ These scaling benefits apply at inference. Training does not get them for free. 
 
 An RNN does not commit to a single input-to-output shape. The same recurrent machinery covers several **topologies**, named by the input length $T_x$ and output length $T_y$.
 
-![The five RNN topologies, drawn as unrolled schematics: input x in green, hidden state h in indigo, output ŷ in amber.|640](../../../../assets/recurrent-neural-networks/rnn-topologies.svg)
+![The five RNN topologies as unrolled schematics: input vectors in red, hidden state in green, output vectors in blue. From left to right: one-to-one, one-to-many, many-to-one, and the two many-to-many shapes (unaligned sequence-to-sequence, and aligned one-output-per-step).|720](../../../../assets/recurrent-neural-networks/rnn-topologies-karpathy.jpeg)
 
 - **One-to-one** ($T_x = T_y = 1$) is a reference case rather than a recurrent sequence model: one input produces one output.
 - **One-to-many** ($T_x = 1,\ T_y > 1$) conditions a generated sequence on one input, as in image captioning or conditional music generation. Later steps may consume the previous output as well as the hidden state.
 - **Many-to-one** ($T_x > 1,\ T_y = 1$) collapses a sequence to one output, as in sentiment classification.
 - **Many-to-many, aligned** ($T_x = T_y$) emits one output per input step, as in named-entity recognition.
 - **Many-to-many, unaligned** ($T_x \neq T_y$) maps an input sequence to an output sequence of a different, *unfixed* length. The classic machine-translation design uses an encoder RNN to read the input and a decoder RNN as a conditional language model. The output length is not fixed in advance, nor padded to match the input: the decoder generates one token at a time and stops when it emits the end-of-sequence symbol $\mathrm{EOS}$, so $T_y$ is simply however many tokens it produced before that. The Transformer later adopted the same encoder-decoder topology without recurrent cells.
+
+## Sequential processing without obvious sequences
+
+Sequences as inputs or outputs might sound like a niche requirement, but the recurrent formalism is useful even when the input and output are **fixed-size** vectors. The trick is to process a fixed object over several steps: let the network take a sequence of glimpses or actions, carrying state between them, so the recurrence adds an internal time axis the data itself does not have.
+
+Two examples from DeepMind make the point. A recurrent attention policy can learn to steer a small glimpse window around a static image, reading house numbers left to right one digit at a time ([Ba et al.](https://arxiv.org/abs/1412.7755)). And a recurrent network can generate an image by sequentially adding to a canvas, refining it over many steps rather than emitting all pixels at once ([Gregor et al.](https://arxiv.org/abs/1502.04623), the DRAW model).
+
+![The DRAW model generating house-number images: a recurrent network paints a blank canvas over many steps, sequentially refining fixed-size outputs it was never given as a sequence.|240](../../../../assets/recurrent-neural-networks/draw-house-numbers.gif)
 
 ## Bidirectional and deep RNNs
 
