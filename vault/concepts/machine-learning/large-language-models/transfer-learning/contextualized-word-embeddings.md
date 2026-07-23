@@ -5,12 +5,14 @@ created: 2026-07-08
 updated: 2026-07-09
 tags: [embeddings, training, architecture]
 status: draft
-sources: ["src:7be2edb99d", "[[cove-2017]]", "[[elmo-2018]]"]
+sources: ["src:7be2edb99d", "[[cove-2017]]", "[[elmo-2018]]", "src:e99b21bf44"]
 ---
 
 # Contextualized word embeddings
 
 A [[word-embeddings|static word embedding]] such as [[word2vec]] or [[glove]] gives each word type a single fixed vector. That vector has to average every sense of the word: "play" gets one embedding whether it means a theater play or to play a game. A **contextualized** word embedding instead produces a different vector for each token occurrence, computed from the whole sentence it appears in, so "play" in "games or play online" and in "watch a play" get different representations.
+
+![A contextualized model looks at the whole sentence before assigning each word an embedding, so the same word gets different vectors when it carries different meanings in different contexts.|560](../../../../assets/contextualized-word-embeddings/elmo-robin-williams.png)
 
 These models were the first successful use of [[transfer-learning|transfer learning]] in NLP. A network is pretrained on a large corpus, then its internal representations are reused as **features** for downstream tasks: the pretrained weights are frozen and their outputs are fed, alongside ordinary word embeddings, into a task-specific model. They are the immediate predecessors of [[bert]].
 
@@ -47,8 +49,6 @@ $$
 
 where the token-representation parameters $\Theta_x$ and the softmax parameters $\Theta_s$ are shared across the two directions, while each keeps its own LSTM weights. Sharing the input and output layers ties the two LMs together rather than training them as fully separate models.
 
-![ELMo runs a stacked bidirectional LM over the sentence and combines the hidden states of all layers with task-specific weights $s_1, s_2, s_3$ into one embedding per token.](../../../../assets/contextualized-word-embeddings/elmo.png)
-
 ELMo adds two innovations over CoVe:
 
 **Use all layers, not just the top one.** A biLM with $L$ layers produces $L+1$ representations for the token at position $k$: the raw token embedding plus one hidden state per layer (each the concatenation of the forward and backward states),
@@ -64,6 +64,8 @@ $$
 $$
 
 where the $s_j^{\text{task}}$ are softmax-normalized layer weights and $\gamma^{\text{task}}$ is a scalar scale. The scale is not cosmetic: it lets the downstream model match the magnitude of the frozen biLM vectors to the rest of its own features. In some tasks the paper also layer-normalizes each biLM layer before weighting, because the token layer, first LSTM layer, and second LSTM layer can have different activation distributions.
+
+![Assembling an ELMo embedding: the biLM hidden states at each layer are concatenated (forward with backward), then collapsed across layers by a weighted sum into one contextualized vector per token. The layer weights $s_j$ and the scale $\gamma$ are not fixed; the biLM stays frozen while these are learned anew for each downstream task, so every task dials in its own mixture of the biLM's layers.|520](../../../../assets/contextualized-word-embeddings/elmo-embedding.png)
 
 This matters because different layers capture different things (lower layers lean syntactic, higher layers lean semantic), so a parsing task and a sentiment task can each dial in the mixture they need. ELMo showed this concretely by probing the frozen biLM: its **top** layer is best at word-sense disambiguation (a semantic probe), while its **first** layer is best at part-of-speech tagging (a syntactic probe), and on both probes the biLM beats CoVe, which is part of why ELMo transfers better.
 
