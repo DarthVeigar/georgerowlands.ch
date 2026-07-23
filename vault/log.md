@@ -1368,3 +1368,46 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
   - §3.1: restored the one-hot size/sparsity drawback (|Sigma_EOS|-dimensional, almost all zeros) next to the no-similarity argument
 - deliberate non-gaps, checked rather than assumed: softmax shift invariance lives on [[logits]] (linked at the logit definition); Cauchy-Schwarz/cosine bounds live on [[inner-product]]; the Hilbert-space ladder, completeness example, and measure construction were cut at the user's request; the softmax cold-limit proof is superseded by reading both limits off the variational characterization; BOS as a *token* lives in [[tokenization]]
 - added src:f3b866e25b to the page's sources; clean lint over 132 pages
+
+## [2026-07-22] ingest | Illustrated BERT/ELMo figures into transfer-learning pages
+- source src:e99b21bf44 was already captured (Jul 11) and cited; this pass embeds the requested Jay Alammar figures into the existing concept pages and drops ULM-FiT per user request
+- copied 6 figures from src:3f1512bd38 into concept asset folders (renamed lowercase-hyphenated, fixed "contexualized" typo): assets/bert/{bert-transfer-learning,bert-classifier,bert-contextualized-embeddings}.png, assets/contextualized-word-embeddings/{elmo-robin-williams,elmo-embedding}.png, assets/gpt/openai-input-transformations.png (the other 4 requested images were already embedded: mlm-masked, nsp, bert-tasks, feature-extraction)
+- bert.md: added two-step pretrain→finetune diagram to the intro; [CLS]→classifier figure in the finetuning section; frozen-feature-extraction flow figure in the feature-extractor section
+- contextualized-word-embeddings.md: added the "context matters" figure to the intro and the ELMo concat+weighted-sum assembly figure at the combination equation; added src:e99b21bf44 to sources
+- gpt.md: added the OpenAI input-transformations figure to the GPT-1 section; added src:e99b21bf44 to sources
+- transfer-learning.md: rewrote the ULM-FiT paragraph to state the same pretrain-then-finetune-the-whole-model recipe without naming ULM-FiT (raw source left unchanged, as raw/ is immutable)
+- clean lint over 132 pages
+
+## [2026-07-22] ingest | External reference links (Karpathy RNN post, Google BERT-in-Search)
+- recurrent-neural-networks.md: cited Karpathy's "The Unreasonable Effectiveness of Recurrent Neural Networks" at the topologies section (the source that popularized the one-to-one/one-to-many/many-to-many framing and the char-level LM generation demos)
+- bert.md: cited Google's "Understanding searches better than ever before" in the results section as BERT's production deployment in Search
+- inline attributions in prose (matching the existing external-citation style, e.g. Werbos/Hochreiter/Brenndoerfer links); not added to sources frontmatter since neither is captured under raw/. Clean lint over 132 pages
+
+## [2026-07-22] revise | Swap custom RNN-topologies SVG for Karpathy's diagram
+- recurrent-neural-networks.md: replaced the custom rnn-topologies.svg with Karpathy's original diagram (downloaded to assets/recurrent-neural-networks/rnn-topologies-karpathy.jpeg), per user preference; alt text updated to his color scheme (red input, green hidden state, blue output) and removed the now-orphaned SVG
+- clean lint over 132 pages
+
+## [2026-07-22] ingest | RNN "sequential processing without sequences" (Ba et al., DRAW)
+- recurrent-neural-networks.md: added a subsection after Topologies on using the recurrent formalism over fixed-size inputs/outputs, citing Ba et al. (recurrent visual attention reading house numbers) and Gregor et al. (DRAW, sequential image generation); embedded the DRAW house-number generation gif (assets/recurrent-neural-networks/draw-house-numbers.gif, from Karpathy's post)
+- clean lint over 132 pages
+
+## [2026-07-22] revise | Restructure bert.md flow to match the Illustrated BERT
+- rewrote the intro to lead with what BERT actually is and why it matters: encoder-only stack vs the original encoder-decoder Transformer, full bidirectional self-attention (no causal mask) as the source of the name, and the contrast with GPT's masked decoder (left-to-right) and shallowly-bidirectional ELMo
+- added the pre-finetuning context the user asked for: feature-based transfer (word2vec/GloVe, then CoVe/ELMo frozen features into bespoke per-task models) that BERT/GPT replaced with whole-model finetuning; noted BERT can still serve as contextual embeddings like CoVe/ELMo but stronger
+- reordered sections to the article's flow: Architecture (encoder stack + sizes + inputs/outputs) -> Finetuning to downstream tasks -> Pretraining objectives -> Results. Objectives now come AFTER architecture and tasks and open with the why (decoder next-token LM is well-defined via masking; a bidirectional encoder can't use it, so MLM; NSP added for two-sentence tasks)
+- changed intro "left-to-right decoder" to "masked decoder" (kept the left-to-right next-token-prediction description) per user
+- removed the segment-embedding material and the bert-input-embeddings.png figure (not in the Illustrated BERT; git rm'd the now-orphaned asset). Kept [CLS]/[SEP]/WordPiece. NB: segment embeddings ARE in the original Devlin et al. paper; dropped only to match the article's scope
+- split the old "Two sizes and results" into a sizes table under Architecture and a standalone Results section; updated frontmatter updated:2026-07-22; clean lint over 132 pages
+
+## [2026-07-22] revise | ELMo figure consolidation + GPT-1 downstream-task mechanics
+- contextualized-word-embeddings.md: dropped the redundant elmo.png biLM diagram, keeping only elmo-embedding.png (the concat + weighted-sum assembly); moved it after the combination equation's "where" clause and expanded the caption to say the layer weights s_j and scale gamma are learned anew per downstream task while the biLM stays frozen. git rm'd the orphaned elmo.png
+- gpt.md: added precise mechanics for how GPT-1 solves downstream tasks (the image/text alone was too vague). New "From representation to output" block: final-layer hidden state h at the extract token -> linear head W_y -> softmax over labels (classification/entailment); similarity sums both orderings h_AB + h_BA before the head (symmetry); multiple choice scores each candidate to a scalar h_k^T w_y and softmaxes across the K candidates. Reworded the following paragraph to avoid repeating "only a linear layer and softmax"
+- clean lint over 132 pages
+
+## [2026-07-22] revise | bert.md: output-vector figure, QA mechanics, variant headers, generalized example
+- Architecture: added bert-output-vector.png (each position emits one hidden-size vector; [CLS] highlighted) — copied from src:3f1512bd38
+- Finetuning section: removed the redundant four-task bullet list (the bert-tasks.png figure already enumerates the shapes) and moved that figure up as the overview; kept single-sentence classification + bert-classifier.png
+- spelled out question answering precisely, since it did not fit the read-one-position pattern: learned start/end vectors s,e in R^d, per-token scores s^T T_i and e^T T_j, softmax over passage positions (P_start, P_end equations), predicted span = argmax_{j>=i} s^T T_i + e^T T_j. Contrasted with [CLS]-classification (one position) and tagging (each position once)
+- Variants: gave RoBERTa / ALBERT / DistilBERT their own ### headers (room for future detail); removed ELECTRA and its figure per user (git rm'd assets/bert/electra.png)
+- generalized the frozen-features example: dropped DistilBERT-specificity, the SST-2 dataset, the 768 constant, and all accuracy numbers; now a model/dataset-agnostic BERT -> [CLS] -> logistic regression illustration
+- clean lint over 132 pages
