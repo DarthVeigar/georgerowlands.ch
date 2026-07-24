@@ -226,6 +226,7 @@
               "pages": [
                 "formal-languages",
                 "finite-automata",
+                "weighted-finite-automata",
                 "pumping-lemma",
                 "turing-machine",
                 "decision-problems",

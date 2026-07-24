@@ -177,6 +177,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[decision-problems]]: problems as languages, recognizing vs generating vs enumerating, recursive languages.
 - [[kolmogorov-complexity]]: shortest-program description length; incompressible/random strings, invariance.
 - [[finite-automata]]: DFA and NFA, regular languages, product construction, subset construction.
+- [[weighted-finite-automata]]: attaching real weights to a finite automaton; the initial and final weight functions λ and ρ (and why they replace initial/final state sets), path weight versus stringsum versus allsum, the matrix-inverse normalizer and its spectral convergence condition, probabilistic automata (PFSA) and local normalization, tightness as accessible-implies-co-accessible, and n-grams as the strictly-local floor of the subregular hierarchy.
 - [[pumping-lemma]]: proving non-regularity via the pigeonhole loop and the Kolmogorov method.
 - [[turing-machine]]: the tape model, recursively enumerable vs recursive, computable functions, multi-tape and nondeterministic robustness, the Church-Turing thesis, encoding machines.
 

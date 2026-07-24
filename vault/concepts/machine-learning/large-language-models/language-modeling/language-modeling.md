@@ -416,6 +416,15 @@ and dividing through recovers the same distribution, $p_{\mathrm{GN}}(a^n)=2^{-n
 
 The picture is therefore asymmetric in an instructive way. A normalizable globally normalized model is always a language model but has an intractable normalizer. A locally normalized model has a tractable normalizer but might not be a language model. And yet every language model can be written in the local form, so nothing is lost in expressiveness by working locally. What is lost is the guarantee, and the name of the missing guarantee is tightness.
 
+:::note The three relationships between LN, GN, and LM
+
+- **Every language model can be locally normalized** (shown above), so the local form loses no expressiveness.
+- **Every normalizable globally normalized model is a language model**, tight for free, at the price of an intractable normalizer.
+- **A locally normalized model is a language model if and only if it is tight** (the condition below), so the tractable normalizer is bought back with a guarantee that must be earned.
+
+These three become exact and checkable for [[weighted-finite-automata|weighted automata]], where normalizability is a spectral condition on the transition matrix and tightness is a reachability condition on the automaton.
+:::
+
 ## Tightness
 
 A locally normalized sequence model is **tight** when it stops after finitely many tokens with probability one. Equivalently,
