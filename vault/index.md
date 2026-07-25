@@ -50,7 +50,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Recurrent networks
 
-- [[recurrent-neural-networks]]: networks with a loop for sequential data; the hidden state, unrolling, input/output topologies, bidirectional and deep variants, backprop through time, and the vanishing-gradient problem.
+- [[recurrent-neural-networks]]: networks with a loop for sequential data; the hidden state, unrolling, input/output topologies, bidirectional and deep variants, backprop through time, and the vanishing-gradient problem; as language models, the softmax readout over the hidden state, symbol/string encodings versus the neural n-gram, Elman versus Jordan, tightness (bounded activations are tight, ReLU can leak), and the sequential bottleneck that motivated transformers and linear state-space models.
 - [[long-short-term-memory]]: gated memory that carries information across long gaps; cell state, forget/input/output gates, GRU and other variants.
 
 ### Language modeling
