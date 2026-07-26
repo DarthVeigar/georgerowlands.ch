@@ -230,7 +230,10 @@
                 "pumping-lemma",
                 "turing-machine",
                 "decision-problems",
-                "kolmogorov-complexity"
+                "kolmogorov-complexity",
+                "undecidability",
+                "computational-complexity",
+                "np-completeness"
               ]
             }
           ]

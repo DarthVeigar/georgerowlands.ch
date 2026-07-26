@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="800" height="260" fill="#ffffff"/>
+  <defs>
+    <marker id="mo-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">Many-one reduction: L₁ ≤<tspan font-size="12" dy="3">EE</tspan><tspan dy="-3"> L₂</tspan></text>
+
+  <rect x="96" y="60" width="540" height="120" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="366" y="82" text-anchor="middle" fill="#6366f1" font-size="13">algorithm B for L₁</text>
+
+  <text x="20" y="130" fill="#0f172a" font-size="15">x ∈ Σ₁*</text>
+  <line x1="80" y1="125" x2="144" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#mo-ah)"/>
+
+  <!-- the transformer -->
+  <rect x="146" y="98" width="150" height="60" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="221" y="123" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="600">M</text>
+  <text x="221" y="144" text-anchor="middle" fill="#334155" font-size="13">computes f, halts</text>
+
+  <line x1="296" y1="125" x2="404" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#mo-ah)"/>
+  <text x="350" y="115" text-anchor="middle" fill="#0f172a" font-size="14">f(x)</text>
+
+  <!-- decider -->
+  <rect x="406" y="98" width="150" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="481" y="123" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="600">A</text>
+  <text x="481" y="144" text-anchor="middle" fill="#334155" font-size="13">decides L₂</text>
+
+  <line x1="556" y1="125" x2="694" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#mo-ah)"/>
+  <text x="702" y="130" fill="#0f172a" font-size="14">its answer,</text>
+  <text x="702" y="148" fill="#0f172a" font-size="14">unchanged</text>
+
+  <text x="366" y="212" text-anchor="middle" fill="#334155" font-size="14">the single obligation:  x ∈ L₁  ⟺  f(x) ∈ L₂</text>
+  <text x="366" y="236" text-anchor="middle" fill="#64748b" font-size="13">B never inspects, delays, or overrides what A says, so a "no" cannot be turned into a "yes"</text>
+</svg>

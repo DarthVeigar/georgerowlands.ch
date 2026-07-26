@@ -67,7 +67,7 @@ The possibility of looping forever splits the languages into two classes, and th
 - $L$ is **recursively enumerable** (also *recognizable*, or *semi-decidable*) if $L = L(M)$ for some TM $M$. On a word in $L$ the machine must accept; on a word not in $L$ it may reject *or run forever*. The class is $\mathcal{L}_{RE} = \{ L(M) \mid M \text{ is a TM} \}$.
 - $L$ is **recursive** (also *decidable*) if $L = L(M)$ for a TM $M$ that **halts on every input**: it accepts every $w \in L$ and rejects every $w \notin L$, never looping. The class is $\mathcal{L}_{R} = \{ L(M) \mid M \text{ always halts} \}$.
 
-Every decider is in particular a recognizer, so $\mathcal{L}_R \subseteq \mathcal{L}_{RE}$. The inclusion is strict: some languages can be recognized but not decided, which the diagonal and halting arguments make precise (a later section). "Recursive" here is exactly the informal "recursive / algorithmically solvable" of [[decision-problems]]; the Turing machine is what turns that word into a definition.
+Every decider is in particular a recognizer, so $\mathcal{L}_R \subseteq \mathcal{L}_{RE}$. The inclusion is strict: some languages can be recognized but not decided, which the [[undecidability|diagonal and halting]] arguments make precise. "Recursive" here is exactly the informal "recursive / algorithmically solvable" of [[decision-problems]]; the Turing machine is what turns that word into a definition.
 
 :::note Deciding versus recognizing
 A recognizer is allowed to be shy about "no": it may keep searching forever rather than ever reject. A decider must always commit to yes or no. That gap, halting versus maybe-halting, is the source of every undecidability result.
@@ -103,7 +103,7 @@ A **multi-tape Turing machine** (MTM), or $k$-tape machine, keeps the input on a
 
 ![A multi-tape machine: a read-only input tape with endmarkers on top, one finite control, and k work tapes below, each with its own head|460](../../../assets/turing-machine/multitape.svg)
 
-This is the realistic model, closer to a real computer where storage and input are separate, and it is the one the [[decision-problems|complexity theory]] track uses because running time is measured more faithfully on it. For deciding *what* is computable, though, the extra tapes are only a convenience.
+This is the realistic model, closer to a real computer where storage and input are separate, and it is the one [[computational-complexity|complexity theory]] uses because time and space are measured more faithfully on it. For deciding *what* is computable, though, the extra tapes are only a convenience.
 
 :::example Why multiple tapes are convenient
 The language
@@ -154,7 +154,7 @@ an NTM can guess why the two sides differ. One accepting branch may guess a posi
 
 Nondeterminism does not enlarge the class of recognizable languages either (**Satz 4.2**): every NTM $M$ has an equivalent deterministic TM $A$. The construction searches the computation tree **breadth-first**, level by level (using the extra tapes just shown to be free): write the root, check the current level for an accepting configuration, otherwise expand every configuration on the level into its successors, and repeat.
 
-Breadth-first, not depth-first, is essential: a single branch might run forever, and depth-first search could disappear down it and miss an accepting branch elsewhere. Sweeping level by level guarantees that if any accepting configuration exists at finite depth, the search reaches it. As a bonus, if $M$ has no infinite computations on the words it rejects, then $A$ always halts, so it *decides* what $M$ recognizes. The one catch is cost: the deterministic simulation can take exponentially longer, which is exactly the tension studied for the classes P and NP, and a difference in efficiency, not in what is computable.
+Breadth-first, not depth-first, is essential: a single branch might run forever, and depth-first search could disappear down it and miss an accepting branch elsewhere. Sweeping level by level guarantees that if any accepting configuration exists at finite depth, the search reaches it. As a bonus, if $M$ has no infinite computations on the words it rejects, then $A$ always halts, so it *decides* what $M$ recognizes. The one catch is cost: the deterministic simulation can take exponentially longer, which is exactly the tension studied for the [[computational-complexity|classes P and NP]], and a difference in efficiency, not in what is computable.
 
 ## The Church-Turing thesis
 
@@ -181,4 +181,4 @@ Two helper functions are total computable because the encoding is finite and syn
 - $\mathrm{Valid}(x)$ checks whether $x$ is a well-formed TM encoding.
 - $\mathrm{Gen}(i)$ enumerates binary strings in canonical order, counts valid encodings, and returns the $i$-th one, $\mathrm{Kod}(M_i)$.
 
-Encoding programs as binary strings is the same move that defines [[kolmogorov-complexity]], and here it sets up a machine that reads another machine's code and runs it, the universal machine behind the undecidability theorems.
+Encoding programs as binary strings is the same move that defines [[kolmogorov-complexity]], and here it sets up a machine that reads another machine's code and runs it, the [[undecidability|universal machine]] behind the undecidability theorems.

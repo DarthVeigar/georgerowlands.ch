@@ -180,6 +180,9 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[weighted-finite-automata]]: attaching real weights to a finite automaton; the initial and final weight functions λ and ρ (and why they replace initial/final state sets), path weight versus stringsum versus allsum, the matrix-inverse normalizer and its spectral convergence condition, probabilistic automata (PFSA) and local normalization, tightness as accessible-implies-co-accessible, and n-grams as the strictly-local floor of the subregular hierarchy.
 - [[pumping-lemma]]: proving non-regularity via the pigeonhole loop and the Kolmogorov method.
 - [[turing-machine]]: the tape model, recursively enumerable vs recursive, computable functions, multi-tape and nondeterministic robustness, the Church-Turing thesis, encoding machines.
+- [[undecidability]]: counting machines against languages, the diagonal language no machine recognizes, Turing ($\leq_R$) and many-one ($\leq_{EE}$) reduction, the universal language, halting, emptiness and equivalence, and Rice's theorem.
+- [[computational-complexity]]: time and space on a multi-tape machine, why constants are meaningless and $O$/$\Omega$/$\Theta$/$o$ therefore exist, Blum's speedup theorem, P/PSPACE/DLOG/EXPTIME and their nondeterministic twins, the hierarchy theorems, Savitch's theorem and PSPACE = NPSPACE.
+- [[np-completeness]]: verifiers and VP = NP, polynomial reduction, NP-hard vs NP-complete, Cook's theorem, and the SAT / 3SAT / CLIQUE / independent set / vertex cover chain.
 
 ## Papers
 
