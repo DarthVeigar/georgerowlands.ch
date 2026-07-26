@@ -9,6 +9,7 @@ pub mod fetch;
 pub mod frontmatter;
 pub mod lint;
 pub mod links;
+pub mod search;
 pub mod vault;
 
 pub use error::WikiError;
