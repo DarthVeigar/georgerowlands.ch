@@ -2,10 +2,10 @@
 title: Recurrent Neural Networks
 type: concept
 created: 2026-07-08
-updated: 2026-07-19
-tags: [architecture, training]
+updated: 2026-07-25
+tags: [architecture, training, theory]
 status: mature
-sources: ["src:8dd387a22b", "src:a9615966ac", "src:da59f9489c", "src:fb24d5bc9a", "src:6de8c81244", "src:eac7791ce4"]
+sources: ["src:8dd387a22b", "src:a9615966ac", "src:da59f9489c", "src:fb24d5bc9a", "src:6de8c81244", "src:eac7791ce4", "src:4ccd519d20"]
 ---
 
 # Recurrent Neural Networks
@@ -289,3 +289,51 @@ The synthetic two-parameter example below isolates that effect from any particul
 **Limit the gradient horizon with truncated BPTT.** **Truncated backpropagation through time** (TBPTT) processes a long stream in chunks and detaches the computation graph at chunk boundaries. The numerical hidden state still passes into the next chunk, but gradients travel back at most $\tau$ steps. Capping the number of Jacobians in any backward path at $\tau$ bounds the product's length, which limits explosion and cuts computation and activation memory.
 
 It is a stabilizer, not a cure. Within the $\tau$-step window a signal can still vanish, and beyond the boundary the gradient is not merely small but set to zero, so the loss cannot assign credit across a detached boundary at all. The result is biased toward short dependencies, even though the forward state can still carry older information.
+
+## Recurrent language models
+
+Everything above treats the RNN as a generic sequence encoder. Its original and still-defining use is as a **language model**, where the hidden state is the context encoding in the [[language-modeling|representation-based]] framework and a softmax readout turns each state into a next-symbol distribution. This is also why the architecture matters formally: an RNN conditions on unbounded history, so it reaches past the fixed context of an [[n-gram-models|$n$-gram]] and the finite memory of a [[finite-automata|finite-state]] machine.
+
+### From symbols to a context vector
+
+Feeding a string into an RNN starts by turning each symbol into a vector. The two standard choices are the one-hot encoding (a sparse $|\Sigma|$-vector with a single $1$ at the symbol's index) and a **learned embedding**, where a symbol $y$ maps to the column $\mathbf{e}(y) = \mathbf{V}_{:,y}$ of an embedding matrix $\mathbf{V} \in \mathbb{R}^{D \times |\Sigma|}$. The embedding is a lookup, and its columns are trained end to end or initialised from [[word2vec]] or [[glove|GloVe]] (see [[representation-learning]]).
+
+Turning the *whole prefix* $\mathbf{y}_{<t}$ into one context vector is the real question, and the naive options fail instructively.
+
+- **Aggregate the symbol vectors.** Summing or averaging the embeddings gives a fixed-size vector but is order-blind: "dog bites man" and "man bites dog" collapse to the same bag, discarding the word order that carries the meaning.
+- **Concatenate a fixed window.** Concatenating the last $n-1$ embeddings keeps order but fixes the context length in advance. That is exactly the [[n-gram-models|$n$-gram]] assumption, giving the **neural $n$-gram** of Bengio et al., a fixed-context feed-forward model (cf. [[weighted-finite-automata|its finite-state reading]]).
+- **Fold the prefix recursively.** The RNN keeps neither a bag nor a window. Its dynamics map builds $\mathbf{h}_t = f(\mathbf{h}_{t-1}, y_t)$, so $\mathbf{h}_{t-1}$ is a fixed-size summary of the *entire* prefix, $\mathbf{h}_{t-1} = \mathrm{enc}(\mathbf{y}_{<t})$, with no bound on how far back it may look.
+
+### The sequence-model readout
+
+Dropping that context encoding into the [[language-modeling|represent-compare-project]] recipe gives the RNN **sequence model**: score each vocabulary symbol by its compatibility with the state, then project onto the simplex with a softmax,
+
+$$
+p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t}) = \mathrm{softmax}\!\big(\mathbf{E}\,\mathbf{h}_{t-1}\big)_{y_t},
+$$
+
+with $\mathbf{E}$ the output symbol-embedding matrix. This is a [[language-modeling|locally normalized]] model: a whole string's probability is the product of these conditionals together with the $p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{y})$ stopping factor.
+
+Two classic parameterisations of the dynamics map differ only in what is fed back. The **Elman** network is the vanilla cell [above](#the-recurrent-step), $\mathbf{h}_t = \phi(\mathbf{W}_h\mathbf{h}_{t-1} + \mathbf{W}_x\mathbf{e}(y_t) + \mathbf{b})$, recurring on the hidden state (its recurrence and input matrices $\mathbf{W}_h, \mathbf{W}_x$ are also written $\mathbf{U}, \mathbf{V}$). The **Jordan** network feeds back the previous *output* (the readout) instead of the hidden state. For language modelling the two behave almost identically, and "vanilla RNN" normally means the Elman form.
+
+### Tightness of a recurrent language model
+
+Because the readout is a softmax, an RNN language model is locally normalized, so it inherits the [[language-modeling#tightness|tightness]] question: does generation halt with probability one, or does mass leak to infinite sequences? The general representation-based condition, a divergent $\sum_t p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{y}_{<t})$, specialises cleanly to the norm of the hidden state.
+
+:::note When a recurrent language model is tight
+An RNN language model is tight if
+
+$$
+s\,\lVert\mathbf{h}_t\rVert_2 \le \log t \quad \text{for all } t, \qquad s \coloneqq \max_{y}\lVert \mathbf{e}(y) - \mathbf{e}(\mathrm{EOS})\rVert_2,
+$$
+
+where $s$ is the largest distance from any symbol embedding to the $\mathrm{EOS}$ embedding. The intuition: the stop probability is bounded below, $p(\mathrm{EOS} \mid \mathbf{y}_{<t}) \ge \tfrac{1}{1 + |\Sigma|\exp(s\lVert\mathbf{h}_t\rVert_2)}$, so a state norm that grows no faster than $\log t$ keeps these bounds large enough to sum to $\infty$, and the divergent-series condition then forces termination.
+
+A **bounded** dynamics map is the easy sufficient case. If $\lVert\mathbf{h}_t\rVert_2$ is capped, the left side is constant and the condition holds for free, so every RNN with a **bounded activation** ($\sigma$ or $\tanh$) is tight. This is sufficient but not necessary, and strictly stronger than the $\log t$ bound needs, which is why an unbounded activation does not automatically break tightness.
+:::
+
+An unbounded activation *can* leak. Over the one-symbol alphabet $\Sigma = \{a\}$, the ReLU cell $\mathbf{h}_t = \mathbf{h}_{t-1} + 1$ has state norm $\lVert\mathbf{h}_t\rVert = t$, growing linearly and far past $\log t$. With the output matrix set so the $\mathrm{EOS}$ logit *falls* with $t$, the stop probability $p(\mathrm{EOS} \mid \mathbf{y}_{<t}) = \tfrac{1}{1 + \exp(2(t-1))}$ decays geometrically, and the finite strings hold less than $0.15$ of the mass, $\sum_n p_{\mathrm{LN}}(a^n) < 0.15$, with the rest leaking to the single infinite string $aaa\cdots$. Flipping the two output rows makes $\mathrm{EOS}$ *not* decay and the same unbounded RNN becomes tight, so non-tightness is a property of the parameters, not of ReLU itself.
+
+### Parallelisation: the Achilles' heel
+
+The recurrence that buys unbounded context is also the architecture's Achilles' heel. Computing $\mathbf{h}_t$ needs $\mathbf{h}_{t-1}$, so encoding a length-$T$ string is an inherently sequential $O(T)$ chain. It helps to separate two moments. **Generation** is sequential for *any* locally normalized model, since each symbol must be sampled before the next context exists, so on that front an RNN gives up nothing. The loss is at **training** time: even with the whole string already in hand, the hidden states must still be built one after another, so an RNN cannot spread the encoding of a string across parallel hardware the way a [[transformer]] can ([above](#why-carry-a-state)). Together with the [[vanishing-gradients|vanishing-gradient]] difficulty that [[long-short-term-memory|LSTMs and GRUs]] soften but do not remove, this training-time bottleneck is what the transformer set out to escape by replacing recurrence with [[attention]]. A parallel modern answer keeps a recurrence but makes it *linear*, $\mathbf{h}_t = \mathbf{A}\mathbf{h}_{t-1} + \mathbf{B}\mathbf{e}(y_t)$, so the whole sequence resolves in one parallel scan while still carrying a fixed-size state. These linear state-space models are the current trend toward RNN-like models that train like transformers.

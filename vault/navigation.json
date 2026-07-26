@@ -14,7 +14,6 @@
                   "pages": [
                     "language-modeling",
                     "n-gram-models",
-                    "finite-state-language-models",
                     "logits"
                   ]
                 },
@@ -227,6 +226,7 @@
               "pages": [
                 "formal-languages",
                 "finite-automata",
+                "weighted-finite-automata",
                 "pumping-lemma",
                 "turing-machine",
                 "decision-problems",

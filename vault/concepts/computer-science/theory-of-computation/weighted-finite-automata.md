@@ -1,26 +1,41 @@
 ---
-title: Finite-state models
+title: Weighted automata
 type: concept
 created: 2026-07-23
-updated: 2026-07-23
-tags: [theory, generative, probability]
+updated: 2026-07-24
+tags: [theory, probability]
 status: draft
-sources: ["src:10a7cebef7", "[[language-modeling]]", "[[finite-automata]]"]
+sources: ["src:10a7cebef7", "[[finite-automata]]"]
 ---
 
-# Finite-state models
+# Weighted automata
 
-A language model is **finite-state** when it distinguishes only finitely many contexts. However long the history grows, the next-symbol distribution $p_{\mathrm{LM}}(y \mid \mathbf{y})$ depends on it through one of a finite set of cases. This is the simplest interesting class of [[language-modeling|language models]], and the [[n-gram-models|n-gram model]] is its most familiar member: it keeps only the last few symbols, so the number of distinct conditionals is bounded in advance.
+An unweighted [[finite-automata|finite automaton]] reads a string and answers one yes/no question: is there a path labelled by that string from an initial state to a final state? A **weighted finite-state automaton** (WFSA) attaches a real number to every transition and asks a quantitative question instead: *with what total weight* does the machine accept a string? Membership becomes a number, and the plain yes/no machine reappears as the special case where every weight is $0$ or $1$.
 
-Two things make the class worth a careful page rather than a footnote. It is a **baseline** that later architectures are measured against, and it is a **theoretical lens**: [[recurrent-neural-networks|recurrent networks]] and [[transformer|transformers]] are analysed by asking which finite-state (and larger) machines they can simulate. Because everything here is exact, quantities that are hopeless for a neural model can be computed in closed form, the expected value and variance of the generated string length, the entropy of the model, or the divergence between two such models, which is exactly why the formalism repays the effort.
+That single change is unreasonably productive:
 
-The vehicle is the **weighted finite-state automaton**. This page builds it from the unweighted machine, uses it to define finite-state language models, shows how to normalize and when they are [[language-modeling#tightness|tight]], and closes by placing n-grams inside it. The unweighted theory (states, runs, determinism, regular languages) lives in [[finite-automata]] and [[formal-languages]]; only a one-paragraph recap appears here.
+- **Probabilistic automata.** Constrain the weights so each state's outgoing choices form a probability distribution, non-negative and summing to one (so every weight lands in $[0, 1]$), and the WFSA becomes a **probabilistic finite-state automaton** (PFSA), the machine behind [[n-gram-models|n-gram]] and other finite-state [[language-modeling|language models]].
+- **Exact answers.** Everything a WFSA computes is exact, so quantities that are hopeless for a neural model, the expected length and variance of a generated string, the entropy of the machine, or the divergence between two of them, come out in closed form.
+- **A reference for neural models.** [[recurrent-neural-networks|Recurrent networks]] and [[transformer|transformers]] are analysed by asking which finite-state (and larger) machines they can simulate, which makes the WFSA the baseline their expressiveness is measured against.
 
 ## From unweighted to weighted automata
 
-An unweighted [[finite-automata|finite-state automaton]] reads a string left to right and answers one yes/no question: does a path labelled by that string run from an initial state to a final state? The machine is a tuple $(\Sigma, Q, I, F, \delta)$ with alphabet $\Sigma$, finite state set $Q$, initial states $I \subseteq Q$, final states $F \subseteq Q$, and transitions $\delta$. Deterministic and non-deterministic versions recognize exactly the same class, the **regular languages**, and $\epsilon$-transitions move between states without consuming a symbol.
+An unweighted [[finite-automata|finite-state automaton]] reads a string left to right and answers one yes/no question: does a path labelled by that string run from an initial state to a final state? Recall its parts (see [[finite-automata]] and [[formal-languages]] for the full treatment):
 
-A **weighted** automaton (WFSA) attaches a real number to every transition and asks a quantitative question instead: with what total weight does the machine accept a string? Its transitions live in $Q \times (\Sigma \cup \{\epsilon\}) \times \mathbb{R} \times Q$, written $q \xrightarrow{a/w} q'$. The surprising part of the definition, and the one worth slowing down on, is what happens to the initial and final states.
+- $\Sigma$: a finite **alphabet**,
+- $Q$: a finite set of **states**,
+- $I \subseteq Q$: the **initial** states,
+- $F \subseteq Q$: the **final** (accepting) states,
+- $\delta$: the **transitions**, each written $q \xrightarrow{a} q'$ with $a \in \Sigma \cup \{\epsilon\}$.
+
+Deterministic and non-deterministic versions recognize the same class, the **regular languages**, and an $\epsilon$-transition moves between states without consuming a symbol.
+
+A **weighted** automaton (WFSA) keeps $\Sigma$ and $Q$ but changes two things:
+
+- every transition carries a **real weight**, becoming a quadruple $q \xrightarrow{a/w} q'$ in $Q \times (\Sigma \cup \{\epsilon\}) \times \mathbb{R} \times Q$,
+- the initial and final *sets* $I, F$ give way to two **weight functions** $\lambda, \rho$.
+
+Now the machine answers a quantitative question, with what total weight does it accept a string, and the part worth slowing down on is that second change.
 
 :::note Why $\lambda$ and $\rho$ are functions, not state sets
 A WFSA is a tuple $(\Sigma, Q, \delta, \lambda, \rho)$ with **no** $I$ and $F$. In their place sit two weighting functions
@@ -42,7 +57,7 @@ The names carry the mnemonic. In the weight of a path (next section) $\lambda$ m
 
 Graphically the conventions follow the two functions. A transition weight is written after its symbol, `a / w`, on the edge. The **initial weight** $\lambda(q)$ rides on the incoming start arrow, and the **final weight** $\rho(q)$ is written inside the node after a slash. In the automaton below, state $1$ is the only initial state (its start arrow carries $\lambda = 1$) and states $2$ and $3$ are final (drawn as double circles, carrying $\rho = 0.3$ and $\rho = 0.6$).
 
-![A three-state PFSA. State 1 is initial with an incoming arrow labelled lambda equals 1. States 2 and 3 are double-circled final states carrying final weights rho equal to 0.3 and 0.6. Transitions carry symbol-and-weight labels, and at each state the outgoing weights plus the final weight sum to one.|560](../../../../assets/finite-state-language-models/pfsa-lambda-rho.svg)
+![A three-state PFSA. State 1 is initial with an incoming arrow labelled lambda equals 1. States 2 and 3 are double-circled final states carrying final weights rho equal to 0.3 and 0.6. Transitions carry symbol-and-weight labels, and at each state the outgoing weights plus the final weight sum to one.|560](../../../assets/weighted-finite-automata/pfsa-lambda-rho.svg)
 
 The graph view also invites a matrix view. For each symbol $a$, the **symbol-specific transition matrix** $\mathbf{T}^{(a)}$ has the total weight of $a$-labelled transitions from state $i$ to state $j$ in entry $(i,j)$, and the full **transition matrix** is $\mathbf{T} = \sum_{a \in \Sigma} \mathbf{T}^{(a)}$. This is the object that later turns the infinite sum defining the normalizer into a single matrix inverse (see [[vector-spaces]] for the linear-algebra background).
 
@@ -103,7 +118,7 @@ Faster algorithms exist for structured machines: linear time for acyclic automat
 
 ## Probabilistic automata and local normalization
 
-Not every WFSA is a language model. Arbitrary real weights can be negative, so the first restriction is that all weights be **non-negative**. The sharper special case is the **probabilistic** finite-state automaton (PFSA), which is a WFSA whose weights are already normalized locally:
+Not every WFSA defines a distribution. Arbitrary real weights can be negative, so the first restriction is that all weights be **non-negative**. The sharper special case is the **probabilistic** finite-state automaton (PFSA), which is a WFSA whose weights are already normalized locally:
 
 $$
 \sum_{q \in Q} \lambda(q) = 1, \qquad
@@ -114,8 +129,8 @@ The first equation makes the initial weights a distribution over where to start.
 
 That reading fixes the meaning of the final weight.
 
-:::info The final weight is EOS
-$\rho(q)$ is the probability of *ending* a run in state $q$, which is the probability of ending the string. It plays exactly the role of $p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{y})$ in a [[language-modeling|sequence model]], where $q$ stands for the history $\mathbf{y}$. This is why a PFSA needs no special stopping symbol in its alphabet: the machinery for stopping is already there, in $\rho$. Ending here versus continuing is the local choice that $\rho(q) + \sum w = 1$ balances.
+:::info The final weight is a stop probability
+$\rho(q)$ is the probability of *ending* a run in state $q$. Read as a language model, where $q$ stands for the history $\mathbf{y}$, it is exactly the probability of ending the string, playing the role of $p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{y})$ in a [[language-modeling|sequence model]]. This is why a PFSA needs no special stopping symbol in its alphabet: the machinery for stopping is already there, in $\rho$. Ending here versus continuing is the local choice that $\rho(q) + \sum w = 1$ balances.
 :::
 
 Two structural notions round out the definition and matter for tightness below. A state is **accessible** if some non-zero-weighted path reaches it from an initial state, and **co-accessible** if some non-zero-weighted path leaves it for a final state; a **useful** state is both. **Trimming** deletes the useless states, which changes no string's weight but can drop the per-state sums below one, giving a **substochastic** automaton (the inequality $\rho(q) + \sum w \le 1$ in place of equality).
@@ -132,21 +147,21 @@ $$
 p_{\mathcal{A}}(\mathbf{y}) = \frac{\mathcal{A}(\mathbf{y})}{Z(\mathcal{A})} ,
 $$
 
-the global-normalization move. This is always a genuine distribution, and the language model it induces, $p_{\mathrm{LM}_{\mathcal{A}}} = p_{\mathcal{A}}$, is **always tight**, precisely because the normalizer sums to one by construction.
+the global-normalization move. This is always a genuine distribution, and it is **always tight**, precisely because the normalizer sums to one by construction.
 
 These two roads meet. Any normalizable non-negative WFSA can be reweighted into a tight PFSA defining the same distribution, by an operation called **weight pushing** that redistributes each state's contribution to the allsum along its outgoing transitions. So normalizable WFSAs with non-negative weights and tight PFSAs are **equally expressive**: the globally normalized machine and its locally normalized twin describe the same weighted language. This is the finite-state face of the general fact that every language model can be locally normalized.
 
 Finally, the globally normalized WFSA is a genuine [[language-modeling|energy-based model]]: setting the energy to $\hat p_{\mathrm{GN}}(\mathbf{y}) = -\log \mathcal{A}(\mathbf{y})$ and exponentiating recovers exactly $\mathcal{A}(\mathbf{y}) / Z(\mathcal{A})$, tying the automaton back to the globally normalized formulation.
 
-## Tightness of finite-state models
+## Tightness
 
-A normalizable globally normalized WFSA is tight for free, as just noted. The interesting question is when a locally normalized finite-state model, a PFSA, is tight, and here the answer is clean and structural.
+A normalizable globally normalized WFSA is tight for free, as just noted. The interesting question is when a locally normalized machine, a PFSA, is tight, and here the answer is clean and structural. (These two facts, global normalization tight for free and local normalization tight only under a condition, are the finite-state face of the general [[language-modeling#tightness|local/global-normalization relationships]] for sequence models.)
 
 :::note Tightness condition
 A PFSA is tight if and only if **every accessible state is co-accessible**.
 :::
 
-The intuition is a [[markov-chains|Markov chain]] argument. Restrict attention to the accessible states, since the rest carry no probability. Ending the string, EOS, is an absorbing state that every co-accessible state can reach. If every accessible state is also co-accessible, then EOS is the *unique* absorbing state reachable from everywhere, and a standard result on absorbing chains says the process reaches it with probability one: the model terminates almost surely, so it is tight. Conversely, an accessible state that could not reach EOS would trap a positive share of the mass forever, breaking tightness. The condition is exactly "no accessible dead ends".
+The intuition is a [[markov-chains|Markov chain]] argument. Restrict attention to the accessible states, since the rest carry no probability. Stopping is an absorbing state that every co-accessible state can reach. If every accessible state is also co-accessible, then stopping is the *unique* absorbing state reachable from everywhere, and a standard result on absorbing chains says the process reaches it with probability one: the machine halts almost surely, so it is tight. Conversely, an accessible state that could not reach a stop would trap a positive share of the mass forever, breaking tightness. The condition is exactly "no accessible dead ends".
 
 For the trimmed, substochastic view there is a matrix statement to match the allsum formula. With $\mathbf{T}'$ the transition matrix of a trimmed substochastic automaton, its spectral radius is below one, so $\mathbf{I} - \mathbf{T}'$ is invertible and the total mass on finite strings is
 
@@ -156,38 +171,18 @@ $$
 
 the same $(\mathbf{I} - \mathbf{T})^{-1}$ that computed the allsum, now measuring how much probability actually terminates.
 
-## n-grams are finite-state, and subregular
+## Language models and n-grams
 
-The [[n-gram-models|n-gram model]] is usually taught on its own, but it is just a finite-state model with a particularly rigid state set. The **n-gram assumption** is the $(n-1)$-order [[markov-chains|Markov assumption]]: the next symbol depends only on the previous $n-1$,
+The construction pays off in the [[n-gram-models|n-gram model]], usually taught on its own but really just a probabilistic automaton with a particularly rigid state set. The **n-gram assumption** is the $(n-1)$-order [[markov-chains|Markov assumption]]: the next symbol depends only on the previous $n-1$,
 
 $$
 p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t}) = p_{\mathrm{SM}}\big(y_t \mid y_{t-n+1}, \dots, y_{t-1}\big) .
 $$
 
-Finitely many histories means finitely many contexts, which is exactly the finite-state property. The automaton writes itself: its **states are the length-$(n-1)$ histories** (padded with $\mathrm{BOS}$ at the start), a transition from history $\mathbf{h}$ on symbol $y$ carries weight $p_{\mathrm{SM}}(y \mid \mathbf{h})$ and lands on the updated history, and the **final weight** of a state is $\rho(\mathbf{h}) = p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{h})$, the EOS-as-$\rho$ correspondence again. Every n-gram model is thus a PFSA (a substochastic one after trimming), so all the finite-state results above apply to it unchanged.
+Finitely many histories means finitely many contexts, which is exactly the finite-state property. The automaton writes itself: its **states are the length-$(n-1)$ histories** (padded with $\mathrm{BOS}$ at the start), a transition from history $\mathbf{h}$ on symbol $y$ carries weight $p_{\mathrm{SM}}(y \mid \mathbf{h})$ and lands on the updated history, and the **final weight** of a state is $\rho(\mathbf{h}) = p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{h})$, the stop-probability reading of $\rho$ again. Every n-gram model is thus a PFSA (a substochastic one after trimming), so all the finite-state results above apply to it unchanged: its normalizer is a matrix inverse, and its tightness is the reachability condition, no accessible dead ends.
 
 n-grams do not even need the full power of a finite-state machine. Their membership decisions depend only on which blocks of symbols occur consecutively, so they sit at the very bottom of the **subregular** hierarchy, in the **strictly local** languages, one rung above the finite languages.
 
-![Nested rounded rectangles showing containment: the regular languages, equal to those recognizable by a weighted finite-state automaton, contain the subregular languages, which contain the strictly local languages produced by the n-gram assumption, which contain the finite languages.|480](../../../../assets/finite-state-language-models/subregular-hierarchy.svg)
+![Nested rounded rectangles showing containment: the regular languages, equal to those recognizable by a weighted finite-state automaton, contain the subregular languages, which contain the strictly local languages produced by the n-gram assumption, which contain the finite languages.|480](../../../assets/weighted-finite-automata/subregular-hierarchy.svg)
 
-The neural n-gram of Bengio (the encoding function that replaces the count table with a small network, §4.1.6 of the source) is still an n-gram, hence still a WFSA, only with its transition weights produced by a differentiable scorer rather than looked up. Its architecture and the maximum-likelihood counting solution live on [[n-gram-models]].
-
-## Relationships at a glance
-
-The properties above, and the general ones they specialize, are worth having in one place.
-
-:::note Key relationships
-**General ([[language-modeling]]).**
-
-- **R1.** Every language model can be locally normalized.
-- **R2.** Every *normalizable* globally normalized model is a language model, and is tight for free.
-- **R3.** A locally normalized model is a language model if and only if it is tight.
-
-**Finite-state (this page).**
-
-- **F1.** Normalizable WFSAs with non-negative weights and tight PFSAs are equally expressive (weight pushing).
-- **F2.** The language model induced by a WFSA through global normalization is always tight.
-- **F3.** A PFSA is tight if and only if every accessible state is co-accessible.
-- **F4.** Every n-gram model is a PFSA, so n-gram = finite-state.
-- **F5.** strictly local $\subset$ subregular $\subset$ regular, where the regular languages are exactly those a WFSA can recognize.
-:::
+The neural n-gram of Bengio (the encoding function that replaces the count table with a small network) is still an n-gram, hence still a WFSA, only with its transition weights produced by a differentiable scorer rather than looked up. Its architecture and the maximum-likelihood counting solution live on [[n-gram-models]].
