@@ -2,7 +2,7 @@
 title: Factorial
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-26
 tags: [math]
 status: draft
 sources: ["src:0cead778c7"]
@@ -63,7 +63,7 @@ $$
 n! \approx \sqrt{2\pi n}\left(\frac{n}{e}\right)^n
 $$
 
-The relative error shrinks as $n$ grows (already under $1\%$ by $n = 10$), which makes it the standard tool for the asymptotics of counting problems and probabilities.
+The relative error shrinks as $n$ grows (already under $1\%$ by $n = 10$), which makes it the standard tool for the asymptotics of counting problems and probabilities. Its best-known use is exactly that: replacing the three factorials in a binomial coefficient by this formula is the first step of the [[central-limit-theorem|de Moivre-Laplace theorem]]. Stirling has the name, but de Moivre found an early form of the approximation first, while working on that very problem.
 
 :::note Where the formula comes from
 The factorial extends from integers to a continuous function, the **gamma function**, via the integral

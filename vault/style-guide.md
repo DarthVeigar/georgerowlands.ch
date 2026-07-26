@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-07-15
+updated: 2026-07-26
 tags: [reference, math]
 status: mature
 sources: []
@@ -144,7 +144,8 @@ One consequence worth knowing, since it bites immediately: **the smoothness cons
 - Derivative and gradient: $\dfrac{dy}{dx}$, $\nabla_{\mathbf{x}} f$ (`\nabla_{\mathbf{x}} f`).
 - Partial derivative: $\dfrac{\partial y}{\partial x}$.
 - Distribution of a variable: name it explicitly, $x \sim \mathcal{N}(\mu, \sigma^2)$.
-- Probability, expectation, variance: $P(\cdot)$, $\mathbb{E}[\cdot]$ (`\mathbb{E}`), $\mathrm{Var}(\cdot)$.
+- Probability, expectation, variance: $\mathbb{P}(\cdot)$ (`\mathbb{P}`), $\mathbb{E}[\cdot]$ (`\mathbb{E}`), $\mathrm{Var}(\cdot)$. Never $\mathbb{V}$ for the variance, and never a plain $P$ for the measure (leave $p$ and $p_X$ for densities and PMFs).
+- Approximation versus asymptotic equivalence: $\approx$ says two quantities are numerically close at a finite $n$, while $\simeq$ (`\simeq`) says their ratio tends to one as $n \to \infty$. Keep them distinct on a page that does both, as `central-limit-theorem` does, where the derivation is a chain of $\simeq$ and the usable finite-$n$ statement is an $\approx$.
 - Gaussian: $\mathcal{N}(\mathbf{x};\ \boldsymbol{\mu},\ \boldsymbol{\Sigma})$, with bold Greek for vector or matrix valued parameters (`\boldsymbol{\mu}`, `\boldsymbol{\Sigma}`).
 
 ### Functions

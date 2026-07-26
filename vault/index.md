@@ -141,7 +141,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Distributions
 
 - [[bernoulli-distribution]]: a single success/failure trial; the atom of the other distributions.
-- [[binomial-distribution]]: number of successes in $n$ independent Bernoulli trials.
+- [[binomial-distribution]]: number of successes in $n$ independent Bernoulli trials; the normal approximation at large $n$.
 - [[geometric-distribution]]: trials until the first success; the memoryless discrete waiting time.
 - [[poisson-distribution]]: counts of rare events at a fixed rate; the many-trials limit of the binomial.
 - [[hypergeometric-distribution]]: successes when drawing without replacement; the finite-population binomial.
@@ -167,7 +167,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[convergence-of-random-variables]]: the modes of convergence (almost sure, in probability, in distribution) and their hierarchy.
 - [[law-of-large-numbers]]: sample averages converge to the mean; weak/strong laws, Monte Carlo integration.
-- [[central-limit-theorem]]: normalized sums are asymptotically normal; the $1/\sqrt{n}$ rate, de Moivre-Laplace.
+- [[central-limit-theorem]]: normalized sums are asymptotically normal; the $1/\sqrt{n}$ rate, de Moivre-Laplace and its Stirling-based derivation, continuity correction.
 - [[estimators]]: inferring model parameters from data; bias, mean squared error, the sample-variance $n-1$ correction.
 - [[maximum-likelihood-estimation]]: the parameter that makes the data most probable; likelihood vs probability, worked Bernoulli and normal derivations.
 
