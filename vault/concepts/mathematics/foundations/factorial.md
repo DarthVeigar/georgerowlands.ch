@@ -13,7 +13,7 @@ sources: ["src:0cead778c7", "src:eb6e0e7908"]
 The **factorial** of a non-negative integer $n$, written $n!$, is the product of all positive integers up to and including $n$. It counts the number of ways to arrange $n$ distinct objects in order, which is why it is the backbone of [[combinatorics]] and the [[binomial-coefficient]]. For $n \geq 1$,
 
 $$
-n! = n \cdot (n-1) \cdot (n-2) \cdots 2 \cdot 1 = \prod_{x=1}^{n} x
+n! = n \cdot (n-1) \cdot (n-2) \cdots 2 \cdot 1 = \prod_{i=1}^{n} i
 $$
 
 Two base cases anchor the definition: $1! = 1$ and, by convention, $0! = 1$.
@@ -57,19 +57,19 @@ The combinatorial reading agrees. There is exactly **one** way to arrange zero o
 
 ## Stirling's approximation
 
-The product form is exact but analytically inert: you cannot differentiate it, take its asymptotics, or see how two factorials compare without computing both. **Stirling's approximation** replaces it with a smooth closed form that you can do all of those things to:
+That product definition is exact but analytically inert: you cannot differentiate it, take its asymptotics, or see how two factorials compare without computing both. **Stirling's approximation** replaces it with a smooth closed form that you can do all of those things to:
 
 $$
-n! \approx \sqrt{2\pi n}\left(\frac{n}{e}\right)^n
+n! \simeq \sqrt{2\pi n}\left(\frac{n}{e}\right)^n
 $$
 
-The relative error shrinks as $n$ grows, already under $1\%$ by $n = 10$, which is why this is the standard first move in the asymptotics of counting problems and probabilities. Replacing the three factorials of a [[binomial-coefficient|binomial coefficient]] with this formula is how the [[central-limit-theorem|de Moivre-Laplace theorem]] gets started.
+Here $\simeq$ means the **ratio** of the two sides tends to $1$ as $n$ grows, and that ratio is what the rest of this section tracks. It is already within $1\%$ of $1$ by $n = 10$, which is why this is the standard first move in the asymptotics of counting problems and probabilities. Replacing the three factorials of a [[binomial-coefficient|binomial coefficient]] with this formula is how the [[central-limit-theorem|de Moivre-Laplace theorem]] gets started.
 
 Stated cold, the formula looks like magic. Where would a $\sqrt{2\pi n}$ come from, and why $(n/e)^n$? The useful thing is that most of it can be *guessed* with school calculus, which is roughly how it was found: de Moivre and Stirling had to believe a formula of this shape before anyone could prove one.
 
 ### From a product to a sum
 
-The one move that makes any product tractable is to take its logarithm, which turns it into a sum:
+The one move that makes any product tractable is to take its logarithm, which turns it into a sum (every $\log$ here is natural):
 
 $$
 \log(n!) = \sum_{i=1}^{n} \log i
@@ -109,13 +109,13 @@ Look again at the first figure. Every rectangle sits *below* the curve, so the R
 
 ![The same log curve and rectangles, now with the triangular caps between each rectangle and the curve shaded in a darker red, showing the area the plain Riemann sum leaves out.|680](../../../assets/factorial/log-trapezoid-rule.png)
 
-Written out over unit-width strips, the trapezoidal rule counts every interior point once and the two **endpoints only half** each:
+Written out over the unit-width strips from $1$ to $n$, the trapezoidal rule counts every interior point once and the two **endpoints only half** each:
 
 $$
-\int_{x_0}^{x_n} f(x)\,dx \approx \tfrac{1}{2}f(x_0) + f(x_1) + \cdots + f(x_{n-1}) + \tfrac{1}{2}f(x_n)
+\int_1^n \log x \,dx \approx \tfrac{1}{2}\log 1 + \log 2 + \cdots + \log (n-1) + \tfrac{1}{2}\log n
 $$
 
-Each interior point gets $\tfrac12 f(x_i)$ from the strip on its left and $\tfrac12 f(x_i)$ from the strip on its right, and those two halves pair up into a full $f(x_i)$. Only $x_0$ and $x_n$ have no partner.
+Each interior point $i$ picks up $\tfrac12 \log i$ from the strip on its left and $\tfrac12 \log i$ from the strip on its right, and the two pair into a full $\log i$. Only the endpoints $1$ and $n$ have no partner.
 
 Compare that with the sum we actually have, $\sum_{i=1}^n \log i$, which counts *every* point in full, endpoints included. The two differ by exactly the half-weights at the two ends:
 
@@ -164,7 +164,7 @@ $$
 n! = \Gamma(n+1) = \int_{0}^{\infty} t^{n} e^{-t}\, dt
 $$
 
-Writing the integrand as $e^{\,n\ln t - t}$, the exponent peaks sharply at $t = n$. Approximating the peak by a Gaussian (Laplace's method) and integrating that Gaussian is exactly where the $\sqrt{2\pi n}$ and the $(n/e)^n$ fall out. So Stirling is a calculus statement: it is the leading term of the gamma integral evaluated around its maximum.
+Writing the integrand as $e^{\,n\log t - t}$, the exponent peaks sharply at $t = n$. Approximating the peak by a Gaussian (Laplace's method) and integrating that Gaussian is exactly where the $\sqrt{2\pi n}$ and the $(n/e)^n$ fall out. So Stirling is a calculus statement: it is the leading term of the gamma integral evaluated around its maximum.
 :::
 
 This also explains why the plausibility argument got so close. Laplace's method *is* the trapezoid intuition done carefully, and the Gaussian it integrates is the same one that puts a $\sqrt{\pi}$ into the answer.
