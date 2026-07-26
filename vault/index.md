@@ -83,8 +83,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
 - [[absolute-value]]: sign-stripping and distance-from-zero; the triangle and reverse triangle inequalities with proofs.
-- [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$.
-- [[stirlings-approximation]]: the closed form for $n!$; guessing it from a Riemann sum, the trapezoid correction that supplies the $\sqrt{n}$, and where $\sqrt{2\pi}$ comes from.
+- [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$, and Stirling's approximation guessed from a Riemann sum, the trapezoid correction that supplies the $\sqrt{n}$, and where $\sqrt{2\pi}$ comes from.
 - [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
 - [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
 
