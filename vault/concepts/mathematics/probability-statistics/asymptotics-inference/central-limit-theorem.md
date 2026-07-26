@@ -74,7 +74,7 @@ Convincing as it is, the picture is not an explanation. It does not say why the 
 
 ### Deriving the limit
 
-The proof is a chain of approximations, each one aimed at getting $n$ into a denominator, where growing it makes a term vanish (the version below follows [Gundersen](https://gregorygundersen.com/blog/2025/03/08/de-moivre-laplace/)). Start from the binomial PMF and replace its factorials using **Stirling's approximation** (see [[factorial]]),
+The proof is a chain of approximations, each one aimed at getting $n$ into a denominator, where growing it makes a term vanish (the version below follows [Gundersen](https://gregorygundersen.com/blog/2025/03/08/de-moivre-laplace/)). Start from the binomial PMF and replace its factorials using [[stirlings-approximation|Stirling's approximation]],
 
 $$
 n! \simeq \sqrt{2\pi n}\left(\frac{n}{e}\right)^n

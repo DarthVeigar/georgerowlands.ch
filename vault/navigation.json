@@ -103,6 +103,7 @@
                 "scientific-notation",
                 "absolute-value",
                 "factorial",
+                "stirlings-approximation",
                 "binomial-coefficient",
                 "combinatorics"
               ]
