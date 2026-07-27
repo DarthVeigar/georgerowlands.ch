@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Two stacks simulate a Turing machine tape</title>
+  <desc id="desc">A Turing machine tape drawn as a row of cells with a read head over one of them. A dashed cut just left of the head splits the tape in two. Everything to the left of the cut, reversed, becomes stack one; everything from the head rightwards becomes stack two, so the scanned cell is the top of stack two. Moving the head one cell right is shown as popping the top of stack two and pushing it onto stack one.</desc>
+
+  <defs>
+    <marker id="ts-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="ts-ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="420" rx="18" fill="#ffffff"/>
+
+  <text x="340" y="32" text-anchor="middle" fill="#334155" font-size="15" font-weight="700">one tape, cut at the head, is two stacks</text>
+
+  <!-- tape -->
+  <g>
+    <rect x="120" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="166" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="212" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="258" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="304" y="60" width="46" height="42" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <rect x="350" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="396" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="442" y="60" width="46" height="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <g font-size="16" text-anchor="middle" fill="#0f172a">
+      <text x="143" y="88">&#8230;</text><text x="189" y="88">c</text><text x="235" y="88">b</text><text x="281" y="88">a</text>
+      <text x="327" y="88" fill="#b45309" font-weight="700">b</text>
+      <text x="373" y="88">a</text><text x="419" y="88">c</text><text x="465" y="88">&#8230;</text>
+    </g>
+    <path d="M327,120 L317,140 L337,140 z" fill="#b45309"/>
+    <text x="327" y="158" text-anchor="middle" fill="#b45309" font-size="13" font-weight="600">head</text>
+  </g>
+
+  <!-- cut -->
+  <line x1="304" y1="50" x2="304" y2="116" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="296" y="54" text-anchor="end" fill="#dc2626" font-size="12.5">cut</text>
+
+  <!-- arrows down -->
+  <line x1="240" y1="176" x2="180" y2="212" stroke="#475569" stroke-width="2" marker-end="url(#ts-ah)"/>
+  <line x1="414" y1="176" x2="474" y2="212" stroke="#475569" stroke-width="2" marker-end="url(#ts-ah)"/>
+  <text x="180" y="180" text-anchor="middle" fill="#64748b" font-size="12.5">left half, reversed</text>
+  <text x="478" y="180" text-anchor="middle" fill="#64748b" font-size="12.5">head cell and right half</text>
+
+  <!-- stack 1 -->
+  <g>
+    <rect x="130" y="222" width="100" height="34" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+    <rect x="130" y="256" width="100" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="130" y="290" width="100" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <g font-size="16" text-anchor="middle" fill="#0f172a">
+      <text x="180" y="245">a</text><text x="180" y="279">b</text><text x="180" y="313">c</text>
+    </g>
+    <text x="180" y="346" text-anchor="middle" fill="#334155" font-size="13.5" font-weight="600">stack 1</text>
+    <text x="118" y="243" text-anchor="end" fill="#4338ca" font-size="12.5">top</text>
+  </g>
+
+  <!-- stack 2 -->
+  <g>
+    <rect x="430" y="222" width="100" height="34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+    <rect x="430" y="256" width="100" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="430" y="290" width="100" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+    <g font-size="16" text-anchor="middle" fill="#0f172a">
+      <text x="480" y="245" fill="#b45309" font-weight="700">b</text><text x="480" y="279">a</text><text x="480" y="313">c</text>
+    </g>
+    <text x="480" y="346" text-anchor="middle" fill="#334155" font-size="13.5" font-weight="600">stack 2</text>
+    <text x="542" y="243" text-anchor="start" fill="#b45309" font-size="12.5">top = scanned cell</text>
+  </g>
+
+  <!-- move right -->
+  <line x1="500" y1="378" x2="210" y2="378" stroke="#0e7490" stroke-width="2" marker-end="url(#ts-ahc)"/>
+  <text x="355" y="400" text-anchor="middle" fill="#0e7490" font-size="13">move the head right: pop stack 2, push onto stack 1</text>
+</svg>

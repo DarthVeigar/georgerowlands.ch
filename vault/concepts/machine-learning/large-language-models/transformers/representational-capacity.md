@@ -38,4 +38,4 @@ The source of sequence order is a separate architectural question. [[positional-
 Self-attention connects any two visible tokens in one layer, which improves access and gradient paths. The model still has finite width, finite depth, a finite number of heads, and a finite context window. Direct access removes one bottleneck. It does not remove every representational or extrapolation limit.
 :::
 
-The final slide of `src:1153cfcdd0` points forward to representational capacity because these distinctions need their own analysis. They provide the vocabulary for later results about formal-language recognition, counting, length generalization, and the effect of precision.
+The final slide of `src:1153cfcdd0` points forward to representational capacity because these distinctions need their own analysis. They provide the vocabulary for later results about formal-language recognition, counting, length generalization, and the effect of precision. [[rnn-expressiveness]] carries that analysis out for recurrent networks, where the same architecture is finite-state under fixed-point arithmetic and Turing complete with unbounded precision and time.

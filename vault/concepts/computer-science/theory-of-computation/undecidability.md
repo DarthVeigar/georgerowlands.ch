@@ -309,18 +309,18 @@ Anything you might want to know about *what a program computes*, as opposed to w
 The reduction starts from a stripped-down halting problem (**Lemma 5.8**):
 
 $$
-L_{H, \lambda} := \{ \mathrm{Kod}(M) \mid M \text{ halts on } \lambda \} .
+L_{H, \epsilon} := \{ \mathrm{Kod}(M) \mid M \text{ halts on } \epsilon \} .
 $$
 
-The input word is gone, only the machine remains, and it may halt on other words too. It is undecidable, $L_{H,\lambda} \notin \mathcal{L}_R$, by $L_H \leq_{EE} L_{H, \lambda}$: hard-code the input into the machine.
+The input word is gone, only the machine remains, and it may halt on other words too. It is undecidable, $L_{H,\epsilon} \notin \mathcal{L}_R$, by $L_H \leq_{EE} L_{H, \epsilon}$: hard-code the input into the machine.
 
-Given $x$, if $x$ is not of the form $\mathrm{Kod}(M)\#w$, output the encoding of a fixed machine that never halts, which $L_{H,\lambda}$ rejects. Otherwise output $\mathrm{Kod}(H_x)$, where $H_x$ on **any** input $y$ erases $y$, writes $w$ on the tape, and simulates $M$ on $w$, halting exactly when that simulation does. Since $H_x$ ignores its input, its behaviour is the same everywhere:
+Given $x$, if $x$ is not of the form $\mathrm{Kod}(M)\#w$, output the encoding of a fixed machine that never halts, which $L_{H,\epsilon}$ rejects. Otherwise output $\mathrm{Kod}(H_x)$, where $H_x$ on **any** input $y$ erases $y$, writes $w$ on the tape, and simulates $M$ on $w$, halting exactly when that simulation does. Since $H_x$ ignores its input, its behaviour is the same everywhere:
 
 $$
 \mathrm{Kod}(M)\#w \in L_H
 \iff M \text{ halts on } w
 \iff H_x \text{ halts on every } y
-\iff H_x \text{ halts on } \lambda .
+\iff H_x \text{ halts on } \epsilon .
 $$
 
 ### What "semantically non-trivial" means
@@ -354,16 +354,16 @@ $$
 
 By condition 1 fix a machine $M_{\text{in}}$ with $\mathrm{Kod}(M_{\text{in}}) \in L$. Its language is not empty, since $L(M_{\text{in}}) = \emptyset$ together with condition 3 would put $\mathrm{Kod}(M_\emptyset)$ into $L$.
 
-Now reduce $L_{H,\lambda} \leq_{EE} L$. Given input $x$: if $x$ is not a valid encoding, output $\mathrm{Kod}(M_\emptyset)$, which is outside $L$. Otherwise $x = \mathrm{Kod}(M)$, and output the encoding of the machine $M_{\text{crazy}}$ described below.
+Now reduce $L_{H,\epsilon} \leq_{EE} L$. Given input $x$: if $x$ is not a valid encoding, output $\mathrm{Kod}(M_\emptyset)$, which is outside $L$. Otherwise $x = \mathrm{Kod}(M)$, and output the encoding of the machine $M_{\text{crazy}}$ described below.
 
 ![The constructed machine M_crazy: it discards its input, runs M on the empty word, and only if that stops does it run M_in, so its language is either L(M_in) or empty|720](../../../assets/undecidability/rice-construction.svg)
 
-$M_{\text{crazy}}$, on input $y$, throws $y$ away and simulates $M$ on $\lambda$. If that simulation ever stops, it then simulates $M_{\text{in}}$ on $y$ and accepts exactly when $M_{\text{in}}$ accepts. So its language depends on one thing only:
+$M_{\text{crazy}}$, on input $y$, throws $y$ away and simulates $M$ on $\epsilon$. If that simulation ever stops, it then simulates $M_{\text{in}}$ on $y$ and accepts exactly when $M_{\text{in}}$ accepts. So its language depends on one thing only:
 
-- if $M$ halts on $\lambda$, the first phase always completes and $L(M_{\text{crazy}}) = L(M_{\text{in}})$, so by condition 3, $\mathrm{Kod}(M_{\text{crazy}}) \in L$,
-- if $M$ does not halt on $\lambda$, the first phase never completes, no input is ever accepted, $L(M_{\text{crazy}}) = \emptyset$, and $\mathrm{Kod}(M_{\text{crazy}}) \notin L$.
+- if $M$ halts on $\epsilon$, the first phase always completes and $L(M_{\text{crazy}}) = L(M_{\text{in}})$, so by condition 3, $\mathrm{Kod}(M_{\text{crazy}}) \in L$,
+- if $M$ does not halt on $\epsilon$, the first phase never completes, no input is ever accepted, $L(M_{\text{crazy}}) = \emptyset$, and $\mathrm{Kod}(M_{\text{crazy}}) \notin L$.
 
-That is exactly $x \in L_{H,\lambda} \iff \mathrm{Kod}(M_{\text{crazy}}) \in L$. Writing down $M_{\text{crazy}}$'s transition table from $M$ and $M_{\text{in}}$ is a finite syntactic operation, so the reduction halts. Since $L_{H,\lambda}$ is undecidable, $L \notin \mathcal{L}_R$. $\blacksquare$
+That is exactly $x \in L_{H,\epsilon} \iff \mathrm{Kod}(M_{\text{crazy}}) \in L$. Writing down $M_{\text{crazy}}$'s transition table from $M$ and $M_{\text{in}}$ is a finite syntactic operation, so the reduction halts. Since $L_{H,\epsilon}$ is undecidable, $L \notin \mathcal{L}_R$. $\blacksquare$
 
 The proof needs both halves of "semantically non-trivial". Non-triviality supplies the two anchor machines $M_{\text{in}}$ and $M_\emptyset$ whose verdicts differ, and the semantic condition is what lets $M_{\text{crazy}}$ inherit an anchor's verdict just from having the same language.
 

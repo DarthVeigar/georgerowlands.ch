@@ -36,10 +36,10 @@ Membership is the canonical output, but everything is phrased over $\Sigma^*$, s
 
 ## Generating a word
 
-A related notion turns an algorithm into a producer instead of a checker. An algorithm $A$ **generates** a word $x$ if, given the empty word $\lambda$ as input, it outputs $x$:
+A related notion turns an algorithm into a producer instead of a checker. An algorithm $A$ **generates** a word $x$ if, given the empty word $\epsilon$ as input, it outputs $x$:
 
 $$
-A(\lambda) = x.
+A(\epsilon) = x.
 $$
 
 :::example A program that generates one word

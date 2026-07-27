@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 448" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">The weighted automaton of a two-dimensional Heaviside network</title>
+  <desc id="desc">A four-state weighted automaton whose states are the four binary hidden states of the network. The initial state q00 emits a to q10, b to q01, and stops, each with probability one third. State q01 loops on b and emits a to q11, and has no stop probability. State q10 loops on a, emits b to q11, and stops with probability e over two e plus one. State q11 loops on a and on b with probability one half each and never stops, so any string containing a b can never terminate.</desc>
+
+  <defs>
+    <marker id="ra-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="ra-ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="448" rx="18" fill="#ffffff"/>
+
+  <text x="24" y="28" fill="#64748b" font-size="13">state q&#7522;&#11388; is the hidden state (i, j), and a double circle marks a non-zero stop probability</text>
+
+  <g transform="translate(46, 46)">
+  <!-- start arrow -->
+  <line x1="60" y1="120" x2="112" y2="120" stroke="#059669" stroke-width="2.5" marker-end="url(#ra-ahg)"/>
+
+  <!-- q00 -> q01 -->
+  <line x1="204" y1="120" x2="396" y2="120" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="300" y="110" text-anchor="middle" fill="#334155" font-size="14">b / &#8531;</text>
+
+  <!-- q00 -> q10 -->
+  <line x1="160" y1="156" x2="160" y2="238" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="146" y="200" text-anchor="end" fill="#334155" font-size="14">a / &#8531;</text>
+
+  <!-- q01 -> q11 -->
+  <line x1="440" y1="156" x2="440" y2="238" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="454" y="200" text-anchor="start" fill="#334155" font-size="14">a / 1/(1+e)</text>
+
+  <!-- q10 -> q11 -->
+  <line x1="208" y1="276" x2="392" y2="276" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="300" y="266" text-anchor="middle" fill="#334155" font-size="14">b / 1/(2e+1)</text>
+
+  <!-- self loop q01 (above) -->
+  <path d="M428,84 C404,40 476,40 452,84" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="440" y="32" text-anchor="middle" fill="#334155" font-size="14">b / e/(1+e)</text>
+
+  <!-- self loop q10 (left) -->
+  <path d="M114,262 C68,238 68,314 114,290" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="60" y="280" text-anchor="end" fill="#334155" font-size="14">a / e/(2e+1)</text>
+
+  <!-- self loops q11 (right and below) -->
+  <path d="M476,264 C520,240 520,312 476,288" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="530" y="280" text-anchor="start" fill="#334155" font-size="14">a / &#189;</text>
+  <path d="M428,312 C404,356 476,356 452,312" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ra-ah)"/>
+  <text x="440" y="376" text-anchor="middle" fill="#334155" font-size="14">b / &#189;</text>
+
+  <!-- states -->
+  <circle cx="160" cy="120" r="42" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <circle cx="160" cy="120" r="36" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <text x="160" y="116" text-anchor="middle" fill="#0f172a" font-size="17">q&#8320;&#8320;</text>
+  <text x="160" y="136" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="700">&#961; = &#8531;</text>
+
+  <circle cx="440" cy="120" r="36" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="440" y="126" text-anchor="middle" fill="#0f172a" font-size="17">q&#8320;&#8321;</text>
+
+  <circle cx="160" cy="276" r="46" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <circle cx="160" cy="276" r="40" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <text x="160" y="272" text-anchor="middle" fill="#0f172a" font-size="17">q&#8321;&#8320;</text>
+  <text x="160" y="292" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">&#961; = e/(2e+1)</text>
+
+  <circle cx="440" cy="276" r="36" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="440" y="282" text-anchor="middle" fill="#0f172a" font-size="17">q&#8321;&#8321;</text>
+
+  <text x="520" y="120" text-anchor="start" fill="#b45309" font-size="12.5">no exit</text>
+  <text x="520" y="336" text-anchor="start" fill="#b45309" font-size="12.5">no exit</text>
+  </g>
+</svg>

@@ -292,7 +292,7 @@ It is a stabilizer, not a cure. Within the $\tau$-step window a signal can still
 
 ## Recurrent language models
 
-Everything above treats the RNN as a generic sequence encoder. Its original and still-defining use is as a **language model**, where the hidden state is the context encoding in the [[language-modeling|representation-based]] framework and a softmax readout turns each state into a next-symbol distribution. This is also why the architecture matters formally: an RNN conditions on unbounded history, so it reaches past the fixed context of an [[n-gram-models|$n$-gram]] and the finite memory of a [[finite-automata|finite-state]] machine.
+Everything above treats the RNN as a generic sequence encoder. Its original and still-defining use is as a **language model**, where the hidden state is the context encoding in the [[language-modeling|representation-based]] framework and a softmax readout turns each state into a next-symbol distribution. This is also why the architecture matters formally: an RNN conditions on unbounded history, so it reaches past the fixed context of an [[n-gram-models|$n$-gram]] and the finite memory of a [[finite-automata|finite-state]] machine. How far past turns out to depend entirely on the arithmetic it runs in, which is the subject of [[rnn-expressiveness]].
 
 ### From symbols to a context vector
 
@@ -301,7 +301,7 @@ Feeding a string into an RNN starts by turning each symbol into a vector. The tw
 Turning the *whole prefix* $\mathbf{y}_{<t}$ into one context vector is the real question, and the naive options fail instructively.
 
 - **Aggregate the symbol vectors.** Summing or averaging the embeddings gives a fixed-size vector but is order-blind: "dog bites man" and "man bites dog" collapse to the same bag, discarding the word order that carries the meaning.
-- **Concatenate a fixed window.** Concatenating the last $n-1$ embeddings keeps order but fixes the context length in advance. That is exactly the [[n-gram-models|$n$-gram]] assumption, giving the **neural $n$-gram** of Bengio et al., a fixed-context feed-forward model (cf. [[weighted-finite-automata|its finite-state reading]]).
+- **Concatenate a fixed window.** Concatenating the last $n-1$ embeddings keeps order but fixes the context length in advance. That is exactly the [[n-gram-models|$n$-gram]] assumption, giving the **neural $n$-gram** of Bengio et al., a fixed-context feed-forward model (cf. [[classical-language-models|its finite-state reading]]).
 - **Fold the prefix recursively.** The RNN keeps neither a bag nor a window. Its dynamics map builds $\mathbf{h}_t = f(\mathbf{h}_{t-1}, y_t)$, so $\mathbf{h}_{t-1}$ is a fixed-size summary of the *entire* prefix, $\mathbf{h}_{t-1} = \mathrm{enc}(\mathbf{y}_{<t})$, with no bound on how far back it may look.
 
 ### The sequence-model readout

@@ -14,6 +14,7 @@
                   "pages": [
                     "language-modeling",
                     "n-gram-models",
+                    "classical-language-models",
                     "logits"
                   ]
                 },
@@ -39,7 +40,8 @@
                   "label": "recurrent-networks",
                   "pages": [
                     "recurrent-neural-networks",
-                    "long-short-term-memory"
+                    "long-short-term-memory",
+                    "rnn-expressiveness"
                   ]
                 },
                 {
@@ -226,8 +228,8 @@
               "pages": [
                 "formal-languages",
                 "finite-automata",
-                "weighted-finite-automata",
                 "pumping-lemma",
+                "context-free-languages",
                 "turing-machine",
                 "decision-problems",
                 "kolmogorov-complexity",

@@ -422,7 +422,7 @@ The picture is therefore asymmetric in an instructive way. A normalizable global
 - **Every normalizable globally normalized model is a language model**, tight for free, at the price of an intractable normalizer.
 - **A locally normalized model is a language model if and only if it is tight** (the condition below), so the tractable normalizer is bought back with a guarantee that must be earned.
 
-These three become exact and checkable for [[weighted-finite-automata|weighted automata]], where normalizability is a spectral condition on the transition matrix and tightness is a reachability condition on the automaton.
+These three become exact and checkable for the [[classical-language-models|classical model classes]], where normalizability is a spectral condition on a transition matrix and tightness is a reachability condition on the automaton or a spectral condition on a matrix of expected rule counts, and they stop being checkable at all once the model class is Turing complete.
 :::
 
 ## Tightness

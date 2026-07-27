@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 190" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Two derivation trees for the same string</title>
+  <desc id="desc">Two derivation trees that both yield the empty string in the grammar extended with the rules X to Y and Y to epsilon. The left tree expands X directly to epsilon. The right tree expands X to Y and then Y to epsilon. Because one string has two trees, the grammar is ambiguous.</desc>
+
+  <rect x="0" y="0" width="380" height="190" rx="18" fill="#ffffff"/>
+
+  <g stroke="#94a3b8" stroke-width="1.6" fill="none">
+    <line x1="110" y1="52" x2="110" y2="78"/>
+    <line x1="270" y1="52" x2="270" y2="78"/>
+    <line x1="270" y1="94" x2="270" y2="120"/>
+  </g>
+
+  <g font-size="16" text-anchor="middle" font-weight="600" fill="#4338ca">
+    <text x="110" y="48">X</text>
+    <text x="270" y="48">X</text>
+    <text x="270" y="90">Y</text>
+  </g>
+  <g font-size="15" text-anchor="middle" fill="#0f172a">
+    <text x="110" y="92">&#949;</text>
+    <text x="270" y="134">&#949;</text>
+  </g>
+
+  <g font-size="13.5" text-anchor="middle" fill="#64748b">
+    <text x="110" y="164">X &#8594; &#949;</text>
+    <text x="270" y="164">X &#8594; Y, Y &#8594; &#949;</text>
+  </g>
+</svg>

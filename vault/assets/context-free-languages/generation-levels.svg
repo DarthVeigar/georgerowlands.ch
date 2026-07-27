@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 330" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Generation levels and the finished fraction of a probabilistic grammar</title>
+  <desc id="desc">A probability tree over generation levels. Level zero is the start symbol S. With probability one half the rule S to b fires and the derivation is finished, contributing one half to the finished fraction C one. With probability one half the rule S to a S X fires, leaving two non-terminals. At level two both must terminate, S to b with probability one half and X to a a with probability two thirds, contributing one sixth, so the finished fraction C two is two thirds. The remaining branch continues to deeper levels.</desc>
+
+  <defs>
+    <marker id="gl-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="gl-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="700" height="330" rx="18" fill="#ffffff"/>
+
+  <g font-size="12.5" fill="#94a3b8">
+    <text x="26" y="66">level 0</text>
+    <text x="26" y="156">level 1</text>
+    <text x="26" y="246">level 2</text>
+  </g>
+
+  <!-- level 0 -->
+  <rect x="250" y="42" width="66" height="34" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="283" y="65" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="600">S</text>
+
+  <!-- edges to level 1 -->
+  <line x1="266" y1="80" x2="176" y2="128" stroke="#059669" stroke-width="2" marker-end="url(#gl-ah)"/>
+  <line x1="300" y1="80" x2="392" y2="128" stroke="#475569" stroke-width="2" marker-end="url(#gl-ah)"/>
+  <text x="196" y="100" text-anchor="middle" fill="#059669" font-size="13">S &#8594; b, &#189;</text>
+  <text x="382" y="100" text-anchor="middle" fill="#334155" font-size="13">S &#8594; a S X, &#189;</text>
+
+  <!-- level 1 nodes -->
+  <rect x="128" y="132" width="86" height="34" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="171" y="155" text-anchor="middle" fill="#065f46" font-size="15" font-weight="600">b</text>
+  <text x="171" y="186" text-anchor="middle" fill="#059669" font-size="12.5">finished</text>
+
+  <rect x="352" y="132" width="86" height="34" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="395" y="155" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="600">a S X</text>
+
+  <!-- edges to level 2 -->
+  <line x1="378" y1="170" x2="322" y2="218" stroke="#059669" stroke-width="2" marker-end="url(#gl-ah)"/>
+  <line x1="418" y1="170" x2="486" y2="218" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#gl-ahd)"/>
+  <text x="288" y="196" text-anchor="middle" fill="#059669" font-size="12.5">both terminate</text>
+  <text x="284" y="212" text-anchor="middle" fill="#059669" font-size="12.5">&#189; &#183; &#8532; = &#8537;</text>
+  <text x="502" y="200" text-anchor="middle" fill="#64748b" font-size="12.5">otherwise, deeper</text>
+
+  <!-- level 2 nodes -->
+  <rect x="256" y="222" width="86" height="34" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="299" y="245" text-anchor="middle" fill="#065f46" font-size="15" font-weight="600">a b a a</text>
+  <text x="299" y="276" text-anchor="middle" fill="#059669" font-size="12.5">finished</text>
+
+  <text x="516" y="245" text-anchor="middle" fill="#94a3b8" font-size="18">&#8230;</text>
+
+  <!-- running totals -->
+  <line x1="572" y1="118" x2="572" y2="290" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="626" y="152" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="700">C&#8321; = &#189;</text>
+  <text x="626" y="242" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="700">C&#8322; = &#8532;</text>
+  <text x="626" y="286" text-anchor="middle" fill="#64748b" font-size="13">&#8595; tight iff C&#8343; &#8594; 1</text>
+</svg>

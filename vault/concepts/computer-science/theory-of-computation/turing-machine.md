@@ -44,7 +44,7 @@ $$
 \mathrm{Konf}(M) = \{\text{¢}\}\,\Gamma^*\, Q\, \Gamma^* \,\cup\, \{\text{¢}\}\,\Gamma^*,
 $$
 
-read as "endmarker, left part of the tape, the state written immediately before the scanned cell, right part of the tape". The **start configuration** on input $w$ is $\text{¢}\, q_0\, w$: the head is in state $q_0$ and scans the first symbol of $w$ (or a blank if $w = \lambda$), with the endmarker just to its left.
+read as "endmarker, left part of the tape, the state written immediately before the scanned cell, right part of the tape". The **start configuration** on input $w$ is $\text{¢}\, q_0\, w$: the head is in state $q_0$ and scans the first symbol of $w$ (or a blank if $w = \epsilon$), with the endmarker just to its left.
 
 A **step** $\vdash_M$ applies $\delta$ once. If $\delta(q, a) = (p, b, D)$ and the head scans $a$ in state $q$, the step rewrites $a$ as $b$, switches to $p$, and moves the head per $D$; moving right off the written region simply exposes a fresh blank $\sqcup$, which is how the tape "grows".
 
@@ -144,7 +144,7 @@ exactly as a [[finite-automata|nondeterministic finite automaton]] does. A run i
 For
 
 $$
-L_{\neq} = \{ x\#y \mid x,y \in \{0,1\}^*,\ x \neq \lambda,\ x \neq y \},
+L_{\neq} = \{ x\#y \mid x,y \in \{0,1\}^*,\ x \neq \epsilon,\ x \neq y \},
 $$
 
 an NTM can guess why the two sides differ. One accepting branch may guess a position where both sides exist but contain different bits; another may guess that one side ends earlier. The branch then verifies only that local witness. If $x = y$, no possible guess verifies a difference, so every branch rejects. This example shows the acceptance rule: one successful certificate is enough.
