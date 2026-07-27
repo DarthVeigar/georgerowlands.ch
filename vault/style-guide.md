@@ -105,6 +105,7 @@ Adapted from the notation section of the *Deep Learning* book (Goodfellow, Bengi
 
 Notes:
 - KaTeX has no bold `\mathsf`, so plain `\mathsf{A}` denotes tensors and relies on context. Keep tensors rare.
+- **LaTeX macros that KaTeX does not define fail silently in Obsidian and break the site build.** The ones that have actually bitten, both imported from paper and lecture sources: `\emph{...}` (use `\textit{...}`) and `\textsc{...}` for named formal languages (use `\mathrm{...}`, giving $\mathrm{Parity}$). When copying math from a source, check anything outside this page against the [supported list](https://katex.org/docs/supported) rather than assuming, since `wiki lint` does not parse math.
 - Real coordinate space: $\mathbb{R}^n$ for vectors, $\mathbb{R}^{m\times n}$ for matrices.
 
 ### Indexing

@@ -82,3 +82,49 @@ Parameters tell a different story from arithmetic, because they do not depend on
 :::
 
 Here $n$ is the sequence length, $d$ the representation dimension, and $k$ a convolution kernel size. The convolutional path-length entry assumes a dilated stack. Without dilation, connecting positions across a length-$n$ sequence takes $O(n/k)$ layers. Self-attention's constant path length gives distant tokens a direct interaction and gives their learning signal a shorter route. Its constant number of sequential operations also makes full-sequence training highly parallel. These properties improved trainability and helped the Transformer surpass recurrent and convolutional translation baselines. They do not guarantee that every long-range function is represented or learned. [[representational-capacity]] separates direct access, expressivity, optimization, and length generalization.
+
+## As a language model
+
+Everything above describes an architecture. To make it a [[language-modeling|language model]] it is dropped into the representation-based slot, exactly where a [[recurrent-neural-networks|recurrent network]] would go:
+
+$$
+\mathbf{h}_t = \mathrm{enc}_{\mathcal{T}}(\mathbf{y}_{\leq t}),
+\qquad
+p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t}) = \mathrm{softmax}\big(\mathbf{W}_u\,\mathbf{h}_{t-1}\big)_{y_t} .
+$$
+
+The readout is the same, the training objective is the same, and the [[language-modeling#tightness|tightness]] question is the same. All that changes is how $\mathbf{h}_t$ is built: by $L$ applications of the attention-plus-feed-forward layer to the whole prefix at once, rather than by $t$ applications of a recurrence. That substitution is the entire architectural claim.
+
+Because the layer count $L$ is fixed while $t$ is not, the number of *sequential* steps needed to encode a prefix no longer grows with its length. Some recurrence remains, since the layers are stacked and must run in order, but its depth is a constant of the model rather than a function of the input.
+
+## Tightness comes for free
+
+A locally normalized model can leak: if the stop probability decays fast enough, the generative process may never halt, and the mass that goes missing sits on infinite sequences. For recurrent networks this is a real hazard that [[recurrent-neural-networks|depends on the parameters]], with an unbounded activation able to push $p(\mathrm{EOS} \mid \mathbf{y}_{<t})$ to zero geometrically. For transformers it cannot happen at all.
+
+:::proof Every fixed-depth soft-attention transformer is tight
+The argument is three steps, and the load is carried by one geometric fact about averaging.
+
+**The inputs start in a compact set.** Each first-layer input is a symbol embedding plus a positional encoding. The embeddings come from a finite vocabulary, and the positional encodings are bounded (sinusoids live in $[-1,1]^D$), so all of them lie in one compact $\mathcal{K} \subset \mathbb{R}^D$.
+
+**A layer cannot escape a compact set, and the set does not depend on the length.** This is the crux. An attention output is a **convex combination** of its inputs, $\mathbf{a}_j = \sum_i s_i \mathbf{v}_i$ with $\mathbf{s}$ on the simplex, so by convexity of the norm
+
+$$
+\lVert \mathbf{a}_j \rVert \ \leq\ \sum_i s_i \lVert \mathbf{v}_i \rVert \ \leq\ \max_i \lVert \mathbf{v}_i \rVert .
+$$
+
+Averaging is a contraction onto the convex hull: no matter how many positions are averaged, the result stays inside the ball the inputs came from. The remaining pieces of a layer, the feed-forward network, the [[residual-connections|residual]] additions, and [[layer-normalization]], are all continuous functions applied position by position, and a continuous image of a compact set is compact. Composing $L$ layers gives one compact $\mathcal{K}'$ containing **every** hidden state, at every position, for **every** input length.
+
+**A continuous function on a compact set attains its minimum.** The stop probability is a continuous map $\mathcal{K}' \to (0,1)$, so its image is compact, hence closed, hence contains its own infimum $\epsilon$. Since the image lies strictly inside $(0,1)$, that infimum is $\epsilon > 0$. A stop probability bounded below by a constant makes $\sum_t p(\mathrm{EOS} \mid \mathbf{y}_{<t})$ diverge, which is the sufficient condition for tightness.
+:::
+
+Two conditions in that statement are load-bearing, and seeing why is more useful than the result.
+
+**Length-independence is the whole difficulty.** It is tempting to shortcut the middle step by citing "continuous functions preserve compactness" and stopping. That does not work, because attention over a length-$t$ prefix is a *different function* for each $t$. The general theorem would hand back a separate compact set $\mathcal{K}_t$ for each length, and a bound that grows with $t$ is worth nothing here, since the failure being ruled out is precisely one that appears only as $t \to \infty$. The convexity argument is needed because it gives a bound that is the same for all $t$.
+
+**Fixed depth is not decoration.** Residual connections *add*, so the norm can genuinely grow from layer to layer. That growth is harmless only because it happens $L$ times, and $L$ is a property of the model rather than of the input. A depth that scaled with sequence length would break the argument.
+
+:::note Why the same reasoning fails for a recurrent network
+The contrast is sharp and it is not about continuity, since a recurrent cell is continuous too. It is about **which direction the state moves**. A recurrent network *iterates* its update once per symbol, so a cell such as $\mathbf{h}_t = \mathbf{h}_{t-1} + 1$ has $\lVert\mathbf{h}_t\rVert = t$ and its states escape every compact set. A transformer *averages* over the prefix instead, and an average of vectors in a set never leaves that set's convex hull. Depth is bounded and averaging does not accumulate, so there is nowhere for the norm to run.
+
+This is one of the few comparisons where the transformer is unconditionally the better-behaved model. Tightness is a theorem about the architecture, holding for every parameter setting, not a property to be checked or trained for. It says nothing whatever about what the model can *compute*, where the picture is much less tidy: see [[transformer-expressiveness]].
+:::

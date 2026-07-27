@@ -54,6 +54,7 @@
                     "residual-connections",
                     "layer-normalization",
                     "transformer",
+                    "transformer-expressiveness",
                     "representational-capacity",
                     "kv-cache"
                   ]

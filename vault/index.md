@@ -23,6 +23,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
 - [[layer-normalization]]: per-token normalization, BatchNorm and RMSNorm, post-norm vs pre-norm.
 - [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
+- [[transformer-expressiveness]]: what attention can and cannot recognize; why the published results look contradictory, the averaging argument behind the negative ones, model versus homomorphism equivalence, and the n-gram construction in full.
 - [[representational-capacity]]: capacity vs optimization and generalization, with recurrent state, token memory, counting, and finite precision.
 - [[kv-cache]]: prefill and decode, reusing keys and values, and the memory cost of serving.
 

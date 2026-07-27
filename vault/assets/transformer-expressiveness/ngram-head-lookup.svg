@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">How one attention head selects the position three symbols back</title>
+  <desc id="desc">At time step 12, head 3 forms the query nine comma one. Every position j exposes the key minus one comma j, so the score is minus the absolute value of j minus nine. The scores form a V shape reading minus 8, minus 7, and so on up to 0 at position 9, then falling to minus 1 at position 10 and minus 2 at position 11. Hard attention therefore puts weight 1 on position 9 and 0 everywhere else, recovering the symbol three places back.</desc>
+
+  <rect x="0" y="0" width="880" height="430" rx="18" fill="#ffffff"/>
+
+  <!-- highlight the winning column -->
+  <rect x="422" y="52" width="58" height="236" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-dasharray="4 3"/>
+
+  <!-- row labels -->
+  <g font-size="13" fill="#334155" text-anchor="end">
+    <text x="98" y="46">position</text>
+    <text x="98" y="90">symbol</text>
+    <text x="98" y="145">key</text>
+    <text x="98" y="200">score</text>
+    <text x="98" y="255">weight</text>
+  </g>
+
+  <!-- position numbers -->
+  <g font-size="12" fill="#64748b" text-anchor="middle">
+    <text x="145" y="46">1</text>
+    <text x="235" y="46">2</text>
+    <text x="325" y="46">&#8230;</text>
+    <text x="395" y="46">8</text>
+    <text x="451" y="46">9</text>
+    <text x="540" y="46">10</text>
+    <text x="630" y="46">11</text>
+  </g>
+
+  <!-- symbol boxes -->
+  <g fill="#f8fafc" stroke="#cbd5e1">
+    <rect x="115" y="70" width="60" height="28" rx="5"/>
+    <rect x="205" y="70" width="60" height="28" rx="5"/>
+    <rect x="365" y="70" width="60" height="28" rx="5"/>
+    <rect x="421" y="70" width="60" height="28" rx="5" fill="#d1fae5" stroke="#10b981"/>
+    <rect x="510" y="70" width="60" height="28" rx="5"/>
+    <rect x="600" y="70" width="60" height="28" rx="5"/>
+  </g>
+  <g font-size="13" fill="#0f172a" text-anchor="middle">
+    <text x="145" y="89">y&#8321;</text>
+    <text x="235" y="89">y&#8322;</text>
+    <text x="325" y="89">&#8230;</text>
+    <text x="395" y="89">y&#8328;</text>
+    <text x="451" y="89">y&#8329;</text>
+    <text x="540" y="89">y&#8321;&#8320;</text>
+    <text x="630" y="89">y&#8321;&#8321;</text>
+  </g>
+
+  <!-- keys -->
+  <g font-size="12" fill="#7c3aed" text-anchor="middle">
+    <text x="145" y="145">(&#8722;1, 1)</text>
+    <text x="235" y="145">(&#8722;1, 2)</text>
+    <text x="325" y="145">&#8230;</text>
+    <text x="395" y="145">(&#8722;1, 8)</text>
+    <text x="451" y="145">(&#8722;1, 9)</text>
+    <text x="540" y="145">(&#8722;1, 10)</text>
+    <text x="630" y="145">(&#8722;1, 11)</text>
+  </g>
+
+  <!-- scores -->
+  <g font-size="14" fill="#334155" text-anchor="middle">
+    <text x="145" y="200">&#8722;8</text>
+    <text x="235" y="200">&#8722;7</text>
+    <text x="325" y="200">&#8230;</text>
+    <text x="395" y="200">&#8722;1</text>
+    <text x="451" y="200" font-weight="700" fill="#047857">0</text>
+    <text x="540" y="200">&#8722;1</text>
+    <text x="630" y="200">&#8722;2</text>
+  </g>
+
+  <!-- weights -->
+  <g font-size="14" fill="#94a3b8" text-anchor="middle">
+    <text x="145" y="255">0</text>
+    <text x="235" y="255">0</text>
+    <text x="325" y="255">&#8230;</text>
+    <text x="395" y="255">0</text>
+    <text x="451" y="255" font-weight="700" fill="#047857">1</text>
+    <text x="540" y="255">0</text>
+    <text x="630" y="255">0</text>
+  </g>
+
+  <!-- query box -->
+  <rect x="700" y="118" width="150" height="56" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="775" y="140" text-anchor="middle" font-size="12" fill="#5b21b6">query from y&#8321;&#8322;</text>
+  <text x="775" y="162" text-anchor="middle" font-size="15" font-weight="600" fill="#5b21b6">(9, 1)</text>
+  <text x="775" y="192" text-anchor="middle" font-size="11" fill="#6d28d9">= (t &#8722; h, 1),  t = 12, h = 3</text>
+
+  <line x1="115" y1="290" x2="760" y2="290" stroke="#e2e8f0"/>
+  <text x="440" y="322" text-anchor="middle" fill="#475569" font-size="14">score = &#8722;| &#10216;(t&#8722;h, 1), (&#8722;1, j)&#10217; | = &#8722;| j &#8722; (t&#8722;h) |,  maximal exactly at j = t &#8722; h</text>
+  <text x="440" y="352" text-anchor="middle" fill="#475569" font-size="13">The key carries only the position, so the head finds a <tspan font-style="italic">slot</tspan>; the value carries the symbol, so it returns the <tspan font-style="italic">content</tspan>.</text>
+  <text x="440" y="386" text-anchor="middle" fill="#64748b" font-size="12">Heads 1 to n&#8722;1 run this in parallel with different h, between them naming the whole n-gram.</text>
+</svg>
