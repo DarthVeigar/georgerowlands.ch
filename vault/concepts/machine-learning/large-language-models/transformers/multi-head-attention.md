@@ -73,7 +73,7 @@ This is an arithmetic and parameter-count comparison, not a guarantee of identic
 
 ## What separate heads buy
 
-Separate softmax distributions let one position retrieve several patterns without forcing them into one compromise distribution. Some trained heads show recognizable behavior such as attending to nearby tokens, syntactic dependents, delimiters, or antecedents. Other heads are diffuse or redundant. A head is therefore a learned retrieval channel, not a guaranteed human-readable linguistic module, and its attention weights alone do not establish a causal explanation of the model's prediction.
+Separate softmax distributions let one position retrieve several patterns without forcing them into one compromise distribution. What a single head can and cannot be made to do is easiest to see by building one by hand, which [[induction-heads]] does.  Some trained heads show recognizable behavior such as attending to nearby tokens, syntactic dependents, delimiters, or antecedents. Other heads are diffuse or redundant. A head is therefore a learned retrieval channel, not a guaranteed human-readable linguistic module, and its attention weights alone do not establish a causal explanation of the model's prediction.
 
 ![Different heads can route the token "it" toward different context positions at the same time.|360](../../../../assets/multi-head-attention/heads-viz.png)
 

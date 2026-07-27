@@ -26,6 +26,22 @@ the row of $\mathbf{E}$ selected by the one-hot index. The entries of $\mathbf{E
 
 In practice a framework implements $\mathbf{E}^\top \mathbf{e}_w$ as a **lookup**: the token id indexes straight into the row of $\mathbf{E}$, skipping the wasteful multiply against a mostly-zero one-hot vector. The two are exactly equivalent, so the embedding layer is just an efficient one-hot encoding followed by a matrix multiplication.
 
+:::note Embeddings buy nothing in expressive power, and that is the point
+The equivalence above runs deeper than an implementation detail. Suppose a model consumes symbols through some arbitrarily elaborate representation function $\mathbf{e}': \mathcal{V} \to \mathbb{R}^{R}$ and immediately projects it, as a [[recurrent-neural-networks|recurrent cell]] does with $\mathbf{V}\mathbf{e}'(y)$ or a [[transformer]] does at its input. Restricting $\mathbf{e}'$ to plain one-hot codes costs **nothing at all**.
+
+The reason is a counting argument. However complicated $\mathbf{e}'$ is, it is a function on a finite set, so it takes at most $V$ distinct values $\mathbf{e}'(w_1), \dots, \mathbf{e}'(w_V)$. Precompute them, and stack the *already projected* results as the columns of a new matrix
+
+$$
+\mathbf{V}' = \big[\ \mathbf{V}\mathbf{e}'(w_1)\ \ \cdots\ \ \mathbf{V}\mathbf{e}'(w_V)\ \big].
+$$
+
+Since multiplying by a one-hot vector selects a column, $\mathbf{V}'\mathbf{e}_w = \mathbf{V}\mathbf{e}'(w)$ for every $w$. The one-hot model with weights $\mathbf{V}'$ computes exactly what the elaborate model computed, so no distribution is lost.
+
+What this rules out is a whole class of hopeful explanation. Embeddings cannot be adding representational power, because there is none to add: a lookup table already reaches every function of a finite vocabulary. What they add is everything else. They carry a **prior**, so a model need not learn each word's behaviour from scratch and in isolation, which is what makes pretrained [[word2vec]] or [[glove]] vectors worth loading. They place similar words near each other **before** any task training begins, which improves conditioning and convergence. And they can be **frozen**, separating what the representation knows from what the task head learns (see [[transfer-learning]]).
+
+So the honest claim for embeddings is about optimization and data efficiency, not capacity. It is the same distinction that [[representational-capacity]] draws for architectures.
+:::
+
 ![A token id selects one row of the embedding weight matrix, the lookup $\mathbf{E}^\top \mathbf{e}_w$ in practice: ids 2, 3, 5, 1 pick rows of a 6-by-3 matrix to give the embedded vectors. Figure from Raschka, Build a Large Language Model (From Scratch), ch. 2.|560](../../../../assets/word-embeddings/token-embedding-lookup.png)
 
 ## The distributional hypothesis

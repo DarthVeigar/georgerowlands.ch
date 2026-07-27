@@ -18,6 +18,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[attention]]: soft query-key-value retrieval, score-function history, scaled dot products, and causal or padding masks.
 - [[multi-head-attention]]: parallel attention over multiple projection subspaces.
+- [[induction-heads]]: attention weights written by hand; a head that finds one word, reading content and position in separate subspaces, the rotation trick for relative offsets, and the two-layer circuit that copies from context.
 - [[positional-encoding]]: how Transformers receive order, combining content and position, absolute sinusoids, and RoPE with canonical 2D rotation blocks and context scaling.
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
 - [[layer-normalization]]: per-token normalization, BatchNorm and RMSNorm, post-norm vs pre-norm.

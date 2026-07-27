@@ -49,6 +49,7 @@
                   "pages": [
                     "attention",
                     "multi-head-attention",
+                    "induction-heads",
                     "positional-encoding",
                     "residual-connections",
                     "layer-normalization",

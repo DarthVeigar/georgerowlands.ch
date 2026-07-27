@@ -309,12 +309,33 @@ Turning the *whole prefix* $\mathbf{y}_{<t}$ into one context vector is the real
 Dropping that context encoding into the [[language-modeling|represent-compare-project]] recipe gives the RNN **sequence model**: score each vocabulary symbol by its compatibility with the state, then project onto the simplex with a softmax,
 
 $$
-p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t}) = \mathrm{softmax}\!\big(\mathbf{E}\,\mathbf{h}_{t-1}\big)_{y_t},
+p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t}) = \mathrm{softmax}\!\big(\mathbf{W}_u\,\mathbf{h}_{t-1}\big)_{y_t},
 $$
 
-with $\mathbf{E}$ the output symbol-embedding matrix. This is a [[language-modeling|locally normalized]] model: a whole string's probability is the product of these conditionals together with the $p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{y})$ stopping factor.
+with $\mathbf{W}_u \in \mathbb{R}^{\lvert\overline{\Sigma}\rvert \times D}$ the **unembedding** matrix, one row per symbol of $\Sigma \cup \{\mathrm{EOS}\}$. (Sources for this material write $\mathbf{E}$ here and call it the output symbol representation matrix. That letter is the *input* embedding throughout this vault, and the two coincide only under weight tying, so it is translated on import. See [[style-guide]].) This is a [[language-modeling|locally normalized]] model: a whole string's probability is the product of these conditionals together with the $p_{\mathrm{SM}}(\mathrm{EOS} \mid \mathbf{y})$ stopping factor.
 
 Two classic parameterisations of the dynamics map differ only in what is fed back. The **Elman** network is the vanilla cell [above](#the-recurrent-step), $\mathbf{h}_t = \phi(\mathbf{W}_h\mathbf{h}_{t-1} + \mathbf{W}_x\mathbf{e}(y_t) + \mathbf{b})$, recurring on the hidden state (its recurrence and input matrices $\mathbf{W}_h, \mathbf{W}_x$ are also written $\mathbf{U}, \mathbf{V}$). The **Jordan** network feeds back the previous *output* (the readout) instead of the hidden state. For language modelling the two behave almost identically, and "vanilla RNN" normally means the Elman form.
+
+:::example Counting an Elman RNN language model's parameters
+Take a hidden width $D$, a symbol representation function $\mathbf{e}': \Sigma \to \mathbb{R}^{R}$, and the alphabet $\overline{\Sigma} = \Sigma \cup \{\mathrm{EOS}\}$. Every learnable matrix in the model:
+
+| Parameter | Shape | Count |
+| --- | --- | --- |
+| $\mathbf{U}$, recurrence | $D \times D$ | $D^2$ |
+| $\mathbf{V}$, input projection | $D \times R$ | $DR$ |
+| $\mathbf{b}$, bias | $D$ | $D$ |
+| $\mathbf{W}_u$, unembedding | $\lvert\overline{\Sigma}\rvert \times D$ | $\lvert\overline{\Sigma}\rvert D$ |
+
+giving $D^2 + DR + D + \lvert\overline{\Sigma}\rvert D$ in total. With **one-hot** symbol representations, $R = \lvert\overline{\Sigma}\rvert$ and the input projection $\mathbf{V}$ becomes a lookup table of the same shape as $\mathbf{W}_u$, so the count collapses to
+
+$$
+D^2 + 2\lvert\overline{\Sigma}\rvert D + D .
+$$
+
+Two judgement calls hide in that table. The unembedding $\mathbf{W}_u$ **is** part of the language model and must be counted, since without it the network produces a state and no distribution; it is a separate matrix from $\mathbf{V}$ unless the two are deliberately [[word-embeddings|tied]]. And $\mathbf{h}_0$ is conventionally left out as an initialization rather than a parameter, though nothing stops it being learned, in which case add $D$.
+
+The shape of the answer is the useful part. Only $D^2$ is quadratic in the width, while **both** $\lvert\overline{\Sigma}\rvert D$ terms are linear in a vocabulary of tens of thousands. For realistic sizes the embedding and unembedding tables, not the recurrence, hold most of the parameters, which is why weight tying and factorized softmaxes were early targets for shrinking these models.
+:::
 
 ### Tightness of a recurrent language model
 
@@ -338,6 +359,26 @@ An unbounded activation *can* leak. Over the one-symbol alphabet $\Sigma = \{a\}
 
 The recurrence that buys unbounded context is also the architecture's Achilles' heel. Computing $\mathbf{h}_t$ needs $\mathbf{h}_{t-1}$, so encoding a length-$T$ string is an inherently sequential $O(T)$ chain.
 
-The cost is worth stating precisely, because the headline number is not the problem. One update is a pair of matrix-vector products, $\Theta(D^2)$ for a hidden width $D$, so encoding a prefix of length $t$ costs $\Theta(t D^2)$ in total. That is **linear** in the sequence length, which is cheap, and cheaper than the $\Theta(t^2 D)$ a [[transformer]] spends on the same prefix. What an RNN cannot do is spend it all at once: its $\Theta(t)$ is *sequential depth*, a chain of steps each of which needs the one before, whereas the transformer's larger bill is $O(1)$ deep and settles in parallel. Total work is not the currency modern hardware charges in.
+The cost is worth stating precisely, because the headline number is not the problem.
+
+:::note What a conditional and a string actually cost
+Write $k$ for the cost of one application of the recurrence. Computing a single conditional $p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t})$ means building every hidden state up to $\mathbf{h}_{t-1}$, which is $t-1 = O(t)$ applications, and then one **unembedding and softmax**, which is $O(\lvert\overline{\Sigma}\rvert D)$ for the matrix-vector product $\mathbf{W}_u\mathbf{h}_{t-1}$ over the alphabet plus $\mathrm{EOS}$. So
+
+$$
+p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t}): \quad O\big(k\,t + \lvert\overline{\Sigma}\rvert D\big).
+$$
+
+The two terms are **added, not merged**: the recurrence runs $t$ times, the readout once. For the Elman cell with one-hot inputs, $k = D^2 + \lvert\overline{\Sigma}\rvert D$, since $\mathbf{U}\mathbf{h}_{t-1}$ is $D^2$ and $\mathbf{V}\llbracket y_t\rrbracket$ selects a column of a $D \times \lvert\overline{\Sigma}\rvert$ matrix.
+
+A whole string is *not* the sum of that over $t$, because the hidden states are computed once and reused. Scoring $\mathbf{y}$ builds $\mathbf{h}_t$ and reads off $p_{\mathrm{SM}}(y_t \mid \mathbf{y}_{<t})$ in the same sweep, so
+
+$$
+p_{\mathrm{LM}}(\mathbf{y}): \quad O\big(\lvert\mathbf{y}\rvert\,(k + \lvert\overline{\Sigma}\rvert D)\big) = O\big(\lvert\mathbf{y}\rvert\,\lvert\overline{\Sigma}\rvert D\big) \ \text{ when } \lvert\overline{\Sigma}\rvert \ge D .
+$$
+
+Which term dominates is a fact about the vocabulary, not the architecture. At the usual $\lvert\overline{\Sigma}\rvert$ of tens of thousands against a $D$ of hundreds, the **readout dominates the recurrence**, and the $D^2$ everyone quotes is the smaller half.
+:::
+
+The important point survives all of that: every version is **linear** in the sequence length, and cheaper than the $\Theta(T^2 D)$ a [[transformer]] spends on the same string. What an RNN cannot do is spend it all at once. Its $O(T)$ is *sequential depth*, a chain of steps each of which needs the one before, whereas the transformer's larger bill is $O(1)$ deep and settles in parallel. Total work is not the currency modern hardware charges in.
 
 It helps to separate two moments. **Generation** is sequential for *any* locally normalized model, since each symbol must be sampled before the next context exists, so on that front an RNN gives up nothing. The loss is at **training** time: even with the whole string already in hand, the hidden states must still be built one after another, so an RNN cannot spread the encoding of a string across parallel hardware the way a [[transformer]] can ([above](#why-carry-a-state)). Together with the [[vanishing-gradients|vanishing-gradient]] difficulty that [[long-short-term-memory|LSTMs and GRUs]] soften but do not remove, this training-time bottleneck is what the transformer set out to escape by replacing recurrence with [[attention]]. A parallel modern answer keeps a recurrence but makes it *linear*, $\mathbf{h}_t = \mathbf{A}\mathbf{h}_{t-1} + \mathbf{B}\mathbf{e}(y_t)$, so the whole sequence resolves in one parallel scan while still carrying a fixed-size state. These linear state-space models are the current trend toward RNN-like models that train like transformers.

@@ -19,6 +19,12 @@ The core difficulty is choosing what a token should be. Text is a sequence of sy
 
 **Subword** tokenization is the middle ground: a finite vocabulary of characters, frequent subwords, and whole common words. A word in the vocabulary is one token, and a rare word breaks into known pieces. This is the compromise worth making: average sequence length is far shorter than with characters, frequent patterns collapse into single tokens, and both tokenization and detokenization run in linear time. [[byte-pair-encoding|Byte-pair encoding]] is the dominant way to build such a vocabulary, and byte-level BPE removes OOV entirely by starting from the 256 byte values.
 
+:::note Why text needs this step and images do not
+An image arrives as a fixed-size grid of numbers that already vary continuously, so a model can consume the pixels directly and a small perturbation of the input is a small perturbation of the meaning. Text has neither property. It is a sequence of **discrete** units with no metric between them, and it is of **variable length**. Something has to decide what the indivisible unit is before any of the usual machinery applies.
+
+That decision is not neutral bookkeeping. It fixes the average sequence length, and therefore the compute; it fixes how much capacity is spent on the vocabulary; and it fixes which strings the model can represent at all. Choosing the units is already a modelling decision, made before the model exists.
+:::
+
 ## The tokenization pipeline
 
 Before a subword model like [[byte-pair-encoding|BPE]] sees text, most tokenizer pipelines run two preprocessing steps, **normalization** and optional **pre-tokenization**. Their rules determine what distinctions the tokenizer preserves and which symbol sequences the subword model is allowed to combine.

@@ -69,4 +69,16 @@ Learned [[word-embeddings|embeddings]] map input and output tokens to $d_{\text{
 | Recurrent | $O(n \cdot d^2)$ | $O(n)$ | $O(n)$ |
 | Convolutional | $O(k \cdot n \cdot d^2)$ | $O(1)$ | $O(\log_k n)$ |
 
+:::note The table is per layer, and it omits the projections
+Two things are easy to misread here. The self-attention row counts the score and weighted-value products, but each layer also projects queries, keys, and values, which multiplies an $n \times d$ matrix by a $d \times d$ one three times over. So a layer really costs
+
+$$
+O(n^2 d) \ +\ O(n d^2),
+$$
+
+and which term dominates is a question about whether the sequence is longer than the model is wide. Summing over $L$ layers and adding the embedding and unembedding gives a whole-model $O\big(L(n^2 d + n d^2)\big) + O(\lvert\overline{\Sigma}\rvert d)$, against $O(L n d^2)$ for a stack of recurrent layers. **The transformer does strictly more total work**, by the $n^2 d$ term, and wins anyway because that work is parallel while the recurrent network's is not.
+
+Parameters tell a different story from arithmetic, because they do not depend on $n$ at all: $4d^2$ per attention layer (see [[multi-head-attention#cost-under-a-fixed-total-width|below]], or $3d^2$ if the output projection is dropped), plus $\lvert\overline{\Sigma}\rvert d$ for the shared embedding table. A transformer's quadratic cost lives entirely in the activations, which is exactly why context length, and not parameter count, is the thing that gets rationed.
+:::
+
 Here $n$ is the sequence length, $d$ the representation dimension, and $k$ a convolution kernel size. The convolutional path-length entry assumes a dilated stack. Without dilation, connecting positions across a length-$n$ sequence takes $O(n/k)$ layers. Self-attention's constant path length gives distant tokens a direct interaction and gives their learning signal a shorter route. Its constant number of sequential operations also makes full-sequence training highly parallel. These properties improved trainability and helped the Transformer surpass recurrent and convolutional translation baselines. They do not guarantee that every long-range function is represented or learned. [[representational-capacity]] separates direct access, expressivity, optimization, and length generalization.
