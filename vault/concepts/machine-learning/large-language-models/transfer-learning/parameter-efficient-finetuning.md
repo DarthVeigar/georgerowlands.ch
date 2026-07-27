@@ -2,10 +2,10 @@
 title: Parameter-efficient finetuning
 type: concept
 created: 2026-07-11
-updated: 2026-07-11
+updated: 2026-07-27
 tags: [transformer, training, optimization]
 status: draft
-sources: ["src:8c9686b240"]
+sources: ["src:d44d17cb61", "src:8c9686b240"]
 ---
 
 # Parameter-efficient finetuning
@@ -43,13 +43,13 @@ Training only these $\mathbf{b}_\ast$ terms touches about $0.04\%$ of the parame
 
 ### Learn which parameters to update
 
-Rather than fixing the subset by hand, **diff pruning** (Guo et al., 2021) learns it. It writes the finetuned parameters as the pretrained ones plus a **sparse** update, and pushes the update toward sparsity with an $L_1$ penalty:
+Rather than fixing the subset by hand, **diff pruning** (Guo et al., 2021) learns it. It writes the finetuned parameters as the pretrained ones plus a **sparse** update:
 
 $$
 \boldsymbol{\theta}_{\text{FT}} = \boldsymbol{\theta}_{\text{LM}} + \boldsymbol{\delta}_{\text{Diff}}, \qquad \boldsymbol{\delta}_{\text{Diff}} \text{ sparse.}
 $$
 
-Only the nonzero entries of $\boldsymbol{\delta}_{\text{Diff}}$ are stored per task. Its drawback is training cost: the dense update vector is materialized during finetuning, so it uses more memory than full finetuning, which limits it on the largest models.
+An $L_1$ penalty shrinks values but does not directly count how many survive. Diff pruning instead uses stochastic gates and a differentiable approximation to the $L_0$ objective, which penalizes the expected number of nonzero update entries. Only the entries whose gates remain active are stored per task. Its drawback is training cost: the dense update and its gates are materialized during finetuning, so it can use more memory than full finetuning, which limits it on the largest models.
 
 ### Add small trainable modules
 

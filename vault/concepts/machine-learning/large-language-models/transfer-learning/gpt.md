@@ -2,10 +2,10 @@
 title: GPT
 type: concept
 created: 2026-07-08
-updated: 2026-07-09
+updated: 2026-07-27
 tags: [transformer, generative, training]
 status: draft
-sources: ["src:7be2edb99d", "[[gpt1-2018]]", "[[gpt2-2019]]", "src:d124aefb6f", "src:e99b21bf44"]
+sources: ["src:d44d17cb61", "src:7be2edb99d", "[[gpt1-2018]]", "[[gpt2-2019]]", "src:d124aefb6f", "src:e99b21bf44"]
 ---
 
 # GPT

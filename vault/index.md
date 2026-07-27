@@ -29,13 +29,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Transfer learning and pretrained models
 
-- [[transfer-learning]]: source and target domains/tasks, proxy pretraining, feature extraction vs finetuning, domain adaptation, Transformer families, multilingual transfer, GLUE.
+- [[transfer-learning]]: source and target domains/tasks, proxy pretraining, the adaptation spectrum from prompting through full finetuning, domain adaptation, encoder/decoder/seq2seq families including T5 and BART, multilingual transfer, GLUE.
 - [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
 - [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
-- [[bert]]: bidirectional Transformer encoder; masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/ALBERT/ELECTRA/DistilBERT variants.
+- [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/XLNet/ALBERT/ELECTRA/DistilBERT variants.
 - [[knowledge-distillation]]: compressing a large teacher into a small student via soft targets and temperature; DistilBERT.
 - [[parameter-efficient-finetuning]]: adapting a frozen model by training few parameters; the motivation and a taxonomy (partial/BitFit, diff pruning, adapters, prefix, LoRA).
-- [[adapter-tuning]]: parameter-efficient transfer; small trainable bottleneck modules inserted into a frozen Transformer, with a near-identity initialization.
+- [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
 - [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as stages that concentrate probability on assistant-like and preferred responses, and the reward-model link to best-of-N.

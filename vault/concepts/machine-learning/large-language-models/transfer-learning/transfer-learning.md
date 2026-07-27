@@ -2,10 +2,10 @@
 title: Transfer learning
 type: concept
 created: 2026-07-08
-updated: 2026-07-11
+updated: 2026-07-27
 tags: [training, transformer, architecture]
 status: draft
-sources: ["src:7be2edb99d", "src:e99b21bf44", "src:077c26b3cb", "src:da59f9489c"]
+sources: ["src:d44d17cb61", "src:7be2edb99d", "src:e99b21bf44", "src:077c26b3cb", "src:da59f9489c"]
 ---
 
 # Transfer learning
@@ -53,16 +53,18 @@ The source labels are not the thing being transferred. The useful object is the 
 
 [[representation-learning]] reveals a complementary pattern. Transfer can reuse one encoder across several tasks, or it can train several encoders to map different input types into one shared space. Bilingual [[word-embeddings|word embeddings]] align two languages through known translation pairs. Image-text models align pictures with word vectors. Once paired anchors line up the spaces, nearby unseen words or image classes can also align, which makes zero-shot transfer possible.
 
-## Two ways to transfer
+## Ways to transfer
 
-Once you have a pretrained model, there are two standard ways to use it on a target task.
+Transfer does not require updating the pretrained weights. The defining question is whether pretraining makes the target task easier than learning it from a random initialization. That leaves four common ways to adapt a language model, ordered by how much task-specific state they learn.
 
-- **Feature extraction.** Freeze the pretrained weights and treat the network as a fixed function that turns an input into a representation. Train only a small new head or task-specific model on top of those frozen features. This is cheap, stable, and useful when target data is scarce.
-- **Finetuning.** Continue training the pretrained weights on the target task, usually together with a fresh head. This is more expensive and easier to overfit, but it lets the representation itself adapt to the target and usually wins when there is enough target data.
+- **[[prompting]].** Add an instruction or demonstrations to the runtime context without training or changing the weights. The only task-specific state is the prompt text.
+- **Feature extraction.** Freeze the pretrained weights and train a new head or task model on their representations. Each task stores that smaller model rather than a copy of the backbone.
+- **[[parameter-efficient-finetuning|Parameter-efficient finetuning]].** Learn a small parameter subset, inserted module, prefix, or low-rank update while keeping most or all of the backbone frozen. Each task stores only its small adapter.
+- **Full finetuning.** Update all pretrained weights and usually add a new head. This gives the target task the most freedom, but each task needs a complete model checkpoint.
 
-The split recurs throughout this track: [[contextualized-word-embeddings|ELMo and CoVe]] are used mainly as frozen features, while [[bert]] and [[gpt]] are usually finetuned. BERT can also be used as a [[bert#bert-as-a-feature-extractor|frozen feature extractor]], which makes the distinction especially clear.
+These are alternatives, not a quality ladder. Prompting is immediate and leaves the model untouched, but it spends context and cannot guarantee compliance. Feature extraction is cheap and stable when target data is scarce. PEFT lets the representation adapt while keeping one shared backbone. Full finetuning offers the most freedom, but costs the most memory and is easiest to overfit.
 
-For the largest models, finetuning every weight for each task becomes a storage and serving burden, because each task produces a full copy of the model. This motivates **[[parameter-efficient-finetuning|parameter-efficient adaptation]]**, which freezes the pretrained weights and trains only a small set of added parameters. [[adapter-tuning|Adapter tuning]] first showed this could nearly match finetuning, by inserting small trainable bottleneck modules into the frozen network. [[low-rank-adaptation|LoRA]] is the now-standard refinement: it learns a low-rank update to each weight matrix and folds it back into the weights at inference, so it adds no serving cost while matching full finetuning at a fraction of the parameters.
+The split recurs throughout this track. [[contextualized-word-embeddings|ELMo and CoVe]] are used mainly as frozen features, while [[bert]] and early [[gpt|GPT]] models are usually finetuned. BERT can also be used as a [[bert#bert-as-a-feature-extractor|frozen feature extractor]], which makes the distinction especially clear. For the largest models, [[adapter-tuning|adapter tuning]] inserts small trainable bottlenecks into the frozen network, while [[low-rank-adaptation|LoRA]] learns low-rank weight updates that can be folded into the weights at inference.
 
 ## Domain adaptation
 
@@ -83,7 +85,7 @@ In NLP the pretraining task of choice is **language modeling**: predict tokens f
 
 The payoff is data efficiency. Supervised NLP systems used to need large labeled datasets for each task. Starting from a pretrained language model, a few thousand examples can be enough because the model no longer has to learn language from scratch, only how to apply what it already knows to the target.
 
-By 2018 the field had settled on the recipe that defines this track: pretrain a language model on a general corpus, then finetune the **whole** model into a strong classifier for a target task, reusing all of its learned parameters rather than only its embeddings. Careful adaptation, smaller learning rates for the lower layers and gradual unfreezing, protects the pretrained knowledge while the model specializes. [[contextualized-word-embeddings|ELMo]] had already shown that a pretrained network supplies reusable contextual features; finetuning the whole model added the other half. The [[bert|encoder]] and [[gpt|decoder]] families that followed inherited both.
+By 2018 the field had settled on the recipe that defines this track: pretrain a language model on a general corpus, then finetune the **whole** model into a strong classifier for a target task, reusing all of its learned parameters rather than only its embeddings. Careful adaptation, smaller learning rates for the lower layers and gradual unfreezing, protects the pretrained knowledge while the model specializes. [[contextualized-word-embeddings|ELMo]] had already shown that a pretrained network supplies reusable contextual features. Finetuning the whole model added the other half, and the [[bert|encoder]] and [[gpt|decoder]] families that followed inherited both.
 
 The [[transformer]] is what made this practical at scale. It is not always better than a [[recurrent-neural-networks|recurrent network]] on its own, but it pretrains and finetunes far better, which is why it became the standard backbone for large pretrained language models.
 
@@ -107,7 +109,19 @@ T5 is pretrained with a **text infilling** (span corruption) objective: mask out
 
 ![T5 text infilling: contiguous spans are replaced by sentinel tokens (`<X>`, `<Y>`) in the input, and the decoder is trained to produce the spans they stand for.](../../../../assets/transfer-learning/t5-text-infilling.png)
 
-T5 was trained, up to 11B parameters, on the **C4** corpus (Colossal Clean Crawled Corpus), about 750 GB of English text filtered from Common Crawl.
+T5 mixes two kinds of pretraining data. Self-supervised text-infilling examples come from the **C4** corpus (Colossal Clean Crawled Corpus), about 750 GB of English text filtered from Common Crawl. Supervised datasets for GLUE, SuperGLUE, translation, summarization, and question answering are converted to the same text-to-text form with task prefixes. A prefix can then select a task at inference, while ordinary task-specific finetuning can specialize the model further. The largest reported model has 11B parameters.
+
+### Denoising whole sequences: BART
+
+**BART** keeps the same encoder-decoder shape but trains as a denoising autoencoder. It corrupts a document, gives the damaged version to the bidirectional encoder, and asks the causal decoder to reconstruct the complete original document. This differs from T5 in what the decoder emits: T5 generates only the removed spans, while BART reconstructs every original token.
+
+BART tests several corruption functions. Token masking replaces individual tokens, token deletion removes them without leaving a placeholder, text infilling replaces a whole span with one mask, sentence permutation shuffles sentence order, and document rotation chooses a random token as the apparent beginning. Text infilling plus sentence permutation works best in the original experiments because the model must recover both local content and document-level order.
+
+:::example Reconstructing a corrupted document
+Start from `A B C. D E.`. Text infilling can produce `A [MASK]. D [MASK].`, while sentence permutation can produce `D E. A B C.`. In both cases the decoder target is the same complete string, `A B C. D E.`.
+
+The corruption changes the evidence, not the answer. This forces the encoder to understand damaged input and the decoder to generate a coherent reconstruction.
+:::
 
 ## Multilingual transfer
 

@@ -2,10 +2,10 @@
 title: Prefix tuning
 type: concept
 created: 2026-07-11
-updated: 2026-07-11
+updated: 2026-07-27
 tags: [transformer, training, optimization]
 status: draft
-sources: ["src:8c9686b240"]
+sources: ["src:d44d17cb61", "src:8c9686b240"]
 ---
 
 # Prefix tuning

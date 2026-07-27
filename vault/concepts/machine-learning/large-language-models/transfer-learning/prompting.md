@@ -2,10 +2,10 @@
 title: Prompting
 type: concept
 created: 2026-07-14
-updated: 2026-07-15
+updated: 2026-07-27
 tags: [generative, transformer]
 status: draft
-sources: ["src:c60e7e643b", "src:7c9a9defa9", "src:c6d6b32575", "[[gpt3-2020]]", "[[zero-shot-reasoners-2022]]", "[[faithful-cot-2023]]", "[[sample-consistency-2024]]"]
+sources: ["src:d44d17cb61", "src:c60e7e643b", "src:7c9a9defa9", "src:c6d6b32575", "[[gpt3-2020]]", "[[zero-shot-reasoners-2022]]", "[[faithful-cot-2023]]", "[[sample-consistency-2024]]"]
 ---
 
 # Prompting
@@ -255,7 +255,21 @@ Between the two tables, three things hold.
 
 **Faithfulness is not paid for in accuracy.** The intuitive worry, that forcing the chain to be executable would cost performance, does not show up in either table. The most constrained method is also the most accurate on much of both.
 
-Sampling several chains and taking the most common answer (**self-consistency**) composes with all of them, as the lower half of the first table shows, and is usually worth the extra calls. It is a sequence-level method rather than a prompt, and it is covered with the other [[language-modeling#sequence-level-methods|sequence-level methods]].
+### Self-consistency
+
+**Self-consistency** composes with any strategy above. Sample $n$ reasoning paths $\mathbf{r}^{(1)},\ldots,\mathbf{r}^{(n)}$ with their extracted final answers $a^{(1)},\ldots,a^{(n)}$, then choose the answer that appears most often:
+
+$$
+\hat{a} = \underset{a}{\arg\max}\; \sum_{i=1}^{n} \mathbf{1}\!\left\{a^{(i)} = a\right\}.
+$$
+
+This marginalizes over the paths instead of trusting the single highest-probability chain. It helps when errors vary across samples while successful paths converge on the same answer. It cannot rescue a systematic misconception that makes every path agree on the same wrong result. Self-consistency is therefore a sequence-level method rather than a new prompt, and it connects to the other [[language-modeling#sequence-level-methods|sequence-level methods]].
+
+:::example Three paths, one vote
+Suppose three sampled solutions to the same problem end in `$18`, `$26`, and `$18`. Their explanations differ, but the answer counts are two votes for `$18` and one for `$26`, so self-consistency returns `$18`.
+
+The vote uses only the extracted answers. The reasoning paths are nuisance variables that sampling explores and aggregation removes.
+:::
 
 ## Soft prompts
 

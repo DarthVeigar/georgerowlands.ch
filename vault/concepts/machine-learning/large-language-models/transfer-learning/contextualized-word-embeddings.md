@@ -2,10 +2,10 @@
 title: Contextualized word embeddings
 type: concept
 created: 2026-07-08
-updated: 2026-07-09
+updated: 2026-07-27
 tags: [embeddings, training, architecture]
 status: draft
-sources: ["src:7be2edb99d", "[[cove-2017]]", "[[elmo-2018]]", "src:e99b21bf44"]
+sources: ["src:d44d17cb61", "src:7be2edb99d", "[[cove-2017]]", "[[elmo-2018]]", "src:e99b21bf44"]
 ---
 
 # Contextualized word embeddings

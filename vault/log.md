@@ -1708,3 +1708,24 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 
 - removed the redundant instruction-tuning pipeline embed and deleted its now-unused `pipeline.svg`; the adjacent prose already explains the progression from pretraining through instruction tuning and RLHF more precisely
 - re-rendered `two-layer-induction.svg` and corrected the visible collisions: made both arcs shallower, separated their captions, shortened the layer-two description so it ends before the first token box, and moved the next-token label clear of the query box
+
+## [2026-07-27] ingest | Practical LLM script chapters 1 through 4
+
+- captured the user-supplied 68-page ETH Zurich course script as `src:d44d17cb61`, verified the copy against the supplied file by SHA-256, and added a full eight-chapter map to the books index of the raw repository. Chapters 1 through 4 are marked ingested, while chapters 5 through 8 remain explicitly unprocessed
+- audited chapter 2 against the existing transfer-learning sequence instead of creating duplicate chapter pages. [[transfer-learning]] now presents prompting, frozen feature extraction, PEFT, and full finetuning as four distinct adaptation choices, then adds BART with a corruption-and-reconstruction example. [[bert]] gains a comparison map and full explanations of XLNet's permutation factorization and two-stream attention, ELECTRA's replaced-token detection, and ALBERT's parameter-count versus compute distinction
+- audited chapter 3 across the PEFT pages. Corrected [[parameter-efficient-finetuning]] from an $L_1$ account of diff pruning to its differentiable $L_0$-style sparsity objective. Added MAD-X to [[adapter-tuning]], including language/task adapter composition, the invertible coupling transform and inverse, and a rendered `mad-x-composition.svg` that places both adapters inside every repeated Transformer layer
+- verified chapter 4 against [[prompting]], which already covers the script's prompt construction, automated discrete and continuous prompts, zero-shot and few-shot inference, in-context learning, chain of thought, least-to-most, and program of thought in greater depth. Expanded self-consistency from a passing mention into its majority-vote equation, a three-path example, and its correlated-error limitation
+- connected the new raw source to all nine concept pages that synthesize chapters 2 through 4, and refreshed the index descriptions without changing the established navigation order. Final verification found no findings across 140 pages, zero Svelte errors or warnings, valid SVG XML, a clean rendered diagram, and a successful production build with no KaTeX failures
+
+## [2026-07-27] lint | Transfer and BERT presentation cleanup
+
+- renamed the numbered “Four ways to transfer” heading to the general “Ways to transfer” and replaced its comparison table with four explanatory bullets
+- removed the orientation table from BERT variants so the section moves directly through the model explanations, updated the transfer anchor, and removed every prose semicolon from the two revised pages
+
+## [2026-07-27] docs | Explain BERT segment embeddings
+
+- expanded the BERT input representation discussion with the purpose and limits of A/B token-type embeddings
+- added a packed sentence-pair trace showing exactly which special and ordinary tokens receive each segment label
+- explained why segment labels provide a more direct signal than a boundary token alone and how attention can exploit that signal
+- derived how MLM and NSP gradients train the two segment vectors without a separate segment objective
+- replaced the remaining ELECTRA trace table in the variants section with a compact prose example

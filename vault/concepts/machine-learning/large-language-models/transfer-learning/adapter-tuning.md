@@ -2,10 +2,10 @@
 title: Adapter tuning
 type: concept
 created: 2026-07-11
-updated: 2026-07-11
+updated: 2026-07-27
 tags: [transformer, training, optimization]
 status: draft
-sources: ["[[adapters-2019]]"]
+sources: ["[[adapters-2019]]", "src:d44d17cb61"]
 ---
 
 # Adapter tuning
@@ -59,6 +59,38 @@ Transferring BERT to $26$ text tasks, adapters track full finetuning closely at 
 The headline is two orders of magnitude fewer trained parameters at roughly equal quality. Finetuning only the top few layers, a cheaper baseline, degrades far faster as its parameter count shrinks, so the gain is not simply from training fewer layers.
 
 An ablation is revealing: removing any single layer's adapters barely changes accuracy, but removing all of them collapses the model to majority-class guessing. Removing the adapters in the lowest layers has almost no effect, so adapters **automatically concentrate their influence on the higher layers**, matching the intuition that lower layers hold task-general features and higher layers task-specific ones.
+
+## Composing language and task adapters
+
+Adapters can separate *which language* an input uses from *which task* the model should perform. **MAD-X** (Multiple ADapters for Cross-lingual transfer, Pfeiffer et al. 2020) trains three components around one frozen multilingual backbone:
+
+- a **language adapter** for each language, trained with masked language modeling on unlabeled text,
+- a **task adapter**, trained on labeled data above the source-language adapter,
+- an **invertible adapter** around the embedding layer, trained with the language adapter to correct the mismatch between the shared vocabulary and one language's lexical space.
+
+The language and task adapters are stacked inside every Transformer layer. The diagram shows that repeated layer once, rather than implying that either adapter sits only after the complete backbone.
+
+![MAD-X first learns a language adapter from unlabeled text, then learns a task adapter above the source-language adapter. At transfer time it keeps the task adapter and swaps only the language adapter.|700](../../../../assets/adapter-tuning/mad-x-composition.svg)
+
+The key operation is swapping. Train an English named-entity recognition adapter above the English language adapter, then replace only the English language adapter with a Quechua one at inference. The task adapter still sees the kind of language-normalized representation it learned to consume, so labeled English data can support zero-shot transfer to Quechua.
+
+The invertible adapter uses an additive coupling transform. Split an embedding into two vectors, $\mathbf{e} = [\mathbf{e}_1;\mathbf{e}_2]$, and compute
+
+$$
+\mathbf{o}_1 = \mathbf{e}_1 + F(\mathbf{e}_2),
+\qquad
+\mathbf{o}_2 = \mathbf{e}_2 + G(\mathbf{o}_1).
+$$
+
+No special restriction on the nonlinear functions $F$ and $G$ is needed. The order itself makes the map reversible:
+
+$$
+\mathbf{e}_2 = \mathbf{o}_2 - G(\mathbf{o}_1),
+\qquad
+\mathbf{e}_1 = \mathbf{o}_1 - F(\mathbf{e}_2).
+$$
+
+The forward transform adapts the input embeddings before the shared backbone. When the input and output embeddings are tied, the inverse transform before the output layer returns hidden representations to the shared vocabulary space. Language adapters and task adapters therefore compose without permanently changing either the backbone or one another.
 
 ## Relation to LoRA
 

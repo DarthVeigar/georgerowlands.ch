@@ -2,10 +2,10 @@
 title: Low-rank adaptation
 type: concept
 created: 2026-07-11
-updated: 2026-07-11
+updated: 2026-07-27
 tags: [transformer, training, optimization]
 status: draft
-sources: ["[[lora-2021]]"]
+sources: ["[[lora-2021]]", "src:d44d17cb61"]
 ---
 
 # Low-rank adaptation
