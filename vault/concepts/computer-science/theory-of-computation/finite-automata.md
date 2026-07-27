@@ -272,7 +272,31 @@ The second equality is the key observation: ranging over all strings and then ov
 
 ### Computing the allsum
 
-The allsum looks intractable, an infinite sum over paths, but the matrix view makes it a closed form. Collecting $\lambda$ and $\rho$ into vectors $\boldsymbol{\lambda}, \boldsymbol{\rho}$ and using the transition matrix $\mathbf{T}$, the total over all paths factors as
+The allsum looks intractable, an infinite sum over paths. The way in is to stop asking about the machine as a whole and ask about one state. The **allsum at a state** $q$ is the total weight of everything the machine can still do from there,
+
+$$
+Z(\mathcal{A}, q) = \sum_{\boldsymbol{\pi} \,\text{ from }\, q} w_{\mathrm{I}}(\boldsymbol{\pi})\,\rho\big(n(\boldsymbol{\pi})\big) ,
+$$
+
+with no $\lambda$ factor, since the run is already under way. Standing in $q$ the machine has exactly two kinds of future: stop here, worth $\rho(q)$, or take one outgoing transition and face the same question from its destination. That is a recursion.
+
+:::note The allsum decomposes over states
+$$
+Z(\mathcal{A}, q) = \rho(q) + \sum_{q \xrightarrow{a/w} q'} w\, Z(\mathcal{A}, q') .
+$$
+
+Each path out of $q$ starts with exactly one transition, so grouping the paths by that first transition partitions them, and the empty path contributes $\rho(q)$ on its own. The machine's allsum is then whatever the initial weights make of these, $Z(\mathcal{A}) = \sum_q \lambda(q) Z(\mathcal{A}, q)$.
+:::
+
+The shape of that equation is worth a second look, because it is the whole difference between this rung of the hierarchy and the next. Each term contains **one** $Z$, because a path has one continuation, so the system is linear and solvable in closed form. The [[context-free-languages#the-allsum-of-a-grammar|grammar recursion]] has a *product* of $Z$s in each term, because a derivation tree has several children at once, and a system of polynomial equations has no such solution in general. Branching is what costs the closed form.
+
+Linear means matrices. Collect the per-state allsums into a vector $\mathbf{z}$, the initial and final weights into vectors $\boldsymbol{\lambda}, \boldsymbol{\rho}$, and recall the transition matrix $\mathbf{T}$. The recursion is then $\mathbf{z} = \mathbf{T}\mathbf{z} + \boldsymbol{\rho}$, one row per state, so
+
+$$
+\mathbf{z} = (\mathbf{I} - \mathbf{T})^{-1}\boldsymbol{\rho}, \qquad Z(\mathcal{A}) = \boldsymbol{\lambda}^{\top}\mathbf{z} .
+$$
+
+The same answer arrives from the path side, which is worth seeing because it explains where the inverse comes from. Summing over paths by length, the total factors as
 
 $$
 Z(\mathcal{A}) = \boldsymbol{\lambda}^{\top} \mathbf{T}^{*} \boldsymbol{\rho}, \qquad
@@ -320,7 +344,31 @@ $$
 
 which is a genuine distribution by construction, since the denominator is by definition what the numerator sums to.
 
-These two roads meet. Any normalizable non-negative WFSA can be reweighted into a PFSA defining the same distribution, by an operation called **weight pushing** that redistributes each state's contribution to the allsum along its outgoing transitions. So normalizable WFSAs with non-negative weights and terminating PFSAs are **equally expressive**. The [[context-free-languages#local-and-global-weights-agree|grammar version]] of this statement is proved the same way, by a telescoping product in which every internal node's allsum cancels.
+These two roads meet. Any normalizable non-negative WFSA can be reweighted into a PFSA defining the same distribution, by an operation called **weight pushing**, and the per-state allsum is exactly what it pushes. Keep every transition and divide each one by the allsum of the state it leaves, having first multiplied in the allsum of the state it enters,
+
+$$
+w_L\big(q \xrightarrow{a/w} q'\big) = \frac{w\, Z(\mathcal{A}, q')}{Z(\mathcal{A}, q)},
+\qquad
+\rho_L(q) = \frac{\rho(q)}{Z(\mathcal{A}, q)},
+\qquad
+\lambda_L(q) = \frac{\lambda(q) Z(\mathcal{A}, q)}{Z(\mathcal{A})} .
+$$
+
+Trimming first is what guarantees the denominators are non-zero. That these weights are locally normalized is the allsum recursion read in reverse, divided through by $Z(\mathcal{A}, q)$,
+
+$$
+\rho_L(q) + \sum_{q \xrightarrow{a/w} q'} w_L = \frac{1}{Z(\mathcal{A}, q)}\left[\rho(q) + \sum_{q \xrightarrow{a/w} q'} w\, Z(\mathcal{A}, q')\right] = \frac{Z(\mathcal{A}, q)}{Z(\mathcal{A}, q)} = 1 ,
+$$
+
+with $\sum_q \lambda_L(q) = 1$ for the same reason, by the identity $Z(\mathcal{A}) = \sum_q \lambda(q) Z(\mathcal{A}, q)$ above.
+
+That they define the same distribution is a telescoping product along the path. Every **intermediate** state appears twice, once in a numerator as the destination of one transition and once in a denominator as the origin of the next, so for a path running $q_0$ to $q_k$ the whole product collapses to $Z(\mathcal{A}, q_k)/Z(\mathcal{A}, q_0)$. Those two survivors are precisely what the endpoint weights cancel, $Z(\mathcal{A}, q_0)$ against the factor $\lambda_L$ introduced and $Z(\mathcal{A}, q_k)$ against the one in $\rho_L$, leaving a single $Z(\mathcal{A})$ in the denominator:
+
+$$
+\lambda_L\big(p(\boldsymbol{\pi})\big) \left[\prod_i w_{L,i}\right] \rho_L\big(n(\boldsymbol{\pi})\big) = \frac{w(\boldsymbol{\pi})}{Z(\mathcal{A})} .
+$$
+
+Path weights agree, so stringsums agree, and normalizable WFSAs with non-negative weights and terminating PFSAs are **equally expressive**. The [[context-free-languages#local-and-global-weights-agree|grammar version]] is the same argument with a tree in place of a path, cancelling at internal nodes rather than intermediate states.
 
 ### Termination
 
