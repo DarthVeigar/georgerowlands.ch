@@ -142,7 +142,7 @@ $$
 \langle_1 \langle_2 \langle_2 \rangle_2 \rangle_2 \langle_3 \langle_1 \rangle_1 \rangle_3 \rangle_1
 $$
 
-are all in the language, while $\langle_2 \langle_2 \rangle_1 \rangle_2$ is not: the inner $\langle_2$ is closed by a $\rangle_1$. Dyck languages are archetypal because they isolate exactly what a stack is for, matching an unbounded number of openers against closers *in the right order*. Bracket type and nesting depth are both unbounded, so a recognizer needs both memory and order, which is why a counting device alone does not suffice.
+are all in the language. Membership fails in two distinguishable ways, and a recognizer has to catch both. In $\langle_2 \langle_2 \rangle_1 \rangle_2$ the brackets *pair up* but the types cross, since the inner $\langle_2$ is closed by a $\rangle_1$. In $\langle_2 \rangle_2 \rangle_1$ the types never clash at all, but a closer arrives with nothing left to match, which is a failure of counting rather than of order. Dyck languages are archetypal because they isolate exactly what a stack is for, matching an unbounded number of openers against closers *in the right order*. Bracket type and nesting depth are both unbounded, so a recognizer needs both memory and order, which is why a counting device alone does not suffice.
 :::
 
 ### Useless symbols
@@ -320,6 +320,33 @@ $$
 The product runs *inside* one derivation, the sum runs *across* the derivations of one string. For an unambiguous grammar the sum has a single term, which is the grammar analogue of a deterministic automaton having a single path.
 
 ![On the left, a derivation tree for aabb with the weight one half written on each of its three rule applications and the product one eighth below it. On the right, the two derivation trees for the empty string in the ambiguous grammar, with their weights added to give the stringsum|660](../../../assets/context-free-languages/tree-weight-stringsum.svg)
+
+Putting weights on the [[#grammars-for-natural-language|nominal-phrase grammar]] from earlier shows what this buys linguistically: a parse stops being merely *available* and acquires a score.
+
+:::example Scoring a sentence
+Extend the fragment to full sentences with $\mathcal{N} = \{S, \mathrm{NP}, \mathrm{VP}, \mathrm{Det}, \mathrm{N}, \mathrm{V}\}$ and
+
+$$
+\begin{aligned}
+S &\xrightarrow{\,1\,} \mathrm{NP}\ \mathrm{VP} &
+\mathrm{Det} &\xrightarrow{\,0.2\,} \text{a} \ \mid\ \xrightarrow{\,0.8\,} \text{the} \\
+\mathrm{NP} &\xrightarrow{\,1\,} \mathrm{Det}\ \mathrm{N} &
+\mathrm{N} &\xrightarrow{\,0.5\,} \text{dog} \ \mid\ \xrightarrow{\,0.5\,} \text{cat} \\
+\mathrm{VP} &\xrightarrow{\,1\,} \mathrm{V}\ \mathrm{NP} &
+\mathrm{V} &\xrightarrow{\,1\,} \text{chased}
+\end{aligned}
+$$
+
+Every non-terminal's weights sum to one, so this is a PCFG. Deriving *the dog chased the cat* applies nine rules, and the tree weight multiplies them:
+
+$$
+w(\mathbf{d}) = \underbrace{1 \cdot 1 \cdot 0.8 \cdot 0.5}_{\text{the dog}} \cdot \underbrace{1 \cdot 1}_{\mathrm{VP},\ \text{chased}} \cdot \underbrace{1 \cdot 0.8 \cdot 0.5}_{\text{the cat}} = 0.16 .
+$$
+
+![A parse tree for "the dog chased the cat" rooted at S, branching into NP and VP, with each rule's weight written on its edge and the product 0.16 below|620](../../../assets/context-free-languages/pcfg-sentence-parse.svg)
+
+The grammar is unambiguous, so this single tree weight *is* the stringsum. Two checks are worth running on the numbers. The only real choices are the two determiners and the two nouns, each an independent draw, so the grammar puts positive weight on exactly $2^4 = 16$ sentences, and their weights sum to $1$: the model is a distribution over sentences with nothing left over. And no non-terminal can reach itself, so a derivation cannot grow, which is why this grammar terminates for a reason so trivial that the [[#termination-of-a-probabilistic-grammar|machinery below]] is not needed. Recursion is what makes termination a question at all, and this grammar has none. Adding a single rule such as $\mathrm{NP} \to \mathrm{NP}\ \mathrm{PP}$ would change that.
+:::
 
 ### The allsum of a grammar
 

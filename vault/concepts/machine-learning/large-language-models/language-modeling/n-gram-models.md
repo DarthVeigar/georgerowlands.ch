@@ -136,7 +136,15 @@ The whole model is this table of ratios, built in one pass. Notice that *robin* 
 
 This makes precise a description used elsewhere in the vault: an n-gram model's parameters are [[language-modeling#the-objective-as-a-choice-of-divergence|a pile of simplices, one per context]]. For each of the $\lvert\Sigma\rvert^{\,n-1}$ possible histories there is one probability distribution over the next token, a point on the $\lvert\Sigma\rvert$-simplex, and the counts fill them in.
 
-That count $\lvert\Sigma\rvert^{\,n-1}$ is the first warning sign, and it is a hard one. A full table needs a distribution of size $\lvert\Sigma\rvert$ for each of those contexts, on the order of $\lvert\Sigma\rvert^{\,n}$ entries, so each extra token of context multiplies the model's size by $\lvert\Sigma\rvert$. Long contexts are unaffordable to store before there is any question of estimating them. It is also why the n-gram is the crudest [[language-modeling#representing-the-context|representation of context]]: its "encoder" throws away all but the last $n-1$ tokens and looks the result up in a table, where an [[recurrent-neural-networks|RNN]] folds the whole history into a state and a [[transformer]] attends over all of it.
+That count $\lvert\Sigma\rvert^{\,n-1}$ is the first warning sign, and it is a hard one. A full table needs a distribution of size $\lvert\Sigma\rvert$ for each of those contexts, on the order of $\lvert\Sigma\rvert^{\,n}$ entries, so each extra token of context multiplies the model's size by $\lvert\Sigma\rvert$.
+
+Two corrections make that count exact rather than merely indicative, and neither changes the verdict. Contexts shorter than $n-1$ occur at the start of a sentence and need their own distributions, so the number of contexts is $\sum_{j=0}^{n-1}\lvert\Sigma\rvert^{\,j}$ rather than just the last term. And a distribution over $\overline{\Sigma}$ has $\lvert\overline{\Sigma}\rvert - 1$ **free** parameters, not $\lvert\overline{\Sigma}\rvert$, because the last one is fixed by the others summing to one. So the honest total is
+
+$$
+\big(\lvert\overline{\Sigma}\rvert - 1\big)\sum_{j=0}^{n-1}\lvert\Sigma\rvert^{\,j} = O\big(\lvert\Sigma\rvert^{\,n}\big),
+$$
+
+which is the same order. Counting free parameters rather than table entries matters when comparing model families, since it is the free ones that have to be estimated from data. Long contexts are unaffordable to store before there is any question of estimating them. It is also why the n-gram is the crudest [[language-modeling#representing-the-context|representation of context]]: its "encoder" throws away all but the last $n-1$ tokens and looks the result up in a table, where an [[recurrent-neural-networks|RNN]] folds the whole history into a state and a [[transformer]] attends over all of it.
 
 ## The sparsity wall
 
