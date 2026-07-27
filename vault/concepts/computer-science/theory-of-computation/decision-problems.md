@@ -2,7 +2,7 @@
 title: Decision problems
 type: concept
 created: 2026-07-01
-updated: 2026-07-02
+updated: 2026-07-27
 tags: [theory]
 status: draft
 sources: ["src:affa8c9017"]
@@ -10,13 +10,13 @@ sources: ["src:affa8c9017"]
 
 # Decision problems
 
-Once a problem is phrased as a [[formal-languages|language]], "solving" it has a precise meaning: decide membership. A decision problem is a yes/no question about strings, and an algorithm solves it by answering that question for every possible input. This framing is what lets us later say a machine model like [[finite-automata]] "solves" a problem, and what the [[kolmogorov-complexity]] and undecidability results are all about.
+Once a problem is phrased as a [[formal-languages|language]], "solving" it has a precise meaning: **decide membership**. A decision problem is a yes/no question about strings, and an algorithm solves it only if it answers that question and halts for every possible input. This framing is what lets us compare machine models such as [[finite-automata]] and [[turing-machine|Turing machines]], and it is the starting point for [[kolmogorov-complexity]], [[computational-complexity|complexity]], and [[undecidability]].
 
 ## The decision problem for a language
 
 A **decision problem** is a pair $(\Sigma, L)$ with an alphabet $\Sigma$ and a language $L \subseteq \Sigma^*$. The task is: given any $x \in \Sigma^*$, decide whether $x \in L$ or $x \notin L$.
 
-An algorithm $A$ **solves** $(\Sigma, L)$ (equivalently, $A$ **recognizes** $L$) if it outputs the correct yes/no answer on every input:
+An algorithm $A$ **solves** or **decides** $(\Sigma, L)$ if it outputs the correct yes/no answer on every input:
 
 $$
 A(x) =
@@ -28,11 +28,15 @@ $$
 
 A language for which such an algorithm exists is called **recursive** (decidable). The definition is total: $A$ must halt with the right answer on *every* $x$, including those not in $L$.
 
+:::note Deciding and recognizing separate later
+For a [[finite-automata|finite automaton]], the words *recognize* and *decide* coincide because every run consumes a finite input and stops. They separate once [[turing-machine|Turing machines]] enter the picture. A Turing-machine **recognizer** must accept members but may run forever on non-members. A **decider** must halt and answer correctly on both. This page uses the stronger, total notion unless it explicitly says otherwise.
+:::
+
 :::example
 $L = \{ 0^n 1^n \mid n \in \mathbb{N} \}$ is recursive. An algorithm checks that the input is some run of $0$s followed by a run of $1$s of the same length, answering $1$ if so and $0$ otherwise. Because that algorithm always halts with the correct answer, the language is recursive.
 :::
 
-Membership is the canonical output, but everything is phrased over $\Sigma^*$, so the same input can be handed to different algorithms. The class of recursive languages is a strict subset of all languages: [[finite-automata|regular languages]] are recursive, but not every language is (the undecidability results show explicit counterexamples).
+Membership is the canonical output, but everything is phrased over $\Sigma^*$, so the same input can be handed to different algorithms. The class of recursive languages is a strict subset of all languages: regular languages are recursive, but [[undecidability]] gives explicit languages that no algorithm can decide.
 
 ## Generating a word
 
@@ -61,7 +65,7 @@ def A_n(n):
 
 ## Enumeration: listing a language in order
 
-Recognizing membership is a different task from *listing* the members. An algorithm $A$ is an **enumeration algorithm for $L$** if, on input $n \in \mathbb{N} \setminus \{0\}$, it outputs the first $n$ words of $L$ in the [[formal-languages|canonical order]]:
+Deciding membership is a different task from *listing* the members. An algorithm $A$ is an **enumeration algorithm for $L$** if, on input $n \in \mathbb{N} \setminus \{0\}$, it outputs the first $n$ words of $L$ in the [[formal-languages|canonical order]]:
 
 $$
 x_1, x_2, \ldots, x_n,

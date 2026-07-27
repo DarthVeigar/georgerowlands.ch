@@ -2,7 +2,7 @@
 title: Controlled generation
 type: concept
 created: 2026-07-13
-updated: 2026-07-15
+updated: 2026-07-27
 tags: [generative, transformer]
 status: draft
 sources: ["src:14566a02bb", "src:c60e7e643b"]
@@ -61,7 +61,7 @@ These are heavier than a per-step scoring function but come closer to the true c
 
 A common special case is a classifier that is not soft but $0$ or $1$: a token is either **allowed** or **forbidden** by a hard rule. Then the reweighting collapses to a mask, zero out every next token that violates the constraint and renormalize over the survivors, which is exactly the truncation adapter from [[sampling-adapters]] with the kept set chosen by a rule rather than by probability.
 
-The rule is usually a **grammar**. A context-free grammar is a tuple $G = (V, \Sigma, R, S)$ of a finite set $V$ of **nonterminals** (the syntactic categories), the terminal alphabet $\Sigma$ (here the model's vocabulary), a finite set $R$ of **production rules** $A \to \alpha$ that rewrite a nonterminal $A \in V$ as a string $\alpha$ of terminals and nonterminals, and a **start symbol** $S \in V$. Applying rules from $S$ until only terminals remain **derives** a string, and the grammar's language $L(G) \subseteq \Sigma^*$ is the set of strings derivable this way ([[formal-languages]]). "Good" now means exactly $\mathbf{y} \in L(G)$.
+The rule is usually a **grammar**. A [[context-free-languages|context-free grammar]] starts from a distinguished symbol $S$ and applies production rules until only terminal symbols remain. The strings it can derive form a [[formal-languages|language]] $L(G) \subseteq \Sigma^*$. Here the terminals must ultimately align with the model's token vocabulary, and "good" means exactly $\mathbf{y} \in L(G)$.
 
 This gives the kept set a precise definition. After a prefix $\mathbf{y}_{<t}$, an incremental parser computes the symbols that keep some valid string reachable,
 

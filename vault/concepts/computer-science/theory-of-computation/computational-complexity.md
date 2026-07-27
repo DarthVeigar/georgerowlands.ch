@@ -2,7 +2,7 @@
 title: Computational complexity
 type: concept
 created: 2026-07-26
-updated: 2026-07-26
+updated: 2026-07-27
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -249,6 +249,8 @@ They also justify where the practical line is drawn. An algorithm with $\mathrm{
 :::quote The Cobham-Edmonds thesis
 A problem is practically solvable exactly when it admits a polynomial algorithm. $\mathbf{P}$ is the class of practically decidable problems.
 :::
+
+This is a **tractability convention**, not a theorem that predicts wall-clock time. An $n^{100}$ algorithm is polynomial and unusable, while an exponential algorithm may be fine when $n$ never exceeds $20$. The boundary remains useful because polynomial time is stable under ordinary changes of encoding and under composition: a polynomial number of polynomial-time steps is still polynomial. It separates growth rates that hardware improvements can usually move through from rates that rapidly outrun any fixed improvement.
 
 ## Nondeterministic measures
 

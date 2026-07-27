@@ -2,7 +2,7 @@
 title: Recurrent Neural Networks
 type: concept
 created: 2026-07-08
-updated: 2026-07-25
+updated: 2026-07-27
 tags: [architecture, training, theory]
 status: mature
 sources: ["src:8dd387a22b", "src:a9615966ac", "src:da59f9489c", "src:fb24d5bc9a", "src:6de8c81244", "src:eac7791ce4", "src:4ccd519d20"]
@@ -10,7 +10,7 @@ sources: ["src:8dd387a22b", "src:a9615966ac", "src:da59f9489c", "src:fb24d5bc9a"
 
 # Recurrent Neural Networks
 
-A **recurrent neural network** (RNN) reads a **sequence** one element at a time while carrying information forward. Its defining feature is a recurrent connection: the hidden state produced at one step becomes an input to the next step, and the same computation repeats across the sequence. I  highly suggest reading Andrej Karpathy's [The Unreasonable Effectiveness of Recurrent Neural Networks](https://karpathy.github.io/2015/05/21/rnn-effectiveness/) who nicely shows how RNNs improve step by step at next-character prediction on text as data fed to the model increases.
+A **recurrent neural network** (RNN) reads a **sequence** one element at a time while carrying information forward. Its defining feature is a recurrent connection: the hidden state produced at one step becomes an input to the next step, and the same computation repeats across the sequence. A useful visual companion is Andrej Karpathy's [The Unreasonable Effectiveness of Recurrent Neural Networks](https://karpathy.github.io/2015/05/21/rnn-effectiveness/), which shows a character-level RNN producing more coherent samples as training progresses.
 
 A standard feed-forward layer has no persistent state from one sequence position to the next. That is a poor fit for words in a sentence or frames in a film, where interpreting the current element can depend on what came before. An RNN adds a **hidden state** $\mathbf{h}_t$, a fixed-size running summary of the prefix through step $t$.
 

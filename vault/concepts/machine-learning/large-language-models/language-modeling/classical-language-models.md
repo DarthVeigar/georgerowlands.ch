@@ -36,7 +36,7 @@ Tightness is where the two differ, and the machine gives an exact answer where a
 | --- | --- |
 | globally normalized weighted machine | always (given normalizability) |
 | PFSA | every accessible state is co-accessible |
-| PCFG | the first-moment matrix has $\lvert\lambda_{\max}\rvert < 1$ |
+| PCFG | guaranteed tight if the first-moment matrix has $\lvert\lambda_{\max}\rvert < 1$, leaky if it is $>1$, with the boundary handled separately |
 | probabilistic two-stack machine | undecidable |
 
 ## Finite-state language models
@@ -51,6 +51,26 @@ That last line is worth stating on its own, because it explains a piece of machi
 
 :::info The final weight is the stop probability
 $\rho(q)$ is the probability of *ending* a run in state $q$, so under the history reading it is exactly the probability of ending the string. This is why a PFSA needs no special stopping symbol in its alphabet, and equally why a neural language model needs an explicit $\mathrm{EOS}$: the automaton already had somewhere to put that mass, in $\rho$, and the softmax does not until you give it a row. The local-normalization condition $\rho(q) + \sum w = 1$ is the automaton's version of the softmax summing to one over $\Sigma \cup \{\mathrm{EOS}\}$.
+:::
+
+:::example A one-state language model
+Take one state $q$ that is also the initial state. From $q$, emit `a` and return to $q$ with probability $0.7$, or stop with final weight $\rho(q)=0.3$. The two choices sum to one. Producing $a^n$ means taking the loop $n$ times and then stopping, so
+
+$$
+p_{\mathrm{LM}}(a^n)=0.7^n\cdot 0.3,
+\qquad n\geq 0.
+$$
+
+The probabilities over all finite strings sum to
+
+$$
+\sum_{n=0}^{\infty}0.3(0.7)^n
+=
+\frac{0.3}{1-0.7}
+=1.
+$$
+
+This is local normalization viewed globally: the outgoing transition and final weight form a distribution at each step, and repeated stopping opportunities make the probabilities of all finite strings add to one. If the loop had weight $1$ and the final weight were $0$, the per-state choices would still sum to one but the machine would generate forever, assigning total mass $0$ to finite strings. Local normalization alone does not guarantee tightness.
 :::
 
 ### n-grams are the smallest case
@@ -101,4 +121,4 @@ So the classical ladder is most useful read as a table of what is still checkabl
 | context-free (PCFG, WPDA) | nonlinear system, no closed form | spectral, decidable |
 | two stacks and beyond | not computable in general | undecidable |
 
-Each row loses something the row above it had. That is the framing every later expressiveness result inherits, because the question asked of a neural architecture is which of these rows it lands in: a [[rnn-expressiveness|recurrent network]] lands in the first row under real arithmetic and the last one under idealized arithmetic, and the same question is then asked of the [[transformer]].
+Each row loses something the row above it had. That is the framing every later expressiveness result inherits, because the question asked of a neural architecture is which of these rows it lands in: a [[rnn-expressiveness|recurrent network]] lands in the first row under fixed-point arithmetic and the last one under idealized infinite-precision arithmetic, and the same question is then asked of the [[transformer]].

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 410" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">A two-layer induction head copies the continuation of a repeated token</title>
+  <desc id="desc">For the prefix A B A, layer one matches the final A to the earlier A and records position one. Layer two shifts that recorded address forward by one, attends to the B at position two, and copies B as the next-token prediction.</desc>
+  <defs>
+    <marker id="purple-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="green-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="410" rx="20" fill="#ffffff"/>
+  <text x="460" y="32" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700">copy the continuation of a repeated token</text>
+
+  <text x="36" y="80" fill="#4f46e5" font-size="15" font-weight="700">layer 1</text>
+  <text x="36" y="102" fill="#64748b" font-size="13">match content and record an address</text>
+
+  <g font-size="12" fill="#64748b" text-anchor="middle">
+    <text x="325" y="68">position 1</text>
+    <text x="445" y="68">position 2</text>
+    <text x="565" y="68">position 3</text>
+  </g>
+  <g stroke-width="2">
+    <rect x="285" y="82" width="80" height="62" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
+    <rect x="405" y="82" width="80" height="62" rx="12" fill="#ecfdf5" stroke="#059669"/>
+    <rect x="525" y="82" width="80" height="62" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
+  </g>
+  <g fill="#0f172a" font-size="26" font-weight="700" text-anchor="middle">
+    <text x="325" y="124">A</text>
+    <text x="445" y="124">B</text>
+    <text x="565" y="124">A</text>
+  </g>
+
+  <path d="M 550 151 C 510 181, 370 181, 330 151" fill="none" stroke="#7c3aed" stroke-width="3" marker-end="url(#purple-arrow)"/>
+  <text x="440" y="204" text-anchor="middle" fill="#6d28d9" font-size="14" font-weight="700">same content: A matches A</text>
+  <rect x="650" y="89" width="225" height="50" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+  <text x="762" y="110" text-anchor="middle" fill="#6b21a8" font-size="13" font-weight="700">residual stream at position 3</text>
+  <text x="762" y="130" text-anchor="middle" fill="#0f172a" font-size="14">recorded address = 1</text>
+  <line x1="605" y1="113" x2="645" y2="113" stroke="#7c3aed" stroke-width="2" marker-end="url(#purple-arrow)"/>
+
+  <line x1="36" y1="222" x2="884" y2="222" stroke="#e2e8f0" stroke-width="2"/>
+
+  <text x="36" y="265" fill="#059669" font-size="15" font-weight="700">layer 2</text>
+  <text x="36" y="287" fill="#64748b" font-size="13">shift address +1, then copy the value</text>
+
+  <g stroke-width="2">
+    <rect x="285" y="256" width="80" height="62" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="405" y="256" width="80" height="62" rx="12" fill="#ecfdf5" stroke="#059669"/>
+    <rect x="525" y="256" width="80" height="62" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  </g>
+  <g fill="#0f172a" font-size="26" font-weight="700" text-anchor="middle">
+    <text x="325" y="298">A</text>
+    <text x="445" y="298">B</text>
+    <text x="565" y="298">A</text>
+  </g>
+
+  <rect x="650" y="262" width="225" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="762" y="283" text-anchor="middle" fill="#047857" font-size="13" font-weight="700">query address</text>
+  <text x="762" y="303" text-anchor="middle" fill="#0f172a" font-size="14">1 + 1 = position 2</text>
+
+  <path d="M 560 325 C 530 352, 480 352, 450 325" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#green-arrow)"/>
+  <text x="505" y="376" text-anchor="middle" fill="#047857" font-size="14" font-weight="700">read the value B</text>
+  <line x1="875" y1="287" x2="902" y2="287" stroke="#059669" stroke-width="2.5" marker-end="url(#green-arrow)"/>
+  <text x="900" y="249" text-anchor="end" fill="#047857" font-size="12" font-weight="700">next token</text>
+  <text x="900" y="320" text-anchor="end" fill="#0f172a" font-size="24" font-weight="700">B</text>
+</svg>

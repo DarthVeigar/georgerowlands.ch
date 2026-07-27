@@ -19,6 +19,13 @@
                   ]
                 },
                 {
+                  "label": "tokenization",
+                  "pages": [
+                    "tokenization",
+                    "byte-pair-encoding"
+                  ]
+                },
+                {
                   "label": "embeddings",
                   "pages": [
                     "representation-learning",
@@ -27,13 +34,6 @@
                     "negative-sampling",
                     "pointwise-mutual-information",
                     "glove"
-                  ]
-                },
-                {
-                  "label": "tokenization",
-                  "pages": [
-                    "tokenization",
-                    "byte-pair-encoding"
                   ]
                 },
                 {
@@ -49,14 +49,14 @@
                   "pages": [
                     "attention",
                     "multi-head-attention",
-                    "induction-heads",
                     "positional-encoding",
                     "residual-connections",
                     "layer-normalization",
                     "transformer",
-                    "transformer-expressiveness",
+                    "kv-cache",
                     "representational-capacity",
-                    "kv-cache"
+                    "induction-heads",
+                    "transformer-expressiveness"
                   ]
                 },
                 {
@@ -72,8 +72,8 @@
                   "pages": [
                     "transfer-learning",
                     "contextualized-word-embeddings",
-                    "bert",
                     "gpt",
+                    "bert",
                     "knowledge-distillation",
                     "parameter-efficient-finetuning",
                     "adapter-tuning",
@@ -229,12 +229,12 @@
               "label": "theory-of-computation",
               "pages": [
                 "formal-languages",
+                "decision-problems",
+                "kolmogorov-complexity",
                 "finite-automata",
                 "pumping-lemma",
                 "context-free-languages",
                 "turing-machine",
-                "decision-problems",
-                "kolmogorov-complexity",
                 "undecidability",
                 "computational-complexity",
                 "np-completeness"

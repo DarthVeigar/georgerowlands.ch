@@ -50,7 +50,7 @@ The mechanism behind all three failures is the same, and it is the flip side of 
 
 But an attention head reports a **weighted average over every visible position**. To let one position dominate, its weight must stay bounded away from zero as the sequence grows, and the weights must sum to one across $n$ positions. Tracing the information flow shows the decisive symbol's share shrinking roughly like $1/n$. The signal is never lost, it is diluted, and past some length it sits below the resolution the readout can act on.
 
-The same averaging that keeps a transformer's hidden states inside a compact set, and so makes it [[transformer#tightness-comes-for-free|tight for free]], is what dilutes a single decisive symbol. One geometric fact, two consequences, one welcome and one not.
+With bounded inputs and fixed depth, the same averaging that keeps a transformer's hidden states inside a compact set, and so makes it [[transformer#tightness-comes-for-free|tight]], is what dilutes a single decisive symbol. One geometric fact, two consequences, one welcome and one not.
 :::
 
 Learnability is worse still than capacity here. Empirically, transformers struggle to learn any task that requires **counting occurrences**, which is exactly what $\mathrm{Parity}$ and $\mathrm{Dyck}$ demand, so this is a case where capacity and optimization fail together rather than one masking the other.

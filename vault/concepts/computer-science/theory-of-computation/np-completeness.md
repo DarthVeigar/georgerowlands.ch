@@ -2,7 +2,7 @@
 title: NP-completeness
 type: concept
 created: 2026-07-26
-updated: 2026-07-26
+updated: 2026-07-27
 tags: [theory]
 status: draft
 sources: ["src:affa8c9017"]
@@ -77,7 +77,7 @@ Keep the two apart. NP-hardness is a statement about difficulty only, and says n
 
 **Lemma 6.7.** If $L \in \mathbf{P}$ and $L$ is NP-hard, then $\mathbf{P} = \mathbf{NP}$. Given any $L' \in \mathbf{NP}$, reduce in polynomial time and then decide $L$ in polynomial time. A polynomial of a polynomial is a polynomial, so $L' \in \mathbf{P}$.
 
-So a single fast algorithm for a single NP-complete problem would collapse the class, and conversely one proof that some NP-complete problem needs superpolynomial time would separate $\mathbf{P}$ from $\mathbf{NP}$. Decades of failure on thousands of such problems is the main empirical reason to believe the two classes differ.
+So a single polynomial-time algorithm for a single NP-complete problem would collapse the class, and conversely one proof that some NP-complete problem needs superpolynomial time would separate $\mathbf{P}$ from $\mathbf{NP}$. Decades of failure on thousands of such problems is the main empirical reason to believe the two classes differ.
 
 **Lemma 6.8.** If $L_1 \leq_p L_2$ and $L_1$ is NP-hard, then $L_2$ is NP-hard. Reductions compose, so hardness travels forward along them. This is what makes the theory usable: after the first NP-complete problem, no further argument about *all* of $\mathbf{NP}$ is ever needed.
 

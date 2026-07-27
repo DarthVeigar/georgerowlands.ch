@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-18
+updated: 2026-07-27
 tags: [reference]
 status: mature
 sources: []
@@ -18,27 +18,27 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[attention]]: soft query-key-value retrieval, score-function history, scaled dot products, and causal or padding masks.
 - [[multi-head-attention]]: parallel attention over multiple projection subspaces.
-- [[induction-heads]]: attention weights written by hand; a head that finds one word, reading content and position in separate subspaces, the rotation trick for relative offsets, and the two-layer circuit that copies from context.
 - [[positional-encoding]]: how Transformers receive order, combining content and position, absolute sinusoids, and RoPE with canonical 2D rotation blocks and context scaling.
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
 - [[layer-normalization]]: per-token normalization, BatchNorm and RMSNorm, post-norm vs pre-norm.
 - [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
-- [[transformer-expressiveness]]: what attention can and cannot recognize; why the published results look contradictory, the averaging argument behind the negative ones, model versus homomorphism equivalence, and the n-gram construction in full.
-- [[representational-capacity]]: capacity vs optimization and generalization, with recurrent state, token memory, counting, and finite precision.
 - [[kv-cache]]: prefill and decode, reusing keys and values, and the memory cost of serving.
+- [[representational-capacity]]: capacity vs optimization and generalization, with recurrent state, token memory, counting, and finite precision.
+- [[induction-heads]]: attention weights written by hand; a head that finds one word, reading content and position in separate subspaces, the rotation trick for relative offsets, and the two-layer circuit that copies from context.
+- [[transformer-expressiveness]]: what attention can and cannot recognize; why the published results look contradictory, the averaging argument behind the negative ones, model versus homomorphism equivalence, and the n-gram construction in full.
 
 ### Transfer learning and pretrained models
 
 - [[transfer-learning]]: source and target domains/tasks, proxy pretraining, feature extraction vs finetuning, domain adaptation, Transformer families, multilingual transfer, GLUE.
 - [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
-- [[bert]]: bidirectional Transformer encoder; masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/ALBERT/ELECTRA/DistilBERT variants.
 - [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
+- [[bert]]: bidirectional Transformer encoder; masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/ALBERT/ELECTRA/DistilBERT variants.
 - [[knowledge-distillation]]: compressing a large teacher into a small student via soft targets and temperature; DistilBERT.
 - [[parameter-efficient-finetuning]]: adapting a frozen model by training few parameters; the motivation and a taxonomy (partial/BitFit, diff pruning, adapters, prefix, LoRA).
 - [[adapter-tuning]]: parameter-efficient transfer; small trainable bottleneck modules inserted into a frozen Transformer, with a near-identity initialization.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
-- [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as entropy-reducing stages, and the reward-model link to best-of-N.
+- [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as stages that concentrate probability on assistant-like and preferred responses, and the reward-model link to best-of-N.
 - [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 
 ### Word representations
@@ -178,7 +178,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Theory of computation
 
 - [[formal-languages]]: alphabets, words, and languages; operations, the canonical order, homomorphisms.
-- [[decision-problems]]: problems as languages, recognizing vs generating vs enumerating, recursive languages.
+- [[decision-problems]]: problems as languages, deciding vs generating vs enumerating, and why deciding separates from recognizing for Turing machines.
 - [[kolmogorov-complexity]]: shortest-program description length; incompressible/random strings, invariance.
 - [[finite-automata]]: DFA and NFA, regular languages, product construction, subset construction; then the weighted extension, with the initial and final weight functions λ and ρ, path weight versus stringsum versus allsum, the matrix-inverse normalizer and its spectral condition, probabilistic automata, weight pushing, and termination as accessible-implies-co-accessible.
 - [[pumping-lemma]]: proving non-regularity via the pigeonhole loop and the Kolmogorov method.

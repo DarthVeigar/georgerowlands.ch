@@ -93,6 +93,8 @@ gives a **previous-token head**, maximal at $j = i-1$. Rotating the other way gi
 
 Now the target behaviour. Given the prefix $A\,B\,A$, predict $B$. Nothing about $A$ or $B$ is known in advance, and neither may have appeared in training in this role. The model must notice that $A$ occurred before, look at what came *after* it, and copy that. Two layers suffice, and each does one half.
 
+![For the prefix A B A, the first layer matches the final A to the earlier A and records its position. The second layer shifts that address forward to the following B, copies B, and predicts it as the next token.|700](../../../../assets/induction-heads/two-layer-induction.svg)
+
 **Layer 1: find where this token appeared before, and record it.** The head needs to match content, as above, but must avoid the trivial answer of attending to the current position, which is the best content match of all. Combine the two projections, using content to attract and position to repel:
 
 $$

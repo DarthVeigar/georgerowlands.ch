@@ -2,7 +2,7 @@
 title: Transformer
 type: concept
 created: 2026-06-19
-updated: 2026-07-18
+updated: 2026-07-27
 tags: [transformer, architecture, attention]
 status: draft
 sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:68f199f12a", "src:ac3682e5b7", "src:1153cfcdd0"]
@@ -99,14 +99,14 @@ Because the layer count $L$ is fixed while $t$ is not, the number of *sequential
 
 ## Tightness comes for free
 
-A locally normalized model can leak: if the stop probability decays fast enough, the generative process may never halt, and the mass that goes missing sits on infinite sequences. For recurrent networks this is a real hazard that [[recurrent-neural-networks|depends on the parameters]], with an unbounded activation able to push $p(\mathrm{EOS} \mid \mathbf{y}_{<t})$ to zero geometrically. For transformers it cannot happen at all.
+A locally normalized model can leak: if the stop probability decays fast enough, the generative process may never halt, and the mass that goes missing sits on infinite sequences. For recurrent networks this is a real hazard that [[recurrent-neural-networks|depends on the parameters]], with an unbounded activation able to push $p(\mathrm{EOS} \mid \mathbf{y}_{<t})$ to zero geometrically. For a fixed-depth soft-attention Transformer whose input representations stay bounded at every position, it cannot happen.
 
-:::proof Every fixed-depth soft-attention transformer is tight
+:::proof Every fixed-depth soft-attention Transformer with bounded inputs is tight
 The argument is three steps, and the load is carried by one geometric fact about averaging.
 
-**The inputs start in a compact set.** Each first-layer input is a symbol embedding plus a positional encoding. The embeddings come from a finite vocabulary, and the positional encodings are bounded (sinusoids live in $[-1,1]^D$), so all of them lie in one compact $\mathcal{K} \subset \mathbb{R}^D$.
+**The inputs start in a compact set.** Each first-layer input is a symbol embedding plus a positional signal. The embeddings come from a finite vocabulary, and the positional contribution is assumed bounded, so all inputs lie in one compact $\mathcal{K} \subset \mathbb{R}^D$. Sinusoidal encodings are bounded coordinatewise, RoPE preserves vector norms, and a learned table is bounded on its fixed context window. An unbounded positional feature falls outside this proof and needs separate analysis.
 
-**A layer cannot escape a compact set, and the set does not depend on the length.** This is the crux. An attention output is a **convex combination** of its inputs, $\mathbf{a}_j = \sum_i s_i \mathbf{v}_i$ with $\mathbf{s}$ on the simplex, so by convexity of the norm
+**A layer cannot escape a compact set, and the set does not depend on the length.** This is the crux. The value projection maps the compact input set to another compact set. An attention output is a **convex combination** of those projected values, $\mathbf{a}_j = \sum_i s_i \mathbf{v}_i$ with $\mathbf{s}$ on the simplex, so by convexity of the norm
 
 $$
 \lVert \mathbf{a}_j \rVert \ \leq\ \sum_i s_i \lVert \mathbf{v}_i \rVert \ \leq\ \max_i \lVert \mathbf{v}_i \rVert .
@@ -126,5 +126,5 @@ Two conditions in that statement are load-bearing, and seeing why is more useful
 :::note Why the same reasoning fails for a recurrent network
 The contrast is sharp and it is not about continuity, since a recurrent cell is continuous too. It is about **which direction the state moves**. A recurrent network *iterates* its update once per symbol, so a cell such as $\mathbf{h}_t = \mathbf{h}_{t-1} + 1$ has $\lVert\mathbf{h}_t\rVert = t$ and its states escape every compact set. A transformer *averages* over the prefix instead, and an average of vectors in a set never leaves that set's convex hull. Depth is bounded and averaging does not accumulate, so there is nowhere for the norm to run.
 
-This is one of the few comparisons where the transformer is unconditionally the better-behaved model. Tightness is a theorem about the architecture, holding for every parameter setting, not a property to be checked or trained for. It says nothing whatever about what the model can *compute*, where the picture is much less tidy: see [[transformer-expressiveness]].
+Under the bounded-input and fixed-depth assumptions, tightness is a theorem about the architecture. It holds for every finite parameter setting rather than being a property to check or train for. It says nothing about what the model can *compute*, where the picture is much less tidy: see [[transformer-expressiveness]].
 :::
