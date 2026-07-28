@@ -74,7 +74,6 @@
                     "contextualized-word-embeddings",
                     "gpt",
                     "bert",
-                    "knowledge-distillation",
                     "parameter-efficient-finetuning",
                     "adapter-tuning",
                     "prefix-tuning",

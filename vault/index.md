@@ -32,8 +32,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[transfer-learning]]: source and target domains/tasks, proxy pretraining, the adaptation spectrum from prompting through full finetuning, domain adaptation, encoder/decoder/seq2seq families including T5 and BART, multilingual transfer, GLUE.
 - [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
 - [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
-- [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa/XLNet/ALBERT/ELECTRA/DistilBERT variants.
-- [[knowledge-distillation]]: compressing a large teacher into a small student via soft targets and temperature; DistilBERT.
+- [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa and ALBERT variants.
 - [[parameter-efficient-finetuning]]: adapting a frozen model by training few parameters; the motivation and a taxonomy (partial/BitFit, diff pruning, adapters, prefix, LoRA).
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.

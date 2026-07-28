@@ -31,7 +31,7 @@ The controlled experiments use the same 16 GB BooksCorpus and English Wikipedia 
 - one-to-three-word masking spans replace independently selected subword positions,
 - SOP replaces NSP while MLM remains.
 
-These controls matter because the headline final model uses a different recipe. It is trained for 1M or 1.5M updates, removes dropout, and adds data described only as the additional data used by RoBERTa and XLNet. The paper does not enumerate that combined corpus or report its total size. A more precise dataset list would therefore go beyond what the source establishes.
+These controls matter because the headline final model uses a different recipe. It is trained for 1M or 1.5M updates, removes dropout, and adds data described only through references to earlier large-data training recipes. The paper does not enumerate that combined corpus or report its total size. A more precise dataset list would therefore go beyond what the source establishes.
 
 ## What the ablations establish
 

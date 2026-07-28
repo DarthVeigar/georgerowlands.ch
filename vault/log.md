@@ -1784,3 +1784,9 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - explained the factorized embedding as a low-rank matrix product and a sum of outer products, while distinguishing it from LoRA and post-training approximation
 - replaced the Table 5 preamble with the exact MLM-only, MLM-plus-NSP, and MLM-plus-SOP row configurations and direct definitions of all three intrinsic columns
 - added explicit positive and negative examples for both NSP and SOP to the comparison SVG
+
+## [2026-07-28] docs | Remove out-of-scope BERT variants
+
+- removed the XLNet, ELECTRA, and DistilBERT sections and all reader-facing references from the BERT, paper, index, and navigation pages
+- removed the knowledge-distillation concept, its diagram, navigation entry, index entry, and remaining concept cross-link
+- recropped RoBERTa Table 4 without the XLNet comparison rows and renamed the generic frozen-BERT classifier asset

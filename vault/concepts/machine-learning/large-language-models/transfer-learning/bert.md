@@ -177,7 +177,7 @@ Finetuning still wins, but only by a little, and feature extraction is far cheap
 :::example Sentence embeddings from frozen features
 The simplest possible use of frozen BERT features: classify short texts (for instance movie-review sentiment) without finetuning BERT at all. Run each sentence through a pretrained BERT, keep only the `[CLS]` output vector as a **sentence embedding**, and train an ordinary logistic regression on those vectors. No gradients ever flow into BERT, only the small classifier is fit, so the expensive encoder runs in inference mode only. This trades a little accuracy against fully finetuning BERT for a large saving in compute.
 
-![A pretrained BERT encodes each sentence into its `[CLS]` vector. A logistic regression trained on those vectors predicts the label, for example positive or negative sentiment.](../../../../assets/bert/distilbert-classifier.png)
+![A pretrained BERT encodes each sentence into its `[CLS]` vector. A logistic regression trained on those vectors predicts the label, for example positive or negative sentiment.](../../../../assets/bert/frozen-bert-classifier.png)
 
 In code, the batch is padded to a common length and passed with an attention mask, so the encoder ignores padding tokens. The feature matrix handed to logistic regression has shape `examples x hidden`: one row per sentence, one column per dimension of the `[CLS]` vector.
 :::
@@ -208,7 +208,7 @@ The sequence presentations are not equal in length either. BERT uses a maximum l
 
 ![RoBERTa paper Table 4. The cumulative experiment changes data size first, then training duration, while keeping the 8K batch fixed.|760](../../../../assets/roberta-2019/table-4-data-and-training.png)
 
-Two qualifications are not visible from the rows alone. The 13 GB shown for the published BERT and XLNet baselines reflects different data cleaning from RoBERTa's 16 GB reconstruction. Also, adding CC-News, OpenWebText, and Stories changes both the amount and the variety of text, so Table 4 cannot say which of those two changes caused the improvement.
+Two qualifications are not visible from the rows alone. The 13 GB shown for the published BERT baseline reflects different data cleaning from RoBERTa's 16 GB reconstruction. Also, adding CC-News, OpenWebText, and Stories changes both the amount and the variety of text, so Table 4 cannot say which of those two changes caused the improvement.
 
 RoBERTa also changes the input vocabulary from 30K WordPiece tokens to 50K byte-level BPE tokens. Byte-level BPE can represent arbitrary text without an unknown token or language-specific preprocessing. The larger vocabulary raises RoBERTa-large from about 340M to 355M parameters.
 
@@ -249,25 +249,9 @@ The other two rows abandon the A/B relationship task entirely:
 
 The `doc-sentences` row scores slightly better, but RoBERTa adopts `full-sentences` because its fixed-size batches make comparisons and training simpler. More importantly, the table does not isolate NSP: both no-NSP rows also switch away from BERT's paired input construction. It supports the combined RoBERTa choice of long packed blocks without NSP, not the stronger claim that removing only the NSP loss must cause the improvement.
 
-### XLNet
-
-**XLNet** avoids the artificial `[MASK]` token by training autoregressively under many sampled **factorization orders**. Let $\mathbf{z} = (z_1,\ldots,z_T)$ be a permutation of the positions in a sequence $\mathbf{x}$. One sampled order factors the probability as
-
-$$
-p(\mathbf{x}) = \prod_{t=1}^{T} p\!\left(x_{z_t} \mid \mathbf{x}_{z_{<t}}\right).
-$$
-
-The tokens stay in their original positions. Only the attention mask changes which positions are available when predicting a target. Averaging the negative log-likelihood over many permutations lets every token eventually be predicted from context on both sides.
-
-:::example The order changes access, not the sentence
-For `the chef cooked dinner`, the factorization order $(3,2,4,1)$ first predicts `cooked` without context, then predicts `chef` while seeing `cooked`, then `dinner` while seeing both, and finally `the` from the other three tokens. The input was never rearranged to `cooked chef dinner the`. The permutation controls the conditional dependencies.
-:::
-
-This creates a leakage problem that ordinary causal attention does not have: the representation at a target position contains that target's identity. XLNet solves it with two attention streams. A **content stream** carries token content for later predictions. A **query stream** knows the target position and the permitted context but not the target token itself, and that is the stream used to predict the token.
-
 ### ALBERT
 
-**A Lite BERT** ([[albert-2019|Lan et al. 2020]]) is a parameter-efficient BERT, not a distilled shallow model. It keeps the bidirectional encoder, the packed `[CLS] A [SEP] B [SEP]` input, A/B token-type embeddings, and masked language modeling. It changes how parameters are stored and replaces NSP with sentence order prediction (SOP).
+**A Lite BERT** ([[albert-2019|Lan et al. 2020]]) is a parameter-efficient BERT, not a shallower model. It keeps the bidirectional encoder, the packed `[CLS] A [SEP] B [SEP]` input, A/B token-type embeddings, and masked language modeling. It changes how parameters are stored and replaces NSP with sentence order prediction (SOP).
 
 **What changes relative to original BERT.** The paper's controlled comparisons keep the corpus fixed but change several parts of the training recipe:
 
@@ -278,7 +262,7 @@ This creates a leakage problem that ordinary causal attention does not have: the
 - **MLM target selection:** BERT selects individual WordPiece positions. ALBERT instead selects spans containing one to three complete words, with shorter spans sampled more often. If a selected word contains several subwords, all of them become prediction targets. Both methods select about 15% of tokens and then use the same 80/10/10 replacement rule described above.
 - **Sentence-pair objective:** BERT trains MLM and NSP together. ALBERT trains MLM and SOP together.
 
-The final ALBERT-xxlarge result is a different experiment. It uses 1M or 1.5M updates, removes dropout, and adds data described only as the additional data used by RoBERTa and XLNet. The paper does not enumerate that corpus or report its total size. The headline result therefore combines the ALBERT design with more data, longer training, no dropout, and, for some test results, an ensemble.
+The final ALBERT-xxlarge result is a different experiment. It uses 1M or 1.5M updates, removes dropout, and adds data described only through references to earlier large-data training recipes. The paper does not enumerate that corpus or report its total size. The headline result therefore combines the ALBERT design with more data, longer training, no dropout, and, for some test results, an ensemble.
 
 **1. Factorized token embeddings.** This change applies to the token-embedding branch. Position and A/B token-type embeddings are still added in the usual way.
 
@@ -412,21 +396,3 @@ Read each row from left to right. In the `NSP` row, the MLM column checks masked
 ![ALBERT paper Table 5. Rows identify the sentence-prediction loss used in pretraining, while the intrinsic columns identify the task used for evaluation.|850](../../../../assets/albert-2019/table-5-sop-ablation.png)
 
 The cross-task cells answer the paper's main objective question. The NSP-trained model remains near chance on SOP examples, while the SOP-trained model can also distinguish NSP examples. The authors interpret this as evidence that NSP can rely mainly on topic mismatch, whereas SOP has to learn order and coherence within the same topic.
-
-### ELECTRA
-
-**ELECTRA** replaces masked-token reconstruction with **replaced-token detection**. A small masked language model acts as a generator: it fills selected positions with plausible samples. A larger discriminator then labels every position as either original or replaced. The generator is discarded after pretraining and the discriminator becomes the downstream encoder.
-
-:::example Dense supervision from one replacement
-Suppose the original sentence is `the chef cooked the meal`, and the generator changes `cooked` to `ate`. The discriminator receives `the chef ate the meal` and produces five binary decisions:
-
-`the` is original, `chef` is original, `ate` is replaced, and the final `the` and `meal` are original.
-
-BERT's MLM loss would supervise only selected masked positions. ELECTRA learns from the decision at every position, which makes better use of a fixed pretraining budget.
-:::
-
-The replacements must come from a learned generator rather than a simple random-token process. Random corruptions are usually easy to spot from local grammar, while plausible generator samples force the discriminator to model meaning and context.
-
-### DistilBERT
-
-**DistilBERT** (2019) applies [[knowledge-distillation|knowledge distillation]] to compress BERT. A small **student** is trained to reproduce the outputs of the pretrained BERT **teacher**, matching its softened token distribution alongside the usual MLM loss, giving a network with about 40% fewer parameters that runs roughly 60% faster while keeping about 97% of BERT's performance.

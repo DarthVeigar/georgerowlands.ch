@@ -49,6 +49,6 @@ RoBERTa also trains only on sequences of up to 512 tokens. It removes BERT's ran
 
 ## Results and takeaways
 
-With all data and 500K steps, RoBERTa-large reaches 90.2 on MNLI-m, 96.4 on SST-2, and F1 scores of 94.6 and 89.4 on SQuAD 1.1 and 2.0 development sets. Its ensemble reaches 88.5 on the public GLUE leaderboard, compared with XLNet's 88.4 at the time. It also reaches 83.2 accuracy on RACE and competitive SQuAD results without the additional question-answering data used by BERT and XLNet.
+With all data and 500K steps, RoBERTa-large reaches 90.2 on MNLI-m, 96.4 on SST-2, and F1 scores of 94.6 and 89.4 on SQuAD 1.1 and 2.0 development sets. Its ensemble reaches 88.5 on the public GLUE leaderboard. It also reaches 83.2 accuracy on RACE and competitive SQuAD results without additional question-answering data.
 
 The durable lesson is methodological: architecture and objective comparisons are unreliable unless data, tokens processed, sequence length, optimizer settings, and fine-tuning protocol are controlled. RoBERTa does not show that every BERT modification is individually decisive. Dynamic masking yields a small difference, the NSP conclusion is entangled with packing, and the paper's largest gains accumulate scale, data diversity, and recipe changes.

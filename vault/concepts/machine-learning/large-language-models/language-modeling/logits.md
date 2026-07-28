@@ -42,7 +42,7 @@ For the multi-class case the term is a loose generalization. Softmax is the mult
 
 Because logits live on an unbounded additive scale, several operations are clean there that would be awkward after the softmax has compressed everything into $[0, 1]$:
 
-- **Temperature.** Dividing logits by $T$ before the softmax, $p_i \propto \exp(z_i / T)$, sharpens or flattens the distribution. This is the temperature knob in [[sampling-adapters]] and the softened targets in [[knowledge-distillation]].
+- **Temperature.** Dividing logits by $T$ before the softmax, $p_i \propto \exp(z_i / T)$, sharpens or flattens the distribution. This is the temperature knob in [[sampling-adapters]].
 - **Masking.** Setting a logit to $-\infty$ (in practice a large negative number) drops a token, giving it zero probability after softmax. This is how causal masks and forbidden-token constraints are applied.
 - **Numerical stability.** Training does not softmax then take a log. It computes the cross-entropy loss directly from the logits with the log-sum-exp trick, which avoids overflow and underflow. This is why deep-learning libraries pair a loss with logits (for example "cross-entropy with logits") rather than with probabilities. The cross-entropy objective of [[language-modeling]] and [[maximum-likelihood-estimation]] is defined in these terms.
 
