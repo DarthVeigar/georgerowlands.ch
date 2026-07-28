@@ -1790,3 +1790,9 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - removed the XLNet, ELECTRA, and DistilBERT sections and all reader-facing references from the BERT, paper, index, and navigation pages
 - removed the knowledge-distillation concept, its diagram, navigation entry, index entry, and remaining concept cross-link
 - recropped RoBERTa Table 4 without the XLNet comparison rows and renamed the generic frozen-BERT classifier asset
+
+## [2026-07-28] docs | Reorganize general ML and LLM concepts
+
+- moved transfer learning and representation learning to the machine-learning root as cross-area concepts
+- moved contextualized word embeddings into the embeddings track and BERT/GPT into the transformers track
+- renamed the remaining transfer-learning track to tuning-and-prompting and aligned navigation, index grouping, image paths, and structural documentation

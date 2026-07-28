@@ -25,7 +25,7 @@ $$
 
 learns both the decision rule and the coordinates in which that rule is simple. [[word-embeddings]] are the clearest example: words begin as unrelated ids, but training arranges them in a space whose neighborhoods and directions reflect how the words are used.
 
-![Text, images, and another language pass through separate encoders into an aligned latent space, which several downstream tasks can reuse.|760](../../../../assets/representation-learning/latent-space.svg)
+![Text, images, and another language pass through separate encoders into an aligned latent space, which several downstream tasks can reuse.|760](../../assets/representation-learning/latent-space.svg)
 
 ## Universality is not generalization
 

@@ -14,7 +14,12 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ## Concepts
 
-### Architecture and attention
+### General machine learning
+
+- [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
+- [[transfer-learning]]: source and target domains/tasks, proxy pretraining, the adaptation spectrum from prompting through full finetuning, domain adaptation, encoder/decoder/seq2seq families including T5 and BART, multilingual transfer, GLUE.
+
+### Transformers
 
 - [[attention]]: soft query-key-value retrieval, score-function history, scaled dot products, and causal or padding masks.
 - [[multi-head-attention]]: parallel attention over multiple projection subspaces.
@@ -22,17 +27,15 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
 - [[layer-normalization]]: per-token normalization, BatchNorm and RMSNorm, post-norm vs pre-norm.
 - [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
+- [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
+- [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa and ALBERT variants.
 - [[kv-cache]]: prefill and decode, reusing keys and values, and the memory cost of serving.
 - [[representational-capacity]]: capacity vs optimization and generalization, with recurrent state, token memory, counting, and finite precision.
 - [[induction-heads]]: attention weights written by hand; a head that finds one word, reading content and position in separate subspaces, the rotation trick for relative offsets, and the two-layer circuit that copies from context.
 - [[transformer-expressiveness]]: what attention can and cannot recognize; why the published results look contradictory, the averaging argument behind the negative ones, model versus homomorphism equivalence, and the n-gram construction in full.
 
-### Transfer learning and pretrained models
+### Tuning and prompting
 
-- [[transfer-learning]]: source and target domains/tasks, proxy pretraining, the adaptation spectrum from prompting through full finetuning, domain adaptation, encoder/decoder/seq2seq families including T5 and BART, multilingual transfer, GLUE.
-- [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
-- [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
-- [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa and ALBERT variants.
 - [[parameter-efficient-finetuning]]: adapting a frozen model by training few parameters; the motivation and a taxonomy (partial/BitFit, diff pruning, adapters, prefix, LoRA).
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
@@ -42,8 +45,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Word representations
 
-- [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
 - [[word-embeddings]]: dense vectors for words; distributional hypothesis, cosine similarity, linear analogies.
+- [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
 - [[word2vec]]: CBOW and skip-gram, fast log-linear training of word vectors.
 - [[negative-sampling]]: cheap data-vs-noise objective that trains skip-gram without a full softmax.
 - [[glove]]: word vectors fit to global co-occurrence counts; log-bilinear, count-based.

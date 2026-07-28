@@ -5,6 +5,10 @@
       "children": [
         {
           "label": "machine-learning",
+          "pages": [
+            "representation-learning",
+            "transfer-learning"
+          ],
           "children": [
             {
               "label": "large-language-models",
@@ -28,8 +32,8 @@
                 {
                   "label": "embeddings",
                   "pages": [
-                    "representation-learning",
                     "word-embeddings",
+                    "contextualized-word-embeddings",
                     "word2vec",
                     "negative-sampling",
                     "pointwise-mutual-information",
@@ -53,6 +57,8 @@
                     "residual-connections",
                     "layer-normalization",
                     "transformer",
+                    "gpt",
+                    "bert",
                     "kv-cache",
                     "representational-capacity",
                     "induction-heads",
@@ -68,12 +74,8 @@
                   ]
                 },
                 {
-                  "label": "transfer-learning",
+                  "label": "tuning-and-prompting",
                   "pages": [
-                    "transfer-learning",
-                    "contextualized-word-embeddings",
-                    "gpt",
-                    "bert",
                     "parameter-efficient-finetuning",
                     "adapter-tuning",
                     "prefix-tuning",
