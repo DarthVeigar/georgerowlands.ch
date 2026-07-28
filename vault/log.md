@@ -1796,3 +1796,43 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - moved transfer learning and representation learning to the machine-learning root as cross-area concepts
 - moved contextualized word embeddings into the embeddings track and BERT/GPT into the transformers track
 - renamed the remaining transfer-learning track to tuning-and-prompting and aligned navigation, index grouping, image paths, and structural documentation
+
+## [2026-07-28] ingest | T5 and general transfer learning
+
+- captured the T5 paper PDF and complete LaTeX source tree under `src:ad07e47ced`
+- added the canonical [[t5]] concept and thin [[t5-2019]] paper view, using converted source Figures 1, 2, and 4 for the text-to-text interface, span corruption, and architecture comparison
+- rewrote [[transfer-learning]] as a general machine-learning concept centered on source-target risk, distribution shift, OOD data, adaptation, and negative transfer
+- updated navigation, the index, and references from related Transformer and language-modeling pages
+
+## [2026-07-28] docs | Complete T5 paper audit and explanation
+
+- audited all 67 rendered pages, including the systematic experiments, final controls, appendices, preprocessing examples, and full result table
+- moved the study motivation and conclusions to the beginning of [[t5]]
+- explained sequence packing, span-corrupted C4 examples, task mixing, baseline versus final training, and prefix language models versus prefix tuning
+- added the exact Small through 11B architecture configurations and documented T5's changes from the original Transformer
+
+## [2026-07-28] docs | Add explanatory T5 paper tables
+
+- added official crops of paper Tables 3, 9, and 15 for objective construction, controlled data repetition, and the one-trillion-token baseline control
+- kept architecture and final benchmark score tables out where the existing figure or model-configuration table communicates the concept more directly
+
+## [2026-07-28] docs | Clarify T5 notation, objectives, and source images
+
+- aligned the T5 conditional NLL, tied unembedding, normalization, and attention-score notation with the language-modeling, LayerNorm, and positional-encoding pages
+- distinguished task prefixes from prompting and prefix tuning, and distinguished T5 relative position bias from RoPE
+- consolidated span-corrupted example construction and objective selection, adding caption-free source tables for objective family, corruption rate, and span length
+- explained that sequence packing predates T5 and differs from sentence or document concatenation in BERT, RoBERTa, and GPT-style pipelines
+- removed embedded paper captions from T5, RoBERTa, ALBERT, BERT feature-extraction, and CoVe table images and removed source figure numbers from reader-facing captions
+
+## [2026-07-28] docs | Deepen T5 objectives, baseline, and adaptation study
+
+- separated the shared autoregressive decoder NLL from the rules that construct pretraining input-target pairs
+- defined prefix continuation, the paper's modified BERT-style reconstruction, deshuffling, the independent-token survey baseline, and final random-span corruption precisely
+- specified the complete survey baseline and distinguished it from Baseline-1T and the final T5-Base recipe using caption-free source result tables
+- expanded fine-tuning, task-mixture sampling, multi-task pretraining, leave-one-out transfer, and supervised-only pretraining with formulas and paper Tables 10 through 12
+
+## [2026-07-28] docs | Visualize transfer strategies and distribution shift
+
+- added the attributed Fraunhofer IKS reinforcement-learning OOD illustration
+- added concise diagrams for covariate, label, and concept shift, support mismatch, and five transfer strategies
+- integrated concrete examples into what transfers, adaptation methods, negative-transfer failure modes, and deployment evaluation

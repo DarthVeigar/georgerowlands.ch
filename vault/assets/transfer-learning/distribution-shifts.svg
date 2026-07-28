@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="550" viewBox="0 0 960 550" role="img" aria-labelledby="title desc">
+  <title id="title">Four kinds of source-target distribution mismatch</title>
+  <desc id="desc">Source and target examples illustrate covariate shift, label shift, concept shift, and support mismatch.</desc>
+  <defs>
+    <style>
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+      .heading { font: 600 20px system-ui, sans-serif; fill: #0f172a; }
+      .label { font: 500 14px system-ui, sans-serif; fill: #475569; }
+      .small { font: 500 13px system-ui, sans-serif; fill: #64748b; }
+      .blue { fill: #3b82f6; }
+      .orange { fill: #f97316; }
+      .new { fill: #8b5cf6; }
+      .boundary { stroke: #64748b; stroke-width: 2; stroke-dasharray: 5 5; }
+      .support { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+
+  <rect width="960" height="550" fill="#f8fafc"/>
+
+  <g transform="translate(20 20)">
+    <rect class="card" width="450" height="245" rx="16"/>
+    <text class="heading" x="20" y="34">Covariate shift</text>
+    <text class="label" x="91" y="61" text-anchor="middle">Source</text>
+    <text class="label" x="331" y="61" text-anchor="middle">Target</text>
+    <rect class="panel" x="20" y="72" width="190" height="148" rx="10"/>
+    <rect class="panel" x="260" y="72" width="170" height="148" rx="10"/>
+    <line class="boundary" x1="115" y1="86" x2="115" y2="207"/>
+    <line class="boundary" x1="345" y1="86" x2="345" y2="207"/>
+    <g class="blue">
+      <circle cx="62" cy="126" r="7"/><circle cx="82" cy="146" r="7"/><circle cx="96" cy="112" r="7"/><circle cx="73" cy="177" r="7"/><circle cx="101" cy="188" r="7"/>
+      <circle cx="281" cy="116" r="7"/><circle cx="294" cy="151" r="7"/><circle cx="306" cy="184" r="7"/>
+    </g>
+    <g class="orange">
+      <circle cx="139" cy="115" r="7"/><circle cx="161" cy="139" r="7"/><circle cx="183" cy="174" r="7"/><circle cx="145" cy="188" r="7"/><circle cx="188" cy="104" r="7"/>
+      <circle cx="373" cy="105" r="7"/><circle cx="393" cy="132" r="7"/><circle cx="410" cy="172" r="7"/>
+    </g>
+    <text class="small" x="225" y="238" text-anchor="middle">Inputs move, decision rule stays</text>
+  </g>
+
+  <g transform="translate(490 20)">
+    <rect class="card" width="450" height="245" rx="16"/>
+    <text class="heading" x="20" y="34">Label shift</text>
+    <text class="label" x="111" y="61" text-anchor="middle">Source</text>
+    <text class="label" x="341" y="61" text-anchor="middle">Target</text>
+    <rect class="panel" x="20" y="72" width="190" height="148" rx="10"/>
+    <rect class="panel" x="260" y="72" width="170" height="148" rx="10"/>
+    <g class="blue">
+      <circle cx="57" cy="112" r="7"/><circle cx="76" cy="132" r="7"/><circle cx="54" cy="158" r="7"/><circle cx="83" cy="181" r="7"/>
+      <circle cx="288" cy="117" r="7"/><circle cx="300" cy="158" r="7"/>
+    </g>
+    <g class="orange">
+      <circle cx="148" cy="111" r="7"/><circle cx="169" cy="134" r="7"/><circle cx="145" cy="162" r="7"/><circle cx="178" cy="184" r="7"/>
+      <circle cx="356" cy="100" r="7"/><circle cx="379" cy="115" r="7"/><circle cx="402" cy="135" r="7"/><circle cx="348" cy="151" r="7"/><circle cx="377" cy="169" r="7"/><circle cx="408" cy="187" r="7"/>
+    </g>
+    <text class="small" x="225" y="238" text-anchor="middle">Class proportions change</text>
+  </g>
+
+  <g transform="translate(20 285)">
+    <rect class="card" width="450" height="245" rx="16"/>
+    <text class="heading" x="20" y="34">Concept shift</text>
+    <text class="label" x="111" y="61" text-anchor="middle">Source</text>
+    <text class="label" x="341" y="61" text-anchor="middle">Target</text>
+    <rect class="panel" x="20" y="72" width="190" height="148" rx="10"/>
+    <rect class="panel" x="260" y="72" width="170" height="148" rx="10"/>
+    <line class="boundary" x1="115" y1="86" x2="115" y2="207"/>
+    <line class="boundary" x1="345" y1="86" x2="345" y2="207"/>
+    <g class="blue">
+      <circle cx="60" cy="110" r="7"/><circle cx="83" cy="137" r="7"/><circle cx="68" cy="176" r="7"/>
+      <circle cx="374" cy="110" r="7"/><circle cx="400" cy="138" r="7"/><circle cx="382" cy="178" r="7"/>
+    </g>
+    <g class="orange">
+      <circle cx="145" cy="110" r="7"/><circle cx="176" cy="139" r="7"/><circle cx="154" cy="178" r="7"/>
+      <circle cx="290" cy="110" r="7"/><circle cx="318" cy="138" r="7"/><circle cx="302" cy="178" r="7"/>
+    </g>
+    <text class="small" x="225" y="238" text-anchor="middle">Same inputs, different correct rule</text>
+  </g>
+
+  <g transform="translate(490 285)">
+    <rect class="card" width="450" height="245" rx="16"/>
+    <text class="heading" x="20" y="34">Support mismatch</text>
+    <text class="label" x="111" y="61" text-anchor="middle">Source</text>
+    <text class="label" x="341" y="61" text-anchor="middle">Target</text>
+    <rect class="panel" x="20" y="72" width="190" height="148" rx="10"/>
+    <rect class="panel" x="260" y="72" width="170" height="148" rx="10"/>
+    <ellipse class="support" cx="112" cy="148" rx="70" ry="49"/>
+    <ellipse class="support" cx="313" cy="148" rx="43" ry="49"/>
+    <g class="blue">
+      <circle cx="75" cy="119" r="7"/><circle cx="91" cy="153" r="7"/><circle cx="68" cy="181" r="7"/>
+      <circle cx="287" cy="119" r="7"/><circle cx="303" cy="153" r="7"/><circle cx="284" cy="181" r="7"/>
+    </g>
+    <g class="orange">
+      <circle cx="139" cy="116" r="7"/><circle cx="159" cy="151" r="7"/><circle cx="145" cy="183" r="7"/>
+      <circle cx="329" cy="116" r="7"/><circle cx="339" cy="151" r="7"/><circle cx="330" cy="183" r="7"/>
+    </g>
+    <g class="new">
+      <circle cx="386" cy="117" r="8"/><circle cx="405" cy="148" r="8"/><circle cx="384" cy="181" r="8"/>
+    </g>
+    <text class="small" x="225" y="238" text-anchor="middle">Target enters an unseen region</text>
+  </g>
+</svg>
