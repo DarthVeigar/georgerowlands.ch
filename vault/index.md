@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-27
+updated: 2026-07-28
 tags: [reference]
 status: mature
 sources: []
@@ -202,6 +202,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[cove-2017]]: "Learned in Translation: Contextualized Word Vectors" (McCann et al., 2017), CoVe; transferring a translation encoder.
 - [[elmo-2018]]: "Deep Contextualized Word Representations" (Peters et al., 2018), ELMo; deep biLM features, a learned combination of all layers.
 - [[bert-2018]]: "BERT: Pre-training of Deep Bidirectional Transformers" (Devlin et al., 2018), the finetuned bidirectional encoder.
+- [[roberta-2019]]: RoBERTa: A Robustly Optimized BERT Pretraining Approach (Liu et al., 2019), showing how dynamic masking, packed long inputs, larger batches, more data, and longer training strengthen BERT's MLM recipe.
+- [[albert-2019]]: ALBERT: A Lite BERT for Self-supervised Learning of Language Representations (Lan et al., 2020), factorized token embeddings, shared parameters across depth, and sentence order prediction.
 - [[gpt1-2018]]: "Improving Language Understanding by Generative Pre-Training" (Radford et al., 2018), GPT-1; the pretrain-then-finetune decoder with task-aware input transformations.
 - [[adapters-2019]]: "Parameter-Efficient Transfer Learning for NLP" (Houlsby et al., 2019), adapter tuning; frozen BERT plus small bottleneck modules.
 - [[lora-2021]]: "LoRA: Low-Rank Adaptation of Large Language Models" (Hu et al., 2021), parameter-efficient finetuning via low-rank weight updates.

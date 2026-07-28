@@ -1729,3 +1729,58 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - explained why segment labels provide a more direct signal than a boundary token alone and how attention can exploit that signal
 - derived how MLM and NSP gradients train the two segment vectors without a separate segment objective
 - replaced the remaining ELECTRA trace table in the variants section with a compact prose example
+
+## [2026-07-28] docs | Clarify BERT embeddings and joint pretraining
+
+- separated A/B token-type embeddings from the contextual `[CLS]` output and explained that neither is an imported pretrained word embedding
+- made the shared MLM plus NSP forward pass explicit, including pair construction, token corruption, the two heads, and the summed loss
+
+## [2026-07-28] ingest | RoBERTa training recipe
+
+- fetched `src:76a3872d24` and the complete LaTeX source tree from arXiv 1907.11692
+- created the thin [[roberta-2019]] paper page and connected it to the canonical [[bert]] explanation
+- expanded the brief RoBERTa variant section with exact corpus sizes, batch and update counts, full-length packing, NSP and input-format qualifications, byte-level BPE, and a precise explanation of dynamic masking
+- extracted paper Tables 1, 2, and 4 as source-faithful PNG crops under `assets/roberta-2019/`
+- added the paper to the index and navigation
+
+## [2026-07-28] docs | Simplify the ALBERT explanation and visuals
+
+- replaced parameter-count narration with the equations $VH$ versus $VE+EH$ for embedding factorization and $LP$ versus $P$ for cross-layer sharing
+- removed the Table 5 crop and explained its repeated NSP and SOP labels as training-objective rows crossed with evaluation-task columns
+- reduced all three ALBERT SVGs to the essential mappings, repeated blocks, and sentence-pair transformations
+- removed the printed caption from the Table 1 crop so the Markdown caption carries the explanation
+- shortened the ALBERT paper-page ablations to their experimental conclusions rather than listing score rows
+
+## [2026-07-28] docs | Rework the RoBERTa explanation for clarity
+
+- moved corpus growth, batch size, update count, and sequence length to the start of the BERT-page RoBERTa section
+- removed the custom dataset table and low-level optimizer hyperparameters, replacing the batch discussion with an explicit batch-times-steps comparison
+- rewrote dynamic masking and all four NSP/input-packing formats as concrete bullet comparisons while retaining the experimental confounds that the result tables do not show
+
+## [2026-07-28] docs | Clarify BERT masking and RoBERTa pair formats
+
+- expanded the 80/10/10 rule into its two-stage procedure: select 15% of positions, alter their visible inputs, and always predict the original token
+- distinguished multi-sentence segment pairs from one-natural-sentence pairs and clarified that both use the same A/B token-type embeddings and NSP objective
+- added a positive and negative pair trace showing exactly which natural sentences enter A and B in each format
+
+## [2026-07-28] ingest | ALBERT parameter efficiency and sentence order prediction
+
+- fetched `src:d631c30f3f` and the complete LaTeX source tree from arXiv 1909.11942
+- created the thin [[albert-2019]] paper page and connected it to the canonical [[bert]] explanation
+- expanded the ALBERT variant section with its controlled training context, factorized token embeddings, cross-layer sharing trade-offs, and the exact construction of SOP examples
+- created original SVG explanations for embedding factorization, shared Transformer parameters, and NSP versus SOP
+- extracted paper Tables 1 and 5 as source-faithful PNG crops under `assets/albert-2019/`
+- recorded that the paper does not enumerate or size the additional data used by its final system
+- added the paper to the index and navigation
+
+## [2026-07-28] docs | Clarify ALBERT comparisons and Table 5
+
+- rewrote the ALBERT training context as an explicit comparison with original BERT, including data, tokenization, batches, updates, sequence lengths, masking, and the sentence-pair objective
+- aligned the factorized-embedding and cross-layer-sharing equations with the wiki's matrix notation
+- restored the cropped Table 5 and explained its row and column axes and directional transfer cells
+
+## [2026-07-28] docs | Refine ALBERT factorization and intrinsic tasks
+
+- explained the factorized embedding as a low-rank matrix product and a sum of outer products, while distinguishing it from LoRA and post-training approximation
+- replaced the Table 5 preamble with the exact MLM-only, MLM-plus-NSP, and MLM-plus-SOP row configurations and direct definitions of all three intrinsic columns
+- added explicit positive and negative examples for both NSP and SOP to the comparison SVG

@@ -254,6 +254,8 @@
         "cove-2017",
         "elmo-2018",
         "bert-2018",
+        "roberta-2019",
+        "albert-2019",
         "gpt1-2018",
         "adapters-2019",
         "lora-2021",
