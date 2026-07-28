@@ -151,7 +151,7 @@ That does **not** mean `[CLS]` is automatically a good sentence embedding before
 
 ## Results
 
-BERT set new state of the art across the board. On the [[transfer-learning#evaluating-pretrained-models|GLUE]] benchmark, BERT-large reached an average of 81.9, versus 75.2 for the previous best pretrained decoder and 74.0 for pre-pretraining systems. It also set a new mark on extractive question answering with a single model. An ablation confirms both objectives earn their place: removing NSP hurts sentence-pair tasks, and replacing the bidirectional MLM with a left-to-right LM sharply hurts extractive question answering, because span extraction needs to see both sides of the answer.
+BERT set new state of the art across the board. On the GLUE benchmark, BERT-large reached an average of 81.9, versus 75.2 for the previous best pretrained decoder and 74.0 for pre-pretraining systems. It also set a new mark on extractive question answering with a single model. An ablation confirms both objectives earn their place: removing NSP hurts sentence-pair tasks, and replacing the bidirectional MLM with a left-to-right LM sharply hurts extractive question answering, because span extraction needs to see both sides of the answer.
 
 The gains were not confined to benchmarks. Within a year of the paper, [Google applied BERT to Search](https://blog.google/products-and-platforms/products/search/search-language-understanding-bert/) to better interpret the intent behind conversational queries, calling it one of the biggest leaps in the history of Search: a case where the same pretrained encoder, finetuned to rank passages, went straight into a production system serving hundreds of millions of queries.
 
@@ -206,7 +206,7 @@ Together, the sources contain about 161 GB, which the paper reports as over 160 
 
 The sequence presentations are not equal in length either. BERT uses a maximum length of 128 for its first 90% of updates and switches to 512 only for the last 10%. It also injects some deliberately short examples. RoBERTa uses the 512-token maximum throughout and does not inject short examples, so it processes many more tokens as well as more sequences.
 
-![RoBERTa paper Table 4. The cumulative experiment changes data size first, then training duration, while keeping the 8K batch fixed.|760](../../../../assets/roberta-2019/table-4-data-and-training.png)
+![The cumulative RoBERTa experiment changes data size first, then training duration, while keeping the 8K batch fixed.|760](../../../../assets/roberta-2019/table-4-data-and-training.png)
 
 Two qualifications are not visible from the rows alone. The 13 GB shown for the published BERT baseline reflects different data cleaning from RoBERTa's 16 GB reconstruction. Also, adding CC-News, OpenWebText, and Stories changes both the amount and the variety of text, so Table 4 cannot say which of those two changes caused the improvement.
 
@@ -219,7 +219,7 @@ RoBERTa also changes the input vocabulary from 30K WordPiece tokens to 50K byte-
 
 Dynamic masking therefore changes the variety of corruptions, not the MLM task itself.
 
-![RoBERTa paper Table 1. Static and dynamic masking use the same MLM objective but choose masked positions at different times.|520](../../../../assets/roberta-2019/table-1-dynamic-masking.png)
+![Static and dynamic masking use the same MLM objective but choose masked positions at different times.|520](../../../../assets/roberta-2019/table-1-dynamic-masking.png)
 
 **Input construction and NSP.** In Table 2, `segment` and `sentence` describe how much text is placed on sides A and B. They do not name different embedding mechanisms. Both pair formats use `[CLS] A [SEP] B [SEP]`, the same A/B token-type embeddings, and the NSP objective. The difference is what A and B contain:
 
@@ -245,7 +245,7 @@ The other two rows abandon the A/B relationship task entirely:
 - **`full-sentences` without NSP:** pack consecutive complete sentences into one long block of at most 512 tokens. Packing may continue into the next document, with a separator marking the boundary.
 - **`doc-sentences` without NSP:** build the same kind of block, but stop at the current document boundary. A block near the end of a document may therefore be short, so the experiment varies the batch size to keep the total number of tokens per batch comparable.
 
-![RoBERTa paper Table 2. The experiment changes both the input-packing format and whether NSP is used.|760](../../../../assets/roberta-2019/table-2-input-format-nsp.png)
+![The RoBERTa experiment changes both the input-packing format and whether NSP is used.|760](../../../../assets/roberta-2019/table-2-input-format-nsp.png)
 
 The `doc-sentences` row scores slightly better, but RoBERTa adopts `full-sentences` because its fixed-size batches make comparisons and training simpler. More importantly, the table does not isolate NSP: both no-NSP rows also switch away from BERT's paired input construction. It supports the combined RoBERTa choice of long packed blocks without NSP, not the stronger claim that removing only the NSP loss must cause the improvement.
 
@@ -352,7 +352,7 @@ The repeated $\boldsymbol{\theta}$ is the entire point of the notation. BERT has
 
 ![BERT learns different block parameters at each depth. ALBERT applies the same block parameters repeatedly to changing hidden states.|660](../../../../assets/albert-2019/cross-layer-sharing.svg)
 
-![ALBERT paper Table 1. The main configurations separate embedding width from hidden width and share parameters across depth.|680](../../../../assets/albert-2019/table-1-model-configurations.png)
+![The main ALBERT configurations separate embedding width from hidden width and share parameters across depth.|680](../../../../assets/albert-2019/table-1-model-configurations.png)
 
 Here **lite** refers to the number of stored parameters, not necessarily to computation. ALBERT-xxlarge uses fewer parameters than BERT-large but is computationally more expensive because its hidden layers are much wider.
 
@@ -393,6 +393,6 @@ The three `Intrinsic Tasks` columns then test each trained model directly on pre
 
 Read each row from left to right. In the `NSP` row, the MLM column checks masked-token prediction, the NSP column checks the sentence task used during training, and the SOP column asks whether what was learned from NSP also recognizes reversed pairs. In the `SOP` row, the last two roles are reversed. The `None` row provides the MLM-only baseline, with no sentence-prediction objective teaching the model either binary distinction. The downstream columns on the right instead show results after each pretrained model is fine-tuned for SQuAD, MNLI, SST-2, or RACE.
 
-![ALBERT paper Table 5. Rows identify the sentence-prediction loss used in pretraining, while the intrinsic columns identify the task used for evaluation.|850](../../../../assets/albert-2019/table-5-sop-ablation.png)
+![Rows identify the sentence-prediction loss used in ALBERT pretraining, while the intrinsic columns identify the task used for evaluation.|850](../../../../assets/albert-2019/table-5-sop-ablation.png)
 
 The cross-task cells answer the paper's main objective question. The NSP-trained model remains near chance on SOP examples, while the SOP-trained model can also distinguish NSP examples. The authors interpret this as evidence that NSP can rely mainly on topic mismatch, whereas SOP has to learn order and coherence within the same topic.

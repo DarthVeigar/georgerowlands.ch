@@ -88,4 +88,4 @@ The contrast with finetuning is the key point. Traditional finetuning performs r
 GPT and [[bert]] are the two poles of Transformer transfer learning. GPT is a causal decoder: it only sees leftward context, which makes it a natural generator and enables in-context learning, but a weaker fit for tasks that need to read a whole span bidirectionally.
 
 ![Encoder self-attention lets a position attend both left and right; the decoder's masked self-attention allows only leftward context.|520](../../../../assets/gpt/self-vs-masked-attention.png)
- BERT is a bidirectional encoder: stronger at understanding tasks, but not generative and not a zero-shot learner. Which pole wins depends on the task, and the encoder-decoder family (T5, see [[transfer-learning#text-to-text-t5|text-to-text]]) sits between them.
+ BERT is a bidirectional encoder: stronger at understanding tasks, but not generative and not a zero-shot learner. Which pole wins depends on the task, and the encoder-decoder family represented by [[t5|T5]] sits between them.

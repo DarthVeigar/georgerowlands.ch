@@ -231,7 +231,7 @@ Sequential generation would step through these five prefixes one forward pass at
 | --- | --- | --- | --- |
 | Encoder-only, such as [[bert]] | Encoder self-attention | No causal mask, plus padding mask if needed | Every real token may read left and right context. |
 | Decoder-only, such as [[gpt]] | Decoder self-attention | Causal mask, plus padding mask if needed | Each token may read only its prefix. |
-| Encoder-decoder, such as T5 | Encoder self-attention | No causal mask, plus source padding mask | The source is encoded bidirectionally. |
+| Encoder-decoder, such as [[t5|T5]] | Encoder self-attention | No causal mask, plus source padding mask | The source is encoded bidirectionally. |
 | Encoder-decoder | Decoder self-attention | Causal mask, plus target padding mask | The target is generated from left to right. |
 | Encoder-decoder | Decoder cross-attention | Source padding mask only | Every decoder query may read every real encoder output. |
 

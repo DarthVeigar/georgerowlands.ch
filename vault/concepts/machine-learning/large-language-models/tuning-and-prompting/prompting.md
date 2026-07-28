@@ -199,7 +199,7 @@ Nothing about the model changed. The first prompt asked for a number and got the
 
 What makes this more than a trick is that the trigger is task-agnostic: one sentence, fixed in advance, moves many unrelated benchmarks. Read the table by task type rather than by number.
 
-![Zero-shot versus zero-shot-CoT accuracy across arithmetic, common sense, other reasoning, and symbolic reasoning tasks, from Kojima et al. Table 1. Each cell holds two values, for two different answer-extraction prompts on the same model.|680](../../../../assets/zero-shot-reasoners-2022/table1-zero-shot-cot.png)
+![Zero-shot versus zero-shot-CoT accuracy across arithmetic, common sense, other reasoning, and symbolic reasoning tasks, as reported by Kojima et al. Each cell holds two values for two different answer-extraction prompts on the same model.|680](../../../../assets/zero-shot-reasoners-2022/table1-zero-shot-cot.png)
 
 The model is `text-davinci-002`, and the two values per cell are two answer-extraction prompts rather than two models. The shape of the result is what matters: multi-step arithmetic is transformed (MultiArith, GSM8K) and symbolic reasoning even more so (Coin Flip), while single-step arithmetic barely moves, because SingleEq and AddSub never needed a chain. Common sense does not improve at all and CommonSenseQA drops slightly. Reasoning aloud is not free, and it gives the model chances to talk itself out of a correct instinct.
 
@@ -239,7 +239,7 @@ Program of thought hands one step to an interpreter. **Faithful CoT** generalize
 
 It also produces the closest thing to a fair head-to-head, since it runs four of these strategies over the same ten datasets.
 
-![Accuracy of Standard, CoT, Least-to-Most, and Faithful CoT on ten reasoning datasets across math word problems, planning, multi-hop QA, and relational inference, under greedy and self-consistency decoding, from Lyu et al. Table 1.|680](../../../../assets/faithful-cot-2023/table1-accuracy.png)
+![Accuracy of Standard, CoT, Least-to-Most, and Faithful CoT on ten reasoning datasets across math word problems, planning, multi-hop QA, and relational inference, under greedy and self-consistency decoding, as reported by Lyu et al.|680](../../../../assets/faithful-cot-2023/table1-accuracy.png)
 
 ### Which one to use
 

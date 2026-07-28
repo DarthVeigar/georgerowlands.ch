@@ -17,7 +17,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### General machine learning
 
 - [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
-- [[transfer-learning]]: source and target domains/tasks, proxy pretraining, the adaptation spectrum from prompting through full finetuning, domain adaptation, encoder/decoder/seq2seq families including T5 and BART, multilingual transfer, GLUE.
+- [[transfer-learning]]: reusing source knowledge in a related target setting, source and target risk, distribution shift and OOD data, what transfers, adaptation choices, and negative transfer.
 
 ### Transformers
 
@@ -29,6 +29,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
 - [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
 - [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa and ALBERT variants.
+- [[t5]]: encoder-decoder Transformer that casts every task as text-to-text generation, with task prefixes, C4 pretraining, and sentinel-based span corruption.
 - [[kv-cache]]: prefill and decode, reusing keys and values, and the memory cost of serving.
 - [[representational-capacity]]: capacity vs optimization and generalization, with recurrent state, token memory, counting, and finite precision.
 - [[induction-heads]]: attention weights written by hand; a head that finds one word, reading content and position in separate subspaces, the rotation trick for relative offsets, and the two-layer circuit that copies from context.
@@ -206,6 +207,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[bert-2018]]: "BERT: Pre-training of Deep Bidirectional Transformers" (Devlin et al., 2018), the finetuned bidirectional encoder.
 - [[roberta-2019]]: RoBERTa: A Robustly Optimized BERT Pretraining Approach (Liu et al., 2019), showing how dynamic masking, packed long inputs, larger batches, more data, and longer training strengthen BERT's MLM recipe.
 - [[albert-2019]]: ALBERT: A Lite BERT for Self-supervised Learning of Language Representations (Lan et al., 2020), factorized token embeddings, shared parameters across depth, and sentence order prediction.
+- [[t5-2019]]: Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (Raffel et al., 2020), the T5 framework, C4 corpus, span corruption, and scaling study.
 - [[gpt1-2018]]: "Improving Language Understanding by Generative Pre-Training" (Radford et al., 2018), GPT-1; the pretrain-then-finetune decoder with task-aware input transformations.
 - [[adapters-2019]]: "Parameter-Efficient Transfer Learning for NLP" (Houlsby et al., 2019), adapter tuning; frozen BERT plus small bottleneck modules.
 - [[lora-2021]]: "LoRA: Low-Rank Adaptation of Large Language Models" (Hu et al., 2021), parameter-efficient finetuning via low-rank weight updates.
