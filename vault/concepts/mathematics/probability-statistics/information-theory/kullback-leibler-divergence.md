@@ -24,6 +24,8 @@ D_{\mathrm{KL}}(p\mathbin{\|}q)
 =\int p(x)\log\frac{p(x)}{q(x)}\,dx.
 $$
 
+Throughout this page, $\log$ denotes the natural logarithm.
+
 The expectation is taken under $p$:
 
 $$
@@ -34,6 +36,22 @@ D_{\mathrm{KL}}(p\mathbin{\|}q)
 \right].
 $$
 
+When the distributions are equal, every observed outcome is compared with itself:
+
+$$
+\begin{aligned}
+D_{\mathrm{KL}}(p\mathbin{\|}p)
+&=\mathbb{E}_{X\sim p}
+\left[
+\log\frac{p(X)}{p(X)}
+\right] \\
+&=\mathbb{E}_{X\sim p}[\log 1] \\
+&=0.
+\end{aligned}
+$$
+
+The converse also holds: KL divergence is zero only when $p=q$ almost everywhere. It can be infinite when the distributions differ, most directly when $p$ assigns positive probability to an outcome for which $q$ assigns zero probability. Equal distributions therefore give zero KL, never infinite KL.
+
 This direction matters. In general,
 
 $$
@@ -43,7 +61,7 @@ D_{\mathrm{KL}}(q\mathbin{\|}p).
 $$
 
 :::example The same distributions in both directions
-Use base-2 logarithms and let
+Let
 
 $$
 p=(0.9,0.1),
@@ -56,9 +74,9 @@ Then
 $$
 \begin{aligned}
 D_{\mathrm{KL}}(p\mathbin{\|}q)
-&=0.9\log_2\frac{0.9}{0.5}
- +0.1\log_2\frac{0.1}{0.5} \\
-&\approx 0.531\ \text{bits},
+&=0.9\log\frac{0.9}{0.5}
+ +0.1\log\frac{0.1}{0.5} \\
+&\approx 0.368,
 \end{aligned}
 $$
 
@@ -67,9 +85,9 @@ whereas
 $$
 \begin{aligned}
 D_{\mathrm{KL}}(q\mathbin{\|}p)
-&=0.5\log_2\frac{0.5}{0.9}
- +0.5\log_2\frac{0.5}{0.1} \\
-&\approx 0.737\ \text{bits}.
+&=0.5\log\frac{0.5}{0.9}
+ +0.5\log\frac{0.5}{0.1} \\
+&\approx 0.511.
 \end{aligned}
 $$
 
@@ -79,8 +97,8 @@ The same numbers give a triangle-inequality counterexample. Let $r=(0.1,0.9)$. T
 
 $$
 D_{\mathrm{KL}}(p\mathbin{\|}r)
-=0.8\log_2 9
-\approx2.536\ \text{bits},
+=0.8\log 9
+\approx1.758,
 $$
 
 but
@@ -88,8 +106,8 @@ but
 $$
 D_{\mathrm{KL}}(p\mathbin{\|}q)
 +D_{\mathrm{KL}}(q\mathbin{\|}r)
-\approx0.531+0.737
-=1.268\ \text{bits}.
+\approx0.368+0.511
+=0.879.
 $$
 
 Thus $D_{\mathrm{KL}}(p\mathbin{\|}r)$ is larger than the proposed two-leg path, which violates the triangle inequality.
@@ -183,17 +201,17 @@ Let $p=(1,0)$ and $q=(1/2,1/2)$. Using the convention $0\log(0/a)=0$ for $a>0$,
 
 $$
 D_{\mathrm{KL}}(p\mathbin{\|}q)
-=1\log_2\frac{1}{1/2}
-+0\log_2\frac{0}{1/2}
-=1\ \text{bit}.
+=1\log\frac{1}{1/2}
++0\log\frac{0}{1/2}
+\approx0.693.
 $$
 
 In the other direction,
 
 $$
 D_{\mathrm{KL}}(q\mathbin{\|}p)
-=\frac{1}{2}\log_2\frac{1/2}{1}
-+\frac{1}{2}\log_2\frac{1/2}{0}
+=\frac{1}{2}\log\frac{1/2}{1}
++\frac{1}{2}\log\frac{1/2}{0}
 =\infty.
 $$
 
@@ -241,14 +259,14 @@ For forward KL,
 $$
 \begin{aligned}
 D_{\mathrm{KL}}(p\mathbin{\|}q_{\mathrm{cover}})
-&=2(0.499)\log_2\frac{0.499}{1/3}
- +0.002\log_2\frac{0.002}{1/3} \\
-&\approx 0.566\ \text{bits}, \\
+&=2(0.499)\log\frac{0.499}{1/3}
+ +0.002\log\frac{0.002}{1/3} \\
+&\approx 0.392, \\
 D_{\mathrm{KL}}(p\mathbin{\|}q_{\mathrm{mode}})
-&=0.499\log_2\frac{0.499}{0.998}
- +0.002\log_2\frac{0.002}{0.001}
- +0.499\log_2\frac{0.499}{0.001} \\
-&\approx 3.976\ \text{bits}.
+&=0.499\log\frac{0.499}{0.998}
+ +0.002\log\frac{0.002}{0.001}
+ +0.499\log\frac{0.499}{0.001} \\
+&\approx 2.756.
 \end{aligned}
 $$
 
@@ -259,14 +277,14 @@ For reverse KL,
 $$
 \begin{aligned}
 D_{\mathrm{KL}}(q_{\mathrm{cover}}\mathbin{\|}p)
-&=\frac{2}{3}\log_2\frac{1/3}{0.499}
- +\frac{1}{3}\log_2\frac{1/3}{0.002} \\
-&\approx 2.072\ \text{bits}, \\
+&=\frac{2}{3}\log\frac{1/3}{0.499}
+ +\frac{1}{3}\log\frac{1/3}{0.002} \\
+&\approx 1.436, \\
 D_{\mathrm{KL}}(q_{\mathrm{mode}}\mathbin{\|}p)
-&=0.998\log_2\frac{0.998}{0.499}
- +0.001\log_2\frac{0.001}{0.002}
- +0.001\log_2\frac{0.001}{0.499} \\
-&\approx 0.988\ \text{bits}.
+&=0.998\log\frac{0.998}{0.499}
+ +0.001\log\frac{0.001}{0.002}
+ +0.001\log\frac{0.001}{0.499} \\
+&\approx 0.685.
 \end{aligned}
 $$
 
@@ -314,12 +332,12 @@ D_{\mathrm{KL}}(q\mathbin{\|}p)
 $$
 
 :::example Equal means, different variances
-Let $p=\mathcal{N}(0,1)$ and $q=\mathcal{N}(0,4)$. With natural logarithms,
+Let $p=\mathcal{N}(0,1)$ and $q=\mathcal{N}(0,4)$.
 
 $$
 D_{\mathrm{KL}}(p\mathbin{\|}q)
 =\log 2+\frac{1}{8}-\frac{1}{2}
-\approx 0.318\ \text{nats},
+\approx 0.318,
 $$
 
 while
@@ -327,7 +345,7 @@ while
 $$
 D_{\mathrm{KL}}(q\mathbin{\|}p)
 =\log\frac{1}{2}+\frac{4}{2}-\frac{1}{2}
-\approx 0.807\ \text{nats}.
+\approx 0.807.
 $$
 
 The broad $q$ is a less costly model for data drawn from narrow $p$ than the narrow $p$ is for data drawn from broad $q$. In the reverse direction, samples in $q$'s tails are evaluated under a distribution that assigns them much less density.
