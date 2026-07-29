@@ -74,7 +74,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[residual-connections]]: identity shortcuts that keep deep stacks trainable.
 - [[layer-normalization]]: per-token normalization, BatchNorm and RMSNorm, post-norm vs pre-norm.
 - [[transformer]]: attention-only sequence architecture, encoder and decoder stacks.
-- [[gpt]]: decoder-only pretrained language models; pretrain-then-finetune, zero-shot, and in-context (few-shot) learning.
+- [[gpt]]: decoder-only pretrained language models from task-specific finetuning, through zero-shot and in-context learning, to the InstructGPT post-training recipe that preceded ChatGPT.
 - [[bert]]: bidirectional Transformer encoder with masked language modeling and next-sentence prediction, finetuning, feature extraction, and the RoBERTa and ALBERT variants.
 - [[t5]]: encoder-decoder Transformer that casts every task as text-to-text generation, with task prefixes, C4 pretraining, and sentinel-based span corruption.
 - [[kv-cache]]: prefill and decode, reusing keys and values, and the memory cost of serving.
@@ -88,8 +88,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
-- [[instruction-tuning]]: supervised fine-tuning on instruction-response demonstrations, how it changes response format, and how it composes with later preference learning.
-- [[preference-learning]]: pairwise response comparisons, Bradley–Terry reward models, the RLHF pipeline, KL-regularized policy optimization, and the complete DPO derivation.
+- [[instruction-tuning]]: supervised instruction-response fine-tuning, the SFT objective, why the instruction distribution matters, and the distinct roles of demonstrations and later preference learning.
+- [[preference-learning]]: pairwise and grouped response rankings, the InstructGPT RLHF pipeline and PPO-ptx objective, the alignment tax, whose preferences are learned, and the complete DPO derivation.
 - [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 
 ### Word representations
@@ -249,6 +249,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
 - [[gpt3-2020]]: "Language Models are Few-Shot Learners" (Brown et al., 2020), GPT-3; in-context learning and the zero/one/few-shot settings, and the aggregate plot showing larger models use their context better.
+- [[instructgpt-2022]]: "Training language models to follow instructions with human feedback" (Ouyang et al., 2022), the three-stage InstructGPT recipe, its user-preference results, alignment-tax ablation, limitations, and place between GPT-3 and ChatGPT.
 - [[zero-shot-reasoners-2022]]: "Large Language Models are Zero-Shot Reasoners" (Kojima et al., 2022); "Let's think step by step" as a task-agnostic trigger, its two-prompt structure, and where reasoning aloud helps or hurts.
 - [[faithful-cot-2023]]: "Faithful Chain-of-Thought Reasoning" (Lyu et al., 2023); a symbolic chain executed by a deterministic solver, faithful by construction, plus the cleanest head-to-head of Standard, CoT, least-to-most, and Faithful CoT.
 - [[sample-consistency-2024]]: "Calibrating Large Language Models with Sample Consistency" (Lyu et al., 2024); confidence read off how much sampled generations agree, and, as a by-product, the broadest accuracy comparison of prompting strategies across eight models.

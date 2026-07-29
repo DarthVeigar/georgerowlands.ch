@@ -1900,3 +1900,22 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - audited all 52 source headings and a 52-item key-explanation checklist, preserving the sources' explanations, worked examples, derivations, teaching sequence, and 33 supplied figures rather than replacing them with summaries
 - corrected material boundaries in AlphaGo history, stochastic reward notation, greedy policy improvement, GLIE and step-size conditions, Monte Carlo and TD claims, semi-gradient updates, policy-gradient and actor-critic equations, TRPO and PPO guarantees, DDPG targets, model-predictive control, and sample-level versus expected KL terms
 - left undeveloped A3C, SAC, MPO, and GRPO details undeveloped rather than inventing missing source material, and linked preference optimization back to its reinforcement-learning and information-theory prerequisites
+
+## [2026-07-29] ingest | InstructGPT and assistant post-training
+
+- fetched the official 68-page PDF and complete LaTeX source tree for Ouyang et al. (2022) before authoring the note
+- audited all six content TeX files, the complete bibliography, the rendered paper, model samples, evaluation prompts, tables, ablations, and limitations rather than relying on the abstract
+- created the thin [[instructgpt-2022]] paper view and expanded [[instruction-tuning]] with its explicit SFT objective, user-prompt distribution, FLAN and T0 comparison, stage composition, and scale-result boundary
+- expanded [[preference-learning]] with rankings of 4 to 9 outputs, the grouped Bradley-Terry loss, exact SFT, RM, and PPO prompt counts, the 6B reward model, the PPO-ptx objective, alignment-tax ablations, held-out-labeler result, and preference-population limitations while preserving the complete DPO derivation
+- placed InstructGPT after GPT-3 and before ChatGPT and GPT-4 on [[gpt]], clarifying that the paper fine-tuned GPT-3 while ChatGPT was a sibling model fine-tuned from GPT-3.5 with the same broad method and different dialogue data
+- retained the official source figures and converted ten plots to readable PNGs, using the three-stage training diagram, preference progression, behavior metadata, pretraining-mix recovery, and KL-coefficient ablation in the reader-facing pages
+- recorded the empirical boundaries around truthfulness, conditional toxicity improvements, unchanged measured bias, harmful-instruction compliance, and alignment to a specific mostly English-speaking contractor population
+- updated navigation and the index, then verified 184 pages with clean wiki lint, zero Svelte diagnostics, and a successful production build
+
+## [2026-07-29] revise | Smooth GPT lineage
+
+- removed the decoder-versus-encoder comparison from [[gpt]] because it interrupted the GPT model history and belongs with the architecture pages
+- replaced the date-heavy GPT-3 to ChatGPT timeline with a continuous explanation of GPT-3, InstructGPT post-training, the GPT-3.5-based ChatGPT model, and the separate GPT-4 training run
+- linked the ChatGPT launch description, GPT-4 launch explanation, and GPT-4 technical report directly at the claims they support
+- clarified the public evidence boundary: OpenAI does not disclose whether GPT-3.5 reused GPT-3 weights, and although GPT-4 is described as a new pretraining run, OpenAI does not disclose whether it began from fresh or inherited weights
+- verified the revision with clean wiki lint, zero Svelte diagnostics, and a successful production build

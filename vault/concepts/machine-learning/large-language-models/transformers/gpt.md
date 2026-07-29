@@ -2,10 +2,10 @@
 title: GPT
 type: concept
 created: 2026-07-08
-updated: 2026-07-27
+updated: 2026-07-29
 tags: [transformer, generative, training]
 status: draft
-sources: ["src:d44d17cb61", "src:7be2edb99d", "[[gpt1-2018]]", "[[gpt2-2019]]", "src:d124aefb6f", "src:e99b21bf44"]
+sources: ["src:d44d17cb61", "src:7be2edb99d", "[[gpt1-2018]]", "[[gpt2-2019]]", "[[instructgpt-2022]]", "src:d124aefb6f", "src:e99b21bf44"]
 ---
 
 # GPT
@@ -83,9 +83,12 @@ GPT-3 (2020) scaled again, to 175 billion parameters, about 100 times the larges
 
 The contrast with finetuning is the key point. Traditional finetuning performs repeated **gradient updates** on task examples, permanently changing the model's weights. In-context learning changes **nothing**: the demonstrations live only in the prompt for that one query, and the same frozen model handles the next task from a different prompt. This reframes "train a model for a task" as "condition a general model with a prompt", the prompting paradigm that later models leaned on heavily.
 
-## Decoder versus encoder
+## From GPT-3 to ChatGPT
 
-GPT and [[bert]] are the two poles of Transformer transfer learning. GPT is a causal decoder: it only sees leftward context, which makes it a natural generator and enables in-context learning, but a weaker fit for tasks that need to read a whole span bidirectionally.
+GPT-3 showed that a base language model could perform many tasks through prompting, but it did not reliably behave like an assistant. [[instructgpt-2022|InstructGPT]] addressed this through post-training rather than a new base-model generation. Starting from GPT-3 checkpoints, [[instruction-tuning|supervised fine-tuning]] taught the model to answer instructions, then [[preference-learning#rlhf|RLHF]] moved it toward responses that human labelers preferred. The result that a 1.3B InstructGPT model was preferred to the 175B GPT-3 baseline showed how much useful behavior could be elicited through human feedback rather than scale alone.
 
-![Encoder self-attention lets a position attend both left and right; the decoder's masked self-attention allows only leftward context.|520](../../../../assets/gpt/self-vs-masked-attention.png)
- BERT is a bidirectional encoder: stronger at understanding tasks, but not generative and not a zero-shot learner. Which pole wins depends on the task, and the encoder-decoder family represented by [[t5|T5]] sits between them.
+This training recipe led directly into ChatGPT. In November 2022, [OpenAI described ChatGPT as a sibling of InstructGPT](https://openai.com/index/chatgpt/), trained with the same broad method but adapted to dialogue. Human trainers wrote conversations, ranked alternative replies, and the resulting reward model was used with [[proximal-policy-optimization|PPO]]. ChatGPT began from a model in the GPT-3.5 series rather than from one of the GPT-3 checkpoints used in the InstructGPT paper.
+
+[OpenAI says that the GPT-3.5 model used for ChatGPT finished training in early 2022](https://openai.com/index/chatgpt/), but does not say whether its pretraining continued from GPT-3 weights or began from a fresh initialization. The numbered name alone therefore does not establish the checkpoint lineage.
+
+For GPT-4, [OpenAI describes GPT-3.5 as a test run of its rebuilt training system and GPT-4 as a separate training run](https://openai.com/index/gpt-4-research/). The [GPT-4 technical report](https://cdn.openai.com/papers/gpt-4.pdf) says that a GPT-4 base model was pretrained and then post-trained with RLHF, but deliberately withholds further training details. The public evidence therefore supports calling GPT-4 a new pretraining run. It does not establish whether its initial weights were fresh or inherited from GPT-3.5.
