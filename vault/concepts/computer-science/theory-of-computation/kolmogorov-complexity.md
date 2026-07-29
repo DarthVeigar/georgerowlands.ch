@@ -2,7 +2,7 @@
 title: Kolmogorov complexity
 type: concept
 created: 2026-07-01
-updated: 2026-07-02
+updated: 2026-07-29
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -103,6 +103,33 @@ Write an interpreter $U_{A \to B}$: a fixed $B$-program that reads any $A$-progr
 :::
 
 Because this constant is fixed, it disappears into the asymptotics, which is why we can speak of *the* Kolmogorov complexity without pinning down a language.
+
+## Probabilistic surprisal and algorithmic complexity
+
+The [[entropy|surprisal]] of an outcome $x$ under a probability model $p$ is $-\log_2 p(x)$. It is a model-relative code length. Kolmogorov complexity $K(x)$ is an object-relative description length: it asks for the shortest effective program that produces $x$, without first fixing a probabilistic model for the data.
+
+The two quantities are connected by coding. If $p$ is a computable probability mass function and $p(x)>0$, a Shannon-Fano-style code gives
+
+$$
+K(x)
+\leq
+\left\lceil-\log_2 p(x)\right\rceil
++K(p)+O(1),
+$$
+
+where $K(p)$ is the description length of the program that computes the distribution. The model plus the outcome's code under that model is therefore one possible program for $x$.
+
+This bound does not make the quantities identical. A model can assign tiny probability to the highly compressible string $0^n$, giving it high surprisal even though a short "print $n$ zeros" program gives it low Kolmogorov complexity. Surprisal measures unexpectedness under $p$. Kolmogorov complexity measures the absence of any short effective description.
+
+A closer identity appears when the arbitrary model is replaced by universal algorithmic probability. For prefix-free Kolmogorov complexity $K_{\mathrm{prefix}}$ and a universal a priori semimeasure $m$,
+
+$$
+K_{\mathrm{prefix}}(x)
+=
+-\log_2 m(x)+O(1).
+$$
+
+This coding theorem is the precise sense in which algorithmic complexity behaves like surprisal under a universal distribution. [[entropy]] then averages model-relative surprisal over outcomes, whereas Kolmogorov complexity remains a property of an individual object up to the fixed choice of universal machine. Grünwald and Vitányi give a systematic comparison in [Shannon Information and Kolmogorov Complexity](https://arxiv.org/abs/cs/0410002).
 
 ## Why it proves lower bounds
 

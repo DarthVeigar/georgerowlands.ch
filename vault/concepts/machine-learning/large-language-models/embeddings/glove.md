@@ -76,7 +76,7 @@ $$
 J = -\sum_{i,j} X_{ij} \log Q_{ij} = \sum_i X_i\, H(P_i, Q_i),
 $$
 
-a co-occurrence-weighted cross-entropy. GloVe swaps that cross-entropy, which models long tails badly and needs a normalized $Q$ (the expensive softmax sum, the very thing [[negative-sampling]] works around), for a least-squares fit on log-counts with a freely chosen weighting $f$. So GloVe is an *explicit* factorization of the (log) co-occurrence matrix, where skip-gram with negative sampling is an *implicit* one. The paper's argument, echoed by the [[implicit-mf-2014|Levy and Goldberg result]] that skip-gram implicitly factorizes a [[pointwise-mutual-information]] matrix, is that the count-based and prediction-based families are not fundamentally different: both fit the same corpus co-occurrence statistics.
+a co-occurrence-weighted cross-entropy. GloVe swaps that cross-entropy, which models long tails badly and needs a normalized $Q$ (the expensive softmax sum, the very thing [[negative-sampling]] works around), for a least-squares fit on log-counts with a freely chosen weighting $f$. So GloVe is an *explicit* factorization of the (log) co-occurrence matrix, where skip-gram with negative sampling is an *implicit* one. The paper's argument, echoed by the [[implicit-mf-2014|Levy and Goldberg result]] that skip-gram implicitly factorizes a [[negative-sampling#sgns-as-shifted-pmi|pointwise mutual information matrix]], is that the count-based and prediction-based families are not fundamentally different: both fit the same corpus co-occurrence statistics.
 
 ## Training, complexity, and results
 

@@ -1836,3 +1836,58 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - added the attributed Fraunhofer IKS reinforcement-learning OOD illustration
 - added concise diagrams for covariate, label, and concept shift, support mismatch, and five transfer strategies
 - integrated concrete examples into what transfers, adaptation methods, negative-transfer failure modes, and deployment evaluation
+
+## [2026-07-28] ingest | Original supervised-learning garden notes
+
+- captured the original decision-tree, linear-regression, and support-vector-machine garden notes under `raw/articles/`
+- created [[bias-variance-tradeoff]], [[linear-regression]], [[decision-trees]], [[random-forests]], [[boosting]], and [[support-vector-machines]]
+- preserved the original worked explanations and derivations while aligning prose, notation, callouts, and source figures with the vault contract
+- added a supervised-learning track to the index and navigation
+
+## [2026-07-28] revise | Audit garden-note fidelity and cross-topic links
+
+- added a binding garden-ingestion policy to the style guide that preserves the author's message, teaching sequence, examples, derivations, and detail while allowing careful language and technical corrections
+- audited the complete original linear-algebra and probability-statistics source set against its canonical pages, including deliberate page splits and previously documented corrections
+- restored the omitted transformation of jointly distributed random variables and its two-coin worked example in [[joint-distributions]]
+- added natural cross-topic links between supervised learning, probability and statistics, and linear algebra, including the missing links from [[bias-variance-tradeoff]] to estimators, expectation, variance, random variables, and independence
+## [2026-07-29] ingest | Bayesian learning garden notes
+
+- captured seven immutable garden sources under `raw/articles/`: active learning, Bayesian deep learning, Bayesian learning, Bayesian optimization, Gaussian processes, Bayesian nonparametrics, and variational inference; SHA256 hashes match the originals
+- created the Bayesian learning area with [[bayesian-inference]], [[bayesian-linear-regression]], [[kernel-methods]], [[gaussian-processes]], [[sparse-gaussian-processes]], [[bayesian-logistic-regression]], [[laplace-approximation]], [[variational-inference]], [[predictive-uncertainty]], [[bayesian-neural-networks]], [[gibbs-sampling]], [[bayesian-nonparametrics]], [[active-learning]], [[bayesian-optimization]], and [[safe-bayesian-optimization]]
+- created the probability concepts [[mutual-information]] and [[kullback-leibler-divergence]], and extended [[entropy]] with differential entropy, Gaussian entropy, coordinate dependence, and direct links from the Bayesian explanations
+- preserved the posterior, predictive, evidence, recursive-learning, kernel, GP-conditioning, Cholesky, Laplace, ELBO, expected-improvement, submodularity, NIW, CRP, DP, BALD, calibration, and total-variance derivations instead of replacing them with summaries; the 17 new canonical pages contain 5,745 lines against 4,369 source lines
+- filled the source's empty random-Fourier-feature and Nyström sections, added variational inducing points, query-setting distinctions, noisy Bayesian-optimization incumbents, safe seeds and reachable optima, DP stick breaking, posterior diagnostics, and calibration qualifications
+- corrected material boundaries: MLE is not unbiased or efficient by definition, continuous uniform priors are not inherently non-informative, GP latent variance excludes observation noise, positive-semidefinite kernels are sufficient, SoR/DTC/FITC are distinct, reverse KL is not universally uncertainty-covering, heteroscedastic predictive variance is not automatically informative, no-regret controls average rather than every round, and safe-optimization set inclusions hold only on a uniform confidence event
+- corrected the Gaussian-mixture likelihood pathology, the NIW scatter update, the DP random-measure definition, ReLU's negative-side derivative, approximate interpretations of dropout/SWAG/ensembles, and the conditions behind Laplace covariance, submodular information gain, GP-UCB, and SafeOpt-style guarantees
+- updated the garden-note style policy to allow source-specific editorial latitude when the author explicitly grants it, while retaining the complete-source audit requirement; audited all 136 source headings and a 106-item key-explanation checklist with no missing topic
+- reused 28 supplied source figures, updated the index and navigation, and verified with clean wiki lint, Svelte checks, and a production site build
+
+## [2026-07-29] refactor | Information theory and pointwise mutual information
+
+- moved [[entropy]], [[mutual-information]], and [[kullback-leibler-divergence]] from moments-dependence into a new probability-statistics information-theory track
+- merged the complete PMI, shifted-SGNS, smoothed-noise, PPMI/SPPMI, SVD, and count-versus-predict treatment into [[mutual-information#pointwise-mutual-information]]
+- corrected the SGNS stationary-point derivation: after clearing the positive sigmoid denominator, the equation is linear in $e^s$. The old negative "root" was a denominator artifact
+- updated [[word2vec]], [[negative-sampling]], [[glove]], and the implicit-factorization paper links to exact sections; removed the redundant standalone PMI page
+- updated the index, navigation, structural documentation, and style-guide example reference
+
+## [2026-07-29] refactor | SGNS ownership and surprisal connection
+
+- kept the definition, expectation identity, corpus estimate, and NLP context for PMI on [[mutual-information#pointwise-mutual-information]]
+- moved the complete SGNS optimum proof, smoothed-noise correction, PPMI/SPPMI variants, SVD comparison, and count-versus-predict explanation intact to [[word2vec#sgns-as-shifted-pmi]]
+- redirected [[negative-sampling]], [[glove]], and the relevant paper notes to the exact word2vec section
+- connected probabilistic surprisal to [[kolmogorov-complexity#probabilistic-surprisal-and-algorithmic-complexity]], distinguishing model-relative code length from shortest-program complexity and adding the computable-model bound and universal coding theorem
+
+## [2026-07-29] refactor | SGNS proof moved to negative sampling
+
+- corrected the reader-flow ownership from the preceding refactor by moving [[negative-sampling#sgns-as-shifted-pmi]] intact out of [[word2vec]]
+- kept word2vec as the architecture and training overview, with an exact link from its negative-sampling refinement to the proof
+- placed the proof after the noise-distribution explanation and before the NCE and hierarchical-softmax comparison
+- redirected [[mutual-information#pointwise-mutual-information]], [[glove]], and the relevant paper notes to the new exact section and updated provenance and index descriptions
+
+## [2026-07-29] enrich | Information-theory formulas made explicit
+
+- expanded [[kullback-leibler-divergence]] with direct finite asymmetry calculations, a triangle-inequality counterexample, directional support mismatch, term-level forward-versus-reverse formulas, a numerical two-mode comparison, swapped Gaussian formulas, and the full reverse-KL-to-ELBO identity
+- corrected the nonnegativity proof to integrate $q$ over the support of $p$, where its mass is at most one, instead of silently assuming that $q$ has no mass outside that support
+- expanded [[entropy]] with the zero-probability convention, worked surprisal values, a KL proof of the uniform maximum, explicit discrete entropy sums, a negative differential-entropy calculation, scaling behavior, cross-entropy excess, perplexity, and typical-set size
+- expanded [[mutual-information]] with conditional-entropy sums, an explicit symmetry derivation, independent and copied-bit calculations, a zero-correlation nonlinear example, a corpus PMI calculation, the posterior-change identity, conditional chain rule, Gaussian signal-to-noise values, eigenvalue interpretation, and a proof and binary example of data processing
+- added a style-guide rule requiring directional, support-sensitive, and weighting-sensitive formula consequences to be shown through their terms or a small numerical substitution, and updated the information-theory index descriptions

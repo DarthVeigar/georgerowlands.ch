@@ -11,6 +11,37 @@
           ],
           "children": [
             {
+              "label": "supervised-learning",
+              "pages": [
+                "bias-variance-tradeoff",
+                "linear-regression",
+                "decision-trees",
+                "random-forests",
+                "boosting",
+                "support-vector-machines"
+              ]
+            },
+            {
+              "label": "bayesian-learning",
+              "pages": [
+                "bayesian-inference",
+                "bayesian-linear-regression",
+                "kernel-methods",
+                "gaussian-processes",
+                "sparse-gaussian-processes",
+                "bayesian-logistic-regression",
+                "laplace-approximation",
+                "variational-inference",
+                "predictive-uncertainty",
+                "bayesian-neural-networks",
+                "gibbs-sampling",
+                "bayesian-nonparametrics",
+                "active-learning",
+                "bayesian-optimization",
+                "safe-bayesian-optimization"
+              ]
+            },
+            {
               "label": "large-language-models",
               "children": [
                 {
@@ -36,7 +67,6 @@
                     "contextualized-word-embeddings",
                     "word2vec",
                     "negative-sampling",
-                    "pointwise-mutual-information",
                     "glove"
                   ]
                 },
@@ -204,8 +234,15 @@
                     "covariance",
                     "correlation",
                     "conditional-expectation",
-                    "joint-distributions",
-                    "entropy"
+                    "joint-distributions"
+                  ]
+                },
+                {
+                  "label": "information-theory",
+                  "pages": [
+                    "entropy",
+                    "mutual-information",
+                    "kullback-leibler-divergence"
                   ]
                 },
                 {

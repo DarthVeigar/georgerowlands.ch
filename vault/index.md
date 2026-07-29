@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-28
+updated: 2026-07-29
 tags: [reference]
 status: mature
 sources: []
@@ -19,6 +19,32 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
 - [[transfer-learning]]: reusing source knowledge in a related target setting, source and target risk, distribution shift and OOD data, what transfers, adaptation choices, and negative transfer.
 
+### Supervised learning
+
+- [[bias-variance-tradeoff]]: expected squared prediction error as squared bias, estimator variance, and irreducible noise, together with underfitting, overfitting, regularization, averaging, and boosting.
+- [[linear-regression]]: the linear conditional-mean model, OLS and its Gaussian likelihood, coefficient bias and variance, Ridge, Lasso, noisy targets, and polynomial features.
+- [[decision-trees]]: recursive axis-aligned partitions for classification and regression, including Gini impurity, entropy, information gain, and complexity control.
+- [[random-forests]]: bootstrap aggregation and random feature selection as a way to average strong, decorrelated trees, plus OOB evaluation and feature importance.
+- [[boosting]]: sequential additive learning through AdaBoost, exponential loss, the training-error bound, and gradient boosting.
+- [[support-vector-machines]]: maximum-margin classification, primal and dual problems, support vectors, soft margins and hinge loss, kernels, and multiclass extensions.
+
+### Bayesian learning
+
+- [[bayesian-inference]]: prior, likelihood, posterior, evidence, conjugacy, MLE and MAP, priors as regularizers, and posterior decision rules.
+- [[bayesian-linear-regression]]: Gaussian weight posterior, latent and noisy predictive distributions, marginal likelihood, and rank-one sequential updates.
+- [[kernel-methods]]: implicit feature maps, valid and composite kernels, Kernel Ridge regression, RKHSs, and the representer theorem.
+- [[gaussian-processes]]: function-space priors, exact regression, latent versus observation uncertainty, Cholesky inference, sampling, and marginal-likelihood training.
+- [[sparse-gaussian-processes]]: random Fourier and Nyström features, local models, and the distinct SoR, DTC, FITC, and variational inducing approximations.
+- [[bayesian-logistic-regression]]: Gaussian weight priors with a Bernoulli likelihood, MAP optimization, posterior intractability, and predictive integration.
+- [[laplace-approximation]]: a local Gaussian from the posterior mode and negative Hessian, including the full logistic-regression construction.
+- [[variational-inference]]: reverse-KL posterior approximation, two ELBO derivations, mean field, coordinate ascent, and score-function or reparameterized gradients.
+- [[predictive-uncertainty]]: aleatoric and epistemic uncertainty through total variance, classification disagreement, calibration, and acquisition implications.
+- [[bayesian-neural-networks]]: MAP, heteroscedastic likelihoods, Bayes by Backprop, predictive mixtures, MC dropout, SWAG, and deep ensembles.
+- [[gibbs-sampling]]: conditional MCMC, NIW Gaussian updates, finite Bayesian mixtures, collapsing, Rao-Blackwellization, and label switching.
+- [[bayesian-nonparametrics]]: the CRP, exchangeability, de Finetti's theorem, Dirichlet processes, and collapsed Dirichlet-process mixtures.
+- [[active-learning]]: query settings, information gain, submodular batch selection, uncertainty sampling, BALD, and transductive targets.
+- [[bayesian-optimization]]: Gaussian-process black-box optimization, regret, UCB, PI, the full expected-improvement derivation, and Thompson sampling.
+- [[safe-bayesian-optimization]]: certified safe sets, safe expansion, potential maximizers, and safely reachable optima.
 ### Transformers
 
 - [[attention]]: soft query-key-value retrieval, score-function history, scaled dot products, and causal or padding masks.
@@ -48,10 +74,9 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[word-embeddings]]: dense vectors for words; distributional hypothesis, cosine similarity, linear analogies.
 - [[contextualized-word-embeddings]]: CoVe and ELMo; a vector per token occurrence from a pretrained biLSTM, used as frozen features.
-- [[word2vec]]: CBOW and skip-gram, fast log-linear training of word vectors.
-- [[negative-sampling]]: cheap data-vs-noise objective that trains skip-gram without a full softmax.
+- [[word2vec]]: CBOW and skip-gram, and fast log-linear training of word vectors.
+- [[negative-sampling]]: cheap data-vs-noise training for skip-gram, its exact shifted-PMI optimum, smoothed-noise correction, and explicit matrix variants.
 - [[glove]]: word vectors fit to global co-occurrence counts; log-bilinear, count-based.
-- [[pointwise-mutual-information]]: what word vectors encode; skip-gram implicitly factorizes the PMI matrix.
 
 ### Recurrent networks
 
@@ -167,8 +192,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[concentration-inequalities]]: Markov, Chebyshev, Jensen, and Chernoff bounds on tail probabilities.
 - [[joint-distributions]]: several variables together; joint PMF/PDF, marginals, conditionals, independence and conditional independence.
 - [[multivariate-gaussian]]: the normal distribution for a random vector; mean vector and covariance matrix, Gaussian marginals/conditionals, affine closure.
-- [[entropy]]: average surprisal of a distribution; bits, uniform maximizes it, the relation to cross-entropy/KL/perplexity, and the entropy lens for text generation (high/low-entropy steps, modes, typicality).
 - [[markov-chains]]: memoryless state processes; transition matrix, distribution evolution, stationary distributions and convergence, PageRank and MCMC.
+
+### Information theory
+
+- [[entropy]]: surprisal and average uncertainty, an explicit maximum-entropy proof, differential-entropy scaling, cross-entropy and perplexity calculations, and typicality in text generation.
+- [[mutual-information]]: explicit entropy and KL derivations, binary and nonlinear examples, pointwise information, posterior information gain, Gaussian channels, and data processing.
+- [[kullback-leibler-divergence]]: cross-entropy excess, nonnegativity, numerical asymmetry and support examples, explicit forward-versus-reverse mass behavior, Gaussian KL, and the ELBO identity.
 
 ### Limit theorems and statistics
 
@@ -182,7 +212,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[formal-languages]]: alphabets, words, and languages; operations, the canonical order, homomorphisms.
 - [[decision-problems]]: problems as languages, deciding vs generating vs enumerating, and why deciding separates from recognizing for Turing machines.
-- [[kolmogorov-complexity]]: shortest-program description length; incompressible/random strings, invariance.
+- [[kolmogorov-complexity]]: shortest-program description length, incompressible strings, invariance, and the distinction between algorithmic complexity and probabilistic surprisal.
 - [[finite-automata]]: DFA and NFA, regular languages, product construction, subset construction; then the weighted extension, with the initial and final weight functions λ and ρ, path weight versus stringsum versus allsum, the matrix-inverse normalizer and its spectral condition, probabilistic automata, weight pushing, and termination as accessible-implies-co-accessible.
 - [[pumping-lemma]]: proving non-regularity via the pigeonhole loop and the Kolmogorov method.
 - [[context-free-languages]]: grammars, derivations, and parse trees; ambiguity and derivation sets, Dyck languages, reachable and generating symbols, pushdown automata and their infinite configuration space, why determinism costs power here, and the two-stack jump to Turing completeness inside the Chomsky hierarchy; then the weighted extension, with tree weights and stringsums, the allsum as a nonlinear system, termination as extinction of a branching process (generation levels and the first-moment matrix), weight pushing for grammars, and weighted pushdown automata.
