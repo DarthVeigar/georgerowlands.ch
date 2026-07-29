@@ -62,7 +62,7 @@
 	});
 </script>
 
-<div class="toc">
+<div class="toc" data-pagefind-ignore>
 	<div class="toc-h"><span class="p">$</span> man {slug}</div>
 	<nav>
 		{#each headings as h (h.id)}
