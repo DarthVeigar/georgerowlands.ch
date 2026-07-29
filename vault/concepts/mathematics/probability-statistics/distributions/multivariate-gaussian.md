@@ -2,7 +2,7 @@
 title: Multivariate Gaussian
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-28
 tags: [math, probability, linear-algebra]
 status: draft
 sources: ["src:04fb52557e"]
@@ -29,7 +29,7 @@ It is pinned down by just two parameters:
 - the **mean vector** $\boldsymbol{\mu} \in \mathbb{R}^n$, with $\mu_i = \mathbb{E}[X_i]$, the center of the cloud;
 - the **covariance matrix** $\boldsymbol{\Sigma} \in \mathbb{R}^{n\times n}$, with $\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)$ (see [[covariance]]), whose diagonal $\Sigma_{ii} = \mathrm{Var}(X_i)$ gives the per-variable spreads and whose off-diagonals set the tilt.
 
-The quadratic form $(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1}(\mathbf{x} - \boldsymbol{\mu})$ is a squared, covariance-weighted distance from the mean (a Mahalanobis distance), and its level sets are **ellipses** oriented by $\boldsymbol{\Sigma}$.
+The [[quadratic-forms|quadratic form]] $(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1}(\mathbf{x} - \boldsymbol{\mu})$ is a squared, covariance-weighted distance from the mean (a Mahalanobis distance), and its level sets are **ellipses** oriented by $\boldsymbol{\Sigma}$.
 
 ![Bivariate Gaussians: with Σ = I the contours are circles; adding off-diagonal covariance tilts and stretches them into ellipses.|560](../../../../assets/multivariate-gaussian/covariance-shapes.png)
 
@@ -37,9 +37,9 @@ Crucially the parameter count grows only **quadratically**: $\boldsymbol{\mu}$ h
 
 ### Covariance structure
 
-$\boldsymbol{\Sigma}$ is always **symmetric** ($\mathrm{Cov}(X_i, X_j) = \mathrm{Cov}(X_j, X_i)$) and **positive semi-definite**: for any $\mathbf{v}$, $\mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v} = \mathrm{Var}(\mathbf{v}^\top\mathbf{X}) \geq 0$, since it is the [[variance]] of a real combination. The density needs $\boldsymbol{\Sigma}$ **invertible**, which for a symmetric matrix means **positive definite** ($\mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v} > 0$ for $\mathbf{v} \neq \mathbf{0}$), equivalently all eigenvalues strictly positive. A zero eigenvalue would flatten the distribution onto a lower-dimensional subspace (a degenerate Gaussian) where the density is undefined.
+$\boldsymbol{\Sigma}$ is always **symmetric** ($\mathrm{Cov}(X_i, X_j) = \mathrm{Cov}(X_j, X_i)$) and **[[matrix-definiteness|positive semi-definite]]**: for any $\mathbf{v}$, $\mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v} = \mathrm{Var}(\mathbf{v}^\top\mathbf{X}) \geq 0$, since it is the [[variance]] of a real combination. The density needs $\boldsymbol{\Sigma}$ **[[matrix-inverse|invertible]]**, which for a symmetric matrix means **positive definite** ($\mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v} > 0$ for $\mathbf{v} \neq \mathbf{0}$), equivalently all [[eigenvalues-and-eigenvectors|eigenvalues]] strictly positive. A zero eigenvalue would flatten the distribution onto a lower-dimensional subspace (a degenerate Gaussian) where the density is undefined.
 
-The inverse $\boldsymbol{\Lambda} = \boldsymbol{\Sigma}^{-1}$ is the **precision matrix**. Where $\boldsymbol{\Sigma}$ encodes marginal covariance, $\boldsymbol{\Lambda}$ encodes **conditional independence**: $\Lambda_{ij} = 0$ means $X_i$ and $X_j$ are conditionally independent given all the other variables. The simplest case is the **isotropic** Gaussian $\boldsymbol{\Sigma} = \sigma^2\mathbf{I}$, where the variables are uncorrelated with equal variance and the contours are perfect spheres.
+The inverse $\boldsymbol{\Lambda} = \boldsymbol{\Sigma}^{-1}$ is the **precision matrix**. Where $\boldsymbol{\Sigma}$ encodes marginal covariance, $\boldsymbol{\Lambda}$ encodes **[[independence|conditional independence]]**: $\Lambda_{ij} = 0$ means $X_i$ and $X_j$ are conditionally independent given all the other variables. The simplest case is the **isotropic** Gaussian $\boldsymbol{\Sigma} = \sigma^2\mathbf{I}$, where the variables are uncorrelated with equal variance and the contours are perfect spheres.
 
 ## Uncorrelated implies independent
 
@@ -49,7 +49,7 @@ $$
 \mathcal{N}(\mathbf{x};\, \boldsymbol{\mu}, \operatorname{diag}(\sigma_1^2, \ldots, \sigma_n^2)) = \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma_i^2}}\exp\!\left(-\frac{(x_i - \mu_i)^2}{2\sigma_i^2}\right) = \prod_{i=1}^n \mathcal{N}(x_i;\, \mu_i, \sigma_i^2)
 $$
 
-A joint that factors into marginals is exactly [[joint-distributions|independence]], so uncorrelated jointly-Gaussian variables are mutually independent.
+A joint that factors into marginals is exactly [[independence]], so uncorrelated jointly-Gaussian variables are mutually independent.
 
 ## Marginals and conditionals are Gaussian
 
@@ -79,7 +79,7 @@ Two things to read off. The mean **shifts** toward the observation by an amount 
 
 ## Affine transformations
 
-An **affine map** $\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$ (a linear transform plus a shift, the multivariate $Y = aX + b$) keeps a Gaussian Gaussian:
+An **[[linear-transformations|affine map]]** $\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$ (a linear transform plus a shift, the multivariate $Y = aX + b$) keeps a Gaussian Gaussian:
 
 $$
 \mathbf{X} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \implies \mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b} \sim \mathcal{N}(\mathbf{A}\boldsymbol{\mu} + \mathbf{b},\ \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^\top)

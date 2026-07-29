@@ -2,7 +2,7 @@
 title: Principal component analysis
 type: concept
 created: 2026-07-18
-updated: 2026-07-18
+updated: 2026-07-28
 tags: [linear-algebra, math, optimization]
 status: mature
 sources: [src:9e4b11abce, src:3f641a5d5a, src:1fdfe24f55]
@@ -10,7 +10,7 @@ sources: [src:9e4b11abce, src:3f641a5d5a, src:1fdfe24f55]
 
 # Principal component analysis
 
-**Principal component analysis** finds orthogonal directions that capture as much variation in a dataset as possible. It rotates the feature coordinates to a basis ordered from greatest to least sample variance, then optionally keeps only the first few directions.
+**Principal component analysis** finds orthogonal directions that capture as much variation in a dataset as possible. It rotates the feature coordinates to a basis ordered from greatest to least [[variance|sample variance]], then optionally keeps only the first few directions.
 
 Suppose $\mathbf{X}\in\mathbb{R}^{N\times d}$ contains $N$ observations as rows and $d$ features as columns. PCA begins by centering every feature:
 
@@ -48,7 +48,7 @@ $$
 \mathbf{v}.
 $$
 
-Define the sample covariance matrix
+Define the [[covariance|sample covariance matrix]]
 
 $$
 \mathbf{S}
@@ -77,7 +77,7 @@ $$
 \lambda_1\geq\lambda_2\geq\cdots\geq\lambda_d\geq0.
 $$
 
-The covariance matrix is positive semidefinite, so its eigenvalues are real and nonnegative.
+The covariance matrix is [[matrix-definiteness|positive semidefinite]], so its eigenvalues are real and nonnegative.
 
 ![PC1 follows the greatest spread of the centered data. Orange points are orthogonal projections, with gray segments showing the discarded component.|620](../../../assets/principal-component-analysis/principal-direction-projection.png)
 
@@ -193,7 +193,7 @@ A target such as $95\%$ explained variance can guide the choice of $k$, but it i
 
 Centering is part of standard PCA. Scaling is a modeling choice.
 
-If one feature is measured in units that produce much larger numerical variance than another, covariance-based PCA may be dominated by that scale. Standardizing each feature to unit sample variance performs PCA on the correlation matrix:
+If one feature is measured in units that produce much larger numerical variance than another, covariance-based PCA may be dominated by that scale. Standardizing each feature to unit sample variance performs PCA on the [[correlation|correlation matrix]]:
 
 $$
 \widetilde{x}_{ij}
@@ -232,6 +232,6 @@ $$
 =\boldsymbol{\Lambda}.
 $$
 
-Uncorrelated does not generally mean statistically independent. PCA identifies directions, not a subset of original features. Loading magnitudes help describe how features contribute, but a component is a linear combination and its sign is arbitrary.
+Uncorrelated does not generally mean [[independence|statistically independent]]. PCA identifies directions, not a subset of original features. Loading magnitudes help describe how features contribute, but a component is a linear combination and its sign is arbitrary.
 
 PCA also does not automatically handle missing entries. Standard SVD requires a complete matrix, so missing-data problems need imputation or methods that optimize only over observed entries.

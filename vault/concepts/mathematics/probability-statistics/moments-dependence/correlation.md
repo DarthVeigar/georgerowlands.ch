@@ -2,7 +2,7 @@
 title: Correlation
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-28
 tags: [math, probability]
 status: draft
 sources: ["src:06a18ab7a9", "src:a18d1c4d20"]
@@ -34,7 +34,7 @@ Correlation only describes association. Ice-cream sales and drownings can both r
 
 ## Why it lies between -1 and 1
 
-Let $U = X - \mathbb{E}[X]$ and $V = Y - \mathbb{E}[Y]$. Then $\mathrm{Cov}(X, Y) = \mathbb{E}[UV]$, $\sigma_X^2 = \mathbb{E}[U^2]$, and $\sigma_Y^2 = \mathbb{E}[V^2]$. Cauchy-Schwarz gives
+Let $U = X - \mathbb{E}[X]$ and $V = Y - \mathbb{E}[Y]$. Then $\mathrm{Cov}(X, Y) = \mathbb{E}[UV]$, $\sigma_X^2 = \mathbb{E}[U^2]$, and $\sigma_Y^2 = \mathbb{E}[V^2]$. [[inner-product#the-cauchy-schwarz-inequality|Cauchy-Schwarz]] gives
 
 $$
 |\mathbb{E}[UV]| \leq \sqrt{\mathbb{E}[U^2]}\sqrt{\mathbb{E}[V^2]},
@@ -122,7 +122,7 @@ With ties, use average ranks and compute Pearson correlation on the ranked data 
 
 ## Correlation matrices
 
-A **correlation matrix** stores pairwise correlations among several variables. Entry $(i,j)$ is the correlation between variables $X_i$ and $X_j$. The diagonal entries are $1$, and the matrix is symmetric. It is useful for spotting redundant features, clusters of related measurements, and variables that may need a closer look in a [[joint-distributions|joint distribution]].
+A **[[matrices|correlation matrix]]** stores pairwise correlations among several variables. Entry $(i,j)$ is the correlation between variables $X_i$ and $X_j$. The diagonal entries are $1$, and the matrix is symmetric. It is useful for spotting redundant features, clusters of related measurements, and variables that may need a closer look in a [[joint-distributions|joint distribution]].
 
 ## Related time-series ideas
 
