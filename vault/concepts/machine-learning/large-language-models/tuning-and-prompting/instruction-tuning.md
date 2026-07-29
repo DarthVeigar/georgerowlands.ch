@@ -2,7 +2,7 @@
 title: Instruction tuning
 type: concept
 created: 2026-07-14
-updated: 2026-07-27
+updated: 2026-07-29
 tags: [training, generative, transformer]
 status: draft
 sources: ["src:c60e7e643b"]
@@ -10,7 +10,7 @@ sources: ["src:c60e7e643b"]
 
 # Instruction tuning
 
-A base [[language-modeling|language model]] is pretrained on diverse text, so many kinds of continuation remain plausible. Prompted with "Give me a short list of sea creatures.", it might continue with an answer, but it might also continue the *instruction*, because both patterns occur in ordinary text. **Instruction tuning** and **reinforcement learning from human feedback (RLHF)** are fine-tuning stages that reshape this distribution toward assistant-like responses. Unlike the inference-time levers ([[prompting]], [[sampling-adapters]], [[controlled-generation]]), they change the weights, so they are more powerful but resource-intensive. They often concentrate probability on a narrower family of responses, but lower entropy is a tendency rather than their definition or a universal guarantee.
+A base [[language-modeling|language model]] is pretrained on diverse text, so many kinds of continuation remain plausible. Prompted with "Give me a short list of sea creatures.", it might continue with an answer, but it might also continue the *instruction*, because both patterns occur in ordinary text. **Instruction tuning** and **[[preference-learning#rlhf|reinforcement learning from human feedback (RLHF)]]** are fine-tuning stages that reshape this distribution toward assistant-like responses. Unlike the inference-time levers ([[prompting]], [[sampling-adapters]], [[controlled-generation]]), they change the weights, so they are more powerful but resource-intensive. They often concentrate probability on a narrower family of responses, but lower entropy is a tendency rather than their definition or a universal guarantee.
 
 ## Instruction tuning: supervised fine-tuning
 
@@ -23,12 +23,9 @@ This is still just maximum-likelihood on a different corpus. Its ceiling is the 
 
 ## RLHF: learning from preferences
 
-Demonstrations are expensive and cannot easily express "this answer is better than that one". **Reinforcement learning from human feedback (RLHF)** instead learns a **reward model** $r(\mathbf{y})$ from human preference comparisons, then optimizes the language model so its samples score highly under $r$ ([Ouyang et al. 2022](https://arxiv.org/abs/2203.02155), InstructGPT). The reward model is the same object used to re-rank in [[language-modeling#sequence-level-methods|best-of-N]]; RLHF folds it into training rather than applying it once at inference.
+Demonstrations are expensive and cannot easily express "this answer is better than that one". **Reinforcement learning from human feedback (RLHF)** uses comparisons to learn which responses people prefer, then adjusts the language model toward those responses. The usual pipeline begins with the instruction-tuned model, trains a reward model from pairwise comparisons, and optimizes the policy under a KL penalty that keeps it near the supervised reference ([Ouyang et al. 2022](https://arxiv.org/abs/2203.02155)).
 
-Two points recur in the tutorial framing:
-
-- **It reshapes toward preferred generations**, mitigating bad behavior and emphasizing good, and is speculated to reduce entropy further (a preferred answer is chosen over many acceptable ones).
-- **It must regularize back to the instruction-tuned model** to avoid **mode collapse**: pure reward maximization would concentrate all mass on a few high-reward strings, so successful methods add a KL penalty keeping the policy close to the SFT model.
+The full [[preference-learning]] page develops the Bradley–Terry comparison model, the reward-model loss, KL-regularized policy optimization with [[proximal-policy-optimization|PPO]], and direct preference optimization. Here, the important point is how the stages compose: instruction tuning teaches the broad response format, while preference learning reweights possible responses according to comparative judgments.
 
 ## How the stages compose
 

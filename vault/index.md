@@ -45,6 +45,27 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[active-learning]]: query settings, information gain, submodular batch selection, uncertainty sampling, BALD, and transductive targets.
 - [[bayesian-optimization]]: Gaussian-process black-box optimization, regret, UCB, PI, the full expected-improvement derivation, and Thompson sampling.
 - [[safe-bayesian-optimization]]: certified safe sets, safe expansion, potential maximizers, and safely reachable optima.
+
+### Reinforcement learning
+
+- [[reinforcement-learning]]: learning through interaction, the agent-environment loop, returns and credit assignment, and the model-based, online, and policy-data distinctions.
+- [[markov-decision-processes]]: states, actions, transition and reward kernels, trajectories, returns, policies, Markov assumptions, partial observability, and the continuing-task objective.
+- [[value-functions]]: state and action values, policy averaging, advantages, optimal values, and the relationship between value and reward.
+- [[bellman-equations]]: recursive policy and optimality equations, expectation and matrix forms, contraction, fixed points, and greedy policies.
+- [[dynamic-programming]]: model-based policy evaluation, policy improvement, policy iteration, modified policy iteration, and value iteration.
+- [[exploration]]: optimistic initialization, epsilon-greedy and softmax action selection, UCB bonuses, GLIE, and RMax-style optimism.
+- [[tabular-reinforcement-learning]]: Monte Carlo prediction and control, TD learning, SARSA, Expected SARSA, Q-learning, eligibility traces, and the bias-variance tradeoff across return estimators.
+- [[deep-reinforcement-learning]]: function approximation for large state and action spaces, semi-gradients, the deadly triad, and discrete-versus-continuous action choices.
+- [[deep-q-learning]]: DQN with replay and target networks, Double DQN, overestimation bias, prioritized replay, and dueling networks.
+- [[policy-gradients]]: the policy-gradient theorem, likelihood-ratio derivation, REINFORCE, reward-to-go, baselines, and variance reduction.
+- [[actor-critic]]: learned critics, TD-error advantages, A2C, generalized advantage estimation, multi-step returns, and synchronous batched collection.
+- [[trust-region-policy-optimization]]: the local policy surrogate, expected KL constraint, natural-gradient step, conjugate gradients, and line search.
+- [[proximal-policy-optimization]]: probability ratios, the clipped surrogate for positive and negative advantages, limited batch reuse, and its relationship to trust regions.
+- [[deterministic-policy-gradients]]: deterministic policy gradients, off-policy state sampling, DDPG, target actors and critics, and stochastic value gradients.
+- [[maximum-entropy-reinforcement-learning]]: reward plus policy entropy, its equivalence to KL toward a uniform policy, entropy bonuses, and their limits as exploration mechanisms.
+- [[model-based-reinforcement-learning]]: learning transition and reward models, planning with learned models, model bias, uncertainty, ensembles, and PETS.
+- [[model-predictive-control]]: finite-horizon planning, receding-horizon feedback, random shooting, cross-entropy method planning, and trajectory sampling through ensembles.
+
 ### Transformers
 
 - [[attention]]: soft query-key-value retrieval, score-function history, scaled dot products, and causal or padding masks.
@@ -67,7 +88,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
-- [[instruction-tuning]]: aligning a base LM by fine-tuning; supervised instruction tuning and RLHF as stages that concentrate probability on assistant-like and preferred responses, and the reward-model link to best-of-N.
+- [[instruction-tuning]]: supervised fine-tuning on instruction-response demonstrations, how it changes response format, and how it composes with later preference learning.
+- [[preference-learning]]: pairwise response comparisons, Bradley–Terry reward models, the RLHF pipeline, KL-regularized policy optimization, and the complete DPO derivation.
 - [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 
 ### Word representations

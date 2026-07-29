@@ -42,6 +42,28 @@
               ]
             },
             {
+              "label": "reinforcement-learning",
+              "pages": [
+                "reinforcement-learning",
+                "markov-decision-processes",
+                "value-functions",
+                "bellman-equations",
+                "dynamic-programming",
+                "exploration",
+                "tabular-reinforcement-learning",
+                "deep-reinforcement-learning",
+                "deep-q-learning",
+                "policy-gradients",
+                "actor-critic",
+                "trust-region-policy-optimization",
+                "proximal-policy-optimization",
+                "deterministic-policy-gradients",
+                "maximum-entropy-reinforcement-learning",
+                "model-based-reinforcement-learning",
+                "model-predictive-control"
+              ]
+            },
+            {
               "label": "large-language-models",
               "children": [
                 {
@@ -112,6 +134,7 @@
                     "prefix-tuning",
                     "low-rank-adaptation",
                     "instruction-tuning",
+                    "preference-learning",
                     "prompting"
                   ]
                 }
