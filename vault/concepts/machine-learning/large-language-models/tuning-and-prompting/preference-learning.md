@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [training, optimization, generative, transformer]
 status: mature
-sources: ["src:144ca5edc2", "[[instructgpt-2022]]"]
+sources: ["src:144ca5edc2", "src:4d795014c6", "src:d44d17cb61", "[[instructgpt-2022]]"]
 ---
 
 # Preference learning
@@ -154,9 +154,55 @@ InstructGPT removes the language-model unembedding from a 6B GPT-3 model and add
 
 A scalar reward makes comparison data usable by reinforcement-learning algorithms, but it remains a learned proxy for the judgments in the dataset.
 
+The reward model can also guide generation without another training stage. [[language-modeling#sequence-level-methods|Best-of-N decoding]] samples $n$ responses from a fixed policy and returns
+
+$$
+\mathbf{y}^*
+\in
+\underset{\mathbf{y}\in\{\mathbf{y}^{(1)},\ldots,\mathbf{y}^{(n)}\}}{\arg\max}
+\;
+r_{\boldsymbol{\phi}}(\mathbf{x},\mathbf{y}).
+$$
+
+This spends more inference compute but does not change the policy. It can only choose among responses the current policy actually sampled, and the selection cost is paid again for every prompt. Policy optimization instead tries to move the preference signal into the policy's weights.
+
 ### 3. KL-regularized policy optimization
 
-The language model is optimized to generate high-reward responses while remaining close to the SFT reference. For prompts drawn from $\mathcal{D}_x$, a common idealized objective is
+The language model is optimized to generate high-reward responses while remaining close to the SFT reference.
+
+Direct backpropagation through a sampled discrete response is unavailable, but the fixed reward model itself need not be differentiated. The score-function identity gives
+
+$$
+\begin{aligned}
+&\nabla_{\boldsymbol{\theta}}
+\mathbb{E}_{\mathbf{y}\sim\pi_{\boldsymbol{\theta}}(\cdot\mid\mathbf{x})}
+\left[
+r_{\boldsymbol{\phi}}(\mathbf{x},\mathbf{y})
+\right] \\
+&=
+\mathbb{E}_{\mathbf{y}\sim\pi_{\boldsymbol{\theta}}(\cdot\mid\mathbf{x})}
+\left[
+r_{\boldsymbol{\phi}}(\mathbf{x},\mathbf{y})
+\nabla_{\boldsymbol{\theta}}
+\log\pi_{\boldsymbol{\theta}}(\mathbf{y}\mid\mathbf{x})
+\right] \\
+&=
+\mathbb{E}
+\left[
+r_{\boldsymbol{\phi}}(\mathbf{x},\mathbf{y})
+\sum_{t=1}^{T}
+\nabla_{\boldsymbol{\theta}}
+\log\pi_{\boldsymbol{\theta}}
+\left(
+y_t\mid\mathbf{x},\mathbf{y}_{<t}
+\right)
+\right].
+\end{aligned}
+$$
+
+This is the bridge to [[policy-gradients]]. Under the raw estimator, a positive sequence reward increases all the sampled tokens' log-probabilities, while a negative reward decreases them. Assigning one scalar to the entire sequence creates credit-assignment and variance problems. PPO uses advantage estimates and clipped probability ratios to make the update more stable.
+
+For prompts drawn from $\mathcal{D}_x$, a common idealized objective is
 
 $$
 J(\pi)

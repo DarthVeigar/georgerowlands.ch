@@ -1919,3 +1919,13 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - linked the ChatGPT launch description, GPT-4 launch explanation, and GPT-4 technical report directly at the claims they support
 - clarified the public evidence boundary: OpenAI does not disclose whether GPT-3.5 reused GPT-3 weights, and although GPT-4 is described as a new pretraining run, OpenAI does not disclose whether it began from fresh or inherited weights
 - verified the revision with clean wiki lint, zero Svelte diagnostics, and a successful production build
+
+## [2026-07-29] ingest | Instruction tuning and RLHF course material
+
+- archived the exact 51-slide ETH lecture deck as `src:4d795014c6`, then visually inspected every slide, including plots, formulas, handwritten annotations, and the sequence of builds
+- read and visually audited all of Chapter 7, pages 49-53, in the already archived `src:d44d17cb61`
+- expanded [[instruction-tuning]] with task-template diversity, the difference between held-out examples and held-out tasks, and the original FLAN scaling boundary
+- expanded [[preference-learning]] with reward-guided best-of-N selection and the score-function identity connecting a fixed sequence reward to policy-gradient updates
+- kept the existing InstructGPT and DPO explanations instead of duplicating the sources, and rejected the deck's incorrect 7B InstructGPT reward-model size, incorrect Bradley-Terry odds equation, and claim that reward and policy training are simultaneous
+- reused no slide crop because the existing official InstructGPT figures are clearer and the remaining diagrams add no information beyond the canonical pages
+- verified 184 pages with clean wiki lint, zero Svelte diagnostics, matching source hashes, and a successful production build

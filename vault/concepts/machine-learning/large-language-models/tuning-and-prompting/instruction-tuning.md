@@ -5,7 +5,7 @@ created: 2026-07-14
 updated: 2026-07-29
 tags: [training, generative, transformer]
 status: mature
-sources: ["src:c60e7e643b", "[[instructgpt-2022]]"]
+sources: ["src:c60e7e643b", "src:4d795014c6", "src:d44d17cb61", "[[instructgpt-2022]]"]
 ---
 
 # Instruction tuning
@@ -67,7 +67,13 @@ An SFT dataset repeatedly pairs instructions with completed answers. The loss in
 
 "Instruction tuning" names the format of supervision, not one fixed dataset. The source of the instructions determines what the model learns to handle.
 
-Early instruction-tuning collections such as FLAN and T0 converted many academic NLP datasets into natural-language templates. This was important because training over many described tasks improved zero-shot transfer to unseen tasks. The [[instructgpt-2022|InstructGPT]] study asked a different question: what happens when demonstrations are built from instructions that people submit to a deployed language-model API?
+Early instruction-tuning collections such as FLAN and T0 converted many academic NLP datasets into natural-language templates. A template maps a dataset's fields into an instruction and target response. Several templates can express the same underlying task in different words. This reduces reliance on one fixed prompt as the task identifier.
+
+The phrase **unseen task** is stronger than an unseen example. To test task generalization, an evaluation task, or an entire related task cluster, must be absent from the instruction-tuning mixture. Holding out examples while training on other examples from the same dataset would test ordinary within-task generalization instead.
+
+Training over many described tasks improved zero-shot transfer to unseen tasks, but the original FLAN scaling experiment also exposed a boundary. Instruction tuning underperformed the untuned model at 0.4B, 2B, and 8B parameters, then produced large gains at 68B and 137B. These are results for one model family, task mixture, and evaluation, not universal size thresholds. They show that instructions organize capabilities the model can support. They do not create unlimited task competence independently of model capacity and data.
+
+The [[instructgpt-2022|InstructGPT]] study asked a different question: what happens when demonstrations are built from instructions that people submit to a deployed language-model API?
 
 Its SFT set contained 12,725 prompts, including 11,295 written by labelers and 1,430 submitted by customers. The API distribution contained many open-ended generation, brainstorming, rewriting, summarization, and question-answering requests. On that distribution, the paper's SFT model received higher labeler ratings than GPT-3 models fine-tuned on FLAN and T0. This does not make deployment data universally better. It shows that an instruction-tuned model inherits the task distribution represented by its instruction corpus, so evaluation should match the uses the tuning data was meant to support.
 

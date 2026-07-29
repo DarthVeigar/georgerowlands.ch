@@ -88,8 +88,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
-- [[instruction-tuning]]: supervised instruction-response fine-tuning, the SFT objective, why the instruction distribution matters, and the distinct roles of demonstrations and later preference learning.
-- [[preference-learning]]: pairwise and grouped response rankings, the InstructGPT RLHF pipeline and PPO-ptx objective, the alignment tax, whose preferences are learned, and the complete DPO derivation.
+- [[instruction-tuning]]: supervised instruction-response fine-tuning, task templates, held-out-task evaluation, the original FLAN scaling boundary, and the distinct roles of demonstrations and later preference learning.
+- [[preference-learning]]: pairwise and grouped response rankings, reward-guided best-of-N selection, the policy-gradient bridge, the InstructGPT PPO-ptx objective, the alignment tax, and the complete DPO derivation.
 - [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 
 ### Word representations
