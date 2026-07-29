@@ -359,7 +359,7 @@
 	});
 </script>
 
-<canvas bind:this={canvas}></canvas>
+<canvas bind:this={canvas} data-pagefind-ignore></canvas>
 
 <style>
 	canvas {

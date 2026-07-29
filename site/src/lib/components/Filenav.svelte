@@ -35,7 +35,7 @@
 	}
 </script>
 
-<nav class="ft" aria-label="notes">
+<nav class="ft" aria-label="notes" data-pagefind-ignore>
 	<div class="toc-h"><span class="p">$</span> ls -R</div>
 	{#each fileTree.dirs as dir (dir.name)}
 		{@render branch(dir, 0, dir.name)}

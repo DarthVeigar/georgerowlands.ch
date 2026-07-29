@@ -53,15 +53,15 @@
 <main class="with-toc">
 	<Filenav current={data.slug} />
 
-	<article class="note" bind:this={article}>
-		<div class="note-head">
+	<article class="note" data-pagefind-body bind:this={article}>
+		<div class="note-head" data-pagefind-ignore>
 			<div class="head-text">
 				<div class="crumb"><span class="p">$</span> cd <a href="/">index</a> / {data.slug}</div>
 				<h1>{title}</h1>
 			</div>
 			<canvas class="head-graph" aria-hidden="true"></canvas>
 		</div>
-		<div class="meta">
+		<div class="meta" data-pagefind-ignore>
 			{#if updated}<span>updated: {updated}</span>{/if}
 			<span>read: ~{readMin} min</span>
 			<span>size: {swiss(sizeBytes)} B</span>

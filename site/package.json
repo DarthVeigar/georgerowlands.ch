@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "bun scripts/sync-assets.mjs && bun scripts/sync-thebe.mjs && vite dev",
-		"build": "bun scripts/sync-assets.mjs && bun scripts/sync-thebe.mjs && vite build",
+		"build": "bun scripts/sync-assets.mjs && bun scripts/sync-thebe.mjs && vite build && pagefind --site build",
 		"preview": "vite preview",
 		"sync:assets": "bun scripts/sync-assets.mjs",
 		"sync:thebe": "bun scripts/sync-thebe.mjs",
@@ -19,6 +19,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"katex": "^0.17.0",
 		"mdsvex": "^0.12.7",
+		"pagefind": "^1.4.0",
 		"rehype-katex-svelte": "1.2.0",
 		"remark-math": "3.0.1",
 		"svelte": "^5.56.3",

@@ -13,6 +13,7 @@ import { rehypeCallouts } from './src/lib/markdown/callouts.js';
 import { remarkCodeMeta, rehypeCodeplate } from './src/lib/markdown/codeplate.js';
 import { calloutSyntax } from './src/lib/markdown/callout-syntax.js';
 import { notebookEmbed } from './src/lib/markdown/notebook-embed.js';
+import { rehypePagefindIgnore } from './src/lib/markdown/pagefind.js';
 
 // the slugs that have a note page, so wikilinks to anything else render as unresolved
 function vaultNoteSlugs() {
@@ -46,6 +47,7 @@ const mdsvexConfig = {
 		rehypeFigures,
 		rehypeCodeplate,
 		rehypeSeparators,
+		rehypePagefindIgnore,
 		rehypeDropTitle
 	]
 };

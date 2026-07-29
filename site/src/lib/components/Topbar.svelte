@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Moon from '@lucide/svelte/icons/moon';
+	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
+	import SearchDialog from './SearchDialog.svelte';
 
 	let route = $derived(page.route.id ?? '');
 	let onNotes = $derived(route === '/[slug]' || route === '/notes');
+	let searchOpen = $state(false);
 
 	function toggleTheme() {
 		const root = document.documentElement;
@@ -26,12 +29,18 @@
 			<a href="/lab" class:on={route === '/lab'}>lab</a>
 			<a href="/user" class:on={route === '/user'}>user</a>
 		</nav>
+		<button class="search" onclick={() => (searchOpen = true)} aria-label="search notes">
+			<Search size={15} strokeWidth={2} />
+			<span class="kbd">⌘K</span>
+		</button>
 		<button class="toggle" onclick={toggleTheme} aria-label="toggle light or dark">
 			<Sun class="i-sun" size={15} strokeWidth={2} />
 			<Moon class="i-moon" size={15} strokeWidth={2} />
 		</button>
 	</div>
 </header>
+
+<SearchDialog bind:open={searchOpen} />
 
 <style>
 	.topbar {
@@ -104,6 +113,34 @@
 	}
 	.toggle :global(svg) {
 		display: block;
+	}
+	.search {
+		background: transparent;
+		border: none;
+		color: var(--faint);
+		padding: 2px;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font: inherit;
+	}
+	.search:hover {
+		color: var(--accent);
+	}
+	.search :global(svg) {
+		display: block;
+	}
+	.kbd {
+		font-size: 10px;
+		color: var(--muted);
+		border: 1px solid var(--line);
+		padding: 0 5px;
+		line-height: 1.6;
+	}
+	.search:hover .kbd {
+		color: var(--accent);
+		border-color: var(--accent);
 	}
 	:global(html[data-theme='dark']) .toggle :global(.i-moon) {
 		display: none;
