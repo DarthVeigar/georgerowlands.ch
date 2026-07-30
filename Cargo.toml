@@ -20,7 +20,7 @@ walkdir = "2.5.0"
 # does nothing. arrow is pinned to 58.4 because lancedb 0.33 uses it internally
 # and a newer arrow yields two incompatible RecordBatch types.
 arrow = { version = "58.4", optional = true }
-burn = { version = "0.21", optional = true }
+burn = { version = "0.21", features = ["ndarray"], optional = true }
 burn-store = { version = "0.21", optional = true }
 futures = { version = "0.3.33", optional = true }
 hf-hub = { version = "1.0", features = ["blocking"], optional = true }

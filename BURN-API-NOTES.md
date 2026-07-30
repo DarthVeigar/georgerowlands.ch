@@ -79,6 +79,20 @@ Verified output for one 8-token sequence: shape `[1, 8, 1024]`, all values
 finite. Loading takes a few seconds and dominates a single call — which is the
 whole reason for the `serve` daemon.
 
+**Stack size.** `Model` is one struct holding 28 submodules, and building it
+overflows the 2MB stack Rust gives a test thread:
+
+```
+thread '…' has overflowed its stack
+fatal runtime error: stack overflow
+```
+
+The main thread's 8MB is enough in release, but debug frames are larger. Run
+anything that loads the model with `RUST_MIN_STACK=67108864` (64MB), and give
+any thread spawned to hold the model an explicit stack size —
+`std::thread::Builder::new().stack_size(64 * 1024 * 1024)` — rather than relying
+on the default.
+
 ## Turning hidden states into an embedding
 
 Qwen3-Embedding specifies **last-token pooling**, not mean pooling: take the
@@ -129,3 +143,21 @@ are **not** currently dependencies — adding one is a deliberate step, not a
 drive-by.
 
 Dimensions: hidden 1024, 28 layers, 16 heads, 8 KV heads.
+
+## Corrections from the embed.rs implementation (verified by compiling)
+
+- `burn::backend::NdArray` is gated behind burn's **`ndarray` feature**:
+  `burn = { version = "0.21", features = ["ndarray"], optional = true }`.
+  Without it the import fails with "no `NdArray` in `backend`".
+- The device associated type is on **`BackendTypes`**, not `Backend`, in burn
+  0.21: write `<B as BackendTypes>::Device` (import from
+  `burn::tensor::backend::BackendTypes`). `<B as Backend>::Device` fails with
+  "cannot find associated type `Device` in trait `Backend`"; the generated
+  code's `B::Device` only resolves because `burn::prelude::*` pulls the
+  supertrait into scope.
+- `tokenizers` 0.23's `Error` is a boxed trait object
+  (`Box<dyn Error + Send + Sync>`), so an `Error::source()` arm returning it
+  needs `Some(&**source)`, not `Some(source)`.
+- `extern crate alloc;` must sit **inside** `mod model { ... }` (or at the
+  crate root): a sibling-module declaration is not in scope for the included
+  code's `alloc::vec::Vec` paths.
