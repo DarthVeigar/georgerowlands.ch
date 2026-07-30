@@ -1929,3 +1929,90 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - kept the existing InstructGPT and DPO explanations instead of duplicating the sources, and rejected the deck's incorrect 7B InstructGPT reward-model size, incorrect Bradley-Terry odds equation, and claim that reward and policy training are simultaneous
 - reused no slide crop because the existing official InstructGPT figures are clearer and the remaining diagrams add no information beyond the canonical pages
 - verified 184 pages with clean wiki lint, zero Svelte diagnostics, matching source hashes, and a successful production build
+
+## [2026-07-30] revise | Generalize the PEFT introduction
+
+- rewrote the opening of [[parameter-efficient-finetuning]] to define the family by how few parameters it updates, without naming the mechanisms that individual methods use
+- added the hardware motivation: gradients and optimizer state scale with the trainable parameter count, so a model that fits for inference may not fit for full finetuning
+- softened the catastrophic-forgetting and regularization claims, which stated one family's solution rather than the problem
+- added the composition of top-layer and bias tuning, and the point that any hand-chosen subset is a method in that family
+- replaced the two additive/reparameterization subsections and the family comparison table with one H2 that links [[adapter-tuning]], [[prefix-tuning]], and [[low-rank-adaptation]], since each is explained on its own page
+- verified 184 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | BitFit, and grounding the PEFT results
+
+- fetched `src:56a52ea59f` plus its LaTeX source, and flattened the six figures into `assets/bitfit-2021/` with hyphenated names
+- created the thin [[bitfit-2021]] page: the bias-only method, the exposing-versus-learning reading of finetuning, the GLUE ladder from full finetuning down to a frozen encoder, and the random-subset control
+- corrected [[parameter-efficient-finetuning]], which had reported BitFit as 0.04% of parameters; that figure is the reduced query and intermediate-MLP subset, while all bias terms are 0.09% of BERT-base and 0.08% of BERT-large
+- embedded the paper's SQuAD figure, which shows BitFit leading full finetuning only in the small-data regime
+- fetched `src:e160846671` to source the previously unattributed top-layer claim: a fourth of the final layers reaches 90% of full-finetuning quality, 6 of 24 layers for BERT-large and 7 for RoBERTa-large, with CoLA an outlier
+- added the contrasting adapters-paper measurement, where tuning the top layer alone costs about 9M parameters for 77.8% on MNLI against 84.4% for full finetuning
+- added a section on the task head, distinguishing frozen feature extraction from finetuning and answering whether an adapter is just a head placed elsewhere
+- removed the "specification-based tuning" label, which is not in general use outside the lecture's citation of Ding et al.
+- added [[bitfit-2021]] to the index and to navigation, then verified 185 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | Freezing layers during finetuning
+
+- promoted the already-captured `src:e160846671` to a full ingest, reading the LaTeX source and all five result tables
+- created the thin [[freezing-layers-2019]] page: the sweep over how many final layers stay trainable, the three operating points on BERT-base, the per-layer curves, and the SST-2 case where freezing 12 to 16 layers improves quality
+- converted the paper's Figure 1 subplots from pdf to png with pdftocairo and reassembled them into `assets/freezing-layers-2019/`, the base-model row for the concept page and the full base-plus-large grid for the paper page
+- replaced the bare "Lee et al. (2019)" attribution in [[parameter-efficient-finetuning]] with the wikilink, the eight-task BERT-base table, and the swept curves
+- recorded CoLA as the excluded outlier behind the 90% threshold, which the earlier one-line claim had hidden
+- reframed the top-layer trade-off as buying training memory rather than a small per-task footprint, contrasting 9M parameters for 77.8% on MNLI against 2M adapter parameters for 83.7%
+- added [[freezing-layers-2019]] to the index and to navigation, then verified 186 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Sourcing and precision pass on PEFT
+
+- reproduced the source tables directly instead of paraphrasing them: [[parameter-efficient-finetuning]] now carries the Lee et al. operating points with their own "frozen up to" row labels, and [[bitfit-2021]] carries the paper's full BERT-base ablation including the two random-baseline rows
+- replaced "layer" with "encoder block" wherever the count referred to a whole transformer block, since the ambiguity between a block, a sublayer, and a linear map inside one made the tables unreadable
+- explained the direction of the frozen-layer plot axis, which counts frozen blocks and so runs from least to most trainable capacity, with full finetuning as the dashed zero line rather than a plotted point
+- stated the axes of the BitFit SQuAD figure in the text, since the source figure leaves the horizontal axis unlabelled, and corrected the crossover from roughly 5k to roughly 7k examples
+- wrote out one BERT-style encoder block in full, so every bias BitFit trains is visible, using the vault's own notation from [[transformer]], [[attention]], and [[layer-normalization]] rather than the paper's
+- split specification-based subsets into the two perpendicular cuts, by depth and by component, so top-layer tuning is no longer presented as the only hand-chosen option
+- added the layer-normalization-only baseline from the adapters paper as the counterexample that a component-wise slice can also fail
+- removed the duplicated frozen-encoder GLUE numbers from the transfer-learning section, which the tables below already carry
+- generalized the top-layer opening beyond transformers, and noted the task head sits outside the stack and is trained in every configuration
+- verified 186 pages with clean wiki lint, no KaTeX errors in the built page, and a successful production build
+
+## [2026-07-30] revise | Paper tables as cropped figures
+
+- replaced the hand-transcribed markdown tables on [[parameter-efficient-finetuning]], [[bitfit-2021]] and [[freezing-layers-2019]] with crops of the source tables, following the convention already used by [[roberta-2019]] and [[albert-2019]]
+- rendered the source pages at 300 dpi with pdftocairo, found each table's bounding box by scanning for dark rows and columns, and cropped with a uniform margin
+- added `assets/bitfit-2021/table-3-bias-subsets.png`, `assets/freezing-layers-2019/table-3-bert-base.png`, and `assets/freezing-layers-2019/tables-4-5-all-models.png`
+- the crops restore what the transcriptions had dropped: the per-run standard deviations and the MNLI-mismatched column in the BitFit ablation, and the RoBERTa rows in the freezing sweep
+- used the restored RoBERTa rows on the paper page, where a fully frozen RoBERTa-base scores 0.0 on CoLA and 20.0 on STS-B against BERT's 29.4 and 78.1, so the stronger finetuned model has the less usable frozen representation
+- rewrote the surrounding prose to read the figures rather than repeat them, keeping the "frozen up to" explanation that the earlier relabelling had carried
+- verified 186 pages with clean wiki lint, both image paths resolving in the built HTML, and a successful production build after clearing a stale `.svelte-kit/output`
+
+## [2026-07-30] ingest | Diff pruning
+
+- fetched `src:e4c9f421b6` with its LaTeX source, renamed the three figures to the vault's hyphenated style, and cropped the main GLUE table from the PDF at 300 dpi
+- created the thin [[diff-pruning-2020]] page: the diff-vector reparameterization, the stretch-and-clamp relaxation of the L0 penalty, the magnitude-pruning projection, fixed-mask finetuning, and the structured group variant
+- corrected [[parameter-efficient-finetuning]], which described only the gates and the L0 objective and omitted the projection onto an exact sparsity budget and the fixed-mask retraining that follows it; skipping the latter costs 3.5 GLUE points
+- corrected the memory caveat, which the page stated as a limit on the largest models: the paper reports that optimizing the gates and weights does need more memory than full finetuning and runs 1.5x to 2x slower per step, but that activations dominate at BERT scale, so the concern is prospective rather than measured
+- rejected the lecture slide's claim that diff pruning regularizes with an L1 norm; the paper uses a relaxed L0 and explicitly notes L1 as the alternative it did not take
+- recorded the ablation that carries the paper's argument, where the same budget with magnitude pruning but no learned mask loses five points
+- noted the last-layer baseline at 3.8% of parameters scoring 68.2, which corroborates the top-layer section from a second source
+- added [[diff-pruning-2020]] to the index and to navigation, then verified 187 pages with clean wiki lint, no KaTeX errors, all three image paths resolving, and a successful production build
+
+## [2026-07-30] revise | Figure for the diff pruning section
+
+- added the target-sparsity sweep from [[diff-pruning-2020]] to [[parameter-efficient-finetuning]], which was the only method section on the page carrying no figure or table while top-layer tuning and BitFit each had two
+- the plot shows the non-adaptive ablation across four budgets rather than at the single 0.5% point, making the gap widen visibly from about one point at 1.0% sparsity to nearly eight at 0.1%
+- read the gaps off the plot against the paper's own table 2 for the structured curve (82.5, 84.5, 84.8, 85.1) before stating them
+- verified 187 pages with clean wiki lint, the image resolving on the built page, and a successful production build
+
+## [2026-07-30] revise | Full-finetuning baseline for diff pruning
+
+- gave the diff pruning sparsity figure a full-finetuning anchor on both [[parameter-efficient-finetuning]] and [[diff-pruning-2020]], which it lacked while every other figure and table on the concept page carries one, as a row, a curve, or the dashed zero line
+- resolved a split mismatch the missing anchor had hidden: the surrounding prose quoted 80.6 from the GLUE test server while the figure plots the validation average, where full finetuning scores 85.0, so the numbers appeared to contradict each other
+- labelled both splits explicitly and added the structured curve's validation scores (82.5, 84.5, 84.8, 85.1), which put the 1.0% budget slightly above full finetuning
+- verified 187 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Diff pruning table on the concept page
+
+- embedded the diff pruning GLUE test table on [[parameter-efficient-finetuning]], which previously carried only the sparsity sweep and a prose "80.6 against 80.6" for the comparison against full finetuning
+- each method section on the page now shows a source table plus a source plot, matching top-layer tuning and BitFit
+- used the table's total-parameter column, where serving every GLUE task costs 1.05x one model against 9.00x for full finetuning, which the per-task percentage alone does not convey
+- linked the table's last-layer row back to [[freezing-layers-2019]], since at a larger 3.8% budget it reaches only 68.2 and independently confirms the top-layer verdict
+- verified 187 pages with clean wiki lint, all six figures resolving on the built page, and a successful production build
