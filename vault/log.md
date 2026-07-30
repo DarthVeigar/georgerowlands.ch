@@ -2099,3 +2099,27 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - removed the MAD-X section and its hand-drawn SVG, replacing it with one sentence in the intro linking arxiv.org/abs/2005.00052, and noted in the LoRA section that merged updates give up exactly this composability
 - softened the module's opening line, which said the bottleneck "forces information through", since the later argument shows the residual carries the full activation past it
 - verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] revise | LoRA page rebuilt on the paper's own figures and tables
+
+- converted the LoRA paper's five figure PDFs and cropped Tables 1, 2, 4, 5, 6 and 7 from the PDF into assets/lora-2021/, since wiki fetch had left them unconverted and the page had no source evidence at all
+- replaced the hand-drawn lora-reparametrization.svg with the paper's Figure 1 and deleted the SVG
+- replaced the editorial markdown comparison table with prose plus the paper's latency measurements, and read the adapter overhead correctly: it tracks serialization, not parameter count, so it is 2% at batch 32 x 512 and 30% at batch 1 x 128
+- added the encoder table, where the matched-budget rows are the point: at 0.8M on RoBERTa-large LoRA averages 88.6 against the Houlsby adapter's 86.4, and the adapter needs 3.0M to come within 0.2
+- added the GPT-3 table, noting LoRA beats a 175,255.8M full finetune on two of three tasks at 0.0027% of its trainable count
+- added the scaling figure, whose real content is a failure mode a single operating point hides: both prefix curves turn over and get worse with more capacity, because they buy capacity by spending sequence length
+- added the weight-type table at fixed 18M budget, where coverage beats resolution, and the rank table, where r=1 on Wq and Wv is inside noise of r=64 in a model with d_model 12,288
+- added the subspace-similarity figure and the amplification table, working the latter through in order: delta-W is not random (0.32 against 0.02), not a repeat of W's top directions (0.32 against 21.67), and amplifies what it selects by 6.91/0.32 = 21.5
+- reframed the low-rank result accordingly, that r is small not because a task needs little change but because it needs a few existing directions turned up loudly
+- corrected the trainable count from 2dr to r(d+k), exact for non-square matrices, and moved the worked example up under it
+- noted the parallel-branch structure as the structural difference from adapters, that B=0 gives near-identity initialization for free, and that the batching limitation is the flip side of merging
+- verified 190 pages with clean wiki lint, a successful production build, and all nine figures present in site/build
+## [2026-07-30] revise | LoRA initialization asymmetry and section merge
+
+- dissolved the "Practical benefits" section on [[low-rank-adaptation]], which sat at the end after the mechanistic analysis and split one topic in two: memory, checkpoint size and throughput are deployment economics, the same category as the latency argument
+- merged them into the former "No inference latency" section, retitled "What it costs to run", so everything following from the design sits together before the experimental sections, and the page now ends on the amplification analysis
+- moved the batching limitation there too, next to the merge it qualifies
+- expanded initialization into its own subsection with the argument for the asymmetry, since the page had asserted the scheme without saying why it is not arbitrary
+- derived why both factors cannot start at zero: each factor's gradient routes through the other, dL/dB = G A^T and dL/dA = B^T G, so zeroing both leaves a saddle with identically vanishing gradients
+- recorded that the choice is not cosmetic, citing arxiv.org/abs/2406.08447 (Hayou et al., NeurIPS 2024), which finds random A with B=0 beats the mirror scheme because it tolerates a larger learning rate without output instability
+- gave the reader/writer intuition for the asymmetry, that A random leaves a geometry-preserving sketch of the input with only the write magnitude to learn, while the reverse pushes growing signal through fixed random output directions nothing has vetted
+- verified 190 pages with clean wiki lint and a successful production build
