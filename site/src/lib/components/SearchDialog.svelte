@@ -4,14 +4,14 @@
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
-	type PagefindHit = { url: string; excerpt: string; meta?: { title?: string } };
+	type PagefindHit = { url: string; excerpt: string; meta?: { title?: string; dir?: string } };
 	type Pagefind = {
 		search: (query: string) => Promise<{ results: { data: () => Promise<PagefindHit> }[] }>;
 	};
-	type Hit = { url: string; title: string; excerpt: string };
+	type Hit = { url: string; title: string; dir: string; excerpt: string };
 
 	// Pagefind indexes the built files, so it reports "/attention.html"; the app's
-	// routes are extensionless ("/attention") and [slug]/+page.ts looks the slug up
+	// routes mirror the vault tree and [...path]/+page.ts resolves the path
 	// in vaultPages, so an unstripped ".html" would 404 on client-side navigation.
 	const routeOf = (url: string) => url.replace(/index\.html$/, '').replace(/\.html$/, '');
 
@@ -67,6 +67,7 @@
 			results = hits.map((h) => ({
 				url: routeOf(h.url),
 				title: h.meta?.title ?? routeOf(h.url),
+				dir: h.meta?.dir ?? '',
 				excerpt: h.excerpt
 			}));
 			active = 0;
@@ -95,11 +96,16 @@
 		});
 	}
 
+	/// The one way this dialog navigates, shared by Enter and by clicking a result.
+	function openHit(hit: Hit) {
+		open = false;
+		goto(hit.url);
+	}
+
 	function openActive() {
 		const hit = results[active];
 		if (!hit) return;
-		open = false;
-		goto(hit.url);
+		openHit(hit);
 	}
 
 	function onInputKeydown(e: KeyboardEvent) {
@@ -136,28 +142,41 @@
 				/>
 				<span class="esc">esc</span>
 			</div>
-			<div class="out">
-				{#if status === 'loading' || status === 'idle'}
-					<p class="note-line">loading index…</p>
-				{:else if status === 'missing'}
-					<p class="note-line">search index unavailable in dev — run <code>bun run build</code></p>
-				{:else if query.trim() && results.length === 0}
-					<p class="note-line">no matches</p>
-				{:else}
-					{#each results as hit, i (hit.url)}
-						<a
-							href={hit.url}
-							class="hit"
-							class:on={i === active}
-							onmouseenter={() => (active = i)}
-							onclick={() => (open = false)}
-						>
-							<span class="hit-title">{hit.title}</span>
-							<span class="hit-excerpt">{@html hit.excerpt}</span>
-						</a>
-					{/each}
-				{/if}
-			</div>
+			<!-- Rendered only when it has something to say, so an empty query leaves the
+			     bar alone rather than trailing a blank strip under it. -->
+			{#if status !== 'ready' || query.trim()}
+				<div class="out">
+					{#if status === 'loading' || status === 'idle'}
+						<p class="note-line">loading index…</p>
+					{:else if status === 'missing'}
+						<p class="note-line">search index unavailable in dev — run <code>bun run build</code></p>
+					{:else if results.length === 0}
+						<p class="note-line">no matches</p>
+					{:else}
+						{#each results as hit, i (hit.url)}
+							<a
+								href={hit.url}
+								class="hit"
+								class:on={i === active}
+								onmouseenter={() => (active = i)}
+								onclick={(e) => {
+									// Closing the dialog unmounts this anchor mid-click, so SvelteKit's
+									// delegated router never sees it and the browser falls back to a full
+									// page load. Navigate explicitly, exactly as Enter already does.
+									e.preventDefault();
+									openHit(hit);
+								}}
+							>
+								<span class="hit-title">{hit.title}</span>
+								{#if hit.dir}
+									<span class="hit-dir">{hit.dir}</span>
+								{/if}
+								<span class="hit-excerpt">{@html hit.excerpt}</span>
+							</a>
+						{/each}
+					{/if}
+				</div>
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -240,6 +259,15 @@
 	}
 	.hit.on .hit-title {
 		color: var(--accent);
+	}
+	/* Present but recessive: the path orients you without competing with the title. */
+	.hit-dir {
+		display: block;
+		color: var(--faint);
+		font-size: 11px;
+		line-height: 1.4;
+		margin-top: 1px;
+		opacity: 0.75;
 	}
 	.hit-excerpt {
 		display: block;
