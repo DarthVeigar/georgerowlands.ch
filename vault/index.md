@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-29
+updated: 2026-07-30
 tags: [reference]
 status: mature
 sources: []
@@ -18,6 +18,11 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
 - [[transfer-learning]]: reusing source knowledge in a related target setting, source and target risk, distribution shift and OOD data, what transfers, adaptation choices, and negative transfer.
+
+### Computer vision
+
+- [[vision-language-models]]: image-text, language-defined vision, and video-text tasks, visual and text encoders, dual versus merged versus co-attention fusion, multimodal pretraining objectives, and VisualBERT.
+- [[clip]]: dual image and text encoders, the symmetric contrastive loss, temperature scaling, in-batch alternatives, zero-shot classifier generation, prompting, retrieval, training scale, results, and limitations.
 
 ### Supervised learning
 
@@ -249,6 +254,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
 - [[gpt3-2020]]: "Language Models are Few-Shot Learners" (Brown et al., 2020), GPT-3; in-context learning and the zero/one/few-shot settings, and the aggregate plot showing larger models use their context better.
+- [[clip-2021]]: "Learning Transferable Visual Models From Natural Language Supervision" (Radford et al., 2021), CLIP's web-scale image-text pretraining, generated zero-shot classifiers, transfer results, and limitations.
 - [[instructgpt-2022]]: "Training language models to follow instructions with human feedback" (Ouyang et al., 2022), the three-stage InstructGPT recipe, its user-preference results, alignment-tax ablation, limitations, and place between GPT-3 and ChatGPT.
 - [[zero-shot-reasoners-2022]]: "Large Language Models are Zero-Shot Reasoners" (Kojima et al., 2022); "Let's think step by step" as a task-agnostic trigger, its two-prompt structure, and where reasoning aloud helps or hurts.
 - [[faithful-cot-2023]]: "Faithful Chain-of-Thought Reasoning" (Lyu et al., 2023); a symbolic chain executed by a deterministic solver, faithful by construction, plus the cleanest head-to-head of Standard, CoT, least-to-most, and Faithful CoT.

@@ -11,6 +11,13 @@
           ],
           "children": [
             {
+              "label": "computer-vision",
+              "pages": [
+                "vision-language-models",
+                "clip"
+              ]
+            },
+            {
               "label": "supervised-learning",
               "pages": [
                 "bias-variance-tradeoff",
@@ -311,6 +318,7 @@
       "pages": [
         "attention-2017",
         "gpt2-2019",
+        "clip-2021",
         "instructgpt-2022",
         "neural-text-degeneration-2020",
         "tokens-to-characters-2025",

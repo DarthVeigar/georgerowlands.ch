@@ -2016,3 +2016,22 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - used the table's total-parameter column, where serving every GLUE task costs 1.05x one model against 9.00x for full finetuning, which the per-task percentage alone does not convey
 - linked the table's last-layer row back to [[freezing-layers-2019]], since at a larger 3.8% budget it reaches only 68.2 and independently confirms the top-layer verdict
 - verified 187 pages with clean wiki lint, all six figures resolving on the built page, and a successful production build
+## [2026-07-29] ingest | CLIP garden note and paper
+
+- archived the exact garden note and all six supplied diagrams, verifying SHA256 equality with the originals
+- fetched the official 48-page CLIP paper, complete LaTeX source tree, bibliography, tables, and figure files before authoring the canonical pages
+- created [[clip]] under a new computer-vision area and the thin [[clip-2021]] paper view
+- preserved the note's full teaching arc through cross-modal alignment, dual encoders, the similarity matrix, symmetric contrastive loss, temperature, training, zero-shot classification, and retrieval
+- corrected the self-supervision label, removed the unrelated autoencoder framing, distinguished ranking alternatives from semantic negatives, qualified the InfoNCE mutual-information bound, and fixed the numerical temperature example
+- clarified that both original encoders were trained from scratch, why the causal text mask was retained, how the text encoder generates normalized classifier weights, and what zero-shot does and does not mean
+- added the paper's dataset construction, scale, prompt ensembling, headline results, task-dependent failures, validation co-adaptation, overlap caveat, distribution-shift boundary, and bias risks
+- visually audited every supplied diagram, retained all in the raw archive, and restored the original vector-space, contrastive-pretraining, similarity-matrix, zero-shot, and retrieval visuals to the concept page with contextual captions and official attribution
+## [2026-07-30] ingest | Vision-language model course material
+
+- archived the exact 23-slide multimodal-language-model lecture deck as `src:8c8befcc53` and verified the already archived course script against the supplied original by SHA256
+- read and visually audited every lecture slide and all of Chapter 5, pages 33-40, including the handwritten annotations, task taxonomy, model diagrams, objective formulas, and blank terminal page
+- created [[vision-language-models]] with the image-text, language-defined vision, and video-text task families, the visual and text encoder interfaces, and the dual-encoder, merged-attention, co-attention, and decoder choices
+- made multimodal MLM, autoregressive captioning, ITM, ITC, and continuous or discrete MIM explicit, including a concrete ITM classifier and the distinction between binary post-fusion matching and batchwise pre-fusion contrastive ranking
+- corrected the sources' boundaries around end-to-end training, prefix language modeling versus prefix tuning, ITC as a distinct rather than refined ITM objective, and MIM as a family of regression or classification losses rather than an expected probability to minimize
+- retained exact crops of the source task taxonomy, general architecture, fusion architectures, and VisualBERT example, while omitting the outdated progress plot and unstable “latest models” label
+- verified 187 pages with clean wiki lint, zero Svelte diagnostics, a warning-free production build, an HTTP 200 reader route, four HTTP 200 figure assets, and zero rendered KaTeX errors
