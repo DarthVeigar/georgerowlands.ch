@@ -1,9 +1,22 @@
 <script lang="ts">
-	import { fileTree, type TreeDir } from '$lib/vault';
+	import { untrack } from 'svelte';
+	import { fileTree, hrefOf, type TreeDir } from '$lib/vault';
 
 	let { current = '' }: { current?: string } = $props();
-	let openDirs = $state<Set<string>>(new Set());
-	let activeDirKeys = $derived(new Set(dirKeysForSlug(current)));
+
+	// The open set belongs to the reader, not to the router: seeded with the path to the note we
+	// land on (so it is already expanded in the SSR'd HTML), then only ever grown. Navigating
+	// reveals the new note's path and leaves every other branch the reader opened exactly as it was.
+	// svelte-ignore state_referenced_locally -- the initial `current` is exactly what we want to seed with
+	let openDirs = $state<Set<string>>(new Set(dirKeysForSlug(current)));
+
+	$effect(() => {
+		const path = dirKeysForSlug(current);
+		// untrack: this effect writes `openDirs`, and only `current` should re-run it.
+		untrack(() => {
+			if (path.some((key) => !openDirs.has(key))) openDirs = new Set([...openDirs, ...path]);
+		});
+	});
 
 	function dirKeysForSlug(slug: string) {
 		if (!slug) return [];
@@ -24,7 +37,7 @@
 		return null;
 	}
 
-	const isPinnedOpen = (key: string) => key === 'concepts' || activeDirKeys.has(key);
+	const isPinnedOpen = (key: string) => key === 'concepts';
 	const isOpen = (key: string) => isPinnedOpen(key) || openDirs.has(key);
 	function toggleDir(key: string) {
 		if (isPinnedOpen(key)) return;
@@ -57,7 +70,7 @@
 	{#if isOpen(key)}
 		{#each dir.notes as note (note.slug)}
 			<a
-				href="/{note.slug}"
+				href={hrefOf(note.slug)}
 				class:active={note.slug === current}
 				style="padding-left: {(depth + 1) * 14}px"
 			>
