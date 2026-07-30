@@ -9,6 +9,9 @@ pub mod fetch;
 pub mod frontmatter;
 pub mod lint;
 pub mod links;
+/// Hybrid vault search. Behind a feature flag: it pulls in LanceDB and a local
+/// embedding model, which `lint` and `fetch` have no reason to build.
+#[cfg(feature = "search")]
 pub mod search;
 pub mod vault;
 

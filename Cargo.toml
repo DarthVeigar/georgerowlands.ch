@@ -2,19 +2,51 @@
 name = "wiki"
 version = "0.1.0"
 edition = "2024"
+build = "build.rs"
 
 [dependencies]
-arrow = "58.4"
 clap = { version = "4.6.1", features = ["derive"] }
 flate2 = "1.1.9"
-futures = "0.3.33"
-lance-index = "9.0"
-lancedb = "0.33.0"
 regex = "1.12.4"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
 serde_yaml_ng = "0.10.0"
 tar = "0.4.46"
-tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros"] }
 ureq = "3.3.0"
 walkdir = "2.5.0"
+
+# Search stack. Optional so `lint` and `fetch` keep the lean, fast build they
+# have today: without --features search, none of this is compiled and build.rs
+# does nothing. arrow is pinned to 58.4 because lancedb 0.33 uses it internally
+# and a newer arrow yields two incompatible RecordBatch types.
+arrow = { version = "58.4", optional = true }
+burn = { version = "0.21", optional = true }
+burn-store = { version = "0.21", optional = true }
+futures = { version = "0.3.33", optional = true }
+hf-hub = { version = "1.0", features = ["blocking"], optional = true }
+lance-index = { version = "9.0", optional = true }
+lancedb = { version = "0.33.0", optional = true }
+tokenizers = { version = "0.23", optional = true }
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros"], optional = true }
+
+[build-dependencies]
+# Only used when the search feature is on; build.rs exits early otherwise.
+burn-import = { version = "0.21", optional = true }
+hf-hub = { version = "1.0", features = ["blocking"], optional = true }
+
+[features]
+default = []
+# Hybrid vault search: LanceDB index plus a local Qwen3-Embedding model run on burn.
+# Building this converts a ~2.4GB ONNX model into Burn code, so it is opt-in.
+search = [
+    "dep:arrow",
+    "dep:burn",
+    "dep:burn-store",
+    "dep:futures",
+    "dep:hf-hub",
+    "dep:lance-index",
+    "dep:lancedb",
+    "dep:tokenizers",
+    "dep:tokio",
+    "dep:burn-import",
+]
