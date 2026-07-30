@@ -2065,3 +2065,37 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - rewrote "Grouping the gates" around the decision the per-entry gates cannot express, that abandoning one matrix takes 1024^2 independent logits, so the reachable outcome is uniform thinning rather than abandoned regions
 - read the group gate as a logical and, gave the two things it buys (a shortcut through the optimization and a regional prior the paper tests), and noted it is softer than classical group sparsity because each entry keeps its own gate
 - verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] revise | Adapter tuning rebuilt on the paper's own figures
+
+- converted the adapters paper's figure PDFs, which wiki fetch had left unconverted, into assets/adapters-2019/ with PyMuPDF, and cropped Tables 1 and 2 from page 5 of the PDF
+- replaced the hand-drawn adapter-architecture.svg with the paper's Figure 2, recombined side by side from Adapter_insertion.pdf and Adapter_arch.pdf; deleted the superseded SVG
+- replaced the hand-written three-row markdown summary table on [[adapter-tuning]] with the paper's own GLUE table, matching how [[parameter-efficient-finetuning]] and [[bert]] present results
+- added Table 2 and read its variable-FT column, which beats full finetuning at 74.0 but needs 52.9% of the network per task and 9.9x total, so the real claim is compactness rather than accuracy
+- added the parameter/performance figure with its three methods, which substantiates two claims the page previously only asserted: top-layer finetuning at a matched budget loses 6 points on MNLI-m (77.8 against 83.7), and layer-norm-only tuning sits far below every adapter setting
+- added the ablation heatmaps under a new "Which adapters matter" heading, explaining how to read a span cell, the pale diagonal against the collapsed top-right corner, and the upper-layer asymmetry; linked it to [[freezing-layers-2019]], which reaches the same conclusion from the freezing side
+- added the initialization-scale figure under "How near is near-identity", showing the requirement is one-sided: flat across five orders of magnitude, collapsing past 1e-2, where the paper's chosen value sits at the edge
+- trimmed the two earlier paragraphs that had asserted the init-scale and layer-norm results, so each claim is now made once and evidenced once
+- left assets/adapter-tuning/mad-x-composition.svg alone, since MAD-X is Pfeiffer et al. 2020 and no source for it is archived under raw/
+- verified 190 pages with clean wiki lint, a successful production build, and all six figures present in site/build
+## [2026-07-30] revise | Adapter tuning TODOs and results rewrite
+
+- answered the "why a bottleneck" TODO on [[adapter-tuning]] with a new subsection, correcting the tempting information-bottleneck reading: the residual carries the full d-dimensional activation around the module, so nothing is discarded and m constrains the *correction* rather than the signal
+- read that as capacity control on the update, paired with near-identity initialization as the other mechanism keeping the adapted model near the pretrained one, one bounding where training starts and the other how far it can go
+- noted the low-dimensional-update premise is empirical rather than assumed, tested by the flat trade-off curve, and shared with [[low-rank-adaptation]]; added the paper's failed richer variants, so the plain bottleneck is a finding not a starting point
+- deleted the "Why it stays compact and extensible" section per its TODO, since the phi/chi/psi formalism restated the intro at the cost of three symbols; folded its one non-redundant claim, that freedom from forgetting is a guarantee by construction, into the intro
+- dropped the "What the results show" header per its TODO and retitled the run by its findings: "Matching full finetuning", "Which adapters matter", "How near is near-identity"
+- defined the two unexplained baselines: the no-BERT AutoML row is a sanity control, an architecture search over conventional networks on frozen public embeddings, roughly 10k models per task; variable FT is top-n-layer finetuning with n swept per task, which on BERT-base contains full finetuning at n=12 and so can only match or beat it
+- rewrote the results around claims rather than number recitation, leading each figure with what it settles: storage is the axis that separates these methods and accuracy is not, adaptation is distributed but concentrates upward on its own, the init requirement is one-sided
+- corrected the closing example, which put a hundred tasks at 1.9x the base model; 1.9% per task over 100 tasks is 1 + 1.9 = 2.9x
+- merged a duplicated paragraph and corrected the intro's claim that adapter tuning is unlike parameter-efficient finetuning, when it is a member of that family on the add-new-parameters side of its split
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] revise | Adapter tuning reading order and MAD-X removal
+
+- fixed the build-up on [[adapter-tuning]], which referenced near-identity initialization inside "Why a bottleneck" before introducing it; the skip-connection paragraph is now its own "Starting from the identity" subsection ahead of that argument
+- moved the BERT-large worked example up to sit directly under the 2md+d+m formula it instantiates, rather than stranded at the end of the page
+- rewrote the "Matching full finetuning" opener, which had called adapters "a few thousand parameters" when they are millions
+- recorded that the 17-task suite sweeps a different and smaller bottleneck range, {2,4,8,16,32,64} on BERT-base, against {8,64,256} on BERT-large for GLUE
+- defined MNLI and CoLA where the analysis figures start using them, with their sizes (393k against 8.5k examples), since the two were chosen to bracket the data range and that is what makes the paired panels informative
+- removed the MAD-X section and its hand-drawn SVG, replacing it with one sentence in the intro linking arxiv.org/abs/2005.00052, and noted in the LoRA section that merged updates give up exactly this composability
+- softened the module's opening line, which said the bottleneck "forces information through", since the later argument shows the residual carries the full activation past it
+- verified 190 pages with clean wiki lint and a successful production build
