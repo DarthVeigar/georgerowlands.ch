@@ -2123,3 +2123,38 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - recorded that the choice is not cosmetic, citing arxiv.org/abs/2406.08447 (Hayou et al., NeurIPS 2024), which finds random A with B=0 beats the mirror scheme because it tolerates a larger learning rate without output instability
 - gave the reader/writer intuition for the asymmetry, that A random leaves a geometry-preserving sketch of the input with only the write magnitude to learn, while the reverse pushes growing signal through fixed random output directions nothing has vetted
 - verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] ingest | Soft-prompt family: prefix tuning, prompt tuning, P-tuning
+
+- fetched three papers that the page had been relying on from memory: prefix-tuning-2021 (Li and Liang), prompt-tuning-2021 (Lester et al.) and p-tuning-2021 (Liu et al.), converting their figure PDFs into assets/<slug>/ and cropping the prefix-tuning table-to-text table
+- replaced the hand-drawn prefix-tuning.svg with the paper's own overview and annotated-example figures and deleted the SVG
+- rebuilt [[prefix-tuning]] around the axis that actually separates the three methods, where the learned vectors are injected: prefix tuning writes activations at every layer, prompt tuning writes embeddings at the input layer only, P-tuning writes at the input layer but interleaved through the template
+- added the prefix-length figure, which shows quality is non-monotone in the budget, peaking near 200 for summarization and 10 for table-to-text, unusual among PEFT methods
+- added the table-to-text table and read its WebNLG seen/unseen split, where finetuning drops from 64.2 to 27.7 while prefix tuning drops from 62.9 to 45.6, since a frozen backbone keeps its generality
+- added the parameter-usage figure, which makes prefix tuning's train-versus-inference gap visible as two separate curves, the cost of the MLP reparameterization
+- added the power-of-scale figure with the caveat the title implies, that prompt tuning is not competitive below about 10B parameters and only matches model tuning at T5-XXL
+- added the mixed-task batching figure, the one capability no weight-based method has: prompts are input, so one frozen model serves a batch of mixed tasks, which merged LoRA cannot
+- covered P-tuning's prompt encoder (LSTM or MLP, discarded after training, same stabilizing role as prefix tuning's reparameterization) and anchor tokens, and flagged that its strong SuperGLUE numbers come from jointly tuning the model rather than keeping it frozen
+- linked the PEFT p_tuning reference and the Google Research soft-prompts overview, including its +3.2 point domain-shift result on QQP to MRPC
+- verified 190 pages with clean wiki lint, a successful production build, and all figures present in site/build
+## [2026-07-30] lint | Style-guide pass over the PEFT track
+
+- semantic lint against [[style-guide]] across [[prefix-tuning]], [[low-rank-adaptation]], [[adapter-tuning]] and [[parameter-efficient-finetuning]], after the semicolon rule was found violated
+- removed four prose semicolons, splitting the sentences or using a colon; one was inside a figure's alt text, which the rule also covers
+- turned the three-way soft-prompt comparison into a bulleted list with trailing commas, the form the guide prescribes for enumerations rather than a run-on sentence
+- dropped a roadmap sentence, "the rest of this page takes them in that order"
+- audited every bold span and stripped roughly twenty that were emphasis rather than a defining mention, which the guide bans outright; what remains is terms at their definition plus bullet lead-in labels
+- moved the soft-prompt domain-shift result up into the prompt-tuning section, where the +3.2 QQP-to-MRPC number is exposition next to the mixed-task figure, so the page no longer ends on a further-reading paragraph that read as a link-dump footer
+- verified no em dashes, no vague "according to the paper" citations, and sentence-case headings throughout
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] lint | Semantic review of the four PEFT pages
+
+- notation: [[low-rank-adaptation]] wrote the attention projections as W_q, W_k, W_v, W_o while [[attention]] and [[parameter-efficient-finetuning]] use W_Q, W_K, W_V, W_O; translated to the vault convention and noted that the embedded tables keep the paper's lowercase, following the precedent set for BitFit's bias names
+- notation: [[adapter-tuning]] used sigma for the adapter's generic nonlinearity, which the style guide reserves for the sigmoid and which the gate derivation on [[parameter-efficient-finetuning]] uses that way; switched to f and defined it inline
+- notation: defined z_i on [[prefix-tuning]], which appeared in the prefix equation without ever being introduced
+- captions: rewrote six that stated the figure's conclusion, leaving the following prose to repeat it. Captions now say what is plotted and the prose draws the reading, on the frozen-layers plot, the diff pruning sparsity sweep, the adapter architecture, the prefix-length sweep, the mixed-task batching diagram and the P-tuning comparison
+- duplication: the adapter architecture caption had restated both preceding paragraphs, the prefix annotated-example caption restated the paragraph after it, and the LoRA weight-type paragraph made the coverage-beats-resolution point twice in consecutive sentences
+- flow: on [[adapter-tuning]] the sentence setting up the depth-based control was separated from its answer by the MNLI and CoLA definitions plus a figure, so "It does not" pointed two paragraphs back; merged the setup with the definitions and made the answer name its subject
+- flow: split the adapter intro and the LoRA subspace paragraph, both of which had grown past the point where they read
+- rewrote the LoRA amplification reading as one hypothesis ruled out per column, rather than "three readings" delivered two then one
+- rewrote the prefix-tuning closing section as a comparison along the injection-depth axis instead of a recap of each method's section
+- verified 190 pages with clean wiki lint, a successful production build, no semicolons or em dashes, and bold reserved for defining mentions
