@@ -10,9 +10,9 @@ sources: ["src:e9c29c5375"]
 
 # Linear equations
 
-Linear algebra begins with the simplest kind of equation, the kind whose solution sets are perfectly flat. Much of the rest of the track is machinery for one question: what values satisfy a collection of such equations at once.
+Linear algebra begins with the simplest kind of equation, a **linear equation**. The name comes from the geometry of its solution set, which is a straight line in two dimensions, a flat plane in three, and a hyperplane in higher dimensions, i.e always a flat subset.
 
-A **linear equation** in the variables $x_1, x_2, \dots, x_n$ is an equation in which every variable appears to the first power only: no squares or higher powers, no products of two variables, no variables trapped inside other functions. Every linear equation can be written in **standard form**,
+A linear equation in the variables $x_1, x_2, \dots, x_n$ is an equation in which every variable appears to the first power only: no squares or higher powers, no products of two variables, no variables trapped inside other functions. Every linear equation can be written in **standard form**,
 
 $$
 a_1x_1 + a_2x_2 + \cdots + a_nx_n = b,

@@ -2,7 +2,7 @@
 title: Estimators
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-28
 tags: [math, probability, theory]
 status: draft
 sources: ["src:1eb4354235"]
@@ -69,7 +69,7 @@ $$
 $$
 :::
 
-This is the same MSE minimized when fitting machine-learning models, and the same **bias-variance** split that governs them.
+This is the same MSE minimized when fitting machine-learning models, and the same **[[bias-variance-tradeoff|bias-variance]]** split that governs them.
 
 :::example Why the sample mean wins
 Both tea estimators are unbiased: $\mathbb{E}_\theta[X_n] = \theta$ and $\mathbb{E}_\theta[\bar X_n] = \tfrac1n\sum_i \mathbb{E}[X_i] = \theta$. They differ entirely in variance. The single trial has $\mathrm{Var}(T^{(1)}) = \theta(1-\theta)$, while averaging $n$ independent trials shrinks it by a factor $n$ (see [[variance]]):

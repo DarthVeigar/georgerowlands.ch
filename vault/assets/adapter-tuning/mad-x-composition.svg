@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">MAD-X reuses a task adapter by swapping the language adapter</title>
+  <desc id="desc">The left pipeline trains a named-entity recognition task adapter above an English language adapter inside every frozen Transformer layer. The right pipeline swaps in a Quechua language adapter while reusing the same task adapter.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="reuse-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="440" rx="20" fill="#ffffff"/>
+  <text x="460" y="32" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700">reuse the task adapter, swap the language adapter</text>
+  <line x1="460" y1="52" x2="460" y2="414" stroke="#e2e8f0" stroke-width="2"/>
+
+  <text x="240" y="68" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="700">task training</text>
+  <text x="240" y="86" text-anchor="middle" fill="#64748b" font-size="12">labeled English examples</text>
+
+  <text x="680" y="68" text-anchor="middle" fill="#047857" font-size="15" font-weight="700">zero-shot transfer</text>
+  <text x="680" y="86" text-anchor="middle" fill="#64748b" font-size="12">unlabeled Quechua plus the English task</text>
+
+  <g stroke-width="2">
+    <rect x="115" y="102" width="250" height="48" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+    <rect x="100" y="170" width="280" height="196" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+    <rect x="115" y="201" width="250" height="42" rx="9" fill="#ffffff" stroke="#94a3b8"/>
+    <rect x="115" y="257" width="250" height="42" rx="9" fill="#ecfdf5" stroke="#059669"/>
+    <rect x="115" y="313" width="250" height="42" rx="9" fill="#f5f3ff" stroke="#7c3aed"/>
+
+    <rect x="555" y="102" width="250" height="48" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+    <rect x="540" y="170" width="280" height="196" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+    <rect x="555" y="201" width="250" height="42" rx="9" fill="#ffffff" stroke="#94a3b8"/>
+    <rect x="555" y="257" width="250" height="42" rx="9" fill="#ecfdf5" stroke="#059669"/>
+    <rect x="555" y="313" width="250" height="42" rx="9" fill="#f5f3ff" stroke="#7c3aed"/>
+  </g>
+
+  <g text-anchor="middle">
+    <text x="240" y="122" fill="#1d4ed8" font-size="13" font-weight="700">English embeddings</text>
+    <text x="240" y="140" fill="#475569" font-size="12">English invertible adapter</text>
+    <text x="110" y="190" text-anchor="start" fill="#64748b" font-size="11" font-weight="700">layer block × L</text>
+    <text x="240" y="227" fill="#334155" font-size="13" font-weight="700">frozen attention and feed-forward</text>
+    <text x="240" y="275" fill="#047857" font-size="13" font-weight="700">English language adapter</text>
+    <text x="240" y="291" fill="#475569" font-size="11">frozen during task training</text>
+    <text x="240" y="331" fill="#6d28d9" font-size="13" font-weight="700">NER task adapter</text>
+    <text x="240" y="347" fill="#475569" font-size="11">trained on English labels</text>
+
+    <text x="680" y="122" fill="#1d4ed8" font-size="13" font-weight="700">Quechua embeddings</text>
+    <text x="680" y="140" fill="#475569" font-size="12">Quechua invertible adapter</text>
+    <text x="550" y="190" text-anchor="start" fill="#64748b" font-size="11" font-weight="700">layer block × L</text>
+    <text x="680" y="219" fill="#334155" font-size="12" font-weight="700">same frozen attention</text>
+    <text x="680" y="235" fill="#334155" font-size="12" font-weight="700">and feed-forward</text>
+    <text x="680" y="275" fill="#047857" font-size="13" font-weight="700">Quechua language adapter</text>
+    <text x="680" y="291" fill="#475569" font-size="11">trained separately with MLM</text>
+    <text x="680" y="331" fill="#6d28d9" font-size="13" font-weight="700">same NER task adapter</text>
+    <text x="680" y="347" fill="#475569" font-size="11">reused without target labels</text>
+  </g>
+
+  <g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="240" y1="150" x2="240" y2="196"/>
+    <line x1="240" y1="243" x2="240" y2="252"/>
+    <line x1="240" y1="299" x2="240" y2="308"/>
+    <line x1="680" y1="150" x2="680" y2="196"/>
+    <line x1="680" y1="243" x2="680" y2="252"/>
+    <line x1="680" y1="299" x2="680" y2="308"/>
+  </g>
+
+  <path d="M 370 334 C 420 395, 500 395, 550 334" fill="none" stroke="#7c3aed" stroke-width="3" marker-end="url(#reuse-arrow)"/>
+  <text x="460" y="426" text-anchor="middle" fill="#6d28d9" font-size="13" font-weight="700">reuse learned task behavior</text>
+</svg>

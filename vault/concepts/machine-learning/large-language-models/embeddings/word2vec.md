@@ -2,7 +2,7 @@
 title: word2vec
 type: concept
 created: 2026-06-24
-updated: 2026-07-11
+updated: 2026-07-29
 tags: [embeddings, architecture, training]
 status: draft
 sources: ["[[word2vec-2013]]", "[[word2vec-phrases-2013]]", "src:82e4796082"]
@@ -54,7 +54,7 @@ Both models slide a window over the corpus and adjust the word vectors by stocha
 
 The original [[word2vec-2013]] normalizes with hierarchical softmax. Its NIPS 2013 follow-up, [[word2vec-phrases-2013]], added two refinements that became standard:
 
-- **[[negative-sampling]]** replaces the softmax with a few binary logistic-regression problems, separating the true context word from a handful of random "negative" words. It trains faster than hierarchical softmax and often gives better vectors.
+- **[[negative-sampling]]** replaces the softmax with a few binary logistic-regression problems, separating the true context word from a handful of random "negative" words. It trains faster than hierarchical softmax and often gives better vectors. At the idealized pairwise optimum, SGNS factorizes a shifted PMI matrix. The exact result is derived in [[negative-sampling#sgns-as-shifted-pmi|SGNS as shifted PMI]].
 - **Subsampling of frequent words** randomly drops a very common word like "the" with probability $P(w) = 1 - \sqrt{t / f(w)}$, where $f(w)$ is its corpus frequency and $t \approx 10^{-5}$. This speeds training and, by deleting uninformative words from windows, effectively widens the context and sharpens rare-word vectors.
 
 word2vec also uses a dynamic window: for each center word the effective window is drawn uniformly up to the maximum, which weights nearer words more. With these refinements an optimized implementation trains on 100 billion words in about a day.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="760" height="440" fill="#ffffff"/>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">The fundamental hierarchy of sequential computation</text>
+  <text x="24" y="52" fill="#64748b" font-size="13">every inclusion is known; not one of the single steps is known to be strict</text>
+
+  <rect x="40" y="72" width="620" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="58" y="96" fill="#334155" font-size="15" font-weight="600">EXPTIME</text>
+
+  <rect x="76" y="106" width="548" height="222" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="94" y="130" fill="#334155" font-size="15" font-weight="600">PSPACE = NPSPACE</text>
+
+  <rect x="112" y="140" width="476" height="164" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="130" y="164" fill="#4338ca" font-size="15" font-weight="600">NP</text>
+
+  <rect x="148" y="174" width="404" height="110" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="166" y="198" fill="#4338ca" font-size="15" font-weight="600">P</text>
+
+  <rect x="184" y="206" width="332" height="66" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="202" y="228" fill="#047857" font-size="14" font-weight="600">NLOG</text>
+
+  <rect x="238" y="234" width="224" height="30" rx="7" fill="#ffffff" stroke="#10b981" stroke-width="1.6"/>
+  <text x="350" y="254" text-anchor="middle" fill="#047857" font-size="13" font-weight="600">DLOG</text>
+
+  <text x="24" y="392" fill="#334155" font-size="13">Known strict, by the hierarchy theorems:  DLOG ⊊ PSPACE  and  P ⊊ EXPTIME. Somewhere inside each of those</text>
+  <text x="24" y="414" fill="#334155" font-size="13">chains an inclusion has to be proper, but which one is open. P vs NP is the famous instance.</text>
+</svg>

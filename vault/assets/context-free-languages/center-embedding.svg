@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">A center-embedded sentence and its nested dependencies</title>
+  <desc id="desc">The sentence "The cat the dog the mouse the rat frightened startled barked at likes to cuddle". Four noun phrases appear in order, followed by four verb phrases in the reverse order. Nested arcs join each noun to its verb: the cat pairs with likes to cuddle, the dog with barked at, the mouse with startled, and the rat with frightened. The arcs nest inside one another without crossing, so the noun introduced last is the first to receive its verb.</desc>
+
+  <rect x="0" y="0" width="860" height="250" rx="18" fill="#ffffff"/>
+
+  <!-- arcs, outermost first -->
+  <path d="M60,152 Q420,-6 780,152" fill="none" stroke="#4338ca" stroke-width="2.2"/>
+  <path d="M160,152 Q415,24 670,152" fill="none" stroke="#0e7490" stroke-width="2.2"/>
+  <path d="M275,152 Q425,54 575,152" fill="none" stroke="#b45309" stroke-width="2.2"/>
+  <path d="M375,152 Q425,88 475,152" fill="none" stroke="#be123c" stroke-width="2.2"/>
+
+  <!-- nouns -->
+  <text x="60"  y="180" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="600">The cat</text>
+  <text x="160" y="180" text-anchor="middle" fill="#0e7490" font-size="15" font-weight="600">the dog</text>
+  <text x="275" y="180" text-anchor="middle" fill="#b45309" font-size="15" font-weight="600">the mouse</text>
+  <text x="375" y="180" text-anchor="middle" fill="#be123c" font-size="15" font-weight="600">the rat</text>
+
+  <!-- verbs, mirrored order -->
+  <text x="475" y="180" text-anchor="middle" fill="#be123c" font-size="15" font-weight="600">frightened</text>
+  <text x="575" y="180" text-anchor="middle" fill="#b45309" font-size="15" font-weight="600">startled</text>
+  <text x="670" y="180" text-anchor="middle" fill="#0e7490" font-size="15" font-weight="600">barked at</text>
+  <text x="780" y="180" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="600">likes to cuddle</text>
+
+  <!-- brackets under the two halves -->
+  <path d="M20,198 L20,208 L420,208 L420,198" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <path d="M430,198 L430,208 L840,208 L840,198" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="220" y="228" text-anchor="middle" fill="#64748b" font-size="13.5">four noun phrases, pushed in order</text>
+  <text x="635" y="228" text-anchor="middle" fill="#64748b" font-size="13.5">four verbs, popped in reverse order</text>
+</svg>

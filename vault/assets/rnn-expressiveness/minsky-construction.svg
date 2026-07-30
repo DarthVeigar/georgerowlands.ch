@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Minsky's construction: one automaton transition as a conjunction</title>
+  <desc id="desc">Four panels over a fragment of an automaton in which state q was entered on the symbol a and leaves on a to q prime with weight w prime and on b to q double prime with weight w double prime. The leftmost panel shows the hidden state as the one-hot encoding of the pair q and a, whose output column is the distribution over the arcs leaving q. The upper middle panel shows the recurrence matrix marking the whole out-neighbourhood of q, both q prime and q double prime. The lower middle panel shows the input matrix marking every pair reachable by the symbol a, here q and q prime. The right panel shows the Heaviside threshold with bias minus one keeping only the pair active in both, namely q prime with a.</desc>
+
+  <defs>
+    <marker id="mk-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="mk-big" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="780" height="440" rx="18" fill="#ffffff"/>
+
+  <!-- panel 1: current -->
+  <g>
+    <circle cx="96" cy="215" r="20" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+    <text x="96" y="221" text-anchor="middle" font-size="14" fill="#0f172a">q</text>
+    <circle cx="176" cy="175" r="18" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+    <text x="176" y="181" text-anchor="middle" font-size="13" fill="#0f172a">q&#8242;</text>
+    <circle cx="176" cy="255" r="18" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+    <text x="176" y="261" text-anchor="middle" font-size="13" fill="#0f172a">q&#8243;</text>
+    <line x1="44" y1="215" x2="74" y2="215" stroke="#7c3aed" stroke-width="2" marker-end="url(#mk-ah)"/>
+    <text x="56" y="205" text-anchor="middle" font-size="12" fill="#7c3aed">a</text>
+    <line x1="112" y1="203" x2="158" y2="184" stroke="#475569" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <line x1="112" y1="227" x2="158" y2="246" stroke="#475569" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <text x="130" y="180" text-anchor="middle" font-size="12" fill="#334155">a/w&#8242;</text>
+    <text x="130" y="258" text-anchor="middle" font-size="12" fill="#334155">b/w&#8243;</text>
+    <text x="110" y="306" text-anchor="middle" font-size="13.5" fill="#7c3aed" font-weight="700">h = &#10214;q, a&#10215;</text>
+  </g>
+
+  <!-- readout box for panel 1 -->
+  <rect x="18" y="326" width="220" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="128" y="348" text-anchor="middle" font-size="12.5" fill="#5b21b6">softmax(W&#7524; h) =</text>
+  <text x="128" y="370" text-anchor="middle" font-size="12.5" fill="#5b21b6">(a: w&#8242;,  b: w&#8243;,  EOS: &#961;(q))</text>
+  <text x="128" y="388" text-anchor="middle" font-size="11.5" fill="#64748b">the column for (q, a) holds q&#8217;s arcs</text>
+
+  <!-- arrows to middle -->
+  <line x1="210" y1="192" x2="272" y2="132" stroke="#94a3b8" stroke-width="2" marker-end="url(#mk-big)"/>
+  <line x1="210" y1="240" x2="272" y2="300" stroke="#94a3b8" stroke-width="2" marker-end="url(#mk-big)"/>
+  <text x="232" y="152" text-anchor="middle" font-size="11.5" fill="#64748b" transform="rotate(-42 232 152)">out-neighbourhood</text>
+  <text x="238" y="288" text-anchor="middle" font-size="11.5" fill="#64748b" transform="rotate(42 238 288)">a-reachable</text>
+
+  <!-- panel 2: out-neighbourhood (top) -->
+  <g>
+    <circle cx="330" cy="105" r="20" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="330" y="111" text-anchor="middle" font-size="14" fill="#0f172a">q</text>
+    <circle cx="410" cy="68" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+    <text x="410" y="74" text-anchor="middle" font-size="13" fill="#0f172a">q&#8242;</text>
+    <circle cx="410" cy="145" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+    <text x="410" y="151" text-anchor="middle" font-size="13" fill="#0f172a">q&#8243;</text>
+    <line x1="346" y1="94" x2="392" y2="77" stroke="#0d9488" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <line x1="346" y1="116" x2="392" y2="136" stroke="#0d9488" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <text x="336" y="40" text-anchor="middle" font-size="13" fill="#0d9488" font-weight="700">U h = &#10214;q&#8242;, a&#10215; &#8744; &#10214;q&#8243;, b&#10215;</text>
+  </g>
+
+  <!-- panel 3: a-reachable (bottom) -->
+  <g>
+    <circle cx="330" cy="325" r="20" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="330" y="331" text-anchor="middle" font-size="14" fill="#0f172a">q</text>
+    <circle cx="410" cy="288" r="18" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="410" y="294" text-anchor="middle" font-size="13" fill="#0f172a">q&#8242;</text>
+    <circle cx="410" cy="365" r="18" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+    <text x="410" y="371" text-anchor="middle" font-size="13" fill="#0f172a">q&#8243;</text>
+    <line x1="278" y1="325" x2="308" y2="325" stroke="#b45309" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <line x1="346" y1="314" x2="392" y2="297" stroke="#b45309" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <line x1="346" y1="336" x2="392" y2="356" stroke="#475569" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <text x="336" y="408" text-anchor="middle" font-size="13" fill="#b45309" font-weight="700">V &#10214;a&#10215; = &#10214;q, a&#10215; &#8744; &#10214;q&#8242;, a&#10215;</text>
+  </g>
+
+  <!-- arrows to right -->
+  <line x1="452" y1="120" x2="530" y2="182" stroke="#94a3b8" stroke-width="2" marker-end="url(#mk-big)"/>
+  <line x1="452" y1="312" x2="530" y2="248" stroke="#94a3b8" stroke-width="2" marker-end="url(#mk-big)"/>
+
+  <!-- panel 4: conjunction -->
+  <g>
+    <circle cx="580" cy="215" r="20" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="580" y="221" text-anchor="middle" font-size="14" fill="#0f172a">q</text>
+    <circle cx="660" cy="175" r="18" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+    <text x="660" y="181" text-anchor="middle" font-size="13" fill="#0f172a">q&#8242;</text>
+    <circle cx="660" cy="255" r="18" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+    <text x="660" y="261" text-anchor="middle" font-size="13" fill="#0f172a">q&#8243;</text>
+    <line x1="596" y1="203" x2="642" y2="184" stroke="#059669" stroke-width="2" marker-end="url(#mk-ah)"/>
+    <line x1="596" y1="227" x2="642" y2="246" stroke="#475569" stroke-width="1.8" marker-end="url(#mk-ah)"/>
+    <text x="626" y="124" text-anchor="middle" font-size="12" fill="#64748b">H(U h + V&#10214;a&#10215; &#8722; 1)</text>
+    <text x="626" y="144" text-anchor="middle" font-size="13.5" fill="#059669" font-weight="700">h&#8242; = &#10214;q&#8242;, a&#10215;</text>
+    <text x="626" y="306" text-anchor="middle" font-size="12" fill="#64748b">only the pair in both survives</text>
+  </g>
+</svg>

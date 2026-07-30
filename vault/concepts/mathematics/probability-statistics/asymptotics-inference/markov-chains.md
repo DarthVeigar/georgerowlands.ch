@@ -2,7 +2,7 @@
 title: Markov Chains
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-28
 tags: [math, probability, linear-algebra]
 status: draft
 sources: ["src:edcb231150"]
@@ -48,7 +48,7 @@ $$
 p_{ij} \geq 0 \qquad \sum_{j=1}^{m} p_{ij} = 1 \quad \text{for each } i
 $$
 
-Collecting them gives the **transition matrix** $\mathbf{P} = (p_{ij})$, whose rows are probability distributions, so it is **row-stochastic**. This is essentially a weighted adjacency matrix: a Markov chain **is** a random walk on a directed graph whose edge weights are transition probabilities, which is what connects it to graph theory and linear algebra.
+Collecting them gives the **[[matrices|transition matrix]]** $\mathbf{P} = (p_{ij})$, whose rows are probability distributions, so it is **row-stochastic**. This is essentially a weighted adjacency matrix: a Markov chain **is** a random walk on a directed graph whose edge weights are transition probabilities, which is what connects it to graph theory and linear algebra.
 
 :::example Weather chain
 With states Sunny, Cloudy, Rainy, the transition matrix (rows = today, columns = tomorrow) is
@@ -70,7 +70,7 @@ $$
 q^{(n+1)}_j = \sum_{i=1}^m \mathbb{P}(X_{n+1} = j \mid X_n = i)\,\mathbb{P}(X_n = i) = \sum_{i=1}^m p_{ij}\,q^{(n)}_i
 $$
 
-which is exactly a vector-matrix product. So one step is a multiplication by $\mathbf{P}$, and $n$ steps are $n$ powers of it:
+which is exactly a [[matrix-multiplication|vector-matrix product]]. So one step is a multiplication by $\mathbf{P}$, and $n$ steps are $n$ powers of it:
 
 $$
 \mathbf{q}^{(n+1)} = \mathbf{q}^{(n)}\mathbf{P} \qquad\Longrightarrow\qquad \mathbf{q}^{(n)} = \mathbf{q}^{(0)}\mathbf{P}^n
@@ -86,7 +86,7 @@ $$
 \boldsymbol{\pi} = \boldsymbol{\pi}\mathbf{P}
 $$
 
-In linear-algebra terms $\boldsymbol{\pi}$ is a **left eigenvector of $\mathbf{P}$ with eigenvalue $1$**, normalized to sum to one (a row-stochastic matrix always has $1$ as an eigenvalue). Start in $\boldsymbol{\pi}$ and you stay in $\boldsymbol{\pi}$ forever; the interesting question is whether starting *anywhere* converges to it.
+In linear-algebra terms $\boldsymbol{\pi}$ is a **[[eigenvalues-and-eigenvectors|left eigenvector]] of $\mathbf{P}$ with eigenvalue $1$**, normalized to sum to one (a row-stochastic matrix always has $1$ as an eigenvalue). Start in $\boldsymbol{\pi}$ and you stay in $\boldsymbol{\pi}$ forever; the interesting question is whether starting *anywhere* converges to it.
 
 ### When convergence happens
 

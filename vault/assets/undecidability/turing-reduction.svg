@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="800" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="tr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">Turing reduction: L₁ ≤<tspan font-size="12" dy="3">R</tspan><tspan dy="-3"> L₂</tspan></text>
+
+  <!-- outer machine -->
+  <rect x="96" y="60" width="540" height="180" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="366" y="82" text-anchor="middle" fill="#6366f1" font-size="13">algorithm B for L₁, always halts</text>
+
+  <!-- input -->
+  <text x="20" y="160" fill="#0f172a" font-size="15">x ∈ Σ₁*</text>
+  <line x1="80" y1="155" x2="124" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#tr-ah)"/>
+
+  <!-- prepare -->
+  <rect x="126" y="128" width="80" height="54" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="166" y="152" text-anchor="middle" fill="#0f172a" font-size="13">build a</text>
+  <text x="166" y="169" text-anchor="middle" fill="#0f172a" font-size="13">question</text>
+
+  <line x1="206" y1="155" x2="244" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#tr-ah)"/>
+
+  <!-- oracle -->
+  <rect x="246" y="110" width="170" height="90" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="331" y="147" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="600">A</text>
+  <text x="331" y="172" text-anchor="middle" fill="#334155" font-size="13">decides L₂</text>
+
+  <line x1="416" y1="155" x2="454" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#tr-ah)"/>
+
+  <!-- decide -->
+  <rect x="456" y="128" width="84" height="54" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="498" y="152" text-anchor="middle" fill="#0f172a" font-size="13">use the</text>
+  <text x="498" y="169" text-anchor="middle" fill="#0f172a" font-size="13">answer</text>
+
+  <!-- outputs -->
+  <line x1="540" y1="140" x2="700" y2="118" stroke="#334155" stroke-width="2" marker-end="url(#tr-ah)"/>
+  <line x1="540" y1="170" x2="700" y2="192" stroke="#334155" stroke-width="2" marker-end="url(#tr-ah)"/>
+  <text x="708" y="116" fill="#047857" font-size="15">x ∈ L₁</text>
+  <text x="708" y="198" fill="#b91c1c" font-size="15">x ∉ L₁</text>
+
+  <!-- feedback: A may be called again -->
+  <path d="M331 200 L331 220 L166 220 L166 184" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#tr-ah)"/>
+  <text x="366" y="264" text-anchor="middle" fill="#64748b" font-size="13">B may call A as often as it likes, and may flip, combine, or ignore its answers</text>
+</svg>

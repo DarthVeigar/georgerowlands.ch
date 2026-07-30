@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">Ways to adapt a source model to a target task</title>
+  <desc id="desc">Five transfer strategies show frozen components with an ice symbol and trainable components with a fire symbol.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .frozen { fill: #dbeafe; stroke: #60a5fa; stroke-width: 2; }
+      .trained { fill: #ffedd5; stroke: #fb923c; stroke-width: 2; }
+      .data { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+      .heading { font: 600 18px system-ui, sans-serif; fill: #0f172a; }
+      .text { font: 500 14px system-ui, sans-serif; fill: #334155; }
+      .small { font: 500 13px system-ui, sans-serif; fill: #475569; }
+      .arrow { stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="960" height="520" fill="#f8fafc"/>
+  <g transform="translate(25 20)">
+    <rect class="frozen" x="0" y="0" width="128" height="34" rx="9"/>
+    <text class="text" x="64" y="22" text-anchor="middle">🧊 frozen</text>
+    <rect class="trained" x="142" y="0" width="176" height="34" rx="9"/>
+    <text class="text" x="230" y="22" text-anchor="middle">🔥 trained on target</text>
+  </g>
+
+  <g transform="translate(25 70)">
+    <rect class="card" width="286" height="190" rx="16"/>
+    <text class="heading" x="143" y="32" text-anchor="middle">Frozen features</text>
+    <rect class="data" x="18" y="74" width="58" height="42" rx="8"/>
+    <text class="small" x="47" y="100" text-anchor="middle">target</text>
+    <line class="arrow" x1="82" y1="95" x2="103" y2="95"/>
+    <rect class="frozen" x="108" y="64" width="98" height="62" rx="10"/>
+    <text class="text" x="157" y="90" text-anchor="middle">🧊</text>
+    <text class="small" x="157" y="111" text-anchor="middle">backbone</text>
+    <line class="arrow" x1="212" y1="95" x2="229" y2="95"/>
+    <rect class="trained" x="234" y="70" width="36" height="50" rx="8"/>
+    <text class="text" x="252" y="100" text-anchor="middle">🔥</text>
+    <text class="small" x="143" y="158" text-anchor="middle">Only the new head learns</text>
+  </g>
+
+  <g transform="translate(337 70)">
+    <rect class="card" width="286" height="190" rx="16"/>
+    <text class="heading" x="143" y="32" text-anchor="middle">Partial adaptation</text>
+    <rect class="data" x="18" y="74" width="58" height="42" rx="8"/>
+    <text class="small" x="47" y="100" text-anchor="middle">target</text>
+    <line class="arrow" x1="82" y1="95" x2="103" y2="95"/>
+    <rect class="frozen" x="108" y="58" width="98" height="74" rx="10"/>
+    <text class="small" x="157" y="81" text-anchor="middle">🧊 backbone</text>
+    <rect class="trained" x="124" y="93" width="66" height="26" rx="7"/>
+    <text class="small" x="157" y="111" text-anchor="middle">🔥 adapter</text>
+    <line class="arrow" x1="212" y1="95" x2="229" y2="95"/>
+    <rect class="trained" x="234" y="70" width="36" height="50" rx="8"/>
+    <text class="text" x="252" y="100" text-anchor="middle">🔥</text>
+    <text class="small" x="143" y="158" text-anchor="middle">A small subset learns</text>
+  </g>
+
+  <g transform="translate(649 70)">
+    <rect class="card" width="286" height="190" rx="16"/>
+    <text class="heading" x="143" y="32" text-anchor="middle">Full finetuning</text>
+    <rect class="data" x="18" y="74" width="58" height="42" rx="8"/>
+    <text class="small" x="47" y="100" text-anchor="middle">target</text>
+    <line class="arrow" x1="82" y1="95" x2="103" y2="95"/>
+    <rect class="trained" x="108" y="64" width="98" height="62" rx="10"/>
+    <text class="text" x="157" y="90" text-anchor="middle">🔥</text>
+    <text class="small" x="157" y="111" text-anchor="middle">backbone</text>
+    <line class="arrow" x1="212" y1="95" x2="229" y2="95"/>
+    <rect class="trained" x="234" y="70" width="36" height="50" rx="8"/>
+    <text class="text" x="252" y="100" text-anchor="middle">🔥</text>
+    <text class="small" x="143" y="158" text-anchor="middle">Every parameter can learn</text>
+  </g>
+
+  <g transform="translate(181 285)">
+    <rect class="card" width="286" height="190" rx="16"/>
+    <text class="heading" x="143" y="32" text-anchor="middle">Domain adaptation</text>
+    <rect class="data" x="18" y="61" width="65" height="38" rx="8"/>
+    <text class="small" x="50" y="85" text-anchor="middle">source</text>
+    <rect class="data" x="18" y="111" width="65" height="38" rx="8"/>
+    <text class="small" x="50" y="135" text-anchor="middle">target</text>
+    <line class="arrow" x1="89" y1="80" x2="121" y2="100"/>
+    <line class="arrow" x1="89" y1="130" x2="121" y2="110"/>
+    <rect class="trained" x="126" y="70" width="140" height="70" rx="10"/>
+    <text class="text" x="196" y="100" text-anchor="middle">🔥 model</text>
+    <text class="small" x="196" y="122" text-anchor="middle">align domains</text>
+    <text class="small" x="143" y="168" text-anchor="middle">Target data guides alignment</text>
+  </g>
+
+  <g transform="translate(493 285)">
+    <rect class="card" width="286" height="190" rx="16"/>
+    <text class="heading" x="143" y="32" text-anchor="middle">Joint training</text>
+    <rect class="data" x="18" y="61" width="65" height="38" rx="8"/>
+    <text class="small" x="50" y="85" text-anchor="middle">source</text>
+    <rect class="data" x="18" y="111" width="65" height="38" rx="8"/>
+    <text class="small" x="50" y="135" text-anchor="middle">target</text>
+    <line class="arrow" x1="89" y1="80" x2="114" y2="99"/>
+    <line class="arrow" x1="89" y1="130" x2="114" y2="111"/>
+    <rect class="trained" x="119" y="70" width="96" height="70" rx="10"/>
+    <text class="text" x="167" y="100" text-anchor="middle">🔥 shared</text>
+    <text class="small" x="167" y="122" text-anchor="middle">backbone</text>
+    <line class="arrow" x1="221" y1="95" x2="239" y2="82"/>
+    <line class="arrow" x1="221" y1="115" x2="239" y2="128"/>
+    <rect class="trained" x="244" y="62" width="28" height="38" rx="7"/>
+    <rect class="trained" x="244" y="111" width="28" height="38" rx="7"/>
+    <text class="small" x="143" y="168" text-anchor="middle">Both tasks shape shared features</text>
+  </g>
+</svg>

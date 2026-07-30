@@ -42,29 +42,42 @@ So the order $n$ is a dial on how much history the model keeps: a unigram keeps 
 
 There is no gradient descent here. The parameters of an n-gram model *are* the conditional probabilities, one number per (context, next-token) pair, and the **maximum-likelihood estimate** (see [[maximum-likelihood-estimation]]) works out to a plain ratio of counts.
 
-Write $n(\cdot)$ for a count in the training corpus $\mathcal{D}$: $n(v)$ is how often word $v$ occurs, and $n(u, v)$ how often the ordered pair $u\,v$ occurs consecutively. Let $N$ be the total number of tokens, and let $\theta$ collect the probability-table entries being estimated.
+Write $c(\cdot)$ for a count in the training corpus $\mathcal{D}$: $c(v)$ is how often word $v$ occurs, and $c(u, v)$ how often the ordered pair $u\,v$ occurs consecutively. (The letter $n$ is already the order, so counts get $c$.) Let $N$ be the total number of tokens, and let $\theta$ collect the probability-table entries being estimated.
+
+Every derivation below opens with the same move, which is worth naming once because it is doing real work.
+
+:::note The token-to-type switch
+The log-likelihood is a sum over **positions in the corpus**, one term per token. There are $N$ of them, and $N$ is large. But the terms are not all distinct: two positions carrying the same $n$-gram contribute the identical term, because an n-gram model's parameter depends on the n-gram and nothing else. Collecting the repeats,
+
+$$
+\ell(\mathcal{D}) \;=\; \underbrace{\sum_{m=1}^{M} \sum_{t=1}^{|\mathbf{y}^{(m)}|} \log \theta_{\,y_t \mid \mathbf{y}_{t-n+1:t-1}}}_{\text{one term per \textit{token}}}
+\;=\; \underbrace{\sum_{\mathbf{y} \in \Sigma^{n}} c(\mathbf{y})\, \log \theta_{\,y_n \mid \mathbf{y}_{<n}}}_{\text{one term per \textit{type}}} .
+$$
+
+The sum stops ranging over a corpus and starts ranging over the parameter table, with each entry weighted by how often it was used. That is what makes the optimization tractable: the right-hand side has one term per parameter, so the Lagrangian below separates by context, and the counts $c(\mathbf{y})$ are the *only* thing the estimate depends on. It is also the reason a trained n-gram model can be thrown away and rebuilt from counts alone.
+:::
 
 :::proof Unigram MLE is the relative frequency
 With no context, the model is a single distribution over $\Sigma$, so $\theta = \{p(v)\}_{v \in \Sigma}$. Grouping the corpus product by word type, the log-likelihood is
 
 $$
-\ell(\theta) = \log \prod_{t=1}^{N} p(y_t) = \sum_{v \in \Sigma} n(v)\,\log p(v),
+\ell(\theta) = \log \prod_{t=1}^{N} p(y_t) = \sum_{v \in \Sigma} c(v)\,\log p(v),
 $$
 
 to be maximized subject to $\sum_{v} p(v) = 1$. Attach a Lagrange multiplier $\lambda$ to that constraint and solve:
 
 $$
 \begin{aligned}
-\mathcal{J}(\theta, \lambda) &= \sum_{v} n(v)\log p(v) - \lambda\Big(\textstyle\sum_{v} p(v) - 1\Big), \\
-\frac{\partial \mathcal{J}}{\partial p(v)} &= \frac{n(v)}{p(v)} - \lambda = 0 \;\Longrightarrow\; p(v) = \frac{n(v)}{\lambda}, \\
-1 = \sum_{v} p(v) &= \frac{1}{\lambda}\sum_{v} n(v) = \frac{N}{\lambda} \;\Longrightarrow\; \lambda = N.
+\mathcal{J}(\theta, \lambda) &= \sum_{v} c(v)\log p(v) - \lambda\Big(\textstyle\sum_{v} p(v) - 1\Big), \\
+\frac{\partial \mathcal{J}}{\partial p(v)} &= \frac{c(v)}{p(v)} - \lambda = 0 \;\Longrightarrow\; p(v) = \frac{c(v)}{\lambda}, \\
+1 = \sum_{v} p(v) &= \frac{1}{\lambda}\sum_{v} c(v) = \frac{N}{\lambda} \;\Longrightarrow\; \lambda = N.
 \end{aligned}
 $$
 
 Each estimate is the word's share of all tokens:
 
 $$
-\hat{p}(v) = \frac{n(v)}{N}.
+\hat{p}(v) = \frac{c(v)}{N}.
 $$
 :::
 
@@ -74,27 +87,27 @@ With no context to condition on, the unigram is nothing but the corpus's word-fr
 Conditioning on the previous token gives one distribution per context, $\theta = \{p(v \mid u)\}$. Grouping the corpus product by pair type, the log-likelihood is
 
 $$
-\ell(\theta) = \sum_{u \in \Sigma} \sum_{v \in \Sigma} n(u, v)\,\log p(v \mid u),
+\ell(\theta) = \sum_{u \in \Sigma} \sum_{v \in \Sigma} c(u, v)\,\log p(v \mid u),
 $$
 
 now subject to a separate constraint $\sum_{v} p(v \mid u) = 1$ for every context $u$. The contexts do not interact, so this splits into one independent problem per $u$, each with its own multiplier $\lambda_u$ and each identical in form to the unigram case:
 
 $$
 \begin{aligned}
-\mathcal{J} &= \sum_{u}\Big[\sum_{v} n(u, v)\log p(v \mid u) - \lambda_u\Big(\textstyle\sum_{v} p(v \mid u) - 1\Big)\Big], \\
-\frac{\partial \mathcal{J}}{\partial p(v \mid u)} &= \frac{n(u, v)}{p(v \mid u)} - \lambda_u = 0 \;\Longrightarrow\; p(v \mid u) = \frac{n(u, v)}{\lambda_u}, \\
-1 = \sum_{v} p(v \mid u) &= \frac{1}{\lambda_u}\sum_{v} n(u, v) = \frac{n(u)}{\lambda_u} \;\Longrightarrow\; \lambda_u = n(u),
+\mathcal{J} &= \sum_{u}\Big[\sum_{v} c(u, v)\log p(v \mid u) - \lambda_u\Big(\textstyle\sum_{v} p(v \mid u) - 1\Big)\Big], \\
+\frac{\partial \mathcal{J}}{\partial p(v \mid u)} &= \frac{c(u, v)}{p(v \mid u)} - \lambda_u = 0 \;\Longrightarrow\; p(v \mid u) = \frac{c(u, v)}{\lambda_u}, \\
+1 = \sum_{v} p(v \mid u) &= \frac{1}{\lambda_u}\sum_{v} c(u, v) = \frac{c(u)}{\lambda_u} \;\Longrightarrow\; \lambda_u = c(u),
 \end{aligned}
 $$
 
-using $\sum_{v} n(u, v) = n(u)$, since every occurrence of $u$ is followed by exactly one token. The estimate is the fraction of $u$'s occurrences that $v$ followed:
+using $\sum_{v} c(u, v) = c(u)$, since every occurrence of $u$ is followed by exactly one token. The estimate is the fraction of $u$'s occurrences that $v$ followed:
 
 $$
-\hat{p}(v \mid u) = \frac{n(u, v)}{n(u)}.
+\hat{p}(v \mid u) = \frac{c(u, v)}{c(u)}.
 $$
 :::
 
-So "how likely is *sang* after *robin*?" is answered by "of all the times *robin* appeared, what fraction were followed by *sang*?". Higher orders repeat the same rule with a longer context: a trigram divides $n(u_1 u_2 v)$ by $n(u_1 u_2)$. Training is one pass over the text to accumulate the counts, and the whole "model" is the resulting table of ratios.
+So "how likely is *sang* after *robin*?" is answered by "of all the times *robin* appeared, what fraction were followed by *sang*?". Higher orders repeat the same rule with a longer context: a trigram divides $c(u_1 u_2 v)$ by $c(u_1 u_2)$. Training is one pass over the text to accumulate the counts, and the whole "model" is the resulting table of ratios.
 
 ### Where sentences start and stop
 
@@ -123,7 +136,15 @@ The whole model is this table of ratios, built in one pass. Notice that *robin* 
 
 This makes precise a description used elsewhere in the vault: an n-gram model's parameters are [[language-modeling#the-objective-as-a-choice-of-divergence|a pile of simplices, one per context]]. For each of the $\lvert\Sigma\rvert^{\,n-1}$ possible histories there is one probability distribution over the next token, a point on the $\lvert\Sigma\rvert$-simplex, and the counts fill them in.
 
-That count $\lvert\Sigma\rvert^{\,n-1}$ is the first warning sign, and it is a hard one. A full table needs a distribution of size $\lvert\Sigma\rvert$ for each of those contexts, on the order of $\lvert\Sigma\rvert^{\,n}$ entries, so each extra token of context multiplies the model's size by $\lvert\Sigma\rvert$. Long contexts are unaffordable to store before there is any question of estimating them. It is also why the n-gram is the crudest [[language-modeling#representing-the-context|representation of context]]: its "encoder" throws away all but the last $n-1$ tokens and looks the result up in a table, where an [[recurrent-neural-networks|RNN]] folds the whole history into a state and a [[transformer]] attends over all of it.
+That count $\lvert\Sigma\rvert^{\,n-1}$ is the first warning sign, and it is a hard one. A full table needs a distribution of size $\lvert\Sigma\rvert$ for each of those contexts, on the order of $\lvert\Sigma\rvert^{\,n}$ entries, so each extra token of context multiplies the model's size by $\lvert\Sigma\rvert$.
+
+Two corrections make that count exact rather than merely indicative, and neither changes the verdict. Contexts shorter than $n-1$ occur at the start of a sentence and need their own distributions, so the number of contexts is $\sum_{j=0}^{n-1}\lvert\Sigma\rvert^{\,j}$ rather than just the last term. And a distribution over $\overline{\Sigma}$ has $\lvert\overline{\Sigma}\rvert - 1$ **free** parameters, not $\lvert\overline{\Sigma}\rvert$, because the last one is fixed by the others summing to one. So the honest total is
+
+$$
+\big(\lvert\overline{\Sigma}\rvert - 1\big)\sum_{j=0}^{n-1}\lvert\Sigma\rvert^{\,j} = O\big(\lvert\Sigma\rvert^{\,n}\big),
+$$
+
+which is the same order. Counting free parameters rather than table entries matters when comparing model families, since it is the free ones that have to be estimated from data. Long contexts are unaffordable to store before there is any question of estimating them. It is also why the n-gram is the crudest [[language-modeling#representing-the-context|representation of context]]: its "encoder" throws away all but the last $n-1$ tokens and looks the result up in a table, where an [[recurrent-neural-networks|RNN]] folds the whole history into a state and a [[transformer]] attends over all of it.
 
 ## The sparsity wall
 
@@ -138,24 +159,24 @@ $$
 p(\text{the sparrow flew}) = \underbrace{\hat{p}(\texttt{the} \mid \_)}_{1/3}\ \cdot\ \hat{p}(\texttt{sparrow} \mid \texttt{the})\ \cdot\ \underbrace{\hat{p}(\texttt{flew} \mid \texttt{sparrow})}_{?}\ \cdot\ \hat{p}(\_ \mid \texttt{flew}).
 $$
 
-The corpus contains *robin flew* and *sparrow sang*, but never *sparrow flew*, so $n(\texttt{sparrow}, \texttt{flew}) = 0$ and $\hat{p}(\texttt{flew} \mid \texttt{sparrow}) = 0$. That single zero collapses the entire product to zero: the model declares a fluent sentence impossible, purely because one adjacent pair was missing from training, even though *robin flew* was seen and sparrows plainly fly.
+The corpus contains *robin flew* and *sparrow sang*, but never *sparrow flew*, so $c(\texttt{sparrow}, \texttt{flew}) = 0$ and $\hat{p}(\texttt{flew} \mid \texttt{sparrow}) = 0$. That single zero collapses the entire product to zero: the model declares a fluent sentence impossible, purely because one adjacent pair was missing from training, even though *robin flew* was seen and sparrows plainly fly.
 :::
 
 The standard patch is **smoothing**, which moves a little probability mass onto the unseen. The simplest is **Laplace (add-$\varepsilon$) smoothing**, which adds a constant to every count before normalizing. For a bigram, with $m = \lvert\Sigma\rvert$ the vocabulary size,
 
 $$
-\hat{p}(v \mid u) = \frac{n(u, v) + \varepsilon\,\hat{p}(v)}{n(u) + \varepsilon}.
+\hat{p}(v \mid u) = \frac{c(u, v) + \varepsilon\,\hat{p}(v)}{c(u) + \varepsilon}.
 $$
 
 This is still a valid distribution over the next token, and it is worth checking why, because a patched estimate that no longer summed to one would be useless.
 
 :::proof Add-$\varepsilon$ smoothing stays a distribution
-Every term is nonnegative, since counts, $\varepsilon$, and the unigram $\hat{p}(v)$ are. For the sum over next tokens, the shared denominator pulls out and the numerators collapse using $\sum_{v} n(u, v) = n(u)$ and $\sum_{v} \hat{p}(v) = 1$:
+Every term is nonnegative, since counts, $\varepsilon$, and the unigram $\hat{p}(v)$ are. For the sum over next tokens, the shared denominator pulls out and the numerators collapse using $\sum_{v} c(u, v) = c(u)$ and $\sum_{v} \hat{p}(v) = 1$:
 
 $$
 \sum_{v \in \Sigma} \hat{p}(v \mid u)
-= \frac{\sum_{v} n(u, v) + \varepsilon \sum_{v} \hat{p}(v)}{n(u) + \varepsilon}
-= \frac{n(u) + \varepsilon}{n(u) + \varepsilon}
+= \frac{\sum_{v} c(u, v) + \varepsilon \sum_{v} \hat{p}(v)}{c(u) + \varepsilon}
+= \frac{c(u) + \varepsilon}{c(u) + \varepsilon}
 = 1.
 $$
 
@@ -164,7 +185,7 @@ The $\varepsilon\,\hat{p}(v)$ added to each numerator is exactly balanced by the
 
 The parameter $\varepsilon$ dials between two extremes: at $\varepsilon = 0$ it is the raw count estimate, and as $\varepsilon \to \infty$ every conditional flattens toward the unigram (and, if the added mass is uniform, toward $1/m$). A small $\varepsilon$ leaves the seen counts nearly intact while lifting the zeros just off the floor. Better smoothers (Kneser-Ney, and backoff schemes that fall back from a trigram to a bigram to a unigram when counts run out) do the same job more carefully, but the ceiling is the same.
 
-Smoothing rescues the zeros but not the deeper limitation they expose. Look again at *the sparrow flew*. The model had every reason to expect it: it had seen *robin flew*, and *robin* and *sparrow* occur in almost the same contexts. A person reading the count table would spot the resemblance at once. The bigram cannot, because $n(\texttt{robin}, \texttt{flew})$ and $n(\texttt{sparrow}, \texttt{flew})$ are separate cells, and a large count in one places nothing in the other. Each word is an atomic symbol with its own independent row, so *sparrow flew* stays zero however often *robin flew* was seen. The point is not that the similarity is undetectable, it is that a table of counts over atomic symbols has nowhere to store it. That is the wall smoothing cannot touch, and it is exactly the signal [[word-embeddings|learned embeddings]] were built to capture.
+Smoothing rescues the zeros but not the deeper limitation they expose. Look again at *the sparrow flew*. The model had every reason to expect it: it had seen *robin flew*, and *robin* and *sparrow* occur in almost the same contexts. A person reading the count table would spot the resemblance at once. The bigram cannot, because $c(\texttt{robin}, \texttt{flew})$ and $c(\texttt{sparrow}, \texttt{flew})$ are separate cells, and a large count in one places nothing in the other. Each word is an atomic symbol with its own independent row, so *sparrow flew* stays zero however often *robin flew* was seen. The point is not that the similarity is undetectable, it is that a table of counts over atomic symbols has nowhere to store it. That is the wall smoothing cannot touch, and it is exactly the signal [[word-embeddings|learned embeddings]] were built to capture.
 
 :::note Generation can get stuck in a loop
 The same short memory that limits scoring also traps generation. Because each next token depends only on the last $n-1$, the generator is a walk over the model's finite-state machine (the note at the end of the page), and a corpus with repetitive phrasing can leave it in a cycle it cannot leave. Train a bigram where *my dog* is reliably followed by *chased a cat* and *a cat* by *ran towards my dog*. Seeded with *my dog*, it then emits *my dog chased a cat ran towards my dog chased a cat* and on forever: with no memory beyond the current token it cannot notice it is repeating.
@@ -193,5 +214,5 @@ The storage wall falls too, and this is the paper's headline structural claim. T
 This is the hinge of the whole track. The embeddings that were a mere by-product here became the target in their own right once [[word2vec]] stripped the expensive hidden layer away to learn them cheaply, and the represent-compare-project shape survived intact all the way to the [[transformer]].
 
 :::note An n-gram is a weighted finite-state machine
-A bigram model has a state for the current token and a transition to each possible next token weighted by $\hat{p}(y_t \mid y_{t-1})$, which is exactly a probabilistic finite-state automaton. That every n-gram is a [[weighted-finite-automata|weighted automaton]] (indeed a probabilistic one) is what lets the whole automaton toolkit apply to it directly: it is automatically [[language-modeling|locally normalized]] (each state's outgoing weights form a normalized distribution by construction), and its [[language-modeling#tightness|tightness]] reduces to a reachability condition on the states.
+A bigram model has a state for the current token and a transition to each possible next token weighted by $\hat{p}(y_t \mid y_{t-1})$, which is exactly a probabilistic finite-state automaton. That every n-gram is a [[classical-language-models|weighted automaton]] (indeed a probabilistic one) is what lets the whole automaton toolkit apply to it directly: it is automatically [[language-modeling|locally normalized]] (each state's outgoing weights form a normalized distribution by construction), and its [[language-modeling#tightness|tightness]] reduces to a reachability condition on the states.
 :::

@@ -2,10 +2,10 @@
 title: Negative sampling
 type: concept
 created: 2026-06-24
-updated: 2026-07-11
+updated: 2026-07-29
 tags: [embeddings, training, theory]
 status: draft
-sources: ["[[word2vec-phrases-2013]]", "[[word2vec-explained-2014]]", "src:82e4796082"]
+sources: ["[[word2vec-phrases-2013]]", "[[word2vec-explained-2014]]", "[[implicit-mf-2014]]", "src:82e4796082"]
 ---
 
 # Negative sampling
@@ -85,6 +85,173 @@ $$
 
 works best (with $U(w)$ the unigram frequency and $Z$ a normalizer). The exponent damps very frequent words and lifts rare ones relative to the raw unigram, so the negatives are neither all stopwords nor all rare words. Useful values of $k$ are 5 to 20 for small corpora and 2 to 5 for large ones.
 
+## SGNS as shifted PMI
+
+Skip-gram with negative sampling (SGNS) learns one word vector $\mathbf{v}_w$ and one context vector $\mathbf{v}'_c$ for each vocabulary item. Their score is
+
+$$
+s(w,c)
+=\mathbf{v}_w^{\top}\mathbf{v}'_c.
+$$
+
+The analysis in [[implicit-mf-2014]] asks what each score would become if the embedding dimension were large enough that every pair could reach its own optimum. It shows that the answer is a shifted [[mutual-information#pointwise-mutual-information|pointwise mutual information (PMI)]] value.
+
+With $k$ negative samples drawn from the unigram context distribution, the objective contributed by one pair is
+
+$$
+\ell(w,c)
+=
+\#(w,c)\log\sigma(s)
++
+k\frac{\#(w)\#(c)}{|D|}
+\log\sigma(-s),
+$$
+
+where $s=s(w,c)$ and $\sigma$ is the sigmoid. Define
+
+$$
+a=\#(w,c),
+\qquad
+b=k\frac{\#(w)\#(c)}{|D|}.
+$$
+
+Since
+
+$$
+\frac{d}{ds}\log\sigma(s)=\sigma(-s)
+$$
+
+and
+
+$$
+\frac{d}{ds}\log\sigma(-s)=-\sigma(s),
+$$
+
+the stationary condition is
+
+$$
+a\sigma(-s)-b\sigma(s)=0.
+$$
+
+Using
+
+$$
+\frac{\sigma(s)}{\sigma(-s)}=e^s,
+$$
+
+we obtain
+
+$$
+e^{s^*}=\frac{a}{b}
+$$
+
+and therefore
+
+$$
+\begin{aligned}
+s^*(w,c)
+&=
+\log\frac{\#(w,c)|D|}
+{k\#(w)\#(c)} \\
+&=
+\operatorname{PMI}(w,c)-\log k.
+\end{aligned}
+$$
+
+Stacking word vectors into $\mathbf{W}$ and context vectors into $\mathbf{C}$ gives
+
+$$
+(\mathbf{W}\mathbf{C}^{\top})_{wc}
+\approx
+\operatorname{PMI}(w,c)-\log k.
+$$
+
+SGNS is therefore an implicit low-rank factorization of the **shifted PMI matrix**. With $k=1$, the idealized target is the ordinary PMI matrix. More negatives shift every target score downward by $\log k$. This gives the geometry a concrete meaning: training compresses the corpus's word-context association statistics into a $d$-dimensional space, so words with similar context profiles acquire similar vectors.
+
+:::note The stationary equation has one solution
+The sigmoid denominator is strictly positive. Clearing it leaves the linear equation $a-be^s=0$. A derivation that retains a factor $1+e^s$ may appear to produce $e^s=-1$, but that value is outside the range of an exponential and comes from a denominator rather than a second stationary point.
+:::
+
+### The noise distribution changes the matrix
+
+The clean $\operatorname{PMI}-\log k$ result assumes negatives are sampled from the raw unigram distribution $p(c)$. More generally, if the negative context distribution is $q(c)$, the negative coefficient is
+
+$$
+k\#(w)q(c),
+$$
+
+and the same stationary calculation gives
+
+$$
+s^*(w,c)
+=
+\log\frac{p(w,c)}{p(w)q(c)}-\log k.
+$$
+
+The original word2vec implementation uses
+
+$$
+q(c)
+=
+\frac{p(c)^{3/4}}{Z},
+$$
+
+where $Z$ normalizes the distribution. Substitution gives
+
+$$
+\begin{aligned}
+s^*(w,c)
+&=
+\operatorname{PMI}(w,c)
++
+\log p(c)-\log q(c)-\log k \\
+&=
+\operatorname{PMI}(w,c)
++
+\frac{1}{4}\log p(c)
++
+\log Z-\log k.
+\end{aligned}
+$$
+
+Since $\log p(c)$ is more negative for rare contexts, this term discounts rare co-occurrences more strongly. That is useful because raw PMI can assign extreme scores to pairs supported by only one or two observations. The matrix targeted by practical word2vec is therefore a frequency-discounted PMI matrix, not plain PMI. The $3/4$ noise distribution tempers this rare-event bias from the matrix perspective.
+
+### Positive and shifted PMI matrices
+
+Raw PMI is awkward as an explicit matrix. A pair that never occurs has $\operatorname{PMI}=-\infty$, and unreliable rare pairs can receive very large positive values.
+
+**Positive PMI (PPMI)** clamps negative associations to zero. This makes the explicit matrix sparse and keeps informative positive associations while discarding negative associations that are difficult to estimate reliably:
+
+$$
+\operatorname{PPMI}(w,c)
+=
+\max(\operatorname{PMI}(w,c),0).
+$$
+
+**Shifted positive PMI (SPPMI)** also applies the SGNS shift:
+
+$$
+\operatorname{SPPMI}_k(w,c)
+=
+\max(\operatorname{PMI}(w,c)-\log k,0).
+$$
+
+A truncated [[singular-value-decomposition|SVD]] of the SPPMI matrix yields dense word vectors directly. The symmetric split that Levy and Goldberg found worked best among the splits they tested is
+
+$$
+\mathbf{W}_d
+=
+\mathbf{U}_d\boldsymbol{\Sigma}_d^{1/2},
+\qquad
+\mathbf{C}_d
+=
+\mathbf{V}_d\boldsymbol{\Sigma}_d^{1/2}.
+$$
+
+Levy and Goldberg found that SPPMI-based vectors can match SGNS on word-similarity tasks, while SGNS remains stronger on syntactic analogies. The objectives weight matrix cells differently. SVD under an ordinary Frobenius loss weights every represented cell equally, whereas the SGNS pair objective scales with corpus counts and therefore fits frequent pairs more strongly.
+
+This unifies the apparent divide between count-based and prediction-based embeddings. Classical methods build and reduce a transformed co-occurrence matrix explicitly. SGNS reaches a related matrix through stochastic prediction updates. [[glove]] fits log co-occurrence counts with another weighting scheme. All three learn low-rank structure from corpus co-occurrence statistics.
+
 ## Relationship to NCE and hierarchical softmax
 
-Negative sampling is a simplified noise-contrastive estimation (NCE). NCE provably approximates the log-softmax but needs the numerical noise probabilities, while negative sampling keeps only the samples and drops the normalization, because for learning embeddings we only want good vectors, not a calibrated distribution. Empirically it beats hierarchical softmax on the analogy task: in [[word2vec-phrases-2013]], negative sampling with $k = 15$ reached 61% total accuracy versus 47% for hierarchical softmax under the same setup. Because each word keeps a separate input vector and context vector, a later result (Levy and Goldberg, 2014) showed this objective implicitly factorizes a shifted [[pointwise-mutual-information]] matrix ([[implicit-mf-2014]]), tying word2vec back to classic count-based methods, and [[glove]] makes that kind of factorization explicit.
+Negative sampling is a simplified noise-contrastive estimation (NCE). NCE provably approximates the log-softmax but needs the numerical noise probabilities, while negative sampling keeps only the samples and drops the normalization, because for learning embeddings we only want good vectors, not a calibrated distribution. Empirically it beats hierarchical softmax on the analogy task: in [[word2vec-phrases-2013]], negative sampling with $k = 15$ reached 61% total accuracy versus 47% for hierarchical softmax under the same setup. The shifted-PMI derivation above explains why this uncalibrated classifier still produces meaningful vector geometry. It ties word2vec back to classic count-based methods, while [[glove]] makes that kind of factorization explicit.

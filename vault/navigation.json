@@ -5,7 +5,64 @@
       "children": [
         {
           "label": "machine-learning",
+          "pages": [
+            "representation-learning",
+            "transfer-learning"
+          ],
           "children": [
+            {
+              "label": "supervised-learning",
+              "pages": [
+                "bias-variance-tradeoff",
+                "linear-regression",
+                "decision-trees",
+                "random-forests",
+                "boosting",
+                "support-vector-machines"
+              ]
+            },
+            {
+              "label": "bayesian-learning",
+              "pages": [
+                "bayesian-inference",
+                "bayesian-linear-regression",
+                "kernel-methods",
+                "gaussian-processes",
+                "sparse-gaussian-processes",
+                "bayesian-logistic-regression",
+                "laplace-approximation",
+                "variational-inference",
+                "predictive-uncertainty",
+                "bayesian-neural-networks",
+                "gibbs-sampling",
+                "bayesian-nonparametrics",
+                "active-learning",
+                "bayesian-optimization",
+                "safe-bayesian-optimization"
+              ]
+            },
+            {
+              "label": "reinforcement-learning",
+              "pages": [
+                "reinforcement-learning",
+                "markov-decision-processes",
+                "value-functions",
+                "bellman-equations",
+                "dynamic-programming",
+                "exploration",
+                "tabular-reinforcement-learning",
+                "deep-reinforcement-learning",
+                "deep-q-learning",
+                "policy-gradients",
+                "actor-critic",
+                "trust-region-policy-optimization",
+                "proximal-policy-optimization",
+                "deterministic-policy-gradients",
+                "maximum-entropy-reinforcement-learning",
+                "model-based-reinforcement-learning",
+                "model-predictive-control"
+              ]
+            },
             {
               "label": "large-language-models",
               "children": [
@@ -14,18 +71,8 @@
                   "pages": [
                     "language-modeling",
                     "n-gram-models",
+                    "classical-language-models",
                     "logits"
-                  ]
-                },
-                {
-                  "label": "embeddings",
-                  "pages": [
-                    "representation-learning",
-                    "word-embeddings",
-                    "word2vec",
-                    "negative-sampling",
-                    "pointwise-mutual-information",
-                    "glove"
                   ]
                 },
                 {
@@ -36,10 +83,21 @@
                   ]
                 },
                 {
+                  "label": "embeddings",
+                  "pages": [
+                    "word-embeddings",
+                    "contextualized-word-embeddings",
+                    "word2vec",
+                    "negative-sampling",
+                    "glove"
+                  ]
+                },
+                {
                   "label": "recurrent-networks",
                   "pages": [
                     "recurrent-neural-networks",
-                    "long-short-term-memory"
+                    "long-short-term-memory",
+                    "rnn-expressiveness"
                   ]
                 },
                 {
@@ -51,8 +109,13 @@
                     "residual-connections",
                     "layer-normalization",
                     "transformer",
+                    "gpt",
+                    "bert",
+                    "t5",
+                    "kv-cache",
                     "representational-capacity",
-                    "kv-cache"
+                    "induction-heads",
+                    "transformer-expressiveness"
                   ]
                 },
                 {
@@ -64,18 +127,14 @@
                   ]
                 },
                 {
-                  "label": "transfer-learning",
+                  "label": "tuning-and-prompting",
                   "pages": [
-                    "transfer-learning",
-                    "contextualized-word-embeddings",
-                    "bert",
-                    "gpt",
-                    "knowledge-distillation",
                     "parameter-efficient-finetuning",
                     "adapter-tuning",
                     "prefix-tuning",
                     "low-rank-adaptation",
                     "instruction-tuning",
+                    "preference-learning",
                     "prompting"
                   ]
                 }
@@ -198,8 +257,15 @@
                     "covariance",
                     "correlation",
                     "conditional-expectation",
-                    "joint-distributions",
-                    "entropy"
+                    "joint-distributions"
+                  ]
+                },
+                {
+                  "label": "information-theory",
+                  "pages": [
+                    "entropy",
+                    "mutual-information",
+                    "kullback-leibler-divergence"
                   ]
                 },
                 {
@@ -225,12 +291,15 @@
               "label": "theory-of-computation",
               "pages": [
                 "formal-languages",
-                "finite-automata",
-                "weighted-finite-automata",
-                "pumping-lemma",
-                "turing-machine",
                 "decision-problems",
-                "kolmogorov-complexity"
+                "kolmogorov-complexity",
+                "finite-automata",
+                "pumping-lemma",
+                "context-free-languages",
+                "turing-machine",
+                "undecidability",
+                "computational-complexity",
+                "np-completeness"
               ]
             }
           ]
@@ -242,11 +311,15 @@
       "pages": [
         "attention-2017",
         "gpt2-2019",
+        "instructgpt-2022",
         "neural-text-degeneration-2020",
         "tokens-to-characters-2025",
         "cove-2017",
         "elmo-2018",
         "bert-2018",
+        "roberta-2019",
+        "albert-2019",
+        "t5-2019",
         "gpt1-2018",
         "adapters-2019",
         "lora-2021",

@@ -2,7 +2,7 @@
 title: Cholesky decomposition
 type: concept
 created: 2026-07-18
-updated: 2026-07-18
+updated: 2026-07-28
 tags: [linear-algebra, math, theory]
 status: mature
 sources: [src:1fdfe24f55]
@@ -186,7 +186,7 @@ $$
 =2\sum_{i=1}^n\log\ell_{ii}.
 $$
 
-This calculation appears in multivariate Gaussian likelihoods and covariance models.
+This calculation appears in [[multivariate-gaussian|multivariate Gaussian]] likelihoods and covariance models.
 
 ## Gram matrices and least squares
 
@@ -205,7 +205,7 @@ $$
 
 For a well-conditioned problem this may be acceptable and fast. When columns are nearly dependent, [[qr-decomposition]] or [[singular-value-decomposition]] is safer.
 
-Covariance and kernel matrices are also Gram-like and positive semidefinite. Adding a small diagonal term
+[[covariance|Covariance]] and kernel matrices are also Gram-like and positive semidefinite. Adding a small diagonal term
 
 $$
 \mathbf{K}+\varepsilon\mathbf{I}

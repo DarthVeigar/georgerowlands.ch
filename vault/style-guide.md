@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-07-15
+updated: 2026-07-29
 tags: [reference, math]
 status: mature
 sources: []
@@ -24,14 +24,27 @@ This page is an **authoring reference for the agent, not reader-facing content**
 - **Active voice and short sentences.** Prefer "ResNet adds the input back" over "the input is added back by ResNet".
 - **Lead with the idea, then the detail.** Each page should make sense read top to bottom by someone new to the topic.
 - **No roadmap intros.** Open on the subject itself, not on the page's own structure. Avoid "This page builds X, then does Y, and closes with Z"; a reader wants the idea, not a table of contents in prose.
-- **Break up dense prose.** Big blocks of text are hard to read, so give the eye landmarks: prefer short paragraphs, and turn any enumeration (tuple components, a list of properties, a sequence of steps) into bullets or an `aligned` block rather than a run-on sentence. List items take a trailing comma, not a semicolon (see the tuple lists on `finite-automata` and `weighted-finite-automata`).
+- **Break up dense prose.** Big blocks of text are hard to read, so give the eye landmarks: prefer short paragraphs, and turn any enumeration (tuple components, a list of properties, a sequence of steps) into bullets or an `aligned` block rather than a run-on sentence. List items take a trailing comma, not a semicolon (see the tuple lists on `finite-automata` and `context-free-languages`).
 - **One concept per page.** Link out with `[[wikilinks]]` rather than restating another page's content (papers especially stay thin, see `CLAUDE.md`).
-- **Cite sources** with `[[wikilinks]]` to the relevant `papers/` page or a `raw/` path, not prose like "according to the paper".
-- **Link the first mention, and keep the graph and the text in sync.** Link the first meaningful mention of any page-backed concept or paper, then use the name plainly afterward (do not relink every occurrence). The knowledge graph is built from `[[wikilinks]]` anywhere in the file, *including frontmatter*, so a `sources` entry creates a graph edge on its own. Every such source must therefore also appear as a `[[wikilink]]` at least once in the body: nothing should be connected in the graph without being connected somewhere in the prose.
+- **Cite sources** in `sources` frontmatter, not with vague prose like "according to the paper". Use `[[wikilinks]]` in the explanation for canonical concept or paper pages. Raw files are deliberately excluded from both page resolution and the built site, so keep their paths in `sources` and do not add body links to them.
+- **Link the first mention, and keep the graph and the text in sync.** Link the first meaningful mention of any page-backed concept or paper, then use the name plainly afterward (do not relink every occurrence). The knowledge graph is built from `[[wikilinks]]` anywhere in the file, *including frontmatter*, so a page-backed `sources` entry creates a graph edge on its own and should also appear as a `[[wikilink]]` in the body. Raw sources are provenance records rather than pages, so their frontmatter paths are sufficient.
 - **A link only needs to live on one of the two pages.** The graph is undirected: a single `[[wikilink]]` from A to B already connects them, and a reciprocal link back from B adds no new edge. So put the link on whichever page naturally refers to the other, normally the more specific or dependent one (`transformer` links `tokenization`, not the reverse), and pick the direction that reads well. **Never add a sentence to the second page just to mirror a link.** If a back-reference is not something a reader of that page would actually want, leave it out. An edge is justified by one honest mention, not by two forced ones.
 - **Put links in the explanation, not in link-dump footers.** Do not add `Related concepts`, `Related pages`, or `See also` sections that merely list wikilinks. Place a useful link at its first meaningful mention in the exposition. If no natural mention exists, leave the link on the other page or omit the edge.
 - **Illustrate visual ideas.** A concept that is fundamentally visual (an architecture, a transformation, a results plot) should include a figure or diagram. See the figure workflow in `CLAUDE.md`.
 - **Build intuition and show the work.** The goal of a page is understanding, not just a correct statement of facts. Where it aids understanding, give a concrete worked example, and show how a result follows rather than asserting it: derive it step by step from the underlying math, or from another concept (link that concept with `[[wikilinks]]`). Prefer "here is why, and here is how it follows" over "here is the fact". Lead with the intuition, then make it precise.
+- **Make qualitative consequences inspectable in the formula.** When a conclusion depends on which distribution weights an expectation, which argument appears in a denominator, where support is zero, or which term dominates, write out those terms. Include a small numerical distribution or direct substitution when it makes the direction visible. Do not stop at labels such as "asymmetric", "mode seeking", or "maximum entropy" when two or three lines of algebra can show why.
+
+## Ingesting personal garden notes
+
+Treat the user's garden notes as authored material, not as rough input to summarize. Preserve the intended lesson, including its argument, teaching sequence, intuition, examples, derivations, and level of detail. A split across canonical pages must account for every substantive source section. Do not remove a local explanation merely because another page derives the same result when that explanation is part of the source's reasoning at that point.
+
+Editorial changes are welcome when they improve the writing without changing its message. Fix grammar, divide long sentences and paragraphs, remove accidental repetition, and standardize notation or terminology. Distinctive formulations and worked explanations should remain recognizable. Technical corrections are also welcome, but preserve the intended lesson. If a correction materially changes that lesson, record it in `log.md` and explain the corrected boundary in the exposition instead of silently substituting a different argument.
+
+When the author explicitly marks a set of notes as less certain and grants broader editorial freedom, use that freedom to reorganize the teaching sequence, add missing assumptions or explanations, fill genuine gaps, and replace incorrect claims. Preserve the questions, intuitions, examples, and pedagogical purpose that make the source valuable. Treat this permission as specific to that source set, not as a blanket license to rewrite other garden notes more aggressively.
+
+Cross-linking is part of ingestion. Link the first meaningful mention of every existing prerequisite, statistical concept, mathematical operation, or related canonical page that helps the reader follow the explanation. Check across track boundaries, such as a machine-learning derivation using expectation and variance or a probability page using eigendecomposition. Put those links in the explanation itself, following the general link rules above.
+
+After ingesting or revising a garden note, compare the canonical pages against the complete source. Confirm that every omission is an empty placeholder, a superseded mistake, accidental repetition, or an explicitly documented scope decision. Store the unmodified source under `raw/` so the editorial choices remain auditable.
 
 ## Callouts
 
@@ -48,7 +61,7 @@ Body markdown: **bold**, `code`, inline $math$, [[wikilinks]], and lists:
 :::
 ```
 
-The site renders these as titled, colour-coded boxes (see `byte-pair-encoding` and `pointwise-mutual-information`). Styled types are `note`, `info`/`tip`/`hint`, `success`/`check`, `warning`/`caution`, `danger`/`error`/`bug`, `question`, `quote`/`abstract`, and the custom `example` and `proof`. Any other type still works, falling back to the accent colour with the type name as its title. Callout bodies are ordinary markdown: bold, inline `$math$` and display `$$…$$` blocks, lists, and fenced code all render. (The Obsidian `> [!type]` blockquote form is also accepted, but it does not support display math, so prefer `:::`.)
+The site renders these as titled, colour-coded boxes (see `byte-pair-encoding` and `mutual-information`). Styled types are `note`, `info`/`tip`/`hint`, `success`/`check`, `warning`/`caution`, `danger`/`error`/`bug`, `question`, `quote`/`abstract`, and the custom `example` and `proof`. Any other type still works, falling back to the accent colour with the type name as its title. Callout bodies are ordinary markdown: bold, inline `$math$` and display `$$…$$` blocks, lists, and fenced code all render. (The Obsidian `> [!type]` blockquote form is also accepted, but it does not support display math, so prefer `:::`.)
 
 ## Code blocks
 
@@ -105,6 +118,7 @@ Adapted from the notation section of the *Deep Learning* book (Goodfellow, Bengi
 
 Notes:
 - KaTeX has no bold `\mathsf`, so plain `\mathsf{A}` denotes tensors and relies on context. Keep tensors rare.
+- **LaTeX macros that KaTeX does not define fail silently in Obsidian and break the site build.** The ones that have actually bitten, both imported from paper and lecture sources: `\emph{...}` (use `\textit{...}`) and `\textsc{...}` for named formal languages (use `\mathrm{...}`, giving $\mathrm{Parity}$). When copying math from a source, check anything outside this page against the [supported list](https://katex.org/docs/supported) rather than assuming, since `wiki lint` does not parse math.
 - Real coordinate space: $\mathbb{R}^n$ for vectors, $\mathbb{R}^{m\times n}$ for matrices.
 
 ### Indexing
@@ -144,7 +158,8 @@ One consequence worth knowing, since it bites immediately: **the smoothness cons
 - Derivative and gradient: $\dfrac{dy}{dx}$, $\nabla_{\mathbf{x}} f$ (`\nabla_{\mathbf{x}} f`).
 - Partial derivative: $\dfrac{\partial y}{\partial x}$.
 - Distribution of a variable: name it explicitly, $x \sim \mathcal{N}(\mu, \sigma^2)$.
-- Probability, expectation, variance: $P(\cdot)$, $\mathbb{E}[\cdot]$ (`\mathbb{E}`), $\mathrm{Var}(\cdot)$.
+- Probability, expectation, variance: $\mathbb{P}(\cdot)$ (`\mathbb{P}`), $\mathbb{E}[\cdot]$ (`\mathbb{E}`), $\mathrm{Var}(\cdot)$. Never $\mathbb{V}$ for the variance, and never a plain $P$ for the measure (leave $p$ and $p_X$ for densities and PMFs).
+- Approximation versus asymptotic equivalence: $\approx$ says two quantities are numerically close at a finite $n$, while $\simeq$ (`\simeq`) says their ratio tends to one as $n \to \infty$. Keep them distinct on a page that does both, as `central-limit-theorem` does, where the derivation is a chain of $\simeq$ and the usable finite-$n$ statement is an $\approx$.
 - Gaussian: $\mathcal{N}(\mathbf{x};\ \boldsymbol{\mu},\ \boldsymbol{\Sigma})$, with bold Greek for vector or matrix valued parameters (`\boldsymbol{\mu}`, `\boldsymbol{\Sigma}`).
 
 ### Functions

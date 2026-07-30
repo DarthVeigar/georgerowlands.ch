@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 400" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="840" height="400" fill="#ffffff"/>
+  <defs>
+    <marker id="rc-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">The machine Rice's theorem builds</text>
+  <text x="24" y="52" fill="#64748b" font-size="13">from Kod(M) the reduction writes down M_crazy, whose language is one of exactly two things</text>
+
+  <!-- input -->
+  <text x="24" y="126" fill="#0f172a" font-size="15">Kod(M)</text>
+  <line x1="90" y1="121" x2="140" y2="121" stroke="#334155" stroke-width="2" marker-end="url(#rc-ah)"/>
+
+  <!-- M_crazy box -->
+  <rect x="142" y="76" width="330" height="152" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="307" y="102" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="600">M_crazy, on any input y</text>
+  <text x="164" y="132" fill="#334155" font-size="13">1.  throw y away and run M on λ</text>
+  <text x="164" y="158" fill="#334155" font-size="13">2.  if that ever stops, run M_in on y</text>
+  <text x="164" y="184" fill="#334155" font-size="13">3.  accept y exactly when M_in accepts y</text>
+  <text x="164" y="212" fill="#64748b" font-size="12">M_in is a fixed machine with Kod(M_in) ∈ L</text>
+
+  <!-- branches -->
+  <line x1="472" y1="110" x2="536" y2="86" stroke="#334155" stroke-width="2" marker-end="url(#rc-ah)"/>
+  <line x1="472" y1="192" x2="536" y2="216" stroke="#334155" stroke-width="2" marker-end="url(#rc-ah)"/>
+
+  <rect x="538" y="58" width="280" height="86" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="556" y="82" fill="#0f172a" font-size="13">M halts on λ:  step 1 finishes,</text>
+  <text x="556" y="104" fill="#0f172a" font-size="13">so L(M_crazy) = L(M_in)</text>
+  <text x="556" y="128" fill="#047857" font-size="13" font-weight="600">⟹ Kod(M_crazy) ∈ L</text>
+
+  <rect x="538" y="188" width="280" height="86" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="556" y="212" fill="#0f172a" font-size="13">M loops on λ:  step 1 never finishes,</text>
+  <text x="556" y="234" fill="#0f172a" font-size="13">so L(M_crazy) = ∅</text>
+  <text x="556" y="258" fill="#b91c1c" font-size="13" font-weight="600">⟹ Kod(M_crazy) ∉ L</text>
+
+  <text x="24" y="322" fill="#334155" font-size="13">Semantic nontriviality is what licenses both arrows: because membership in L depends only on the language a machine</text>
+  <text x="24" y="344" fill="#334155" font-size="13">accepts, M_crazy inherits M_in's verdict in one case and the empty machine's verdict in the other.</text>
+  <text x="24" y="372" fill="#64748b" font-size="13">So M halts on λ ⟺ Kod(M_crazy) ∈ L, and deciding L would decide halting on the empty word.</text>
+</svg>

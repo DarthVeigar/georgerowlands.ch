@@ -29,4 +29,4 @@ A short technical note that does one thing well: it derives the [[negative-sampl
 ## Takeaways
 
 - Read this alongside [[word2vec-phrases-2013]]; it turns that paper's terse equation into an understandable training objective for [[word-embeddings]].
-- The authors are candid that they do not know why the objective yields good vectors ("Good question. We don't really know."), which set up the same authors' 2014 result recasting skip-gram with negative sampling as implicit matrix factorization of a shifted pointwise-mutual-information matrix.
+- The authors are candid that they do not know why the objective yields good vectors ("Good question. We don't really know."), which set up the same authors' 2014 result recasting skip-gram with negative sampling as implicit matrix factorization of a shifted [[negative-sampling#sgns-as-shifted-pmi|pointwise mutual information matrix]].

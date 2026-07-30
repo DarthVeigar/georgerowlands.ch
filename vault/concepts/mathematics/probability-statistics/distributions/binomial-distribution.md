@@ -2,7 +2,7 @@
 title: Binomial Distribution
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-26
 tags: [math, probability]
 status: draft
 sources: ["src:031f9dd750"]
@@ -37,6 +37,10 @@ $$
 $$
 
 The mean $np$ matches intuition: 10 flips of a fair coin average 5 heads.
+
+## Large n is bell shaped
+
+Those two numbers are also all that survives as $n$ grows. Being a sum of independent trials, the binomial falls under the [[central-limit-theorem]], and its PMF flattens onto the normal density with the matching mean and variance, $\mathrm{Bin}(n, p) \approx \mathcal{N}(np,\ np(1-p))$. This special case predates the general theorem by two centuries and carries its own name, the **de Moivre-Laplace theorem**, whose derivation starts by feeding [[factorial|Stirling's approximation]] into the binomial coefficient above.
 
 ## Adding binomials
 

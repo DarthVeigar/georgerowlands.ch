@@ -2,7 +2,7 @@
 title: Layer normalization
 type: concept
 created: 2026-06-19
-updated: 2026-07-18
+updated: 2026-07-27
 tags: [training, architecture, transformer]
 status: draft
 sources: ["[[attention-2017]]", "[[gpt2-2019]]", "src:1153cfcdd0"]
@@ -21,6 +21,28 @@ $$
 $$
 
 where $\boldsymbol{\gamma}$ and $\boldsymbol{\beta}$ are learned parameters, $\varepsilon>0$ prevents division by zero, and $\odot$ is the elementwise product. The standardized intermediate has zero mean and unit variance up to $\varepsilon$. The final output need not, because the learned scale and shift deliberately restore useful coordinate scales and offsets. Statistics come from the current vector, so the computation is independent of other batch examples and is identical at training and inference.
+
+:::example Normalizing one token vector
+Take $\mathbf{x}=(1,2,3)$, set $\boldsymbol{\gamma}=\mathbf{1}$ and $\boldsymbol{\beta}=\mathbf{0}$, and ignore the tiny $\varepsilon$ for the arithmetic. The mean and variance across the three features are
+
+$$
+\mu=2,
+\qquad
+\sigma^2=\frac{(1-2)^2+(2-2)^2+(3-2)^2}{3}=\frac{2}{3}.
+$$
+
+Therefore
+
+$$
+\mathrm{LayerNorm}(\mathbf{x})
+=
+\frac{(-1,0,1)}{\sqrt{2/3}}
+\approx
+(-1.225,0,1.225).
+$$
+
+The coordinates now have mean $0$ and variance $1$. A neighbouring token gets its own mean and variance, even if both tokens sit in the same sequence and batch.
+:::
 
 ## Which axis is normalized
 

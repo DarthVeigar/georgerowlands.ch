@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="760" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="np-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <clipPath id="np-clip">
+      <ellipse cx="290" cy="350" rx="200" ry="120"/>
+    </clipPath>
+  </defs>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">NP-hard, NP-complete, and where P sits</text>
+  <text x="24" y="52" fill="#64748b" font-size="13">drawn in the world where P ≠ NP; if P = NP every region inside NP collapses into one</text>
+
+  <!-- NP-hard -->
+  <ellipse cx="290" cy="200" rx="200" ry="120" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <!-- NP -->
+  <ellipse cx="290" cy="350" rx="200" ry="120" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <!-- the lens: NP-hard clipped to NP -->
+  <g clip-path="url(#np-clip)">
+    <ellipse cx="290" cy="200" rx="200" ry="120" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+  </g>
+  <!-- redraw outlines so the lens does not hide them -->
+  <ellipse cx="290" cy="200" rx="200" ry="120" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <ellipse cx="290" cy="350" rx="200" ry="120" fill="none" stroke="#6366f1" stroke-width="2"/>
+
+  <!-- P -->
+  <ellipse cx="256" cy="396" rx="108" ry="52" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+
+  <text x="290" y="132" text-anchor="middle" fill="#b45309" font-size="16" font-weight="600">NP-hard</text>
+  <text x="290" y="154" text-anchor="middle" fill="#b45309" font-size="12">every NP language reduces to it in polynomial time</text>
+  <text x="290" y="278" text-anchor="middle" fill="#92400e" font-size="14" font-weight="600">NP-complete</text>
+  <text x="256" y="402" text-anchor="middle" fill="#047857" font-size="16" font-weight="600">P</text>
+  <text x="404" y="428" text-anchor="middle" fill="#4338ca" font-size="16" font-weight="600">NP</text>
+
+  <!-- annotations -->
+  <line x1="596" y1="128" x2="452" y2="162" stroke="#64748b" stroke-width="1.6" marker-end="url(#np-ah)"/>
+  <text x="604" y="120" fill="#334155" font-size="13">the halting problem:</text>
+  <text x="604" y="138" fill="#334155" font-size="13">NP-hard, and not in NP</text>
+
+  <line x1="596" y1="272" x2="392" y2="274" stroke="#64748b" stroke-width="1.6" marker-end="url(#np-ah)"/>
+  <text x="604" y="266" fill="#334155" font-size="13">SAT, 3SAT, CLIQUE,</text>
+  <text x="604" y="284" fill="#334155" font-size="13">vertex cover</text>
+
+  <line x1="596" y1="410" x2="368" y2="400" stroke="#64748b" stroke-width="1.6" marker-end="url(#np-ah)"/>
+  <text x="604" y="404" fill="#334155" font-size="13">shortest path,</text>
+  <text x="604" y="422" fill="#334155" font-size="13">sorting, matching</text>
+
+  <text x="24" y="500" fill="#334155" font-size="13">NP-hardness alone says nothing about membership: a language can be NP-hard and undecidable.</text>
+</svg>

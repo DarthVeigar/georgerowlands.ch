@@ -66,6 +66,20 @@ If the model were a flawless estimator we could just sample from it. It is not, 
 - **The softmax.** It assigns strictly positive probability to every token, so nothing is ever truly ruled out.
 - **Mean-seeking maximum likelihood.** The training objective spreads mass to cover the data rather than concentrating it.
 
+Individually each of those tokens is negligible. Collectively they are not, and the arithmetic is worth doing once because the answer is larger than intuition suggests.
+
+:::example The tail is not rare, it is just spread out
+Suppose $100$ tokens each carry probability $10^{-5}$, so together they hold $10^{-3}$ of the mass at every step. Over a generation of $1000$ tokens, the probability of never drawing one of them is
+
+$$
+\left(1 - 100 \cdot 10^{-5}\right)^{1000} = \left(1 - 10^{-3}\right)^{1000} \approx 0.368 ,
+$$
+
+recognizably $e^{-1}$. So there is a **$63\%$ chance** of sampling at least one token from that set in a single passage of ordinary length.
+
+An event with probability $10^{-5}$ feels like it will never happen, and at one draw that is right. Repeated a thousand times over a set of a hundred, it is closer to a coin flip. This is why the poor calibration of the tail matters at all: the model does not need to put much mass there for the sampler to reach it regularly, and one badly-scored token is enough to derail everything conditioned on it afterwards.
+:::
+
 The result: sampling from the full distribution occasionally draws a low-probability token that derails the sequence, and a smaller model cannot recover.
 
 Two motivations for reshaping recur, and they pull in opposite directions.

@@ -2,7 +2,7 @@
 title: Joint Distributions
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-07-28
 tags: [math, probability]
 status: draft
 sources: ["src:1658776363"]
@@ -23,7 +23,7 @@ $$
 This is a table over the grid $W_X \times W_Y$, and its entries sum to one. The **joint CDF** accumulates it, $F(x,y) = \mathbb{P}(X \leq x, Y \leq y) = \sum_{x' \leq x}\sum_{y' \leq y} p(x', y')$. For $n$ variables the same holds over the Cartesian product, with $\sum p(x_1, \ldots, x_n) = 1$ (the value-events partition $\Omega$, so [[probability-spaces|countable additivity]] applies).
 
 :::example Two coins
-Two independent fair coins have four equally likely outcomes, so every cell is $\tfrac14$:
+Two [[independence|independent]] fair coins have four equally likely outcomes, so every cell is $\tfrac14$:
 
 | $X \backslash Y$ | 0 | 1 |
 | --- | --- | --- |
@@ -38,6 +38,43 @@ Contrast the joint distribution of $(X, X)$ (the same coin twice), where the var
 | **1** | 0 | 1/2 |
 
 Same variable $X$, but very different joints. The off-diagonal zeros encode "$X$ cannot be both 0 and 1".
+:::
+
+## Transforming several random variables
+
+A function of several variables creates a new random variable from their joint outcome. If
+
+$$
+Z = g(X,Y),
+$$
+
+then its PMF is obtained by collecting the joint probability of every pair that maps to $z$:
+
+$$
+p_Z(z) = \sum_{x \in W_X}\sum_{y \in W_Y} p(x,y)\,\mathbb{1}[g(x,y)=z].
+$$
+
+This is the multivariable version of [[random-variables#transforming-random-variables|transforming a random variable]]. The joint distribution matters because it determines how much probability lies on each level set of $g$.
+
+:::example Sum of two coin flips
+Let $X$ and $Y$ be independent fair-coin indicators, and let $Z=X+Y$. Then
+
+$$
+p_Z(z)=
+\begin{cases}
+\tfrac14 & z=0, \\
+\tfrac12 & z=1, \\
+\tfrac14 & z=2, \\
+0 & \text{otherwise}.
+\end{cases}
+$$
+
+The middle outcome has two preimages, $(0,1)$ and $(1,0)$, so their probabilities add. The joint distribution of $(X,Z)$ is
+
+| $X \backslash Z$ | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| **0** | 1/4 | 1/4 | 0 |
+| **1** | 0 | 1/4 | 1/4 |
 :::
 
 ## Marginal distributions

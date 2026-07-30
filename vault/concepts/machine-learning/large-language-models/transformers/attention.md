@@ -122,6 +122,25 @@ $$
 Its standard deviation is $\sqrt{d_k}$, which is exactly the factor the scaling divides out.
 :::
 
+## Choosing how scores become weights
+
+Turning scores into weights is a modelling choice, not a law. What the step requires is only a **projection function** onto the probability simplex, some map from a real score vector to non-negative weights summing to one. The $\mathrm{softmax}$ is the usual choice, and attention built on it is called **soft attention**. It is the only kind used in practice, but it is not the only kind that has been studied, and the alternatives are worth knowing because they are what make the architecture tractable to analyze.
+
+Driving the softmax [[sampling-adapters|temperature]] $\tau$ to zero collapses the distribution onto the largest entries, which gives **hard attention**. There the definition forks, on the seemingly pedantic question of what to do about ties, and the fork turns out to matter:
+
+- **Averaging hard attention** spreads the mass evenly over every maximizing position. If $r = \lvert \arg\max \mathbf{x} \rvert$ positions tie, each receives $1/r$.
+- **Unique hard attention** keeps one maximizing position, chosen arbitrarily or by a fixed rule such as "the first", and gives it everything.
+
+![The score vector 2, 5, 1, 5 turned into weights three ways. Softmax spreads a little mass everywhere. Averaging hard attention splits the mass evenly over the two tied maxima. Unique hard attention gives everything to one of them and discards the other|660](../../../../assets/attention/soft-vs-hard-attention.svg)
+
+The gap between the two hard variants looks like bookkeeping and is not. Recall that keys and values are **separate projections of the same input**, so two positions can have identical keys, and therefore tie on the score, while carrying completely different values. Averaging hard attention returns the *mean of all* those values, which lets one head **sum over a set** it has selected by a condition. Unique hard attention returns *one* of them and throws the rest away, so a head can look something up but can never aggregate over what it found.
+
+That single capability, summing over the positions that satisfy a condition, is what most positive expressivity results are built on. It is the reason a model with unique hard attention provably cannot recognize languages that a model with averaging hard attention can, which [[transformer-expressiveness]] works through.
+
+:::note Which definition is a claim about
+Soft attention is the architecture people train. The hard variants are analytical instruments: their weights are piecewise constant, so a construction can be *designed* by hand rather than fitted, and a head can be made to attend to exactly one position with no leakage. A theorem about hard attention is a theorem about an idealization, and results transfer to the trained model only with an argument, never automatically. The published negative results about what transformers cannot recognize are sharpest under unique hard attention and become softer, in both senses, under $\mathrm{softmax}$.
+:::
+
 ## Self-attention
 
 When the queries, keys, and values all come from the same sequence ($m = n$), the layer is doing **self-attention**: each position attends to every position of its own sequence, including itself, to build a context-aware representation. Encoding "I am a student", the token "student" attends back to "I am" and comes out of the layer carrying the information that the student is the speaker. This is the layer the [[transformer]] encoder stacks, and the derivation above (one input matrix $\mathbf{X}$ feeding all three projections) is exactly the self-attention case.
@@ -212,7 +231,7 @@ Sequential generation would step through these five prefixes one forward pass at
 | --- | --- | --- | --- |
 | Encoder-only, such as [[bert]] | Encoder self-attention | No causal mask, plus padding mask if needed | Every real token may read left and right context. |
 | Decoder-only, such as [[gpt]] | Decoder self-attention | Causal mask, plus padding mask if needed | Each token may read only its prefix. |
-| Encoder-decoder, such as T5 | Encoder self-attention | No causal mask, plus source padding mask | The source is encoded bidirectionally. |
+| Encoder-decoder, such as [[t5|T5]] | Encoder self-attention | No causal mask, plus source padding mask | The source is encoded bidirectionally. |
 | Encoder-decoder | Decoder self-attention | Causal mask, plus target padding mask | The target is generated from left to right. |
 | Encoder-decoder | Decoder cross-attention | Source padding mask only | Every decoder query may read every real encoder output. |
 

@@ -2,7 +2,7 @@
 title: Turing machine
 type: concept
 created: 2026-07-02
-updated: 2026-07-02
+updated: 2026-07-27
 tags: [theory]
 status: draft
 sources: ["src:affa8c9017"]
@@ -22,31 +22,32 @@ A Turing machine has three parts:
 
 ![A Turing machine: an infinite tape with a left endmarker in cell 0 and input symbols, a read/write head over one cell, and a finite control box below|600](../../../assets/turing-machine/tm-schematic.svg)
 
-The tape's leftmost cell holds a fixed **endmarker** $\text{¢}$ that the head may never move past, which keeps the tape one-sided for simpler analysis; it stays infinite to the right, and every cell not yet written holds the **blank** symbol $\sqcup$. One elementary step reads the state $q$ and the scanned symbol, then does three things at once: change to a new state $p$, write a symbol $y$ in the current cell, and move the head left ($L$), right ($R$), or not at all ($N$).
+The tape's leftmost cell holds a fixed **endmarker** $\triangleright$ that the head may never move past, which keeps the tape one-sided for simpler analysis. The tape stays infinite to the right, and every cell not yet written holds the **blank** symbol $\sqcup$. One elementary step reads the state $q$ and the scanned symbol, then does three things at once: change to a new state $p$, write a symbol $y$ in the current cell, and move the head left ($L$), right ($R$), or not at all ($N$).
 
 ## Definition
 
 A **Turing machine** (TM) is a 7-tuple $M = (Q, \Sigma, \Gamma, \delta, q_0, q_{\text{accept}}, q_{\text{reject}})$:
 
 - $Q$: a finite set of **states**,
-- $\Sigma$: the **input alphabet** (with $\text{¢}, \sqcup \notin \Sigma$),
-- $\Gamma$: the **tape alphabet**, with $\Sigma \subseteq \Gamma$ and $\text{¢}, \sqcup \in \Gamma$,
-- $q_0 \in Q$: the **start state**; $q_{\text{accept}}, q_{\text{reject}} \in Q$: the **accepting** and **rejecting** states ($q_{\text{accept}} \neq q_{\text{reject}}$),
+- $\Sigma$: the **input alphabet** (with $\triangleright, \sqcup \notin \Sigma$),
+- $\Gamma$: the **tape alphabet**, with $\Sigma \subseteq \Gamma$ and $\triangleright, \sqcup \in \Gamma$,
+- $q_0 \in Q$: the **start state**,
+- $q_{\text{accept}}, q_{\text{reject}} \in Q$: the **accepting** and **rejecting** states ($q_{\text{accept}} \neq q_{\text{reject}}$),
 - $\delta: (Q \setminus \{q_{\text{accept}}, q_{\text{reject}}\}) \times \Gamma \to Q \times \Gamma \times \{L, R, N\}$: the **transition function**.
 
-The transition function is constrained so the endmarker is never destroyed or crossed: on reading $\text{¢}$, the machine must rewrite $\text{¢}$ and move $R$ or $N$. A single $q_{\text{accept}}$ and $q_{\text{reject}}$ (rather than sets) costs nothing, since several halting states can be merged into one, and it simplifies every later argument.
+The transition function is constrained so the endmarker is never destroyed or crossed: on reading $\triangleright$, the machine must rewrite $\triangleright$ and move $R$ or $N$. A single $q_{\text{accept}}$ and $q_{\text{reject}}$ (rather than sets) costs nothing, since several halting states can be merged into one, and it simplifies every later argument.
 
 ## Configurations, steps, and computations
 
-To reason about a run, capture the whole instantaneous state of the machine. A **configuration** records the state, the tape contents, and the head position; formally it is an element of
+To reason about a run, capture the whole instantaneous state of the machine. A **configuration** records the state, the tape contents, and the head position. Formally it is an element of
 
 $$
-\mathrm{Konf}(M) = \{\text{¢}\}\,\Gamma^*\, Q\, \Gamma^* \,\cup\, \{\text{¢}\}\,\Gamma^*,
+\mathrm{Konf}(M) = \{\triangleright\}\,\Gamma^*\, Q\, \Gamma^* \,\cup\, \{\triangleright\}\,\Gamma^*,
 $$
 
-read as "endmarker, left part of the tape, the state written immediately before the scanned cell, right part of the tape". The **start configuration** on input $w$ is $\text{¢}\, q_0\, w$: the head is in state $q_0$ and scans the first symbol of $w$ (or a blank if $w = \lambda$), with the endmarker just to its left.
+read as "endmarker, left part of the tape, the state written immediately before the scanned cell, right part of the tape". The **start configuration** on input $w$ is $\triangleright\, q_0\, w$: the head is in state $q_0$ and scans the first symbol of $w$ (or a blank if $w = \epsilon$), with the endmarker just to its left.
 
-A **step** $\vdash_M$ applies $\delta$ once. If $\delta(q, a) = (p, b, D)$ and the head scans $a$ in state $q$, the step rewrites $a$ as $b$, switches to $p$, and moves the head per $D$; moving right off the written region simply exposes a fresh blank $\sqcup$, which is how the tape "grows".
+A **step** $\vdash_M$ applies $\delta$ once. If $\delta(q, a) = (p, b, D)$ and the head scans $a$ in state $q$, the step rewrites $a$ as $b$, switches to $p$, and moves the head per $D$. Moving right off the written region simply exposes a fresh blank $\sqcup$, which is how the tape "grows".
 
 A **computation** is the sequence of configurations $C_0 \vdash_M C_1 \vdash_M \cdots$ starting from the start configuration. Unlike a finite automaton, it need not stop. Exactly one of three things happens:
 
@@ -64,10 +65,10 @@ $$
 
 The possibility of looping forever splits the languages into two classes, and the difference is the whole subject of computability.
 
-- $L$ is **recursively enumerable** (also *recognizable*, or *semi-decidable*) if $L = L(M)$ for some TM $M$. On a word in $L$ the machine must accept; on a word not in $L$ it may reject *or run forever*. The class is $\mathcal{L}_{RE} = \{ L(M) \mid M \text{ is a TM} \}$.
+- $L$ is **recursively enumerable** (also *recognizable*, or *semi-decidable*) if $L = L(M)$ for some TM $M$. On a word in $L$ the machine must accept. On a word not in $L$ it may reject *or run forever*. The class is $\mathcal{L}_{RE} = \{ L(M) \mid M \text{ is a TM} \}$.
 - $L$ is **recursive** (also *decidable*) if $L = L(M)$ for a TM $M$ that **halts on every input**: it accepts every $w \in L$ and rejects every $w \notin L$, never looping. The class is $\mathcal{L}_{R} = \{ L(M) \mid M \text{ always halts} \}$.
 
-Every decider is in particular a recognizer, so $\mathcal{L}_R \subseteq \mathcal{L}_{RE}$. The inclusion is strict: some languages can be recognized but not decided, which the diagonal and halting arguments make precise (a later section). "Recursive" here is exactly the informal "recursive / algorithmically solvable" of [[decision-problems]]; the Turing machine is what turns that word into a definition.
+Every decider is in particular a recognizer, so $\mathcal{L}_R \subseteq \mathcal{L}_{RE}$. The inclusion is strict: some languages can be recognized but not decided, which the [[undecidability|diagonal and halting]] arguments make precise. "Recursive" here is exactly the informal "recursive / algorithmically solvable" of [[decision-problems]]. The Turing machine is what turns that phrase into a definition.
 
 :::note Deciding versus recognizing
 A recognizer is allowed to be shy about "no": it may keep searching forever rather than ever reject. A decider must always commit to yes or no. That gap, halting versus maybe-halting, is the source of every undecidability result.
@@ -75,10 +76,10 @@ A recognizer is allowed to be shy about "no": it may keep searching forever rath
 
 ## Computing functions
 
-Turing machines do more than answer yes/no; they compute. $M$ **computes a function** $F: \Sigma^* \to \Gamma^*$ if, started on any $x$, it halts with the tape holding exactly $F(x)$ and the head back at the left end,
+Turing machines do more than answer yes/no. They compute. $M$ **computes a function** $F: \Sigma^* \to \Gamma^*$ if, started on any $x$, it halts with the tape holding exactly $F(x)$ and the head back at the left end,
 
 $$
-\text{¢}\, q_0\, x \;\vdash_M^*\; \text{¢}\, q_{\text{accept}}\, F(x).
+\triangleright\, q_0\, x \;\vdash_M^*\; \triangleright\, q_{\text{accept}}\, F(x).
 $$
 
 $F$ is **(totally) computable** if some TM computes it and halts on every input. This is the function-level twin of decidability, and it is how reductions later transform one problem into another.
@@ -99,11 +100,11 @@ The definition above looks arbitrary in its details (one tape, deterministic mov
 
 ### Multi-tape machines
 
-A **multi-tape Turing machine** (MTM), or $k$-tape machine, keeps the input on a separate read-only **input tape** (bracketed by a left endmarker $\text{¢}$ and a right endmarker $\$$) and adds $k$ **work tapes**, each with its own read/write head that moves independently.
+A **multi-tape Turing machine** (MTM), or $k$-tape machine, keeps the input on a separate read-only **input tape** (bracketed by a left endmarker $\triangleright$ and a right endmarker $\$$) and adds $k$ **work tapes**, each with its own read/write head that moves independently.
 
 ![A multi-tape machine: a read-only input tape with endmarkers on top, one finite control, and k work tapes below, each with its own head|460](../../../assets/turing-machine/multitape.svg)
 
-This is the realistic model, closer to a real computer where storage and input are separate, and it is the one the [[decision-problems|complexity theory]] track uses because running time is measured more faithfully on it. For deciding *what* is computable, though, the extra tapes are only a convenience.
+This is the realistic model, closer to a real computer where storage and input are separate, and it is the one [[computational-complexity|complexity theory]] uses because time and space are measured more faithfully on it. For deciding *what* is computable, though, the extra tapes are only a convenience.
 
 :::example Why multiple tapes are convenient
 The language
@@ -138,23 +139,23 @@ $$
 \delta: (Q \setminus \{q_{\text{accept}}, q_{\text{reject}}\}) \times \Gamma \to \mathcal{P}(Q \times \Gamma \times \{L, R, N\}),
 $$
 
-exactly as a [[finite-automata|nondeterministic finite automaton]] does. A run is now a branching **computation tree** $T_{M,x}$: the root is the start configuration, and each configuration's children are its possible successors. The machine **accepts** $x$ if *some* branch reaches $q_{\text{accept}}$; branches may also reject or run forever.
+exactly as a [[finite-automata|nondeterministic finite automaton]] does. A run is now a branching **computation tree** $T_{M,x}$: the root is the start configuration, and each configuration's children are its possible successors. The machine **accepts** $x$ if *some* branch reaches $q_{\text{accept}}$. Other branches may reject or run forever.
 
 :::example Nondeterminism as a useful guess
 For
 
 $$
-L_{\neq} = \{ x\#y \mid x,y \in \{0,1\}^*,\ x \neq \lambda,\ x \neq y \},
+L_{\neq} = \{ x\#y \mid x,y \in \{0,1\}^*,\ x \neq \epsilon,\ x \neq y \},
 $$
 
-an NTM can guess why the two sides differ. One accepting branch may guess a position where both sides exist but contain different bits; another may guess that one side ends earlier. The branch then verifies only that local witness. If $x = y$, no possible guess verifies a difference, so every branch rejects. This example shows the acceptance rule: one successful certificate is enough.
+an NTM can guess why the two sides differ. One accepting branch may guess a position where both sides exist but contain different bits. Another may guess that one side ends earlier. The branch then verifies only that local witness. If $x = y$, no possible guess verifies a difference, so every branch rejects. This example shows the acceptance rule: one successful certificate is enough.
 :::
 
-![A nondeterministic computation tree: the root is the start configuration and branches at each step; some leaves are accepting, some rejecting, and one path runs forever|560](../../../assets/turing-machine/ntm-tree.svg)
+![A nondeterministic computation tree. The root is the start configuration and branches at each step, some leaves are accepting, some are rejecting, and one path runs forever.|560](../../../assets/turing-machine/ntm-tree.svg)
 
 Nondeterminism does not enlarge the class of recognizable languages either (**Satz 4.2**): every NTM $M$ has an equivalent deterministic TM $A$. The construction searches the computation tree **breadth-first**, level by level (using the extra tapes just shown to be free): write the root, check the current level for an accepting configuration, otherwise expand every configuration on the level into its successors, and repeat.
 
-Breadth-first, not depth-first, is essential: a single branch might run forever, and depth-first search could disappear down it and miss an accepting branch elsewhere. Sweeping level by level guarantees that if any accepting configuration exists at finite depth, the search reaches it. As a bonus, if $M$ has no infinite computations on the words it rejects, then $A$ always halts, so it *decides* what $M$ recognizes. The one catch is cost: the deterministic simulation can take exponentially longer, which is exactly the tension studied for the classes P and NP, and a difference in efficiency, not in what is computable.
+Breadth-first, not depth-first, is essential: a single branch might run forever, and depth-first search could disappear down it and miss an accepting branch elsewhere. Sweeping level by level guarantees that if any accepting configuration exists at finite depth, the search reaches it. As a bonus, if $M$ has no infinite computations on the words it rejects, then $A$ always halts, so it *decides* what $M$ recognizes. The one catch is cost: the deterministic simulation can take exponentially longer, which is exactly the tension studied for the [[computational-complexity|classes P and NP]], and a difference in efficiency, not in what is computable.
 
 ## The Church-Turing thesis
 
@@ -181,4 +182,4 @@ Two helper functions are total computable because the encoding is finite and syn
 - $\mathrm{Valid}(x)$ checks whether $x$ is a well-formed TM encoding.
 - $\mathrm{Gen}(i)$ enumerates binary strings in canonical order, counts valid encodings, and returns the $i$-th one, $\mathrm{Kod}(M_i)$.
 
-Encoding programs as binary strings is the same move that defines [[kolmogorov-complexity]], and here it sets up a machine that reads another machine's code and runs it, the universal machine behind the undecidability theorems.
+Encoding programs as binary strings is the same move that defines [[kolmogorov-complexity]], and here it sets up a machine that reads another machine's code and runs it, the [[undecidability|universal machine]] behind the undecidability theorems.
