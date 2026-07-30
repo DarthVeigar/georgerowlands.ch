@@ -322,12 +322,21 @@
         "t5-2019",
         "gpt1-2018",
         "adapters-2019",
+        "freezing-layers-2019",
+        "diff-pruning-2020",
+        "bitfit-2021",
         "lora-2021",
         "word2vec-2013",
         "word2vec-phrases-2013",
         "word2vec-explained-2014",
         "glove-2014",
-        "implicit-mf-2014"
+        "implicit-mf-2014",
+        "align-and-translate-2014",
+        "faithful-cot-2023",
+        "gpt3-2020",
+        "nplm-2003",
+        "sample-consistency-2024",
+        "zero-shot-reasoners-2022"
       ]
     }
   ]
