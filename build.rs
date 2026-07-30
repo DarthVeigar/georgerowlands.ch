@@ -23,6 +23,8 @@ fn main() {
 mod search {
     use burn_import::onnx::ModelGen;
     use hf_hub::HFClientSync;
+    use std::fs;
+    use std::path::{Path, PathBuf};
 
     const OWNER: &str = "DarthVeigar";
     const MODEL: &str = "qwen3-embedding-0.6b-burn-onnx";
@@ -45,7 +47,7 @@ mod search {
         let repo = client.model(OWNER, MODEL);
         // Fetch the weights first: the graph names them as external data and
         // burn-import expects to find them in the same directory.
-        let _weights = repo
+        let weights = repo
             .download_file()
             .filename(WEIGHTS)
             .send()
@@ -58,9 +60,34 @@ mod search {
 
         println!("cargo:rerun-if-changed={}", graph.display());
 
+        // hf-hub stores files as symlinks into a content-addressed blob store.
+        // The graph names its 2.2GB weights as external data resolved relative
+        // to the graph's own directory, and once the symlink is followed that
+        // directory is the blob store, where the sibling is a hash rather than
+        // `*.onnx.data`. Materialise both under their real names in one
+        // directory; hardlinks keep it free, with a copy as the fallback for a
+        // cross-device cache.
+        let staged = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("onnx");
+        fs::create_dir_all(&staged).expect("create onnx staging dir");
+        let graph = link_or_copy(&graph, &staged.join(GRAPH));
+        link_or_copy(&weights, &staged.join(WEIGHTS));
+
         ModelGen::new()
             .input(graph.to_str().expect("utf-8 model path"))
             .out_dir("model/")
             .run_from_script();
+    }
+
+    /// Hardlink `src` to `dst` (free, same filesystem), falling back to a copy.
+    /// Returns `dst`. An existing `dst` is reused so rebuilds stay cheap.
+    fn link_or_copy(src: &Path, dst: &Path) -> PathBuf {
+        if dst.exists() {
+            return dst.to_path_buf();
+        }
+        let src = fs::canonicalize(src).expect("resolve model path");
+        if fs::hard_link(&src, dst).is_err() {
+            fs::copy(&src, dst).expect("stage model file");
+        }
+        dst.to_path_buf()
     }
 }
