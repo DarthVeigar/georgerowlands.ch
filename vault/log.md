@@ -2035,3 +2035,33 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - corrected the sources' boundaries around end-to-end training, prefix language modeling versus prefix tuning, ITC as a distinct rather than refined ITM objective, and MIM as a family of regression or classification losses rather than an expected probability to minimize
 - retained exact crops of the source task taxonomy, general architecture, fusion architectures, and VisualBERT example, while omitting the outdated progress plot and unstable “latest models” label
 - verified 187 pages with clean wiki lint, zero Svelte diagnostics, a warning-free production build, an HTTP 200 reader route, four HTTP 200 figure assets, and zero rendered KaTeX errors
+## [2026-07-30] revise | Diff pruning section on the concept page
+
+- rebuilt the diff pruning section of [[parameter-efficient-finetuning]] with subsections, since it was one dense block where top-layer tuning and BitFit each get a staged explanation
+- led with the failure of the obvious recipe, finetune fully then magnitude-prune the delta, and named it as the paper's non-adaptive baseline, so the five-point gap motivates the gate rather than arriving as a result
+- explained the gate as three separate moves, make it random for a differentiable expected count, reparameterize the noise so the task loss reaches the logits, stretch and clamp for exact zeros, instead of asserting the hard-concrete formula
+- added a worked callout with the paper's l=-1.5, r=1.5, where the clamp bites at s<=1/2 and s>=5/6, the log(-l/r) term vanishes, the expected L0 collapses to a sum of sigmoids, and the alpha=5, w=0 initialization means training starts as ordinary finetuning with every gate open
+- read lambda as a price per open gate and stated why joint training beats after-the-fact selection, that closing a gate reroutes work onto entries still free to adapt
+- gave structured diff pruning its own subsection with the two-gate product and the 28.1% against 6.3% fully-zero-group figure that shows the grouping does something
+- spelled out both table columns, that total params amortizes one shared model over nine GLUE columns so 9.00x is nine full copies and 1.05x is 1 + 9 x 0.5%
+- flagged that the sweep figure's "diff vector sparsity" axis is the fraction of entries kept, so 0.5% means 99.5% zero
+- fixed a broken clause in the top-layer freezing paragraph
+- verified 190 pages with clean wiki lint
+## [2026-07-30] revise | Norm definition and cost framing in diff pruning
+
+- defined the L0 counter where it first appears on [[parameter-efficient-finetuning]] and linked [[inner-product]] for the Lp norms, noting L0 is a pseudo-norm because absolute scalability fails, since doubling a vector leaves its nonzero count untouched
+- gathered the cost picture into one place next to the storage claim: inference is unchanged because the diff is summed in once at load time, so sparsity buys storage and not speed, while training pays both more memory and 1.5x to 2x slower steps
+- condensed the two table-column bullets into a paragraph now that the amortization is explained earlier
+- restored the reading of the sweep figure, which had lost its axis caveat and its non-adaptive comparison, leaving the "gain comes from learning the subset" claim without support
+- corrected 0.5% per task from "a hundredth" to the exact tie it is, 80.6 against 80.6 on the test average
+## [2026-07-30] revise | Rewrote the gate explanations in diff pruning
+
+- rebuilt "Gating the update" on [[parameter-efficient-finetuning]] as three named moves, each fixing a problem the previous one leaves behind, rather than an undifferentiated list before the formula
+- stated the real obstacle plainly, that gradient descent turns continuous dials while a gate is a switch, and that L1 is the wrong substitute because the goal is fewer nonzeros and not smaller ones
+- separated the two gradients that the relaxation has to produce, the penalty's (fixed by storing a probability instead of a decision) and the task loss's (fixed by reparameterizing), since conflating them is what makes the hard-concrete formula look arbitrary
+- linked [[variational-inference]], whose reparameterized-gradient section is the same trick applied to a latent variable
+- rendered assets/parameter-efficient-finetuning/hard-concrete-gate.png from a one-time matplotlib run: left panel the stretch-and-clamp map showing where exact zeros come from, right panel two million sampled gates bucketed as shut, partly open, or fully open at three logits, which shows the partly-open case is always thin
+- used a validated ordinal blue ramp for the three outcomes, since shut to open is ordered rather than categorical
+- rewrote "Grouping the gates" around the decision the per-entry gates cannot express, that abandoning one matrix takes 1024^2 independent logits, so the reachable outcome is uniform thinning rather than abandoned regions
+- read the group gate as a logical and, gave the two things it buys (a shortcut through the optimization and a regional prior the paper tests), and noted it is softer than classical group sparsity because each entry keeps its own gate
+- verified 190 pages with clean wiki lint and a successful production build
