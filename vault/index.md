@@ -263,6 +263,9 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[t5-2019]]: Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (Raffel et al., 2020), the T5 framework, C4 corpus, span corruption, and scaling study.
 - [[gpt1-2018]]: "Improving Language Understanding by Generative Pre-Training" (Radford et al., 2018), GPT-1; the pretrain-then-finetune decoder with task-aware input transformations.
 - [[adapters-2019]]: "Parameter-Efficient Transfer Learning for NLP" (Houlsby et al., 2019), adapter tuning; frozen BERT plus small bottleneck modules.
+- [[freezing-layers-2019]]: "What Would Elsa Do? Freezing Layers During Transformer Fine-Tuning" (Lee et al., 2019), how many final layers actually need to be trainable.
+- [[diff-pruning-2020]]: "Parameter-Efficient Transfer Learning with Diff Pruning" (Guo et al., 2020), learning a sparse task-specific update with a relaxed $L_0$ penalty.
+- [[bitfit-2021]]: "BitFit: Simple Parameter-efficient Fine-tuning" (Ben-Zaken et al., 2021), training only the bias terms of a frozen BERT.
 - [[lora-2021]]: "LoRA: Low-Rank Adaptation of Large Language Models" (Hu et al., 2021), parameter-efficient finetuning via low-rank weight updates.
 - [[nplm-2003]]: "A Neural Probabilistic Language Model" (Bengio et al., 2003); the first neural language model, a next-word predictor over an n-gram window with learned word feature vectors, whose parameters scale linearly rather than as $|\Sigma|^n$.
 - [[word2vec-2013]]: "Efficient Estimation of Word Representations in Vector Space" (Mikolov et al., 2013), word2vec.
