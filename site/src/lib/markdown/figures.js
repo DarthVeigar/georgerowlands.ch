@@ -30,8 +30,13 @@ function imageOf(node) {
 	return null;
 }
 
-/** @param {HastNode} img @param {number} n @returns {HastNode} */
-function figure(img, n) {
+/**
+ * @param {HastNode} img
+ * @param {number} n
+ * @param {(slug: string) => string} resolve slug -> href for the source note
+ * @returns {HastNode}
+ */
+function figure(img, n, resolve) {
 	const src = String(img.properties?.src ?? '');
 	const file = src.split('/').pop() ?? '';
 	// Obsidian-style size hint: `![alt|560](src)` sets the image max width (px). The default
@@ -63,7 +68,10 @@ function figure(img, n) {
 	];
 	if (source) {
 		figcaption.push(
-			h('span', { className: ['src'] }, ['source ', h('a', { href: '/' + source }, [source])])
+			h('span', { className: ['src'] }, [
+				'source ',
+				h('a', { href: resolve(source) }, [source])
+			])
 		);
 	}
 
@@ -82,7 +90,13 @@ function figure(img, n) {
 	]);
 }
 
-export function rehypeFigures() {
+/**
+ * @param {{ resolve?: (slug: string) => string }} [options]
+ *   `resolve` maps a source slug to its href; routes mirror the vault tree, so
+ *   the bare slug is not a valid URL on its own.
+ */
+export function rehypeFigures(options = {}) {
+	const resolve = options.resolve ?? ((slug) => `/${slug}`);
 	/** @param {HastNode} tree */
 	return function transform(tree) {
 		let n = 0;
@@ -91,7 +105,7 @@ export function rehypeFigures() {
 			if (!node.children) return;
 			for (let i = 0; i < node.children.length; i++) {
 				const img = imageOf(node.children[i]);
-				if (img) node.children[i] = figure(img, ++n);
+				if (img) node.children[i] = figure(img, ++n, resolve);
 				else visit(node.children[i]);
 			}
 		}

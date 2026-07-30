@@ -1,19 +1,24 @@
 import { error } from '@sveltejs/kit';
-import { vaultPages, vaultSlugs, headingsBySlug } from '$lib/vault';
+import { vaultPages, headingsBySlug, dirBySlug, pathBySlug, slugByPath } from '$lib/vault';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const prerender = true;
 
-export const entries: EntryGenerator = () => vaultSlugs.map((slug) => ({ slug }));
+// Routes mirror the vault tree, so a note lives at its folder path
+// ("concepts/mathematics/linear-algebra/least-squares"), not a bare slug. The
+// slug stays the identity used by wikilinks and the graph.
+export const entries: EntryGenerator = () => [...pathBySlug.values()].map((path) => ({ path }));
 
 export const load: PageLoad = async ({ params }) => {
-	const loader = vaultPages.get(params.slug);
-	if (!loader) error(404, `Unknown note: ${params.slug}`);
+	const slug = slugByPath.get(params.path);
+	const loader = slug ? vaultPages.get(slug) : undefined;
+	if (!slug || !loader) error(404, `Unknown note: ${params.path}`);
 	const note = await loader();
 	return {
 		component: note.default,
 		meta: note.metadata ?? {},
-		headings: headingsBySlug.get(params.slug) ?? [],
-		slug: params.slug
+		headings: headingsBySlug.get(slug) ?? [],
+		slug,
+		dir: dirBySlug.get(slug) ?? ''
 	};
 };

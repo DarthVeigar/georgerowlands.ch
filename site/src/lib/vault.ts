@@ -45,6 +45,36 @@ export const vaultPages = new Map<string, NoteLoader>(
 );
 export const vaultSlugs = [...vaultPages.keys()];
 
+/// Vault folder -> route. Concepts are the wiki's substance, so they live under
+/// `/notes/…` and the `concepts/` segment is implied rather than spelled out;
+/// everything else (papers) keeps its folder name.
+export const routeOfDir = (dir: string) =>
+	dir === 'concepts' ? 'notes' : dir.replace(/^concepts\//, 'notes/');
+
+/// Folder of each note as it appears in the URL (e.g.
+/// "notes/mathematics/linear-algebra"), shown under search results so a hit
+/// carries its place in the tree.
+export const dirBySlug = new Map<string, string>(
+	noteRecords.map((note) => [note.slug, routeOfDir(note.dir)])
+);
+
+/// The route of each note, mirroring its place in the vault
+/// ("notes/mathematics/linear-algebra/least-squares"). The slug stays the
+/// identity — wikilinks and the graph resolve by slug — but every URL is built
+/// from here so the address bar matches the folder structure.
+export const pathBySlug = new Map<string, string>(
+	noteRecords.map((note) => [note.slug, `${routeOfDir(note.dir)}/${note.slug}`])
+);
+
+/// Reverse of `pathBySlug`, for the router turning a URL back into a note.
+export const slugByPath = new Map<string, string>(
+	[...pathBySlug].map(([slug, path]) => [path, slug])
+);
+
+/// Href for a note, by slug. Unknown slugs fall back to a bare `/slug` so a
+/// dangling link is still inspectable rather than silently dropped.
+export const hrefOf = (slug: string) => `/${pathBySlug.get(slug) ?? slug}`;
+
 // ---- table of contents (h2/h3 of each note), matching the rehype heading ids ----
 export type Heading = { depth: number; text: string; id: string };
 
@@ -156,13 +186,20 @@ function buildFallbackTree(notes: NoteInfo[]): TreeDir {
 	return root;
 }
 
+/// Sections listed in navigation.json but kept out of the nav tree. Papers are a
+/// backing layer for concepts rather than a reading destination, so they stay
+/// browsable by URL, search and wikilink while being absent from the sidebar.
+/// They are still walked below, so their pages count as configured and do not
+/// resurface under "unlisted".
+const HIDDEN_SECTIONS = new Set(['papers']);
+
 function buildTree(): TreeDir {
 	const configured = new Set<string>();
-	const root: TreeDir = {
-		name: '',
-		dirs: configuredSections().map((section) => buildConfiguredDir(section, configured)),
-		notes: []
-	};
+	const dirs = configuredSections()
+		.map((section) => ({ section, dir: buildConfiguredDir(section, configured) }))
+		.filter(({ section }) => !HIDDEN_SECTIONS.has(section.label))
+		.map(({ dir }) => dir);
+	const root: TreeDir = { name: '', dirs, notes: [] };
 	const unlisted = noteRecords.filter((note) => !configured.has(note.slug));
 	if (unlisted.length) root.dirs.push(buildFallbackTree(unlisted));
 	return root;

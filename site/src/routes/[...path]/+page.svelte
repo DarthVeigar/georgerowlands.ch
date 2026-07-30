@@ -53,10 +53,21 @@
 <main class="with-toc">
 	<Filenav current={data.slug} />
 
-	<article class="note" data-pagefind-body bind:this={article}>
+	<!-- data-pagefind-meta puts the vault folder in the index, so a search hit can
+	     show where the note lives without the dialog needing its own lookup table. -->
+	<article
+		class="note"
+		data-pagefind-body
+		data-pagefind-meta={`dir:${data.dir}`}
+		bind:this={article}
+	>
 		<div class="note-head" data-pagefind-ignore>
 			<div class="head-text">
-				<div class="crumb"><span class="p">$</span> cd <a href="/">index</a> / {data.slug}</div>
+				<div class="crumb">
+					<span class="p">$</span> cd <a href="/">index</a>{#each data.dir.split('/') as seg}<span
+						>&nbsp;/ {seg}</span
+					>{/each}&nbsp;/ {data.slug}
+				</div>
 				<h1>{title}</h1>
 			</div>
 			<canvas class="head-graph" aria-hidden="true"></canvas>
@@ -75,7 +86,7 @@
 	<aside class="side">
 		<Toc headings={data.headings} slug={data.slug} />
 		<div class="kg">
-			<div class="toc-h"><span class="p">$</span> wiki graph --hops 2</div>
+			<div class="toc-h"><span class="p">$</span> wiki graph --neighbours</div>
 			<div class="kg-title">{kgTitle}</div>
 			<div class="kg-stage"><KnowledgeGraph current={data.slug} bind:title={kgTitle} /></div>
 		</div>

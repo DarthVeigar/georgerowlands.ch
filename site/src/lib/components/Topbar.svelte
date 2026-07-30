@@ -6,7 +6,7 @@
 	import SearchDialog from './SearchDialog.svelte';
 
 	let route = $derived(page.route.id ?? '');
-	let onNotes = $derived(route === '/[slug]' || route === '/notes');
+	let onNotes = $derived(route === '/[...path]' || route === '/notes');
 	let searchOpen = $state(false);
 
 	function toggleTheme() {
