@@ -18,7 +18,7 @@
 		labels = next;
 	});
 
-	// $effect (not onMount) so the scroll-spy re-initializes on every navigation: the [slug]
+	// $effect (not onMount) so the scroll-spy re-initializes on every navigation: the [...path]
 	// page component is reused across notes, so onMount would only ever run for the first page,
 	// leaving the listener bound to the previous page's (detached) headings. Reading `headings`
 	// makes this re-run whenever the note changes.

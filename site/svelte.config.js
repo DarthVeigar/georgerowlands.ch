@@ -15,28 +15,51 @@ import { calloutSyntax } from './src/lib/markdown/callout-syntax.js';
 import { notebookEmbed } from './src/lib/markdown/notebook-embed.js';
 import { rehypePagefindIgnore } from './src/lib/markdown/pagefind.js';
 
-// the slugs that have a note page, so wikilinks to anything else render as unresolved
-function vaultNoteSlugs() {
-	const slugs = new Set();
+// slug -> vault-relative route ("concepts/mathematics/linear-algebra/least-squares").
+// Wikilinks address notes by slug, but routes mirror the folder tree, so resolving a
+// link needs the path. A slug that is absent has no page and renders as unresolved.
+// This walks the vault directly because svelte.config.js cannot import $lib/vault.ts.
+function vaultNotePaths() {
+	const paths = new Map();
+	const root = fileURLToPath(new URL('../vault/', import.meta.url));
 	const walk = (/** @type {string} */ dir) => {
 		for (const entry of readdirSync(dir, { withFileTypes: true })) {
-			if (entry.isDirectory()) walk(`${dir}/${entry.name}`);
-			else if (entry.name.endsWith('.md')) slugs.add(entry.name.replace(/\.md$/, ''));
+			const full = `${dir}/${entry.name}`;
+			if (entry.isDirectory()) walk(full);
+			else if (entry.name.endsWith('.md')) {
+				const slug = entry.name.replace(/\.md$/, '');
+				// `concepts/` is the implied default and shows as `notes/`; see routeOfDir in $lib/vault.
+				const route = full
+					.slice(root.length)
+					.replace(/\.md$/, '')
+					.replace(/^concepts\//, 'notes/');
+				paths.set(slug, route);
+			}
 		}
 	};
 	for (const sub of ['concepts', 'papers']) {
 		walk(fileURLToPath(new URL(`../vault/${sub}`, import.meta.url)));
 	}
-	return slugs;
+	return paths;
 }
-const noteSlugs = vaultNoteSlugs();
+const notePaths = vaultNotePaths();
 
 // mdsvex is pinned to the old unified ecosystem, so math needs remark-math@3 and
 // rehype-katex-svelte, which escapes KaTeX's `{ }` output so Svelte won't read it
 // as expressions. KaTeX CSS is imported in +layout.svelte.
 const mdsvexConfig = {
 	extensions: ['.svx', '.md'],
-	remarkPlugins: [remarkMath, [remarkWikilinks, { exists: (slug) => noteSlugs.has(slug) }], remarkCodeMeta],
+	remarkPlugins: [
+		remarkMath,
+		[
+			remarkWikilinks,
+			{
+				exists: (/** @type {string} */ slug) => notePaths.has(slug.trim()),
+				resolve: (/** @type {string} */ slug) => `/${notePaths.get(slug.trim())}`
+			}
+		],
+		remarkCodeMeta
+	],
 	rehypePlugins: [
 		// Before KaTeX: rehype-katex-svelte replaces inline math with raw HTML, so heading ids
 		// must be derived while math is still a `.math-inline` element that can be skipped cleanly.
@@ -44,7 +67,7 @@ const mdsvexConfig = {
 		rehypeKatexSvelte,
 		rehypeVaultAssets,
 		rehypeCallouts,
-		rehypeFigures,
+		[rehypeFigures, { resolve: (/** @type {string} */ s) => `/${notePaths.get(s) ?? s}` }],
 		rehypeCodeplate,
 		rehypeSeparators,
 		rehypePagefindIgnore,

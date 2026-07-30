@@ -15,17 +15,30 @@ const slugOf = (path: string) => path.split('/').pop()!.replace(/\.md$/, '');
 const titleOf = (text: string, fallback: string) =>
 	(text.match(/^title:\s*(.+)$/m)?.[1] ?? fallback).trim();
 
+// Papers back the concepts rather than being read on their own, so they are left
+// out of the graph entirely — nodes and any edge touching them. They remain
+// reachable by URL, search and wikilink.
+const dirOfPath = (path: string) => path.replace(/^.*\/vault\//, '').replace(/\/[^/]+$/, '');
+const inGraph = (path: string) => !dirOfPath(path).startsWith('papers');
+
 const nodes: GraphNode[] = [];
 const indexBySlug = new Map<string, number>();
 for (const [path, text] of Object.entries(raw)) {
+	if (!inGraph(path)) continue;
 	const slug = slugOf(path);
 	indexBySlug.set(slug, nodes.length);
-	nodes.push({ slug, title: titleOf(text, slug), url: `/${slug}` });
+	// Routes mirror the vault tree, with `concepts/` shown as `notes/`.
+	const route = path
+		.replace(/^.*\/vault\//, '')
+		.replace(/\.md$/, '')
+		.replace(/^concepts\//, 'notes/');
+	nodes.push({ slug, title: titleOf(text, slug), url: `/${route}` });
 }
 
 const edges: [number, number][] = [];
 const seen = new Set<string>();
 for (const [path, text] of Object.entries(raw)) {
+	if (!inGraph(path)) continue;
 	const from = indexBySlug.get(slugOf(path))!;
 	for (const match of text.matchAll(WIKILINK)) {
 		const to = indexBySlug.get(match[1].trim().split('#')[0]);

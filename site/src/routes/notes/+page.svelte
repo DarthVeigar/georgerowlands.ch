@@ -3,7 +3,7 @@
 	import Toc from '$lib/components/Toc.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
 	import { initConstellation } from '$lib/constellation';
-	import { fileTree, type TreeDir, type Heading } from '$lib/vault';
+	import { fileTree, hrefOf, type TreeDir, type Heading } from '$lib/vault';
 
 	let kgTitle = $state('');
 	let article = $state<HTMLElement>();
@@ -76,7 +76,7 @@
 {#snippet branch(dir: TreeDir, depth: number)}
 	<div class="dir" style="padding-left: {depth * 16}px">{dir.name}/</div>
 	{#each dir.notes as note (note.slug)}
-		<a href="/{note.slug}" style="padding-left: {(depth + 1) * 16}px">{note.title}</a>
+		<a href={hrefOf(note.slug)} style="padding-left: {(depth + 1) * 16}px">{note.title}</a>
 	{/each}
 	{#each dir.dirs as sub (sub.name)}
 		{@render branch(sub, depth + 1)}
