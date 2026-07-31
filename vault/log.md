@@ -2158,3 +2158,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - rewrote the LoRA amplification reading as one hypothesis ruled out per column, rather than "three readings" delivered two then one
 - rewrote the prefix-tuning closing section as a comparison along the injection-depth axis instead of a recap of each method's section
 - verified 190 pages with clean wiki lint, a successful production build, no semicolons or em dashes, and bold reserved for defining mentions
+
+## [2026-07-30] revise | Answer the open questions on the soft-prompt page
+
+- added "What is actually stored" to [[prefix-tuning]], since the page quoted 0.1% without saying what it counted: P_theta has one row per prefix position holding every layer's key-value pair stacked, so dim is 2Ld, nothing is shared between layers, and a ten-position prefix on GPT-2 medium is about 500k numbers against 345M
+- recorded that the 0.1% is the stored vectors and not the MLP that generates them, and gave the MLP's own size, 512 x 49,152 or roughly 25M, some fifty times the prefix it produces
+- connected that gap explicitly to the two prefix-tuning curves in the prompt-tuning parameter plot, which are the same train-versus-infer distinction seen from the other paper
+- explained how a soft prompt is actually trained, which the page had never said: P_e is p rows of model width stacked onto the embedded input, the concatenation runs through the frozen model unchanged, and gradients reach P_e alone. Framed against prompt design, where the same p slots must be rows of the embedding table, so cutting them loose turns a combinatorial search into gradient descent
+- rewrote the prompt encoder around the ablation that justifies it, where EMB without an encoder is unstable and trails LSTM and MLP on WiC and CB, rather than asserting that positions should depend on one another
+- dropped the anchor-token bullet, which described the earlier arXiv version; the published paper removed it, and it was cited only second-hand by Lester et al.
+- moved the discrete-prompt instability result into the intro, where a single word costing twenty points motivates the whole family rather than P-tuning alone
+- renamed the "Results" heading, dropped the "Where the family sits" recap whose content each section already carried, and kept the shared sequence-length cost as the close
+- verified 190 pages with clean wiki lint and a successful production build

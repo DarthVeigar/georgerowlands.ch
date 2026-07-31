@@ -10,11 +10,11 @@ sources: ["src:56b91b52fc", "src:393e99b5e9", "src:4f25adad74", "src:d44d17cb61"
 
 # Prefix tuning
 
-**Prefix tuning** adapts a frozen [[transformer]] to a task by prepending a small set of trainable **prefix** activations to the sequence and optimizing only those. It is the [[parameter-efficient-finetuning|parameter-efficient]] method that touches no model weight at all: unlike [[adapter-tuning|adapters]] it adds no modules, and unlike [[low-rank-adaptation|LoRA]] it changes no matrices. The whole adaptation is a handful of vectors sitting in front of the input.
+**Prefix tuning** adapts a frozen [[transformer]] by prepending a short sequence of trainable vectors to the input and optimizing only those. No weight of the model changes and no module is inserted, so the entire per-task artifact is one small matrix.
 
-The idea is **continuous prompting**. A discrete [[prompting|prompt]] steers a frozen model by choosing input tokens, but it can only use real vocabulary items, it is awkward to optimize, and a context window bounds how many examples it can carry. Prefix tuning instead learns free vectors directly in the model's activation space, "virtual tokens" that need not correspond to any word, and lets gradient descent find whatever steers the frozen model best.
+The starting point is that [[prompting|prompting]] already works: the right text in front of an input steers a frozen model to a task. But a written prompt can only use tokens that exist in the vocabulary, and finding a good one means searching a discrete space where the search is brittle. On a knowledge-probing task, changing a single word of a prompt has been measured to move accuracy by twenty points. So drop the requirement that a prompt be made of words. Replace the tokens with free vectors living in the same space, and finding a prompt becomes ordinary gradient descent.
 
-Three methods share that idea. They differ in where the learned vectors are injected, which turns out to matter more than any other design choice:
+Those vectors are **soft prompts**, or virtual tokens. Three methods share the idea and differ in where the vectors are injected, which turns out to matter more than any other design choice:
 
 - **Prefix tuning** writes activations at every layer,
 - **prompt tuning** writes embeddings at the input layer only,
@@ -38,6 +38,18 @@ Set against finetuning, which needs a full model per task, that leaves one froze
 
 ![Finetuning above, prefix tuning below, each serving translation, summarization and table-to-text. Red marks what is stored per task.|560](../../../../assets/prefix-tuning-2021/overview.png)
 
+### What is actually stored
+
+Nothing is shared between layers. Each row of $\mathbf{P}_\theta$ is one prefix position, and that row holds the activations every layer needs at that position, stacked. Writing $\mathbf{h}_i = [\mathbf{h}_i^{(1)}; \cdots; \mathbf{h}_i^{(L)}]$ for the concatenation over the $L$ layers, where each $\mathbf{h}_i^{(j)}$ is the key and value pair layer $j$ reads,
+
+$$
+\mathbf{P}_\theta \in \mathbb{R}^{|\mathcal{P}_{\text{idx}}| \times \dim(\mathbf{h}_i)},
+\qquad
+\dim(\mathbf{h}_i) = 2 L d,
+$$
+
+with $d$ the model width. On GPT-2 medium ($L = 24$, $d = 1024$) each position therefore costs $49{,}152$ numbers, and a ten-position prefix comes to about $500$k against the model's $345$M. That is what the $0.1\%$ figure counts: the stored vectors themselves, not the network used to produce them.
+
 How many prefixes a task needs depends on the architecture, and the indexing is worth seeing concretely:
 
 ![An annotated example on a table-to-text pair, giving the activations and position indices for an autoregressive model above and an encoder-decoder below.|860](../../../../assets/prefix-tuning-2021/annotated-example.png)
@@ -52,7 +64,7 @@ $$
 \mathbf{P}_\theta[i, :] = \mathrm{MLP}_\theta\big(\mathbf{P}'_\theta[i, :]\big).
 $$
 
-Over-parameterizing the prefix this way smooths the optimization. Once training finishes the reparameterization is dropped and only the resulting $\mathbf{P}_\theta$ is stored, so the deployed cost stays small even though the training cost did not. That gap between training and inference parameters is a real asymmetry, and it is one of the things prompt tuning removes.
+Over-parameterizing the prefix this way smooths the optimization, and once training finishes the MLP is discarded and only the resulting $\mathbf{P}_\theta$ is kept. The two costs are very different, though. $\mathbf{P}'_\theta$ is narrow, $k = 512$ columns for table-to-text, but the MLP mapping $k$ up to $\dim(\mathbf{h}_i)$ holds roughly $512 \times 49{,}152 \approx 25$M parameters, some fifty times the prefix it exists to generate. Training therefore pays far more than deployment does, an asymmetry the next section makes visible and prompt tuning removes entirely.
 
 ### How long a prefix
 
@@ -62,31 +74,41 @@ The number of prefix positions trades capacity against the context it consumes:
 
 Quality climbs sharply at first, then flattens, then turns down past a threshold, near $200$ positions for summarization and only about $10$ for table-to-text. Performance is therefore not monotone in the budget, which is unusual among these methods and makes the length a real hyperparameter rather than a dial to push. Part of the reason is mechanical: every prefix position is a position the actual input cannot use.
 
-### Results
+### Against finetuning and adapters
 
-On table-to-text generation with GPT-2, against finetuning and [[adapter-tuning|adapters]] at matched budgets:
+On table-to-text generation with GPT-2, at matched budgets:
 
 ![Table-to-text results on E2E, WebNLG and DART for GPT-2 medium and large, comparing full finetuning, finetuning the top two layers, adapters at 3% and 0.1%, and prefix tuning at 0.1%.|900](../../../../assets/prefix-tuning-2021/table-1-table-to-text.png)
 
-At $0.1\%$ of the parameters prefix tuning beats full finetuning on E2E ($69.7$ against $68.2$ BLEU) and comfortably beats the adapter given the same $0.1\%$ budget ($66.3$), landing level with the adapter given thirty times more.
+At $0.1\%$ of the parameters prefix tuning beats full finetuning on E2E and comfortably beats the adapter given the same budget, landing level with the adapter given thirty times more.
 
 The WebNLG columns are the more interesting ones, because they split *seen* from *unseen* categories. Finetuning scores $64.2$ on seen and collapses to $27.7$ on unseen, while prefix tuning scores $62.9$ and $45.6$. Giving up a little on the familiar case buys a great deal on the unfamiliar one, which is what you would expect from a method that never overwrites the pretrained weights: whatever generality the frozen model had is still there to fall back on. The same pattern shows up in low-data regimes, where prefix tuning leads finetuning outright.
 
 ## Prompt tuning, at the input layer only
 
-[Prompt tuning](https://arxiv.org/abs/2104.08691) (Lester et al., 2021) makes one change: the learned vectors are prepended to the embedded input and nowhere else. There is no per-layer prefix, no reparameterization, and no MLP. A single matrix of a few thousand parameters is concatenated to the token embeddings and the frozen model runs unmodified from there.
+[Prompt tuning](https://arxiv.org/abs/2104.08691) (Lester et al., 2021) makes one change: the learned vectors are prepended to the embedded input and nowhere else. There is no per-layer prefix, no reparameterization and no MLP.
 
-That sounds like a strictly weaker method, and in one sense it is, since prefix tuning can write whatever it likes at every depth while prompt tuning gets one shot at the bottom. But it buys two things. The prompt's own representation is **contextualized** by the frozen network as it rises, so the intermediate-layer task representation adapts to each example rather than being fixed across all of them. And the parameter cost drops by orders of magnitude:
+The mechanism is easiest to see as a small edit to prompt design. A model embeds $n$ input tokens into a matrix $\mathbf{X}_e \in \mathbb{R}^{n \times d}$. The soft prompt is a parameter matrix $\mathbf{P}_e \in \mathbb{R}^{p \times d}$ of the same width, one row per virtual token, and the two are simply stacked:
+
+$$
+[\mathbf{P}_e; \mathbf{X}_e] \in \mathbb{R}^{(p + n) \times d}.
+$$
+
+That matrix then flows through the frozen encoder and decoder exactly as an ordinary embedded input would. Training maximizes the likelihood of the target sequence in the usual way, gradients flow back through the entire frozen network, and the optimizer updates $\mathbf{P}_e$ alone.
+
+So both prompt design and prompt tuning put $p$ extra vectors in front of the input, and they differ only in where those vectors may come from. Prompt design must pick rows out of the embedding table, making the search a combinatorial one over the vocabulary. Prompt tuning cuts the same $p$ slots loose from the table, so they become free coordinates in $\mathbb{R}^d$ and the search becomes gradient descent. Nothing else about the model or the forward pass changes.
+
+Giving up the per-layer prefix sounds like a strict loss, and in one sense it is, since prefix tuning can write whatever it likes at every depth while prompt tuning gets one shot at the bottom. But it buys two things. The prompt's own representation is **contextualized** by the frozen network as it rises, so the intermediate-layer task representation adapts to each example rather than being fixed across all of them. And the parameter cost drops by orders of magnitude:
 
 ![Task-specific parameters against model size for model tuning, prefix tuning at training and at inference, WARP, prompt tuning, and prompt design, on a log-log axis with the percentage of total parameters on the right.|520](../../../../assets/prompt-tuning-2021/parameter-usage.png)
 
-Prefix tuning needs $0.1$ to $1\%$ at inference and visibly more during training, the reparameterization gap made concrete as the distance between its two curves. Prompt tuning stays under $0.01\%$ for models past a billion parameters. For T5-XXL that is about $20{,}000$ parameters per task against $11$ billion.
+Prefix tuning appears twice here, and the distance between its two curves is exactly the MLP from earlier: *infer* counts the stored $\mathbf{P}_\theta$ at $0.1$ to $1\%$, while *train* counts the reparameterization that produced it. Prompt tuning has no such gap and stays under $0.01\%$ for models past a billion parameters, about $20{,}000$ parameters per task for T5-XXL against its $11$ billion.
 
 The catch is in the paper's title, *The Power of Scale*:
 
 ![SuperGLUE score against model parameters for model tuning, multi-task model tuning, prompt tuning, and GPT-3 prompt design, from 10^8 to over 10^11 parameters.|520](../../../../assets/prompt-tuning-2021/power-of-scale.png)
 
-Prompt tuning is not competitive at small scale. At $10^8$ parameters it trails model tuning by several points, and the gap only closes as the model grows, vanishing at T5-XXL where it matches even the stronger multi-task baseline. So the method does not so much beat finetuning as wait for the model to become large enough that finetuning has nothing left to add. Read the green curve as a claim about *large* models specifically. The blue curve is the other comparison worth noting: hand-designed prompts with GPT-3 few-shot trail badly, and a prompt-tuned T5-Large beats GPT-3 175B, over $220$ times its size.
+Prompt tuning is not competitive at small scale. At $10^8$ parameters it trails model tuning by several points, and the gap only closes as the model grows, vanishing at T5-XXL where it matches even the stronger multi-task baseline. So the method does not so much beat finetuning as wait for the model to become large enough that finetuning has nothing left to add. The other comparison worth noting is the bottom curve: hand-designed prompts with GPT-3 few-shot trail badly, and a prompt-tuned T5-Large beats GPT-3 175B, over $220$ times its size.
 
 The design also gives something no weight-based method can:
 
@@ -108,15 +130,14 @@ $$
 
 Putting the two side by side states the premise all three methods share, more directly than either paper's own framing. On the left, the only signal reaching the prompt generator is a non-differentiable reward, because swapping one word for another is a jump rather than a step. On the right the same slots hold continuous vectors, and the arrow from the model back to the encoder is ordinary backpropagation.
 
-Two details are specific to P-tuning:
+### The prompt encoder
 
-- **A prompt encoder.** Rather than treating each $[\mathrm{P}_i]$ as an independent free vector, a small network, an LSTM or MLP, maps them to the embeddings actually fed in. The point is to let neighbouring prompt positions depend on one another instead of drifting apart, and it plays the same stabilizing role as prefix tuning's reparameterization. Like it, the encoder is discarded after training.
-- **Anchor tokens.** Real tokens can be left in the template at load-bearing positions, such as a question mark after the hypothesis in an entailment task, which the paper reports matters a lot.
+The one piece of machinery P-tuning adds is that the $[\mathrm{P}_i]$ are not handed to the model directly. They are trainable embeddings passed first through a small network, an LSTM or an MLP, and it is that network's outputs the model reads. As with prefix tuning's reparameterization, the encoder exists only during training and is thrown away afterwards, leaving the vectors it produced.
 
-The important caveat is the setting. P-tuning is designed to work with the model either frozen or finetuned, and its strong SuperGLUE results come from the finetuned case, where the prompt and the model's weights are updated jointly. That makes it a different kind of claim from prompt tuning's, which keeps the backbone frozen throughout.
+The reason to bother is measured rather than assumed. Optimizing the embeddings on their own, with no encoder, is the ablation's `EMB` setting, and it works on most tasks but is unstable, falling well behind LSTM and MLP on WiC and CB. Independent free vectors have nothing tying them together, so they drift apart during training; routing them through one small network makes the prompt move as a coordinated sequence. Hugging Face's [P-tuning reference](https://huggingface.co/docs/peft/en/package_reference/p_tuning) exposes exactly this choice as its main configuration option.
 
-## Where the family sits
+One caveat matters for reading the results. P-tuning is designed to work with the model either frozen or finetuned, and its strong SuperGLUE numbers come from the finetuned case, where the prompt and the model's weights are updated jointly. That is a weaker claim than prompt tuning's, which keeps the backbone frozen throughout.
 
-Injection depth orders the trade-off as well as the family. Reaching every layer is what lets prefix tuning work at moderate scale, and it is also what makes it expensive and awkward to optimize. Touching only the embedding layer is what makes prompt tuning cheap, simple and batchable, and also what leaves it waiting for the model to grow. P-tuning takes prompt tuning's depth and spends its freedom on position instead, at the cost of an encoder and, for its strongest results, of unfreezing the model. There is no dominant choice here, only that one axis. Implementations of all three ship in Hugging Face's PEFT library, whose [P-tuning reference](https://huggingface.co/docs/peft/en/package_reference/p_tuning) documents the prompt-encoder options directly.
+## The cost they all share
 
-All of them share one structural cost that no amount of scale removes: the prompt occupies sequence positions. Every virtual token is a real token the context window can no longer hold, and the cost is paid on every forward pass forever rather than once at training time. That, together with the non-monotone optimization, is what [[low-rank-adaptation|LoRA]] was written in response to.
+No amount of scale removes the one structural cost: the prompt occupies sequence positions. Every virtual token is a real token the context window can no longer hold, and the cost is paid on every forward pass forever rather than once at training time. That, together with the non-monotone optimization, is what [[low-rank-adaptation|LoRA]] was written in response to.
