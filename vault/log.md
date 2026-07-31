@@ -2182,3 +2182,17 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - framed the encoder as prefix tuning's reparameterization under another name, doing the same job by the same mechanism
 - sharpened the frozen-versus-finetuned caveat into what each setting actually claims, and removed a semicolon
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | Full read of the three soft-prompt papers
+
+- read the prefix tuning, prompt tuning and P-tuning bodies in full rather than the targeted extracts used before, which corrected two claims and reframed one section
+- **corrected:** the prefix-length turnover is overfitting, evidenced by training loss falling while test scores drop, not the invented "positions the input cannot use". The paper also notes longer prefixes barely affect inference speed, since attention over them parallelizes, so the cost is context budget rather than compute; the closing section said otherwise
+- **corrected:** mixed-task batching was attributed to prompt tuning alone. Prefix tuning claims it too, for the same reason, and frames it as personalization with one prefix per user, no cross-contamination, and users addable or removable by adding or removing a prefix
+- **reframed:** P-tuning is not a replacement for a written prompt. It concatenates continuous vectors *with* a retained discrete prompt, and its goal is stability rather than raw quality. Added the LAMA table where four phrasings of one question span 19.8 to 51.1 alone and collapse to 57.8 to 58.1 with P-tuning, a 31-point spread becoming 0.3, which also explains why the vectors are interleaved rather than prepended
+- added the embedding-only ablation, which is essentially prompt tuning measured inside the prefix tuning paper and clearly worse (69.7 to 62.2 BLEU on E2E), together with the expressiveness chain discrete < embedding-only < prefix, and the long-range-dependency argument for writing at every layer
+- used that to reconcile the two papers: both agree dropping to the input layer costs accuracy, and prompt tuning's claim is that the cost reaches zero by 10^10 parameters
+- added prefix initialization with its figure, where real-word activations beat random on both mean and variance in low-data settings and task-relevant words barely beat arbitrary ones, and linked it to prompt tuning's interpretability finding that trained soft prompts have tight semantic vocabulary neighbourhoods
+- added the infix ablation to the P-tuning section, since prefix tuning already tested interleaved placement and found it slightly worse, with the reason that a prefix reshapes both input and output activations while an infix reaches only the output
+- added prompt tuning's span-corruption caveat, that it needs an LM-adapted checkpoint and only two of five model sizes work without one
+- noted that adapters extrapolate about as well as prefixes on WebNLG, so the credit belongs to freezing rather than to prefixes, and added the 2.9 BLEU low-data margin
+- verified 190 pages with clean wiki lint and a successful production build

@@ -56,6 +56,20 @@ How many prefixes a task needs depends on the architecture, and the indexing is 
 
 A [[gpt|decoder-only]] model takes one prefix, since source and target are a single sequence. An encoder-decoder takes two, one on each side, because its encoder and decoder are separate stacks and steering only the encoder would leave generation unguided.
 
+### Why every layer
+
+Writing at every layer is a deliberate choice, and the paper tests the alternative. Tuning only the embedding layer, which it calls the **embedding-only** ablation, is the same construction restricted to the bottom: free vectors at the input, every upper activation computed by the frozen Transformer as usual. On E2E it drops from $69.7$ BLEU to $62.2$ at length $10$, and to $48.1$ at length $1$.
+
+That result places three methods on one scale. A discrete prompt has to match the embedding of a real word, embedding-only relaxes that to any point in embedding space, and prefix tuning relaxes it again to every layer, giving
+
+$$
+\text{discrete prompting} \;<\; \text{embedding-only} \;<\; \text{prefix tuning}
+$$
+
+in expressive power. The argument for the last step is about optimization distance as much as capacity: a vector at the input can only influence layer $20$ through twenty layers of intervening computation, a long-range dependency the optimizer has to work through, while a prefix writes layer $20$ directly.
+
+Worth holding onto, because the embedding-only ablation is essentially what prompt tuning does, and it is measured here as clearly worse. The next section is the case for the other side.
+
 ### Reparameterization for stable training
 
 Optimizing $\mathbf{P}_\theta$ directly turns out to be unstable and costs a little performance. Seeing why takes a moment on how the gradient reaches it at all.
@@ -80,7 +94,19 @@ The number of prefix positions trades capacity against the context it consumes:
 
 ![ROUGE-2 and ROUGE-L on XSUM summarization against prefix length, swept from 0 to 300 positions.|420](../../../../assets/prefix-tuning-2021/prefix-length.png)
 
-Quality climbs sharply at first, then flattens, then turns down past a threshold, near $200$ positions for summarization and only about $10$ for table-to-text. Performance is therefore not monotone in the budget, which is unusual among these methods and makes the length a real hyperparameter rather than a dial to push. Part of the reason is mechanical: every prefix position is a position the actual input cannot use.
+Quality climbs sharply at first, then flattens, then turns down past a threshold, near $200$ positions for summarization and only about $10$ for table-to-text. Performance is therefore not monotone in the budget, which is unusual among these methods and makes the length a real hyperparameter rather than a dial to push.
+
+The turn is overfitting, and the training loss shows it: past the threshold, longer prefixes reach a lower training loss while scoring slightly worse on test. What the extra positions do not cost is speed, since attention over the prefix parallelizes on a GPU like everything else. They cost context budget, which is a different currency.
+
+### Where to start the prefix
+
+Initialization is the other setting that matters, and it matters most exactly where the method is most attractive:
+
+![Box plots of E2E BLEU across runs for prefixes initialized randomly and from the activations of nine real words, including task-relevant ones such as "summarize" and "table-to-text:" and irrelevant ones such as "elephant" and "banana".|560](../../../../assets/prefix-tuning-2021/initialization.png)
+
+In low-data settings a random prefix gives both lower quality and much wider spread across runs, the tall blue box on the left. Initializing instead from the activations the frozen model produces for real words lifts every run and tightens the variance. Task-relevant words such as "summarize" edge out arbitrary ones such as "elephant", but the gap between any real word and random is far larger than the gap between a good word and a silly one.
+
+The reading that fits is that the useful region of activation space is the one the pretrained model already uses, so starting inside it keeps the prefix somewhere the frozen model knows how to read. Prompt tuning finds the same thing independently, and the [interpretability analysis](https://arxiv.org/abs/2104.08691) there adds evidence for it: the nearest vocabulary neighbours of a trained soft prompt form tight semantic clusters, such as *Technology / technology / Technologies / technological*, where random vectors from the same space show no such structure. Soft prompts drift toward word-like representations whether or not they start as words.
 
 ### Against finetuning and adapters
 
@@ -90,7 +116,9 @@ On table-to-text generation with GPT-2, at matched budgets:
 
 At $0.1\%$ of the parameters prefix tuning beats full finetuning on E2E and comfortably beats the adapter given the same budget, landing level with the adapter given thirty times more.
 
-The WebNLG columns are the more interesting ones, because they split *seen* from *unseen* categories. Finetuning scores $64.2$ on seen and collapses to $27.7$ on unseen, while prefix tuning scores $62.9$ and $45.6$. Giving up a little on the familiar case buys a great deal on the unfamiliar one, which is what you would expect from a method that never overwrites the pretrained weights: whatever generality the frozen model had is still there to fall back on. The same pattern shows up in low-data regimes, where prefix tuning leads finetuning outright.
+The WebNLG columns are the more interesting ones, because they split *seen* from *unseen* categories. Finetuning scores $64.2$ on seen and collapses to $27.7$ on unseen, while prefix tuning scores $62.9$ and $45.6$. Giving up a little on the familiar case buys a great deal on the unfamiliar one, which is what you would expect from a method that never overwrites the pretrained weights.
+
+The control that pins that down is the adapter column, which extrapolates about as well. Whatever is responsible is therefore not the prefix but the freezing, shared by both. The same ordering appears in low-data settings, where prefix tuning leads finetuning by $2.9$ BLEU on average at $50$ to $500$ training examples and the gap closes as data accumulates, and on summarization splits that train on news and test on sports.
 
 ## Prompt tuning, at the input layer only
 
@@ -116,13 +144,15 @@ The catch is in the paper's title, *The Power of Scale*:
 
 ![SuperGLUE score against model parameters for model tuning, multi-task model tuning, prompt tuning, and GPT-3 prompt design, from 10^8 to over 10^11 parameters.|520](../../../../assets/prompt-tuning-2021/power-of-scale.png)
 
-Prompt tuning is not competitive at small scale. At $10^8$ parameters it trails model tuning by several points, and the gap only closes as the model grows, vanishing at T5-XXL where it matches even the stronger multi-task baseline. So the method does not so much beat finetuning as wait for the model to become large enough that finetuning has nothing left to add. The other comparison worth noting is the bottom curve: hand-designed prompts with GPT-3 few-shot trail badly, and a prompt-tuned T5-Large beats GPT-3 175B, over $220$ times its size.
+Prompt tuning is not competitive at small scale. At $10^8$ parameters it trails model tuning by several points, and the gap only closes as the model grows, vanishing at T5-XXL where it matches even the stronger multi-task baseline. So the method does not so much beat finetuning as wait for the model to become large enough that finetuning has nothing left to add, which also reconciles it with the embedding-only ablation above: both say that dropping to the input layer costs real accuracy, and prompt tuning's claim is that the cost goes to zero by $10^{10}$ parameters. The other comparison worth noting is the bottom curve, where hand-designed prompts with GPT-3 few-shot trail badly and a prompt-tuned T5-Large beats GPT-3 175B, over $220$ times its size.
 
-The design also gives something no weight-based method can:
+Scale is not the only precondition. T5 is pretrained on span corruption, so it has never seen a natural target free of sentinel tokens, and a frozen model with that habit is hard to talk out of it through a prompt alone. The paper therefore continues pretraining with a plain language-modelling objective for up to 100k steps, once, producing an **LM-adapted** checkpoint that every prompt then reuses. Without it the results are erratic, with only two of five model sizes working at all. Prompt tuning needs a model that has been prepared to be prompted, which is a real cost even though it is paid once.
+
+Every soft prompt also gives something no weight-based method can, and this figure is the clearest statement of it:
 
 ![Model tuning on the left against prompt tuning on the right, showing how each routes three tasks through a T5-XXL backbone at serving time.|700](../../../../assets/prompt-tuning-2021/mixed-task-batching.png)
 
-Because a prompt is just more input, examples from different tasks can sit in the same batch, each carrying its own prompt, and be served by one frozen model. Adapters cannot do this without running different modules per example, and LoRA cannot once its update is merged into the weights. Whether that matters depends entirely on the serving pattern, and it is the clearest argument for a soft prompt over a weight edit.
+Because a prompt is just more input, examples belonging to different tasks can sit in the same batch, each carrying its own prompt, and be served by one frozen model. Adapters cannot do this without running different modules per example, and LoRA cannot once its update is merged into the weights. Prefix tuning claims the same property for the same reason, and frames it as the case for **personalization**: with one prefix per user, trained only on that user's data, users can be added or removed by adding or removing a prefix, they never contaminate one another, and a single batch can still serve many of them at once.
 
 Keeping the backbone frozen also buys robustness under distribution shift, training on SQuAD and evaluating zero-shot on the out-of-domain sets of the MRQA shared task:
 
@@ -136,7 +166,13 @@ Ensembling comes almost free from the same batching trick. Train $N$ prompts on 
 
 ## P-tuning, at the input layer but interleaved
 
-[P-tuning](https://arxiv.org/abs/2103.10385) (Liu et al., 2021) also learns input embeddings, but drops the assumption that they belong at the front. Its template places continuous vectors $[\mathrm{P}_i]$ around and between the input and the answer slot, at positions chosen by hand:
+[P-tuning](https://arxiv.org/abs/2103.10385) (Liu et al., 2021) also learns input embeddings, but is after something different from the other two. It is not trying to replace the written prompt. It keeps one and adds continuous vectors around it, to absorb how violently a written prompt's exact wording swings the answer:
+
+![Precision@1 on a LAMA relation with BERT-base for four hand-written prompts asking the same question, scored with and without P-tuning.|560](../../../../assets/p-tuning-2021/discrete-prompt-instability.png)
+
+Four prompts asking the same question span $19.8$ to $51.1$ without P-tuning. Adding "In" before the answer slot is worth twenty points. With continuous prompts alongside them, the same four land between $57.8$ and $58.1$: a $31$-point spread collapses to $0.3$, and every version improves. The goal is not a better prompt but indifference to which prompt you wrote.
+
+That is why the vectors are interleaved rather than prepended. The template wraps them around the parts of the retained discrete prompt, so what the model reads is a mixture of learned and written tokens:
 
 $$
 T = \{[\mathrm{P}_{0:i}],\ \mathbf{x},\ [\mathrm{P}_{(i+1):j}],\ \mathbf{y},\ [\mathrm{P}_{(j+1):k}]\}.
@@ -145,6 +181,8 @@ $$
 ![Discrete prompt search on the left against P-tuning on the right, both filling the same template for "The capital of Britain is [MASK]".|860](../../../../assets/p-tuning-2021/PT.png)
 
 Putting the two side by side states the premise all three methods share, more directly than either paper's own framing. On the left, the only signal reaching the prompt generator is a non-differentiable reward, because swapping one word for another is a jump rather than a step. On the right the same slots hold continuous vectors, and the arrow from the model back to the encoder is ordinary backpropagation.
+
+Interleaving is a real choice and not obviously the right one. Prefix tuning ran the comparison as its **infix** ablation, placing the trainable activations between input and output rather than in front, and found it slightly worse, with the explanation that a prefix can reshape the activations of both the input and the output while an infix reaches only the output. P-tuning accepts that cost because its vectors have to sit next to the discrete prompt they are stabilizing.
 
 ### The prompt encoder
 
@@ -162,4 +200,4 @@ One thing to hold in mind when reading P-tuning's headline numbers. Prompt tunin
 
 ## The cost they all share
 
-No amount of scale removes the one structural cost: the prompt occupies sequence positions. Every virtual token is a real token the context window can no longer hold, and the cost is paid on every forward pass forever rather than once at training time. That, together with the non-monotone optimization, is what [[low-rank-adaptation|LoRA]] was written in response to.
+No amount of scale removes the one structural cost: the prompt occupies sequence positions. The cost is not speed, since attention over the extra positions parallelizes like any other, but context budget, because every virtual token is a real token the window can no longer hold. That, together with the non-monotone optimization, is what [[low-rank-adaptation|LoRA]] was written in response to, and it is why LoRA's own comparison shows the prefix curves turning over as capacity grows.
