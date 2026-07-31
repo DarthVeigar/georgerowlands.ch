@@ -2240,3 +2240,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - answered the InfoNCE question by deriving the softmax as a posterior. With one positive among N candidates and a uniform prior, [[bayesian-inference|Bayes' rule]] gives a softmax over likelihood ratios, so the loss is cross-entropy against the true posterior and the scores behave like logistic-regression logits rather than distances
 - added the arXiv and OpenAI overview links below the title
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | Remaining CLIP sections and the paper's own limitations
+
+- read the sections still unopened after the previous pass: zero-shot analysis, representation learning, human comparison and the limitations section
+- added the zero-shot against few-shot result, which is the paper's strangest: a linear probe on CLIP features given one example per class scores *below* zero-shot CLIP and needs about four to draw level. The cause is that the two share features but not weights, since zero-shot weights come from the text encoder and a one-shot probe re-estimates them from one image
+- paired it with the human comparison, where people go from 53.7% to 75.7% on Oxford Pets given a single example per breed while CLIP's probe loses ground over the same interval, and noted CLIP scores 93.5% zero-shot on that task and finds the same categories hard that people do
+- added the task-shift figure, where most models track the diagonal so their transfer score is predicted by their ImageNet score, while CLIP sits above it: being good at ImageNet and being generally useful are separable
+- rewrote the boundaries list as the paper's own limitations, which are sharper than the page had them. Zero-shot is competitive with a weak baseline rather than the state of the art, and closing that gap is estimated at 1000x the compute
+- carried the paper's framing of MNIST, that CLIP reaches only 88% where logistic regression on raw pixels wins and nearest-neighbour search found almost nothing resembling a handwritten digit in WIT, so breadth of training data circumvents brittle generalization rather than fixing it and the bet can be lost cheaply
+- added that the authors expect many further tasks near chance level, and the data-efficiency figure of 12.8 billion images over 32 epochs, 405 years at one per second
+- moved the arXiv and OpenAI links into the opening sentence, since the Paper header form is for type: paper pages rather than concept pages
+- verified 190 pages with clean wiki lint and a successful production build

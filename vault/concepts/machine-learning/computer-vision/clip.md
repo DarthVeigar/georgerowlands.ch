@@ -10,9 +10,7 @@ sources: ["src:e328a65d2d", "[[clip-2021]]"]
 
 # CLIP
 
-**Paper:** [arXiv](https://arxiv.org/abs/2103.00020) | **Overview:** [OpenAI](https://openai.com/index/clip/)
-
-**Contrastive Language-Image Pre-training (CLIP)** learns a shared representation for images and text. An image encoder maps an image to a vector, a text encoder maps a text description to another vector, and training makes the vectors of paired inputs more compatible than the other image-text combinations in the same batch.
+**Contrastive Language-Image Pre-training (CLIP)** learns a shared representation for images and text, and was introduced in [Radford et al. (2021)](https://arxiv.org/abs/2103.00020) with a shorter [overview from OpenAI](https://openai.com/index/clip/). An image encoder maps an image to a vector, a text encoder maps a text description to another vector, and training makes the vectors of paired inputs more compatible than the other image-text combinations in the same batch.
 
 This produces an unusually flexible visual model. The text encoder can turn a class description such as *a photo of a dog* into a classifier weight, so the image encoder is not restricted to one fixed list of labels. This is a form of [[transfer-learning|transfer learning]] with no fitted task-specific head. The same geometry also supports text-to-image and image-to-text retrieval.
 
@@ -309,6 +307,24 @@ Against the best available ImageNet model, a linear probe on CLIP features wins 
 
 Two details qualify the result. Small CLIP models do not dominate, since a CLIP ResNet-50 underperforms ResNets trained on ImageNet-21k, and the win comes from scaling. And CLIP Vision Transformers proved roughly $3\times$ more compute-efficient than CLIP ResNets, which is why the best model is a ViT.
 
+Plotting transfer score against ImageNet score separates the two things a good ImageNet number could mean:
+
+![Linear-probe transfer score against ImageNet score for CLIP and a range of pretrained vision models, over Kornblith et al.'s 12 datasets and over 26 datasets, with the diagonal marking equal transfer and ImageNet performance.|760](../../../assets/clip-2021/task-shift.png)
+
+Most models track the diagonal or fall below it, so their transfer score is roughly predicted by their ImageNet score and nothing more. The CLIP points sit clearly above, meaning they transfer better than their ImageNet accuracy would suggest. Being good at ImageNet and being generally useful are separable, and CLIP buys the second without the first.
+
+### Zero-shot beats CLIP's own few-shot
+
+The oddest result in the paper is what happens when you give the model a handful of labeled examples:
+
+![Average score over 20 datasets against labeled examples per class, comparing linear probes on CLIP, BiT-M, SimCLRv2 and ResNet-50 features, with zero-shot CLIP marked as a star on the vertical axis at zero examples.|500](../../../assets/clip-2021/zeroshot-vs-fewshot.png)
+
+A linear probe on CLIP features given one example per class scores well *below* zero-shot CLIP, and needs about four examples per class just to draw level. Adding supervision makes the system worse before it makes it better.
+
+The reason is that the two use the same features but different weights. The zero-shot classifier's weights come from the text encoder, which has effectively seen enormous amounts of relevant description. A one-shot linear probe throws that away and estimates the weights afresh from a single image per class. Nothing carries the prior across, because CLIP never optimized for few-shot use.
+
+The paper contrasts this with people, and the contrast is stark. On Oxford Pets, humans go from $53.7\%$ with no examples to $75.7\%$ with one, gaining twenty-two points from a single image per breed, while CLIP's probe *loses* ground over the same interval. Humans integrate one example with prior knowledge; a linear probe cannot. Combining zero-shot strength with efficient few-shot learning is left open. Two consolations: zero-shot CLIP still scores $93.5\%$ on that task against the humans' best, and the categories hardest for CLIP tend to be the ones hardest for people too.
+
 ### Robustness to natural distribution shift
 
 The most striking single result is about the **robustness gap**, the tendency of ImageNet models to lose far more accuracy on natural shifts than their in-distribution score suggests:
@@ -319,14 +335,19 @@ Every ImageNet-trained model lies on one curve well below the diagonal, and exis
 
 That reading is supported by what happens when it does adapt. Fitting CLIP to ImageNet raises ImageNet accuracy by $9.2$ points and *reduces* average robustness, and few-shot CLIP is less robust than zero-shot CLIP. Robustness here comes from not fitting, which is a real constraint rather than a free property of the representation.
 
-### Boundaries
+### Limitations
 
-Several boundaries matter when interpreting CLIP:
+The paper's own limitations section is unusually direct, and three of its points are sharper than the results above suggest.
 
-- **Not fully supervised performance:** on average, zero-shot CLIP roughly matched a four-shot linear probe on the same CLIP representation, but it usually remained 10 to 25 points below a fully supervised linear probe.
-- **Natural shifts are not arbitrary OOD robustness:** the gap above closes on *natural* shifts of a familiar distribution, and says nothing about truly [[transfer-learning#out-of-distribution-data|out-of-distribution inputs]]. On MNIST, logistic regression on raw pixels beats zero-shot CLIP.
-- **Validation influenced development:** although evaluation was called zero-shot, the authors repeatedly queried full validation sets while developing prompts and methods. The selected benchmark collection was therefore partly co-adapted to CLIP.
-- **Pretraining overlap cannot be ruled out completely:** the paper's detector found median benchmark overlap of 2.2% and average overlap of 3.2%, with small estimated accuracy effects. The detector could not guarantee recall over 400 million examples.
+**Zero-shot CLIP is competitive with a weak baseline, not with the state of the art.** Matching a linear probe on ResNet-50 features sounds impressive until you note that this baseline sits well below the best supervised systems on most of these datasets. Scaling does improve things smoothly and predictably, but extrapolating that trend puts the compute needed for zero-shot CLIP to reach overall state of the art at roughly **$1000\times$** what was used, which is not trainable on current hardware.
+
+**Zero-shot performance is near chance on more tasks than the averages reveal.** It is weak on fine-grained distinctions such as car models, flower species and aircraft variants, on abstract and systematic tasks such as counting objects, and on genuinely novel ones such as estimating the distance to the nearest car. The authors say plainly that they expect many further tasks where CLIP is near chance level.
+
+**Scale circumvents brittle generalization rather than fixing it.** This is the most useful framing in the paper and it is worth stating carefully. CLIP reads rendered text well, because digitally rendered text is common in WIT, yet reaches only $88\%$ on MNIST's handwritten digits, where logistic regression on raw pixels beats it. Nearest-neighbour search confirmed that almost nothing resembling an MNIST digit appears in the pretraining data. So the strategy is to make the training distribution so broad that everything is effectively in-distribution, which is a bet rather than a solution, and MNIST is a cheap demonstration that the bet can be lost. Robustness to *natural* shift, in the figure above, is a different and weaker claim than robustness to [[transfer-learning#out-of-distribution-data|out-of-distribution inputs]].
+
+Two methodological caveats also matter when reading any number here. The authors repeatedly queried full validation sets while developing prompts and methods, which is not available in a true zero-shot setting, and they describe their own 27-dataset suite as haphazardly assembled and co-adapted with CLIP's development. Separately, their duplicate detector found median benchmark overlap with WIT of 2.2% and average overlap of 3.2%, with small measured effects on accuracy, though the detector could not guarantee recall over 400 million examples.
+
+It is also worth keeping the sheer scale in view when reading claims about efficiency. CLIP is efficient per unit of compute relative to captioning, not efficient in data. Its models saw 12.8 billion images over 32 epochs, which at one image per second would take 405 years.
 
 ## Bias, and why class design is part of the model
 
@@ -340,7 +361,7 @@ On **denigration** the picture changes. Adding `animal`, `gorilla`, `chimpanzee`
 - $16.5\%$ of images of men into crime-related categories against $9.8\%$ of images of women,
 - around $18\%$ of images of people under 20 into crime-related categories, against roughly $12\%$ for ages 20 to 60 and $0\%$ above 70.
 
-Then the intervention that makes the section worth reading. Adding one more class, `child`, to the same label set **drastically reduced** how often people under 20 landed in either the crime-related or the non-human categories. A large part of the measured harm was not the model reaching for a slur but the label set offering no appropriate slot, so the softmax placed the mass somewhere.
+Then the intervention that makes the section worth reading. Adding one more class, `child`, to the same label set drastically reduced how often people under 20 landed in either the crime-related or the non-human categories. A large part of the measured harm was not the model reaching for a slur but the label set offering no appropriate slot, so the softmax placed the mass somewhere.
 
 That is the page's earlier point about the candidate set, arriving with consequences. A softmax over supplied candidates must return one of them, so an open vocabulary makes **class design** a decision inside the model rather than around it, and any developer can make it. The same property that lets a class be written instead of fitted also means the harms depend on wording that no training run ever saw. It is also why open-vocabulary classification lowers the barrier to bespoke surveillance, since a new category costs a sentence.
 
