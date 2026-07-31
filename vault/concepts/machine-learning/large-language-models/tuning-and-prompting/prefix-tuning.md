@@ -68,7 +68,11 @@ $$
 
 in expressive power. The argument for the last step is about optimization distance as much as capacity: a vector at the input can only influence layer $20$ through twenty layers of intervening computation, a long-range dependency the optimizer has to work through, while a prefix writes layer $20$ directly.
 
-Worth holding onto, because the embedding-only ablation is essentially what prompt tuning does, and it is measured here as clearly worse. The next section is the case for the other side.
+Worth holding onto, because embedding-only is not merely similar to prompt tuning, it is the same construction: free vectors at the input, frozen model above. The next section is the case for the other side, and the two results are less contradictory than they look, because three things differ and all of them favour the later paper.
+
+The **scale** is the obvious one, GPT-2 medium's $345$M against T5-XXL's $11$B, which is exactly the axis prompt tuning claims decides the question. The **task** is generation here and classification there, and steering a whole output sequence plausibly asks more of a prompt than picking a class. The third is easy to miss: prompt tuning trains its prompt at a constant **learning rate of $0.3$**, while prefix tuning's runs sit at $5 \times 10^{-5}$ to $8 \times 10^{-5}$ and its appendix lists no separate setting for the ablation, so the ablation was likely run at rates chosen for the method it was a control for. Input-layer soft prompts want far larger steps than anything touching model weights.
+
+So read the chain as an ordering that held in one regime rather than a settled verdict.
 
 ### Reparameterization for stable training
 
@@ -144,7 +148,7 @@ The catch is in the paper's title, *The Power of Scale*:
 
 ![SuperGLUE score against model parameters for model tuning, multi-task model tuning, prompt tuning, and GPT-3 prompt design, from 10^8 to over 10^11 parameters.|520](../../../../assets/prompt-tuning-2021/power-of-scale.png)
 
-Prompt tuning is not competitive at small scale. At $10^8$ parameters it trails model tuning by several points, and the gap only closes as the model grows, vanishing at T5-XXL where it matches even the stronger multi-task baseline. So the method does not so much beat finetuning as wait for the model to become large enough that finetuning has nothing left to add, which also reconciles it with the embedding-only ablation above: both say that dropping to the input layer costs real accuracy, and prompt tuning's claim is that the cost goes to zero by $10^{10}$ parameters. The other comparison worth noting is the bottom curve, where hand-designed prompts with GPT-3 few-shot trail badly and a prompt-tuned T5-Large beats GPT-3 175B, over $220$ times its size.
+Prompt tuning is not competitive at small scale. At $10^8$ parameters it trails model tuning by several points, and the gap only closes as the model grows, vanishing at T5-XXL where it matches even the stronger multi-task baseline. So the method does not so much beat finetuning as wait for the model to become large enough that finetuning has nothing left to add. That is also what settles it against the embedding-only ablation: both agree that dropping to the input layer costs accuracy, and the disagreement is only about where on this curve you are standing. At GPT-2 scale, on the left of it, the cost is real. The other comparison worth noting is the bottom curve, where hand-designed prompts with GPT-3 few-shot trail badly and a prompt-tuned T5-Large beats GPT-3 175B, over $220$ times its size.
 
 Scale is not the only precondition. T5 is pretrained on span corruption, so it has never seen a natural target free of sentinel tokens, and a frozen model with that habit is hard to talk out of it through a prompt alone. The paper therefore continues pretraining with a plain language-modelling objective for up to 100k steps, once, producing an **LM-adapted** checkpoint that every prompt then reuses. Without it the results are erratic, with only two of five model sizes working at all. Prompt tuning needs a model that has been prepared to be prompted, which is a real cost even though it is paid once.
 

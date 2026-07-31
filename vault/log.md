@@ -2196,3 +2196,11 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - added prompt tuning's span-corruption caveat, that it needs an LM-adapted checkpoint and only two of five model sizes work without one
 - noted that adapters extrapolate about as well as prefixes on WebNLG, so the credit belongs to freezing rather than to prefixes, and added the 2.9 BLEU low-data margin
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Qualify the embedding-only against prompt tuning comparison
+
+- sharpened the claim on [[prefix-tuning]] that embedding-only is "essentially" prompt tuning: it is the same construction, free vectors at the input with a frozen model above, not merely a relative
+- but qualified how much the ablation can carry, since three confounds all favour the later paper: scale (GPT-2 medium 345M against T5-XXL 11B, the very axis prompt tuning claims decides it), task family (generation against classification), and learning rate
+- the learning rate is the easiest to miss and the most methodological: prompt tuning trains at a constant 0.3 while prefix tuning's runs sit at 5e-5 to 8e-5, and its appendix lists no separate setting for the ablation, so the control was likely run at rates chosen for the method it was controlling for
+- reframed the chain as an ordering that held in one regime rather than a settled verdict, and rewrote the reconciliation so the two papers disagree about position on the scale curve rather than about the mechanism
+- verified 190 pages with clean wiki lint and a successful production build
