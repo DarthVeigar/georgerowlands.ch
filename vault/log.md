@@ -2213,3 +2213,18 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - corrected "it is the same construction" to the accurate claim, that embedding-only puts the vectors in the same place. How the vectors are produced differs, since prefix tuning generates them through an MLP. Whether the ablation itself kept that machinery is not stated in the paper, so the page no longer implies either way
 - standing lesson: when two papers disagree, cite how they characterize each other rather than constructing the reconciliation
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | CLIP notation, temperature and structure
+
+- answered the standing question about the learned scale on [[clip]]: alpha = exp(a) = 1/tau made one number look like three. The trainable parameter is a single scalar, and tau is defined as the reciprocal rather than learned separately, so being a ratio costs nothing. Rewrote it as lambda for the log scale, beta for the scale, tau = 1/beta, and said outright that there is only one number
+- put the clamp in the equation, beta = exp(min(lambda, log 100)), rather than describing it in prose, and gave the reason log-space optimization is used: exp cannot return a negative, so positivity is free
+- linked the scale to [[sampling-adapters]] and [[logits]], since this is the decoding temperature knob written multiplicatively, and noted why CLIP cannot use T for temperature (T is the text variable)
+- replaced h^I and h^T, whose superscript T collided with the transpose used two equations later, with subscripted modality markers
+- merged the image-to-text and text-to-image loss sections, which had been the same derivation written twice
+- rewrote the InfoNCE section around what it is: at tau = 1 the loss is plain multi-class cross-entropy, and everything else is what the construction buys. Added the density-ratio argument for the bound, the log N ceiling and what CLIP's batch of 32,768 puts it at, and kept the sampling caveats
+- rewrote "why matching rather than captioning" around the shared commitment being discarded, that captioning and bag-of-words both demand the exact words while the mapping from image to text is one-to-many
+- answered the dataset TODO: 500k queries built from Wikipedia words, high-PMI bigrams, article names and WordNet synsets, then searched for pairs whose text contains a query, capped at 20,000 per query so no proxy class dominates
+- named the eight encoders, five ResNets and three ViTs, and noted ViT-L/14@336px is what the paper means by "CLIP"
+- restructured: the objective rationale now precedes the objective, results precede retrieval, and retrieval is framed as the application that follows once the text side is not restricted to class names
+- folded "what zero-shot means" into the zero-shot section's opening and cut two meta sentences about the diagrams
+- verified 190 pages with clean wiki lint and a successful production build

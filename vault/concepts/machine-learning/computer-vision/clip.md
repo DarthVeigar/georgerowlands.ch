@@ -2,7 +2,7 @@
 title: CLIP
 type: concept
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-07-30
 tags: [training, embeddings, transformer, theory]
 status: mature
 sources: ["src:e328a65d2d", "[[clip-2021]]"]
@@ -33,17 +33,17 @@ This is a cross-modal instance of [[representation-learning#reuse-and-alignment|
 For an image $I_i$ and a text sequence $T_j$, let
 
 $$
-\mathbf{h}^{I}_i = f_{\boldsymbol{\theta}_I}(I_i),
+\mathbf{h}_{\mathrm{I},i} = f_{\boldsymbol{\theta}_\mathrm{I}}(I_i),
 \qquad
-\mathbf{h}^{T}_j = g_{\boldsymbol{\theta}_T}(T_j)
+\mathbf{h}_{\mathrm{T},j} = g_{\boldsymbol{\theta}_\mathrm{T}}(T_j)
 $$
 
-be the features produced by the image and text encoders. Trainable linear projections map these features into a common $d_e$-dimensional space:
+be the features produced by the image and text encoders, with upright $\mathrm{I}$ and $\mathrm{T}$ marking the modality so they are not confused with the inputs $I_i$ and $T_j$ or with the transpose. Trainable linear projections map these features into a common $d_e$-dimensional space:
 
 $$
-\tilde{\mathbf{u}}_i = \mathbf{W}_I \mathbf{h}^{I}_i,
+\tilde{\mathbf{u}}_i = \mathbf{W}_\mathrm{I} \mathbf{h}_{\mathrm{I},i},
 \qquad
-\tilde{\mathbf{v}}_j = \mathbf{W}_T \mathbf{h}^{T}_j.
+\tilde{\mathbf{v}}_j = \mathbf{W}_\mathrm{T} \mathbf{h}_{\mathrm{T},j}.
 $$
 
 CLIP then [[inner-product#normalization|normalizes]] both vectors:
@@ -83,6 +83,22 @@ The highest-layer activation at the end-of-sequence token becomes the text featu
 
 Both encoders in the original experiments were trained from scratch. The authors also deliberately used linear projections rather than the nonlinear projection heads common in image-only contrastive learning. They observed no training-efficiency difference between the two choices in their setup.
 
+## Why matching rather than captioning
+
+The objective was chosen for training efficiency, and the paper arrived at it by discarding two alternatives in turn.
+
+The first attempt, following VirTex, jointly trained an image CNN and a text transformer from scratch **to predict the caption of an image**. The second replaced that with a **bag-of-words** target: predict which words occur in the caption, ignoring their order. Both share one commitment, that the model must recover the *exact words* of the text attached to an image. That is a hard target because the mapping is one-to-many. The same photograph honestly supports a caption, an alt-text string, a joke, or a product listing, and a model forced to reproduce one of them spends capacity on wording that carries no visual information.
+
+CLIP keeps the pairing signal and drops the wording requirement. Instead of asking which words the text contains, it asks **which text as a whole belongs with this image**, choosing among the other texts in the batch. That is a strictly easier proxy task: it requires only that paired text be ranked above unpaired text, never that any particular token be produced.
+
+Each relaxation bought efficiency, measured as the rate of zero-shot ImageNet transfer per unit of compute:
+
+![In the paper's early objective comparison, bag-of-words prediction learns zero-shot ImageNet recognition about three times as efficiently as caption generation, and contrastive matching gains another factor of about four.|620](../../../assets/clip-2021/efficiency-ablation.png)
+
+Captioning to bag-of-words is worth about $3\times$, and bag-of-words to contrastive matching about another $4\times$. These are measurements from one experimental setup rather than constants, but together they are the reason the final objective is a ranking loss.
+
+The tradeoff is the one named in the introduction. Matching makes CLIP efficient and gives it a reusable geometry, but the model can only score candidates it is given. It cannot produce a caption nobody proposed.
+
 ## The symmetric contrastive objective
 
 Take a batch of $N$ observed image-text pairs
@@ -92,8 +108,6 @@ $$
 $$
 
 ![Contrastive pretraining scores every visual-text combination in a batch and trains both encoders so the observed pairs on the diagonal outrank the alternatives.|760](../../../assets/clip/contrastive-pretraining.svg)
-
-This adaptation follows Figure 1 of [[clip-2021|the paper]] and the [official OpenAI overview](https://openai.com/index/clip/).
 
 After encoding and normalization, [[matrix-multiplication]] computes every cross-modal similarity at once:
 
@@ -111,21 +125,25 @@ The objective does not require every off-diagonal similarity to be zero or negat
 
 ### Logit scale and temperature
 
-Cosine similarities occupy the small interval $[-1,1]$. CLIP multiplies them by a learned positive logit scale
+Cosine similarities live in $[-1,1]$, which is far too narrow a range for a softmax to separate. CLIP therefore rescales them before the softmax by a positive **logit scale** $\beta$, giving
 
 $$
-\alpha = \exp(a) = \frac{1}{\tau}
+Z_{ij} = \beta\, S_{ij}.
 $$
 
-to form
+This is exactly the [[sampling-adapters#temperature|temperature]] knob from decoding, written the other way up. There, logits are divided by a temperature $T$; here, similarities are multiplied by $\beta$. Setting $\tau = \beta^{-1}$ makes the two identical, $Z_{ij} = S_{ij}/\tau$, and the effect on the softmax is the one described for [[logits]]: small $\tau$ sharpens the distribution, large $\tau$ flattens it.
+
+There is only **one number** here, which is worth stressing because the three names suggest otherwise. The trainable parameter is a single scalar $\lambda$, the log of the scale. The scale and the temperature are then read off it,
 
 $$
-Z_{ij}
-= \alpha S_{ij}
-= \frac{\mathbf{u}_i^\top \mathbf{v}_j}{\tau}.
+\beta = \exp\!\big(\min(\lambda,\ \log 100)\big),
+\qquad
+\tau = \beta^{-1},
 $$
 
-The exponential parameterization keeps the scale positive. The paper initialized the equivalent temperature at $\tau=0.07$ and optimized the log scale directly. It clipped $\alpha$ to at most $100$, equivalent to $\tau \geq 0.01$, because larger scales caused training instability.
+so $\tau$ is not separately learned and being a reciprocal costs nothing. It is a renaming, chosen so the formula matches the familiar softmax temperature. Optimizing in log space is what keeps $\beta$ positive for free, since $\exp$ cannot return a negative number, and it means gradient steps are multiplicative on $\beta$ rather than additive.
+
+The $\min$ is the paper's **clamp**: $\beta$ is prevented from exceeding $100$, equivalently $\tau \geq 0.01$, because larger scales destabilized training. The equivalent temperature was initialized at $\tau = 0.07$. Making $\lambda$ trainable at all is a deliberate choice to remove a hyperparameter that would otherwise need tuning per run.
 
 :::example How temperature changes the candidate distribution
 Suppose one image has cosine similarities
@@ -155,161 +173,95 @@ $$
 A smaller temperature amplifies score differences and lowers the entropy of the distribution. It also makes a mistaken ranking more costly. The scale therefore changes both confidence and gradient magnitudes, which is why allowing it to grow without a bound can destabilize training.
 :::
 
-### Image-to-text loss
+### The loss in both directions
 
-For each image $I_i$, apply a softmax across row $i$:
+The scaled matrix $\mathbf{Z}$ is read twice, once along rows and once along columns, and the two readings are the same computation on $\mathbf{Z}$ and $\mathbf{Z}^\top$. Softmax over a row gives the distribution over texts for a fixed image, and over a column the distribution over images for a fixed text:
 
 $$
 p(T_j \mid I_i)
-=
-\frac{\exp(Z_{ij})}
-{\sum_{k=1}^{N}\exp(Z_{ik})}.
-$$
-
-The paired text $T_i$ is the target, so the row-wise [[entropy#relation-to-cross-entropy-kl-and-perplexity|cross-entropy]] is
-
-$$
-L_{\mathrm{i2t}}
-=
--\frac{1}{N}
-\sum_{i=1}^{N}
-\log p(T_i \mid I_i)
-=
--\frac{1}{N}
-\sum_{i=1}^{N}
-\log
-\frac{\exp(Z_{ii})}
-{\sum_{k=1}^{N}\exp(Z_{ik})}.
-$$
-
-This is an $N$-way classification problem created inside the batch. Image $I_i$ must identify its paired text among the $N$ candidates. More explicitly, the target distribution is the one-hot vector $y_{ij} = \mathbb{1}[j=i]$. Its cross-entropy with the predicted row is
-
-$$
--\sum_{j=1}^{N}
-y_{ij} \log p(T_j \mid I_i)
-=
--\log p(T_i \mid I_i),
-$$
-
-because every term except the diagonal target has weight zero.
-
-### Text-to-image loss
-
-The same similarity matrix is read by columns. For text $T_j$,
-
-$$
+= \frac{\exp(Z_{ij})}{\sum_{k=1}^{N}\exp(Z_{ik})},
+\qquad
 p(I_i \mid T_j)
-=
-\frac{\exp(Z_{ij})}
-{\sum_{k=1}^{N}\exp(Z_{kj})},
+= \frac{\exp(Z_{ij})}{\sum_{k=1}^{N}\exp(Z_{kj})}.
 $$
 
-and
+In both directions the target is the diagonal, so the loss is the [[entropy#relation-to-cross-entropy-kl-and-perplexity|cross-entropy]] of a one-hot target $y_{ij} = \mathbb{1}[j = i]$ against the predicted distribution. Because every term but the diagonal has weight zero, that cross-entropy collapses to a single log,
 
 $$
-L_{\mathrm{t2i}}
-=
--\frac{1}{N}
-\sum_{j=1}^{N}
-\log p(I_j \mid T_j)
-=
--\frac{1}{N}
-\sum_{j=1}^{N}
-\log
-\frac{\exp(Z_{jj})}
-{\sum_{k=1}^{N}\exp(Z_{kj})}.
+-\sum_{j=1}^{N} y_{ij}\log p(T_j\mid I_i) = -\log p(T_i \mid I_i),
 $$
 
-The final loss averages the two retrieval directions:
+and averaging over the batch in each direction gives
 
 $$
-L_{\mathrm{CLIP}}
-=
-\frac{1}{2}
-\left(
-L_{\mathrm{i2t}} + L_{\mathrm{t2i}}
-\right).
+L_{\mathrm{i2t}} = -\frac{1}{N}\sum_{i=1}^{N}\log p(T_i \mid I_i),
+\qquad
+L_{\mathrm{t2i}} = -\frac{1}{N}\sum_{j=1}^{N}\log p(I_j \mid T_j),
+\qquad
+L_{\mathrm{CLIP}} = \tfrac{1}{2}\left(L_{\mathrm{i2t}} + L_{\mathrm{t2i}}\right).
 $$
 
-Either directional loss already backpropagates through both encoders because every logit depends on an image and a text embedding. The symmetric average is useful because it asks the same geometry to work for both image-to-text and text-to-image ranking.
+So each direction is an ordinary $N$-way classification problem, manufactured inside the batch: image $I_i$ must pick its partner out of $N$ candidates. Either direction alone already trains both encoders, since every logit depends on an image embedding and a text embedding. The symmetric average is there to ask one geometry to serve both rankings rather than only the one being optimized.
 
-### In-batch alternatives and mutual information
+### Why this is InfoNCE
 
-This objective has the form of a multi-class N-pair loss, commonly called **InfoNCE**. Each observed pair is positive and the other items in the batch provide alternatives without a separate negative-sampling procedure. A batch contains $N$ observed pairs and $N(N-1)$ off-diagonal matrix entries. For example, $N=32$ gives 32 observed pairs and $32 \cdot 31 = 992$ off-diagonal comparisons.
+At $\tau = 1$ the two expressions above are nothing more than multi-class cross-entropy with $N$ classes. That is the honest baseline description of the loss, and everything below is about what the construction buys beyond it.
 
-Under the standard InfoNCE sampling assumptions, where positive pairs are sampled from the joint distribution and alternatives are sampled from the product of marginals, the one-direction expected loss gives the lower bound
+The construction is a **multi-class N-pair loss**, popularized as **InfoNCE**. Each observed pair is the positive, and the other items in the batch supply alternatives without a separate negative-sampling procedure. A batch of $N$ pairs yields $N$ positives and $N(N-1)$ off-diagonal comparisons, so $N = 32$ already gives $32 \cdot 31 = 992$ contrasts for free.
+
+The name comes from a bound on [[mutual-information|mutual information]], the quantity
 
 $$
-I(I;T) \geq \log N - L_{\mathrm{NCE}}.
+I(\mathcal{I};\mathcal{T})
+= \mathbb{E}_{p(I,T)}\!\left[\log \frac{p(I,T)}{p(I)\,p(T)}\right],
 $$
 
-This connects the loss to [[mutual-information|mutual information]], but “CLIP maximizes mutual information” is only a qualified summary. Web pairs are noisy, batches can contain duplicate or semantically overlapping descriptions, and the in-batch alternatives are not guaranteed to be true negatives. The practical objective is the explicit ranking loss above. The bound explains one aspect of it under additional sampling assumptions.
+which measures how much observing an image reduces uncertainty about its text. The connection runs through what the optimal scorer looks like. Suppose one positive is drawn from the joint $p(I,T)$ and $N-1$ alternatives independently from the marginal $p(T)$. The softmax over candidates is then minimized by a scorer proportional to the **density ratio** $p(T\mid I)/p(T)$, that is, by exactly the quantity inside the expectation above. Substituting that optimum into the loss yields
 
-## Why matching instead of caption generation?
+$$
+I(\mathcal{I};\mathcal{T}) \;\geq\; \log N - L_{\mathrm{NCE}},
+$$
 
-An apparently natural alternative is to train the text model to generate an image caption. The CLIP authors tried this first, but exact generation spent substantial computation predicting word order and wording that were not necessary for broad visual transfer.
+so driving the loss down pushes a lower bound on mutual information up.
 
-In their efficiency study, replacing a captioning language model with bag-of-words text prediction made zero-shot ImageNet learning about three times more efficient. Replacing bag-of-words prediction with contrastive image-text matching produced another roughly fourfold efficiency gain. These are empirical comparisons in that experiment, not universal constants, but they explain the paper's choice of a simple pair-matching objective.
-
-![In the paper's early objective comparison, bag-of-words prediction learns zero-shot ImageNet recognition about three times as efficiently as caption generation, and contrastive matching gains another factor of about four.|620](../../../assets/clip-2021/efficiency-ablation.png)
-
-The tradeoff is important. Matching makes CLIP efficient and gives it a useful shared geometry, but the model can only score supplied candidates. It cannot produce a caption that was not proposed.
+Two consequences are worth keeping. The bound is capped at $\log N$ regardless of how good the model gets, which is one concrete reason batch size matters here: CLIP's batch of $32{,}768$ puts the ceiling at $\log N \approx 10.4$ nats. And the bound holds only under its sampling assumptions, which web data violates. Pairs are noisy, a batch can contain two near-identical captions, and in-batch alternatives are not guaranteed to be true negatives. So "CLIP maximizes mutual information" is a qualified summary of a bound, not a description of the objective. The objective is the ranking loss above.
 
 ## Training at web scale
 
-The paper constructed WebImageText (WIT), a private dataset of 400 million image-text pairs from publicly available internet sources. Its collection used about 500,000 text queries, including common Wikipedia words, high-PMI bigrams, popular article names, and WordNet synsets. Results were capped at 20,000 pairs per query to make the collection approximately class-balanced.
+The dataset was assembled query-first rather than by scraping and filtering afterwards. The authors built a list of about **500,000 queries**, comprising every word occurring at least 100 times in English Wikipedia, high pointwise-mutual-information bigrams, the names of Wikipedia articles above a search-volume threshold, and any WordNet synset not already included. They then searched publicly available internet sources for image-text pairs **whose text contains one of those queries**.
 
-The eight reported image encoders were trained for 32 epochs with:
+The **20,000 cap** is a per-query limit on how many pairs are kept. Without it the frequency distribution of the queries would carry straight into the dataset, and common words would dominate while rare concepts contributed a handful of examples each. Capping every query at the same ceiling flattens that distribution, which is what the paper means by approximately **class-balanced**: the queries act as proxy classes, and no proxy class may exceed $20{,}000$ examples. The result, WebImageText (WIT), holds 400 million pairs and a total word count comparable to GPT-2's WebText.
 
-- a batch size of 32,768,
-- Adam with decoupled weight decay,
-- a cosine learning-rate schedule,
-- mixed precision and distributed similarity computation,
-- only a random square crop as image augmentation.
+Eight image encoders were trained, spanning two families:
 
-The largest ResNet took 18 days on 592 V100 GPUs. The largest ViT took 12 days on 256 V100 GPUs. This scale matters to the result. Large batches provide many alternatives per anchor, and the broad dataset exposes the encoders to many visual concepts and natural-language descriptions.
+- **Five ResNets:** ResNet-50, ResNet-101, and three scaled with EfficientNet-style rules to roughly $4\times$, $16\times$ and $64\times$ the compute of ResNet-50, denoted RN50x4, RN50x16 and RN50x64.
+- **Three Vision Transformers:** ViT-B/32, ViT-B/16 and ViT-L/14, where the number is the patch side length in pixels.
 
-Larger batches are not automatically better in every contrastive system. They are computationally expensive, and they increase the chance that semantically valid alternatives are treated as negatives. In CLIP, batch scale, dataset scale, and the simple objective were developed together.
+All were trained for 32 epochs with Adam and decoupled weight decay, a cosine learning-rate schedule, mixed precision, similarity computation sharded across GPUs, and a random square crop as the only image augmentation. The largest ResNet took 18 days on 592 V100 GPUs and the largest ViT 12 days on 256. ViT-L/14 was then pretrained for one further epoch at 336-pixel resolution, and that model, ViT-L/14@336px, is the one the paper means by "CLIP" unless it says otherwise. Vision Transformers turned out roughly $3\times$ more compute-efficient than the ResNets, which is why the best model is a ViT.
+
+Scale is not incidental to the result. Large batches supply many alternatives per anchor, and a broad dataset exposes the encoders to many concepts. But larger batches are not automatically better in contrastive training: they cost compute and raise the chance that a semantically valid match is treated as a negative. Batch scale, dataset scale and the simple objective were developed together.
 
 ## Zero-shot classification is a generated classifier
 
+An ordinary classifier is a set of weight vectors, one per class, plus a softmax. Fitting it needs labeled examples. The observation behind zero-shot CLIP is that the text encoder already produces vectors in the same space as image embeddings, so a class description can be encoded into a weight vector directly. The classifier is **written rather than fitted**, and the text encoder acts as a hypernetwork that generates its weights from language.
+
+**Zero-shot** here means precisely that: no labeled examples from the downstream task are used to fit anything. It does not mean the model never encountered the class name, related images, or the concept during pretraining. A zero-shot ImageNet evaluation does not touch ImageNet's 1.28 million labeled training images, but WIT plainly contains many dogs and much text about dogs. The capability is transfer of broad pretraining experience through the class description, not knowledge from nowhere.
+
 ![Class descriptions are encoded once to create text prototypes. A new visual input is compared with those prototypes, and the highest-scoring description supplies the predicted class.|760](../../../assets/clip/zero-shot-classification.svg)
 
-This is the zero-shot half of the same official approach diagram.
-
-Suppose a downstream task has classes $c_1,\ldots,c_K$. Turn every class into one or more natural-language prompts, encode them, and normalize the resulting vectors. If class $c_k$ has text prototype $\mathbf{v}_k$, an image embedding $\mathbf{u}$ receives the score
+Concretely, for classes $c_1,\ldots,c_K$, write each as a natural-language prompt, encode and normalize it to get a text prototype $\mathbf{v}_k$. An image embedding $\mathbf{u}$ then receives scores and a predicted distribution
 
 $$
-z_k = \alpha \mathbf{u}^{\top}\mathbf{v}_k.
+z_k = \beta\, \mathbf{u}^{\top}\mathbf{v}_k,
+\qquad
+p(c_k \mid I) = \frac{\exp(z_k)}{\sum_{\ell=1}^{K}\exp(z_\ell)},
+\qquad
+\hat{c} = \arg\max_k\ \mathbf{u}^{\top}\mathbf{v}_k.
 $$
 
-The predicted distribution is
+This is multinomial logistic regression with normalized inputs, normalized weights, no bias, and temperature scaling. Since the prototypes do not depend on the test image, they are computed once and cached.
 
-$$
-p(c_k \mid I)
-=
-\frac{\exp(z_k)}
-{\sum_{\ell=1}^{K}\exp(z_\ell)},
-$$
-
-and the predicted class is
-
-$$
-\hat{c}
-=
-\arg\max_k
-\mathbf{u}^{\top}\mathbf{v}_k.
-$$
-
-This is a multinomial logistic-regression classifier with normalized inputs, normalized weights, no bias, and temperature scaling. The image encoder supplies the features. The text encoder acts as a hypernetwork that generates the classifier weights from language. Since the class embeddings do not depend on the test image, they can be computed once and cached.
-
-### What zero-shot means here
-
-**Zero-shot** means that no labeled examples from the downstream task are used to fit a task-specific classifier. It does not mean that the model had never encountered the class name, related images, or the underlying concept in its 400 million pretraining pairs.
-
-For example, a zero-shot ImageNet evaluation does not train on ImageNet's 1.28 million labeled training images. It is still plausible that WIT contains many dogs and many texts about dogs. The capability comes from transferring that broad pretraining experience through the class description.
-
-The candidate set also defines the problem. Asking CLIP to choose between *dog*, *cat*, and *car* is not the same task as asking it to choose among 1,000 fine-grained labels. The resulting softmax probabilities are conditional on the candidates and prompts supplied.
+One consequence follows from the softmax rather than from CLIP: the candidate set defines the problem. Choosing among *dog*, *cat* and *car* is not the task of choosing among 1,000 fine-grained labels, and the probabilities are conditional on whatever candidates and prompts were supplied.
 
 ### Prompting supplies missing context
 
@@ -327,22 +279,6 @@ They also created several prompts per class, averaged the resulting **text embed
 
 This sensitivity is both a capability and a limitation. Natural language makes the classifier easy to specify, but wording and class design become part of the model.
 
-## Retrieval uses the same geometry
-
-For text-to-image retrieval, encode a query $\mathbf{v}_{\mathrm{query}}$, compare it with cached image embeddings $\mathbf{u}_1,\ldots,\mathbf{u}_M$, and rank by
-
-$$
-\operatorname{score}(T_{\mathrm{query}}, I_m)
-=
-\mathbf{v}_{\mathrm{query}}^\top \mathbf{u}_m.
-$$
-
-Image-to-text retrieval reverses the roles. The system is bidirectional because training optimized both row-wise and column-wise rankings. Database embeddings can be cached, so a new query needs one encoder pass followed by nearest-neighbor search in the shared space.
-
-![A text query and a visual collection are encoded into the same vector space. Ranking the cached visual embeddings by similarity to the query produces semantic search.|760](../../../assets/clip/retrieval.png)
-
-Retrieval remains relative to the database. CLIP returns the closest available item even when none is a good match, unless the surrounding system adds a rejection threshold or calibration mechanism.
-
 ## What worked, and what did not
 
 The largest model reached 76.2% top-1 ImageNet accuracy without fitting on ImageNet's labeled training split, matching the original supervised ResNet-50. Across 27 datasets, zero-shot CLIP beat a supervised linear classifier on ResNet-50 features on 16. It was particularly strong on tasks that benefited from the breadth of natural-language supervision, including OCR, geolocation, scene understanding, and action recognition.
@@ -358,5 +294,23 @@ Several boundaries matter when interpreting CLIP:
 - **Validation influenced development:** although evaluation was called zero-shot, the authors repeatedly queried full validation sets while developing prompts and methods. The selected benchmark collection was therefore partly co-adapted to CLIP.
 - **Pretraining overlap cannot be ruled out completely:** the paper's detector found median benchmark overlap of 2.2% and average overlap of 3.2%, with small estimated accuracy effects. The detector could not guarantee recall over 400 million examples.
 - **Web data imports social bias:** WIT was unfiltered and uncurated. The paper found harmful associations whose rates changed with the candidate labels and wording. Open-vocabulary class construction can also lower the barrier to bespoke surveillance uses.
+
+## Retrieval uses the same geometry
+
+Classification generates prototypes from class names, but nothing restricts the text side to class names. Encode an arbitrary query and the same comparison becomes semantic search.
+
+For text-to-image retrieval, encode a query $\mathbf{v}_{\mathrm{query}}$, compare it with cached image embeddings $\mathbf{u}_1,\ldots,\mathbf{u}_M$, and rank by
+
+$$
+\operatorname{score}(T_{\mathrm{query}}, I_m)
+=
+\mathbf{v}_{\mathrm{query}}^\top \mathbf{u}_m.
+$$
+
+Image-to-text retrieval reverses the roles. The system is bidirectional because training optimized both row-wise and column-wise rankings. Database embeddings can be cached, so a new query needs one encoder pass followed by nearest-neighbor search in the shared space.
+
+![A text query and a visual collection are encoded into the same vector space. Ranking the cached visual embeddings by similarity to the query produces semantic search.|760](../../../assets/clip/retrieval.png)
+
+Retrieval remains relative to the database. CLIP returns the closest available item even when none is a good match, unless the surrounding system adds a rejection threshold or calibration mechanism.
 
 CLIP's central contribution is therefore not that one objective solves vision. It is that a simple dual-encoder geometry, natural-language supervision, and enough scale turn text into a reusable interface for visual transfer. That interface is powerful precisely because it is open ended, and it must be evaluated with equal care for the prompts, candidate set, pretraining distribution, and downstream setting.
