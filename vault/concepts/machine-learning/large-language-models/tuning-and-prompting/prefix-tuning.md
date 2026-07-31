@@ -68,11 +68,13 @@ $$
 
 in expressive power. The argument for the last step is about optimization distance as much as capacity: a vector at the input can only influence layer $20$ through twenty layers of intervening computation, a long-range dependency the optimizer has to work through, while a prefix writes layer $20$ directly.
 
-Worth holding onto, because embedding-only is not merely similar to prompt tuning, it is the same construction: free vectors at the input, frozen model above. The next section is the case for the other side, and the two results are less contradictory than they look, because three things differ and all of them favour the later paper.
+Worth holding onto, because embedding-only puts the free vectors exactly where prompt tuning puts them. The two are not the same method, though, and prompt tuning's own comparison sets out what separates them:
 
-The **scale** is the obvious one, GPT-2 medium's $345$M against T5-XXL's $11$B, which is exactly the axis prompt tuning claims decides the question. The **task** is generation here and classification there, and steering a whole output sequence plausibly asks more of a prompt than picking a class. The third is easy to miss: prompt tuning trains its prompt at a constant **learning rate of $0.3$**, while prefix tuning's runs sit at $5 \times 10^{-5}$ to $8 \times 10^{-5}$ and its appendix lists no separate setting for the ablation, so the ablation was likely run at rates chosen for the method it was a control for. Input-layer soft prompts want far larger steps than anything touching model weights.
+- a prefix is an activation **fixed across examples** at every layer, while an input-layer prompt is re-contextualized by the network for each example as it rises,
+- prefix tuning depends on the reparameterization below to train stably, which adds many parameters during training, while prompt tuning trains its vectors directly and reports needing no such device,
+- the two are studied on different models, GPT-2 and BART against T5, where measuring behaviour across model sizes is the later paper's whole point.
 
-So read the chain as an ordering that held in one regime rather than a settled verdict.
+So the ablation is evidence about the input layer as measured on GPT-2, at generation tasks, with the prefix machinery around it. The next section is the case that the same comparison reads differently elsewhere.
 
 ### Reparameterization for stable training
 

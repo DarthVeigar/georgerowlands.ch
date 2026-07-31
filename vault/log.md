@@ -2204,3 +2204,12 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - the learning rate is the easiest to miss and the most methodological: prompt tuning trains at a constant 0.3 while prefix tuning's runs sit at 5e-5 to 8e-5, and its appendix lists no separate setting for the ablation, so the control was likely run at rates chosen for the method it was controlling for
 - reframed the chain as an ordering that held in one regime rather than a settled verdict, and rewrote the reconciliation so the two papers disagree about position on the scale curve rather than about the mechanism
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Remove unsourced analysis from the embedding-only comparison
+
+- removed the learning-rate argument added in the previous entry, that prefix tuning's 5e-5 against prompt tuning's 0.3 meant the ablation was probably under-tuned. Neither paper says this. It was my own inference presented as grounded analysis, which does not belong in a synthesized page
+- also dropped the framing of scale and task family as "three confounds all favouring the later paper", which was a constructed argument rather than a reported one
+- replaced it with the difference list prompt tuning states itself: a prefix is an activation fixed across examples at every layer while an input-layer prompt is re-contextualized per example, prefix tuning depends on the reparameterization while prompt tuning reports needing none, and the two are studied on different models with the scale sweep being the later paper's point
+- corrected "it is the same construction" to the accurate claim, that embedding-only puts the vectors in the same place. How the vectors are produced differs, since prefix tuning generates them through an MLP. Whether the ablation itself kept that machinery is not stated in the paper, so the page no longer implies either way
+- standing lesson: when two papers disagree, cite how they characterize each other rather than constructing the reconciliation
+- verified 190 pages with clean wiki lint and a successful production build
