@@ -58,13 +58,21 @@ A [[gpt|decoder-only]] model takes one prefix, since source and target are a sin
 
 ### Reparameterization for stable training
 
-Optimizing $\mathbf{P}_\theta$ directly turns out to be unstable and costs a little performance. The fix is to not train it as free parameters at all, but to generate it from a smaller matrix $\mathbf{P}'_\theta$ through a shared feed-forward network:
+Optimizing $\mathbf{P}_\theta$ directly turns out to be unstable and costs a little performance. Seeing why takes a moment on how the gradient reaches it at all.
+
+Trained directly, $\mathbf{P}_\theta$ is an ordinary parameter matrix, initialized at random. The forward pass reads its rows as the activations at the prefix positions, the real tokens attend to them, and a loss comes out at the end. The backward pass then runs through the whole stack and the gradient arrives at those rows from every attention operation that consumed them. Freezing the model does not skip that traversal: gradients have to cross every layer, because that path is the only route from the loss back to the prefix. What freezing skips is applying the resulting updates, so the frozen weights are read during the backward pass but never changed.
+
+The problem is that each row of $\mathbf{P}_\theta$ is then a free parameter updated on its own. Nothing ties position $i$ to position $j$, or one layer's slice of a row to the next layer's, so a few tens of thousands of coordinates all drift independently. The fix is to stop making them parameters. Generate them instead from a much narrower matrix $\mathbf{P}'_\theta$ pushed through a feed-forward network:
 
 $$
 \mathbf{P}_\theta[i, :] = \mathrm{MLP}_\theta\big(\mathbf{P}'_\theta[i, :]\big).
 $$
 
-Over-parameterizing the prefix this way smooths the optimization, and once training finishes the MLP is discarded and only the resulting $\mathbf{P}_\theta$ is kept. The two costs are very different, though. $\mathbf{P}'_\theta$ is narrow, $k = 512$ columns for table-to-text, but the MLP mapping $k$ up to $\dim(\mathbf{h}_i)$ holds roughly $512 \times 49{,}152 \approx 25$M parameters, some fifty times the prefix it exists to generate. Training therefore pays far more than deployment does, an asymmetry the next section makes visible and prompt tuning removes entirely.
+Now $\mathbf{P}_\theta$ is not a parameter at all but an intermediate value, recomputed every step. The trainable things are $\mathbf{P}'_\theta$ and the MLP's own weights, both randomly initialized like anything else. The gradient still arrives at $\mathbf{P}_\theta$ exactly as before, and then keeps going by the chain rule, into the MLP's weights and on into the row of $\mathbf{P}'_\theta$ that produced it.
+
+That extra hop is the whole point, because the MLP is shared across all prefix positions. A gradient arriving at one position changes weights that determine every other position too, so the prefix has to move as one object rather than as thousands of independent coordinates. Once training finishes the MLP is run once over the trained $\mathbf{P}'_\theta$, the resulting $\mathbf{P}_\theta$ is saved, and both the MLP and $\mathbf{P}'_\theta$ are thrown away.
+
+Deployment therefore costs far less than training. $\mathbf{P}'_\theta$ is narrow, $k = 512$ columns for table-to-text, but the MLP mapping $k$ up to $\dim(\mathbf{h}_i)$ holds roughly $512 \times 49{,}152 \approx 25$M parameters, some fifty times the prefix it exists to generate. That asymmetry is visible in the next section, and prompt tuning removes it entirely by having nothing to reparameterize.
 
 ### How long a prefix
 
@@ -94,7 +102,7 @@ $$
 [\mathbf{P}_e; \mathbf{X}_e] \in \mathbb{R}^{(p + n) \times d}.
 $$
 
-That matrix then flows through the frozen encoder and decoder exactly as an ordinary embedded input would. Training maximizes the likelihood of the target sequence in the usual way, gradients flow back through the entire frozen network, and the optimizer updates $\mathbf{P}_e$ alone.
+That matrix then flows through the frozen encoder and decoder exactly as an ordinary embedded input would, and training maximizes the likelihood of the target sequence in the usual way. The gradient reaches $\mathbf{P}_e$ by the same route as before, crossing every frozen layer to get back to the input, and the optimizer updates $\mathbf{P}_e$ alone. Here it is a genuine parameter matrix with nothing generating it, so there is no reparameterization to strip out afterwards and no gap between what training costs and what deployment stores.
 
 So both prompt design and prompt tuning put $p$ extra vectors in front of the input, and they differ only in where those vectors may come from. Prompt design must pick rows out of the embedding table, making the search a combinatorial one over the vocabulary. Prompt tuning cuts the same $p$ slots loose from the table, so they become free coordinates in $\mathbb{R}^d$ and the search becomes gradient descent. Nothing else about the model or the forward pass changes.
 
@@ -116,7 +124,15 @@ The design also gives something no weight-based method can:
 
 Because a prompt is just more input, examples from different tasks can sit in the same batch, each carrying its own prompt, and be served by one frozen model. Adapters cannot do this without running different modules per example, and LoRA cannot once its update is merged into the weights. Whether that matters depends entirely on the serving pattern, and it is the clearest argument for a soft prompt over a weight edit.
 
-Keeping the backbone frozen also helps under distribution shift. A prompt trained on Quora question pairs and evaluated zero-shot on MRPC beats a tuned model by $3.2$ points, the same effect prefix tuning shows on WebNLG's unseen categories, and for the same reason: a method with few parameters and a frozen backbone has less that can overfit. Google Research's [overview of learned soft prompts](https://research.google/blog/guiding-frozen-language-models-with-learned-soft-prompts/) walks through this result and the mixed-task picture above.
+Keeping the backbone frozen also buys robustness under distribution shift, training on SQuAD and evaluating zero-shot on the out-of-domain sets of the MRQA shared task:
+
+![F1 for a model trained on SQuAD and evaluated zero-shot on six out-of-domain question answering datasets, comparing model tuning against prompt tuning, with the domain of each dataset and the difference between the two.|560](../../../../assets/prompt-tuning-2021/domain-shift.png)
+
+The ordering matters more than any single row. Prompt tuning's advantage grows with the size of the shift, reaching $+12.5$ F1 on TextbookQA, whose passages are school textbooks rather than encyclopedia articles, while it gives up ground on DROP. DROP is the tell, because it is drawn from Wikipedia like SQuAD itself, so there is hardly any shift to be robust to. In-domain the two are a wash at $-0.1$.
+
+The explanation is the one that keeps recurring. Tuning every weight lets a model fit lexical cues and spurious correlations specific to its training distribution, which is free accuracy while the distribution holds and a liability once it moves. A few thousand prompt parameters cannot represent that much task-specific detail, so there is less to lose. The same reading covers prefix tuning on WebNLG's unseen categories and a second transfer here, QQP to MRPC, worth $+3.2$ accuracy.
+
+Ensembling comes almost free from the same batching trick. Train $N$ prompts on one task against one frozen model, then at inference replicate an example across a batch of $N$ rows and vary the prompt down the batch: one forward pass, $N$ effectively different models, one copy of the weights. Five prompts on T5-XXL beat both the average single prompt and the best of the five on SuperGLUE. Google Research's [overview of learned soft prompts](https://research.google/blog/guiding-frozen-language-models-with-learned-soft-prompts/) walks through these results.
 
 ## P-tuning, at the input layer but interleaved
 
@@ -132,11 +148,17 @@ Putting the two side by side states the premise all three methods share, more di
 
 ### The prompt encoder
 
-The one piece of machinery P-tuning adds is that the $[\mathrm{P}_i]$ are not handed to the model directly. They are trainable embeddings passed first through a small network, an LSTM or an MLP, and it is that network's outputs the model reads. As with prefix tuning's reparameterization, the encoder exists only during training and is thrown away afterwards, leaving the vectors it produced.
+The one piece of machinery P-tuning adds is that the $[\mathrm{P}_i]$ are not handed to the model directly. They are trainable embeddings passed first through a small network, an LSTM or an MLP, and it is that network's output the model reads.
 
-The reason to bother is measured rather than assumed. Optimizing the embeddings on their own, with no encoder, is the ablation's `EMB` setting, and it works on most tasks but is unstable, falling well behind LSTM and MLP on WiC and CB. Independent free vectors have nothing tying them together, so they drift apart during training; routing them through one small network makes the prompt move as a coordinated sequence. Hugging Face's [P-tuning reference](https://huggingface.co/docs/peft/en/package_reference/p_tuning) exposes exactly this choice as its main configuration option.
+This is prefix tuning's reparameterization under a different name, doing the same job for the same reason. The encoder is shared across the prompt positions, so a gradient arriving at one moves parameters that determine all of them, and the prompt is optimized as one object instead of as independent coordinates. As before, it exists only during training and is discarded afterwards, leaving the vectors it produced.
 
-One caveat matters for reading the results. P-tuning is designed to work with the model either frozen or finetuned, and its strong SuperGLUE numbers come from the finetuned case, where the prompt and the model's weights are updated jointly. That is a weaker claim than prompt tuning's, which keeps the backbone frozen throughout.
+Whether it earns its place is measured rather than assumed:
+
+![Few-shot accuracy and F1 on WiC, CB and BoolQ with ALBERT, comparing an LSTM encoder, an MLP encoder, and EMB, which optimizes the prompt embeddings directly with no encoder at all.|560](../../../../assets/p-tuning-2021/prompt-encoder-ablation.png)
+
+The encoder is insurance rather than a uniform gain. On BoolQ all three sit within noise of each other and `EMB`, the no-encoder setting, is nominally the best of them. On CB it is not close, with `EMB` at $67.3$ F1 against the MLP's $84.2$. So going without costs nothing on the tasks where it costs nothing, and collapses on the ones where it matters, which is the ordinary argument for keeping a cheap safeguard. LSTM and MLP are interchangeable within noise, and Hugging Face's [P-tuning reference](https://huggingface.co/docs/peft/en/package_reference/p_tuning) exposes that choice as its main configuration option.
+
+One thing to hold in mind when reading P-tuning's headline numbers. Prompt tuning freezes the backbone throughout, so its results say what a frozen model can be steered into doing. P-tuning's fully supervised SuperGLUE results come from training the prompt embeddings *together with* the pretrained weights, so they say instead that continuous prompts are a good thing to finetune alongside. The method runs in either setting, but only one of them is a claim about frozen models.
 
 ## The cost they all share
 

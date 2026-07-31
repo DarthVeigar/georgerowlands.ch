@@ -2170,3 +2170,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - moved the discrete-prompt instability result into the intro, where a single word costing twenty points motivates the whole family rather than P-tuning alone
 - renamed the "Results" heading, dropped the "Where the family sits" recap whose content each section already carried, and kept the shared sequence-length cost as the close
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Ground the prompt-tuning and P-tuning sections
+
+- traced the gradient explicitly on [[prefix-tuning]], which had asserted that direct optimization is unstable without saying what flows where: trained directly, P_theta is a leaf parameter whose rows are each updated alone, so tens of thousands of coordinates drift independently
+- stated that freezing does not skip the backward pass, since gradients must cross every layer to reach the prefix at all and freezing only withholds the update, which is the same route P_e takes in prompt tuning
+- explained the reparameterized case as P_theta ceasing to be a parameter and becoming an intermediate value, with the trainable leaves being P' and the MLP weights, and the coupling coming from the MLP being shared across prefix positions
+- replaced the bare "+3.2 points" claim with the paper's SQuAD-to-MRQA domain-shift table, where the pattern carries the argument: the gain scales with the size of the shift, +12.5 F1 on TextbookQA, and turns slightly negative on DROP, which is Wikipedia like SQuAD itself
+- added prompt ensembling, which reuses the mixed-task batching mechanism to run N prompts in one forward pass
+- replaced the P-tuning encoder assertion with its ablation table, read honestly: the encoder is insurance, not a uniform gain, since EMB is nominally best on BoolQ and collapses to 67.3 F1 against MLP's 84.2 on CB
+- framed the encoder as prefix tuning's reparameterization under another name, doing the same job by the same mechanism
+- sharpened the frozen-versus-finetuned caveat into what each setting actually claims, and removed a semicolon
+- verified 190 pages with clean wiki lint and a successful production build
