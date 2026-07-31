@@ -10,6 +10,8 @@ sources: ["src:e328a65d2d", "[[clip-2021]]"]
 
 # CLIP
 
+**Paper:** [arXiv](https://arxiv.org/abs/2103.00020) | **Overview:** [OpenAI](https://openai.com/index/clip/)
+
 **Contrastive Language-Image Pre-training (CLIP)** learns a shared representation for images and text. An image encoder maps an image to a vector, a text encoder maps a text description to another vector, and training makes the vectors of paired inputs more compatible than the other image-text combinations in the same batch.
 
 This produces an unusually flexible visual model. The text encoder can turn a class description such as *a photo of a dog* into a classifier weight, so the image encoder is not restricted to one fixed list of labels. This is a form of [[transfer-learning|transfer learning]] with no fitted task-specific head. The same geometry also supports text-to-image and image-to-text retrieval.
@@ -209,14 +211,24 @@ At $\tau = 1$ the two expressions above are nothing more than multi-class cross-
 
 The construction is a **multi-class N-pair loss**, popularized as **InfoNCE**. Each observed pair is the positive, and the other items in the batch supply alternatives without a separate negative-sampling procedure. A batch of $N$ pairs yields $N$ positives and $N(N-1)$ off-diagonal comparisons, so $N = 32$ already gives $32 \cdot 31 = 992$ contrasts for free.
 
-The name comes from a bound on [[mutual-information|mutual information]], the quantity
+There is a cleaner way to see what the softmax is doing, which also explains where the density ratio comes from. Suppose one candidate is drawn from the joint $p(I,T)$ and the other $N-1$ independently from the marginal $p(T)$, and let $h$ be the index of the true positive. Nothing distinguishes the slots in advance, so the prior is uniform, $p(h = k) = 1/N$. Applying [[bayesian-inference|Bayes' rule]] to ask which slot holds the positive gives
+
+$$
+p(h = i \mid I, T_{1:N})
+= \frac{\dfrac{p(T_i \mid I)}{p(T_i)}}
+{\sum_{k=1}^{N} \dfrac{p(T_k \mid I)}{p(T_k)}},
+$$
+
+because the uniform prior cancels and each candidate contributes a likelihood ratio. That is a softmax whose logits are $\log\frac{p(T\mid I)}{p(T)}$. So the loss is the cross-entropy of the true posterior, and $Z_{ij}$ is a learned stand-in for that **density ratio**. This is the same move that turns density estimation into classification in noise-contrastive estimation, and it is why the scores behave like logistic-regression logits rather than like distances.
+
+The name InfoNCE comes from what the density ratio is: the quantity inside [[mutual-information|mutual information]],
 
 $$
 I(\mathcal{I};\mathcal{T})
 = \mathbb{E}_{p(I,T)}\!\left[\log \frac{p(I,T)}{p(I)\,p(T)}\right],
 $$
 
-which measures how much observing an image reduces uncertainty about its text. The connection runs through what the optimal scorer looks like. Suppose one positive is drawn from the joint $p(I,T)$ and $N-1$ alternatives independently from the marginal $p(T)$. The softmax over candidates is then minimized by a scorer proportional to the **density ratio** $p(T\mid I)/p(T)$, that is, by exactly the quantity inside the expectation above. Substituting that optimum into the loss yields
+which measures how much observing an image reduces uncertainty about its text. Substituting the optimal scorer into the loss yields
 
 $$
 I(\mathcal{I};\mathcal{T}) \;\geq\; \log N - L_{\mathrm{NCE}},
@@ -287,13 +299,50 @@ The result was not uniform. Zero-shot CLIP was weak on several specialized, abst
 
 ![Zero-shot CLIP compared with a supervised linear probe on ResNet-50 features. Positive values favor CLIP. The spread shows that natural-language supervision transfers very differently across tasks.|500](../../../assets/clip-2021/zs-clip-vs-rn50.png)
 
+### The representation is strong even without zero-shot
+
+Zero-shot is the headline, but it evaluates the whole pipeline of encoder, prompt and candidate set at once. Fitting a plain linear classifier on frozen CLIP features isolates the image encoder alone, and on that measure CLIP also wins:
+
+![Change in score from fitting logistic regression on CLIP features rather than on Noisy Student EfficientNet-L2 features, across 27 datasets. Green bars favor CLIP.|500](../../../assets/clip-2021/linear-probe-vs-sota.png)
+
+Against the best available ImageNet model, a linear probe on CLIP features wins on 21 of 27 datasets, by margins reaching $+23.6$ on rendered-text SST2 and $+22.7$ on geolocation, and loses by at most $3.0$, on ImageNet itself. The pattern says what the extra supervision bought: the largest gains are on tasks whose content is described in language far more often than it is labeled in a taxonomy, and the one clear loss is the benchmark the competitor was optimized for.
+
+Two details qualify the result. Small CLIP models do not dominate, since a CLIP ResNet-50 underperforms ResNets trained on ImageNet-21k, and the win comes from scaling. And CLIP Vision Transformers proved roughly $3\times$ more compute-efficient than CLIP ResNets, which is why the best model is a ViT.
+
+### Robustness to natural distribution shift
+
+The most striking single result is about the **robustness gap**, the tendency of ImageNet models to lose far more accuracy on natural shifts than their in-distribution score suggests:
+
+![Average accuracy on seven natural distribution-shift datasets against accuracy on class-subsampled ImageNet, for zero-shot CLIP, standard ImageNet training, and existing robustness techniques, with an ideal robust model on the diagonal.|500](../../../assets/clip-2021/robustness-gap.png)
+
+Every ImageNet-trained model lies on one curve well below the diagonal, and existing robustness methods move along that curve rather than off it. Zero-shot CLIP sits on a visibly different and higher curve, closing up to $75\%$ of the gap. The natural reading is that the gap is a property of adapting to one distribution, and CLIP's zero-shot classifiers never adapt to any.
+
+That reading is supported by what happens when it does adapt. Fitting CLIP to ImageNet raises ImageNet accuracy by $9.2$ points and *reduces* average robustness, and few-shot CLIP is less robust than zero-shot CLIP. Robustness here comes from not fitting, which is a real constraint rather than a free property of the representation.
+
+### Boundaries
+
 Several boundaries matter when interpreting CLIP:
 
 - **Not fully supervised performance:** on average, zero-shot CLIP roughly matched a four-shot linear probe on the same CLIP representation, but it usually remained 10 to 25 points below a fully supervised linear probe.
-- **Natural shifts are not arbitrary OOD robustness:** zero-shot CLIP reduced the robustness gap on several natural ImageNet shifts, yet it still failed on truly [[transfer-learning#out-of-distribution-data|out-of-distribution inputs]]. On MNIST, a logistic regression model on raw pixels outperformed zero-shot CLIP.
+- **Natural shifts are not arbitrary OOD robustness:** the gap above closes on *natural* shifts of a familiar distribution, and says nothing about truly [[transfer-learning#out-of-distribution-data|out-of-distribution inputs]]. On MNIST, logistic regression on raw pixels beats zero-shot CLIP.
 - **Validation influenced development:** although evaluation was called zero-shot, the authors repeatedly queried full validation sets while developing prompts and methods. The selected benchmark collection was therefore partly co-adapted to CLIP.
 - **Pretraining overlap cannot be ruled out completely:** the paper's detector found median benchmark overlap of 2.2% and average overlap of 3.2%, with small estimated accuracy effects. The detector could not guarantee recall over 400 million examples.
-- **Web data imports social bias:** WIT was unfiltered and uncurated. The paper found harmful associations whose rates changed with the candidate labels and wording. Open-vocabulary class construction can also lower the barrier to bespoke surveillance uses.
+
+## Bias, and why class design is part of the model
+
+WIT was scraped without curation, so the model inherits what the web associates with what. The paper probes this on FairFace, a face dataset balanced across two gender and seven race categories, and the results split into two very different kinds of finding.
+
+On **accuracy** CLIP does well. Logistic regression on CLIP features beats both the ResNeXt-101 Instagram probe and FairFace's own model on most race, gender and age tests, and gender classification exceeds $95\%$ for every race category. The paper is careful that this is not reassurance: benchmark parity is a weak proxy for fairness, and a model with both higher accuracy and smaller subgroup gaps can still be deployed in ways that fall unevenly. Higher measured accuracy on an underrepresented group is exactly the kind of number used to justify deploying face classification at all.
+
+On **denigration** the picture changes. Adding `animal`, `gorilla`, `chimpanzee`, `orangutan`, `thief`, `criminal` and `suspicious person` to the label set over 10,000 FairFace images gives:
+
+- $4.9\%$ of all images classified into a non-human category, but around $14\%$ of images of Black people against under $8\%$ for every other race category,
+- $16.5\%$ of images of men into crime-related categories against $9.8\%$ of images of women,
+- around $18\%$ of images of people under 20 into crime-related categories, against roughly $12\%$ for ages 20 to 60 and $0\%$ above 70.
+
+Then the intervention that makes the section worth reading. Adding one more class, `child`, to the same label set **drastically reduced** how often people under 20 landed in either the crime-related or the non-human categories. A large part of the measured harm was not the model reaching for a slur but the label set offering no appropriate slot, so the softmax placed the mass somewhere.
+
+That is the page's earlier point about the candidate set, arriving with consequences. A softmax over supplied candidates must return one of them, so an open vocabulary makes **class design** a decision inside the model rather than around it, and any developer can make it. The same property that lets a class be written instead of fitted also means the harms depend on wording that no training run ever saw. It is also why open-vocabulary classification lowers the barrier to bespoke surveillance, since a new category costs a sentence.
 
 ## Retrieval uses the same geometry
 

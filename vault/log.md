@@ -2228,3 +2228,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - restructured: the objective rationale now precedes the objective, results precede retrieval, and retrieval is framed as the application that follows once the text side is not restricted to class names
 - folded "what zero-shot means" into the zero-shot section's opening and cut two meta sentences about the diagrams
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | CLIP sections skipped on the first pass
+
+- read the CLIP paper's representation-learning, robustness and bias sections, which the previous revision had never opened. That revision worked from targeted greps for the dataset, encoders and objective only, so three substantial results were missing from [[clip]]
+- added the linear-probe result, which isolates the image encoder from prompts and candidate sets: against Noisy Student EfficientNet-L2, logistic regression on CLIP features wins on 21 of 27 datasets, by up to +23.6 on rendered-text SST2, and loses by at most 3.0, on ImageNet itself. Noted that small CLIP models do not dominate and that ViTs are about 3x more compute-efficient than the ResNets
+- added the robustness-gap figure, where every ImageNet-trained model lies on one curve below the diagonal and existing robustness methods move along it rather than off it, while zero-shot CLIP sits on a higher curve and closes up to 75% of the gap. Added the two results that explain it: adapting to ImageNet buys 9.2 points and costs average robustness, and few-shot CLIP is less robust than zero-shot
+- replaced the one-line bias bullet with a section. The accuracy probe and the denigration probe say different things: logistic regression on CLIP features beats both baselines on most FairFace tests and gender exceeds 95% for every race category, while adding non-human and crime-related labels sends 14% of Black faces to a non-human class against under 8% elsewhere, 16.5% of male images to crime-related against 9.8% female, and 18% of under-20s to crime-related
+- kept the paper's own caveat that benchmark parity is a weak proxy for fairness and that higher subgroup accuracy is the kind of number used to justify deploying face classification
+- carried the class-design finding, that adding a `child` label drastically reduced under-20 misclassification, since it turns the page's earlier point about the candidate set into a consequence: a softmax over supplied candidates must return one of them, so class design sits inside the model and any developer can set it
+- answered the InfoNCE question by deriving the softmax as a posterior. With one positive among N candidates and a uniform prior, [[bayesian-inference|Bayes' rule]] gives a softmax over likelihood ratios, so the loss is cross-entropy against the true posterior and the scores behave like logistic-regression logits rather than distances
+- added the arXiv and OpenAI overview links below the title
+- verified 190 pages with clean wiki lint and a successful production build
