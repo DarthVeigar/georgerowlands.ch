@@ -2252,3 +2252,47 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - added that the authors expect many further tasks near chance level, and the data-efficiency figure of 12.8 billion images over 32 epochs, 405 years at one per second
 - moved the arXiv and OpenAI links into the opening sentence, since the Paper header form is for type: paper pages rather than concept pages
 - verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-31] ingest | ViLBERT, VisualBERT and Flamingo on the VLM page
+
+- answered the grounding question on [[vision-language-models]]: the page set up three ways to connect vision and language but named an exemplar for only two of them. Co-attention had equations and no system. Fetched and read all three papers in full, then wrote a case study for each
+- flagged that VL-BERT and ViLBERT are different papers on opposite sides of the page's own taxonomy. VL-BERT is single-stream and would have duplicated VisualBERT; [[vilbert-2019|ViLBERT]] is the two-stream co-attention paper and is the one the co-attention section was already describing
+- rewrote the VisualBERT section from the paper rather than the slide. Its position embedding is used only when the task supplies word-region alignments, so in the default setting the regions carry no coordinates at all, which the previous version did not say. Its sentence-image objective puts *two* captions in one segment and asks whether the second also belongs, rather than swapping in a mismatched image
+- added the NLVR2 ablation, which separates two claims that normally travel together: pretraining helps, and it has to be on paired data. Text-only COCO pretraining recovers one point of the four. Early fusion is the largest single drop at 5.3
+- added the entity-grounding figure, where attention heads align entity words to the right region at up to 0.51 against a 0.17 baseline, with accuracy rising through the layers, none of it supervised
+- wrote ViLBERT around the Co-TRM key-value swap, and tied its masked-region target back to the page's MIM section: it predicts a distribution over the detector's classes under KL rather than regressing the feature, because language cannot determine exact features and because a squared-error loss will not balance against a cross-entropy one
+- used ViLBERT's retrieval result to make the caching argument concrete. The single-stream baseline could not be evaluated on retrieval at all, while ViLBERT caches the linguistic stream up to the first Co-TRM
+- wrote Flamingo as the third mechanism rather than a fourth model: frozen encoder, frozen LM, and a trained connector. Covered the Perceiver Resampler's fixed 64 tokens, the zero-initialized tanh gate that makes each inserted block an exact identity at initialization, and the per-image causal mask that lets five training images generalize to 32 shots
+- carried Flamingo's ablation table because it settles the end-to-end question the last section had left open: fine-tuning the language model is worse than freezing it, by 8.0, so more end-to-end is not automatically better
+- corrected the region-geometry claim. The page presented UNITER's 7-number vector as though canonical; ViLBERT uses 5 and VisualBERT uses none, so the vector is a design choice
+- created thin paper pages [[visualbert-2019]], [[vilbert-2019]] and [[flamingo-2022]], converted 12 figures from the LaTeX sources with PyMuPDF, and dropped the slide screenshot the VisualBERT diagram had been using
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] ingest | Instruction dataset construction, FLAN and the Flan scaling paper
+
+- the dataset-construction half of the lecture deck (slides 9 to 14) had been compressed into one paragraph on [[instruction-tuning]] during the 2026-07-29 ingest. The InstructGPT paper and the deck were both read in full then, but the deck attributes those slides to "Instruct GPT (Chung et al. 2022)", which is two papers conflated, so the template material had no real source in the vault and was never developed
+- fetched both actual sources: `src:d4d6cd0321`, `src:7126b83c55` (Wei et al., 2109.01652) and `src:1de07eb8ba`, `src:771f758c1b` (Chung et al., 2210.11416, requested by the user), and rasterized eleven figures from their LaTeX trees with pymupdf, since poppler is not installed on this machine
+- created the thin [[flan-2021]] page: 62 datasets in twelve clusters, ten hand-written templates each with up to three inverted, the `OPTIONS` suffix, held-out clusters, and the three ablations
+- created the thin [[flan-scaling-2022]] page: 1,836 tasks from four mixtures, the four data formats, diminishing returns past 282 tasks, the chain-of-thought ablation, and the 79% human preference over PaLM
+- rewrote the middle of [[instruction-tuning]] around the missing material: instruction tuning as multi-task finetuning with the paradigm figure, templates over existing datasets with the NLI template figure and a worked summarization example including the inverted templates, and the gap between narrow NLP tasks and fluid user needs
+- added the ablation that makes the section worth having: instructions are load-bearing (no-template and dataset-name runs both collapse), but going from 1 to 4 to 10 templates per dataset was nearly negligible once a cluster had four datasets. Task diversity did the work, phrasing diversity was insurance
+- corrected the FLAN scaling boundary rather than deleting it. It still reads as one configuration's result, and Chung et al. now supplies the counter-evidence: gains at every size, the largest absolute one at 8B, and every Flan-T5 from 80M to 11B improving
+- added what the demonstrations cost: 40 contractors via Upwork and Scale AI, the screening test, the 19-respondent demographic survey, and the separate Sama Nairobi arrangement reported by TIME, marked explicitly as a toxicity-classifier pipeline rather than the SFT demonstrations, because the lecture annotation conflates them
+- stated which of the three InstructGPT datasets is instruction tuning, since the deck's "human-written demonstrations" slide does not say, and carried the paper's Figure 8 generalization examples (a French instruction answered in French, code explained rather than turned into exam options)
+- verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Address the CLIP page TODOs
+
+- explained in the intro what a classifier weight vector is and why a text embedding can serve as one, since the claim had been asserted without the mechanism: a linear classifier holds one weight vector per class and scores by dot product, and CLIP's encoders write into the same space, so a description is already the right shape
+- joined the "not a captioner" sentence to that with a however, and said why the expectation arises, that both encoders read text and training runs on captions
+- answered the image-encoder questions: attention pooling runs one multi-head QKV layer over the final spatial positions where the average-pooled vector is the query, so the image's own summary decides which positions matter, and the ViT layer norm is applied to the combined patch and position embeddings before the first block rather than inside the stack
+- reordered the objective section so the loss is derived before anything comments on it. The scaling now enters where it is needed, at the point a row must become a distribution, and the remark about off-diagonals not needing to be negative comes after the loss exists
+- corrected the efficiency framing, which had implied compute or latency. The plot is zero-shot ImageNet accuracy against training images processed, so it measures how fast each objective learns, and the measurement procedure is now stated
+- moved the 20,000 cap into the sentence that introduces the query search rather than referring back to it, and gave the batch size, 32,768, where batches are discussed
+- removed the limitations and bias sections per the TODOs, keeping the MNIST result as a qualifier inside the robustness section where it bounds that claim, and pointing at the paper's bias analysis from the dataset section
+- dropped the hypernetwork framing and the word prototype, merged the zero-shot definition into the section opening, and merged prompting into it as the choice hidden by "write each class as a prompt"
+- explained the linear-probe construction rather than assuming it, that the text encoder is discarded and logistic regression is fitted on frozen image features, and removed the duplicated sentence about language-described tasks
+- replaced "two details qualify the result" with what the figure does and does not show, and clarified that few-shot here means extra labeled training examples rather than in-context examples
+- defined what a natural distribution shift is and dropped the "most striking" framing
+- restored the fact that both encoders train from scratch, which the rewrite had dropped
+- verified 195 pages with clean wiki lint and a successful production build

@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-30
+updated: 2026-07-31
 tags: [reference]
 status: mature
 sources: []
@@ -21,7 +21,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 ### Computer vision
 
-- [[vision-language-models]]: image-text, language-defined vision, and video-text tasks, visual and text encoders, dual versus merged versus co-attention fusion, multimodal pretraining objectives, and VisualBERT.
+- [[vision-language-models]]: image-text, language-defined vision, and video-text tasks, visual and text encoders, dual versus merged versus co-attention fusion, multimodal pretraining objectives, and VisualBERT, ViLBERT, and Flamingo in full.
 - [[clip]]: dual image and text encoders, the symmetric contrastive loss, temperature scaling, in-batch alternatives, zero-shot classifier generation, prompting, retrieval, training scale, results, and limitations.
 
 ### Supervised learning
@@ -93,7 +93,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
-- [[instruction-tuning]]: supervised instruction-response fine-tuning, task templates, held-out-task evaluation, the original FLAN scaling boundary, and the distinct roles of demonstrations and later preference learning.
+- [[instruction-tuning]]: supervised instruction-response fine-tuning; building the dataset by templating existing corpora, whether the instructions or the task mixture carry the gain, held-out-task evaluation and the scaling boundary that later dissolved, the gap between NLP tasks and user needs, what the human demonstrations cost, and the distinct roles of demonstrations and later preference learning.
 - [[preference-learning]]: pairwise and grouped response rankings, reward-guided best-of-N selection, the policy-gradient bridge, the InstructGPT PPO-ptx objective, the alignment tax, and the complete DPO derivation.
 - [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
 
@@ -255,7 +255,12 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
 - [[gpt3-2020]]: "Language Models are Few-Shot Learners" (Brown et al., 2020), GPT-3; in-context learning and the zero/one/few-shot settings, and the aggregate plot showing larger models use their context better.
 - [[clip-2021]]: "Learning Transferable Visual Models From Natural Language Supervision" (Radford et al., 2021), CLIP's web-scale image-text pretraining, generated zero-shot classifiers, transfer results, and limitations.
+- [[visualbert-2019]]: "VisualBERT: A Simple and Performant Baseline for Vision and Language" (Li et al., 2019); regions as extra BERT tokens, the ablation isolating early fusion and paired pretraining, and attention heads that ground entities without supervision.
+- [[vilbert-2019]]: "ViLBERT: Pretraining Task-Agnostic Visiolinguistic Representations" (Lu et al., 2019); two streams joined by co-attentional layers that swap keys and values, masked regions supervised by KL over detector classes, and cacheable retrieval.
+- [[flamingo-2022]]: "Flamingo: a Visual Language Model for Few-Shot Learning" (Alayrac et al., 2022); a frozen vision encoder and frozen LM joined by a Perceiver Resampler and zero-initialized gated cross-attention, interleaved web data, and freezing beating fine-tuning.
+- [[flan-2021]]: "Finetuned Language Models Are Zero-Shot Learners" (Wei et al., 2021), FLAN; instruction tuning built from 62 existing datasets via ten hand-written templates each, held-out task clusters, and the ablations showing instructions carry the gain while extra phrasings mostly do not.
 - [[instructgpt-2022]]: "Training language models to follow instructions with human feedback" (Ouyang et al., 2022), the three-stage InstructGPT recipe, its user-preference results, alignment-tax ablation, limitations, and place between GPT-3 and ChatGPT.
+- [[flan-scaling-2022]]: "Scaling Instruction-Finetuned Language Models" (Chung et al., 2022), Flan-PaLM and Flan-T5; 1,836 tasks, diminishing returns past 282, and why leaving chain-of-thought out of the mixture destroys reasoning.
 - [[zero-shot-reasoners-2022]]: "Large Language Models are Zero-Shot Reasoners" (Kojima et al., 2022); "Let's think step by step" as a task-agnostic trigger, its two-prompt structure, and where reasoning aloud helps or hurts.
 - [[faithful-cot-2023]]: "Faithful Chain-of-Thought Reasoning" (Lyu et al., 2023); a symbolic chain executed by a deterministic solver, faithful by construction, plus the cleanest head-to-head of Standard, CoT, least-to-most, and Faithful CoT.
 - [[sample-consistency-2024]]: "Calibrating Large Language Models with Sample Consistency" (Lyu et al., 2024); confidence read off how much sampled generations agree, and, as a by-product, the broadest accuracy comparison of prompting strategies across eight models.
