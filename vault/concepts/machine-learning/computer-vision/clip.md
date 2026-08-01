@@ -71,11 +71,12 @@ By normalizing the embeddings, the model is forced to learn a geometry rather th
 
 ### Image encoder
 
-Five modified ResNets and three Vision Transformers were trained, as alternatives rather than stages, so a given CLIP model has exactly one image encoder.
+Eight image encoders were trained, spanning two families. They are alternatives rather than stages, so a given CLIP model has exactly one.
 
-The ResNets take the ResNet-D stem and antialiased blur pooling, and replace global average pooling with **attention pooling**. Ordinary average pooling collapses the final spatial feature map by weighting every position equally. Attention pooling instead runs a single layer of multi-head QKV [[attention]] over those positions, where the average-pooled vector supplies the **query** and the spatial positions supply keys and values. The image's own summary therefore asks which positions matter, and the pooled output is a weighted combination rather than a flat mean.
+- **Five ResNets:** RN50, RN101, and RN50x4, RN50x16 and RN50x64, scaled with EfficientNet-style rules to roughly $4\times$, $16\times$ and $64\times$ the compute of RN50.
+- **Three Vision Transformers:** ViT-B/32, ViT-B/16 and ViT-L/14, where the number is the patch side length in pixels.
 
-The Vision Transformers follow the standard design of splitting an image into patches and running the patch sequence through a [[transformer]]. The one change is an extra [[layer-normalization|layer normalization]] applied to the combined patch and position embeddings, meaning to the input sequence before the first block rather than anywhere inside the stack, plus a slightly different initialization.
+Each family is modified in one place. The ResNets swap global average pooling for **attention pooling**, a single multi-head QKV [[attention]] layer over the final spatial positions in which the average-pooled vector is the query and the positions supply keys and values, so the pooled output weights positions by relevance instead of averaging them flat. The ViTs add a [[layer-normalization|layer normalization]] to the combined patch and position embeddings, applied to the input sequence before the first block rather than anywhere inside the stack.
 
 ### Text encoder
 
@@ -240,14 +241,9 @@ The dataset was assembled query-first rather than by scraping and filtering afte
 
 That per-query cap is what makes the collection approximately **class-balanced**. Without it the frequency distribution of the queries would carry straight into the dataset, so common words would dominate while rare concepts contributed a handful of examples each. Capping every query at the same ceiling flattens that distribution, with the queries acting as proxy classes that no single concept may exceed. The result, WebImageText (WIT), holds 400 million pairs and a total word count comparable to GPT-2's WebText.
 
-Because WIT is unfiltered and uncurated, the model inherits whatever the web associates with what. The paper devotes a substantial section to probing this, measuring accuracy and denigration harms across race, gender and age on FairFace, and finding among other things that the label set a developer chooses materially changes which harms appear. It is worth reading directly rather than summarizing.
+Because WIT is unfiltered and uncurated, the model inherits whatever the web associates with what. The paper devotes a substantial section to probing this, measuring accuracy and denigration harms across race, gender and age on FairFace, and finding among other things that the label set a developer chooses materially changes which harms appear.
 
-Eight image encoders were trained, spanning two families:
-
-- **Five ResNets:** ResNet-50, ResNet-101, and three scaled with EfficientNet-style rules to roughly $4\times$, $16\times$ and $64\times$ the compute of ResNet-50, denoted RN50x4, RN50x16 and RN50x64.
-- **Three Vision Transformers:** ViT-B/32, ViT-B/16 and ViT-L/14, where the number is the patch side length in pixels.
-
-Both encoders were trained from scratch in every case, with no ImageNet initialization on the image side and no pretrained language model on the text side. All models ran for 32 epochs with Adam and decoupled weight decay, a cosine learning-rate schedule, mixed precision, similarity computation sharded across GPUs, and a random square crop as the only image augmentation. The batch size was $32{,}768$. The largest ResNet took 18 days on 592 V100 GPUs and the largest ViT 12 days on 256. ViT-L/14 was then pretrained for one further epoch at 336-pixel resolution, and that model, ViT-L/14@336px, is the one the paper means by "CLIP" unless it says otherwise.
+Both encoders were trained from scratch in every case, with no ImageNet initialization on the image side and no pretrained language model on the text side. All models ran for 32 epochs with Adam and decoupled weight decay, a cosine learning-rate schedule, mixed precision, similarity computation sharded across GPUs, and a random square crop as the only image augmentation. The batch size was $32{,}768$. RN50x64 took 18 days on 592 V100 GPUs and ViT-L/14 twelve days on 256. ViT-L/14 was then pretrained for one further epoch at 336-pixel resolution, and that model, ViT-L/14@336px, is the one the paper means by "CLIP" unless it says otherwise.
 
 That batch size is not incidental. It sets how many alternatives each anchor is ranked against, and through $\log N$ it caps the mutual-information bound above. But larger is not automatically better in contrastive training, since batches cost compute and a bigger one raises the chance that a semantically valid match is drawn in as a negative. Batch scale, dataset scale and the simple objective were developed together.
 

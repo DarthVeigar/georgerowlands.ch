@@ -2296,3 +2296,12 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - defined what a natural distribution shift is and dropped the "most striking" framing
 - restored the fact that both encoders train from scratch, which the rewrite had dropped
 - verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Shorten the CLIP image-encoder section
+
+- corrected a misread of an earlier TODO: the note preferring the short model list was asking for the image-encoder section to be cut down to that form, not a compliment to leave alone, and the previous pass expanded the section instead
+- moved the RN50, RN101, RN50x4/x16/x64 and ViT-B/32, ViT-B/16, ViT-L/14 list up into the image-encoder section where it belongs, and removed it from the training section
+- cut the architecture prose to one sentence covering both modifications, keeping the two answers the TODOs asked for, that attention pooling uses the average-pooled vector as its query and that the ViT layer norm applies to the patch and position embeddings before the first block
+- dropped the ResNet-D stem and blur pooling details, which nothing else on the page depends on
+- referred to the largest models by name in the training section rather than as "the largest ResNet" and "the largest ViT"
+- verified 195 pages with clean wiki lint and a successful production build
