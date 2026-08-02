@@ -5,14 +5,14 @@ created: 2026-07-30
 updated: 2026-07-31
 tags: [architecture, transformer, training, generative, attention]
 status: mature
-sources: ["src:d44d17cb61", "src:8c8befcc53", "[[visualbert-2019]]", "[[vilbert-2019]]", "[[flamingo-2022]]"]
+sources: ["src:d44d17cb61", "src:8c8befcc53", "src:aee07abc03", "[[visualbert-2019]]", "[[vilbert-2019]]", "[[flamingo-2022]]"]
 ---
 
 # Vision-language models
 
 A **vision-language model (VLM)** learns from visual and linguistic inputs together. It may compare an image with text, answer a question about an image, generate a caption, locate the region named by a phrase, or use language to define categories that were not fixed during training.
 
-The broader term **multimodal language model** includes any language model connected to another modality, such as images, video, audio, action, or structured knowledge. Vision-language models are one instance of that idea. Multimodality does not determine one architecture. The important design questions are how each modality becomes a sequence of vectors, where the sequences interact, and which prediction objective trains that interaction.
+The broader term **multimodal language model** includes any language model connected to another modality, such as images, video, audio, action, or structured knowledge. Vision-language models are one instance of that idea. Multimodality does not determine one architecture. The important design questions are how each modality becomes a sequence of vectors, where the modalities interact, and which prediction objective trains that interaction.
 
 Text can describe perception, but a text-only corpus does not expose the visual signal itself. Paired multimodal data supplies supervision about objects, relations, action, and physical context that may be absent or underspecified in text. It also matches applications whose inputs are intrinsically nonlinguistic. The extra channel is not automatically useful. Web pairings can be noisy, and the training objective must force the model to use both modalities.
 
@@ -26,18 +26,18 @@ Vision-language tasks fall into three useful families:
 
 ![Representative visual-language, language-defined vision, and video-language tasks. The same scene supports answering, captioning, retrieval, classification, detection, segmentation, and temporally grounded video tasks.|820](../../../assets/vision-language-models/task-families.png)
 
-The families contain several distinct input-output contracts:
+Within the families sit several distinct input-output contracts. What separates them is not the modalities involved but the granularity at which the two must be connected:
 
-| Task | Input | Output | What the model must connect |
-| --- | --- | --- | --- |
-| Visual question answering | image and question | answer text or a selected answer | question words to relevant objects, attributes, and relations |
-| Image captioning | image | text sequence | visual content to an autoregressive description |
-| Image-text retrieval | image or text query | ranked candidates from the other modality | global cross-modal compatibility |
-| Visual grounding | image and referring expression | region or bounding box | phrase-level meaning to spatial evidence |
-| Text-to-image generation | text | generated visual sample | linguistic conditions to a visual generator |
-| Video question answering or captioning | video and optional text | answer or caption | language to spatial and temporal evidence |
+- **Visual question answering** takes an image and a question and returns an answer, either generated or selected. The model must link question words to the particular objects, attributes, and relations they refer to.
+- **Image captioning** takes an image alone and returns a text sequence, so visual content must drive an autoregressive description.
+- **Image-text retrieval** takes a query in one modality and ranks candidates from the other. Only global compatibility matters, which is why one vector per input can suffice.
+- **Visual grounding** takes an image and a referring expression and returns a region, connecting phrase-level meaning to spatial evidence.
+- **Text-to-image generation** reverses the direction, turning linguistic conditions into a visual sample.
+- **Video question answering and captioning** add time, so language must reach spatial and temporal evidence together.
 
-These contracts can also be combined or extended. Visual dialog asks a sequence of questions about one scene. Knowledge-based VQA combines visual evidence with external facts. Scene-text VQA must read writing inside the image before answering. Captioning can grow from one sentence into a paragraph or a visually grounded story.
+These contracts combine and extend. Visual dialog asks a sequence of questions about one scene, knowledge-based VQA adds external facts to the visual evidence, scene-text VQA must read writing inside the image before answering, and captioning can grow from one sentence into a paragraph or a visually grounded story.
+
+Each contract has settled on a small set of benchmarks, and they recur throughout the work below. **VQAv2** supplies over a million questions about COCO images and is the default for visual question answering, with **OK-VQA** requiring outside knowledge and **TextVQA** requiring the model to read. **NLVR2** asks whether a sentence is true of a *pair* of images, and **VCR** poses multiple-choice commonsense questions over movie scenes. **Flickr30k** serves both retrieval and region-phrase grounding, and **RefCOCO+** covers referring expressions. On the training side the recurring corpora are **COCO**, whose 328k images carry five independent captions each, **Conceptual Captions**, three million web alt-text pairs with specific entities replaced by general terms, and **ALIGN**, 1.8 billion image and alt-text pairs filtered only by frequency.
 
 Image classification, detection, and segmentation become vision-language problems when language specifies the categories. A fixed classifier treats `dog` as an arbitrary output index. A language-supervised model can instead encode the meaning of *dog* and compare it with visual evidence. [[clip|CLIP]] uses this idea for zero-shot classification. Open-vocabulary detection and segmentation apply the same principle at the level of regions or pixels.
 
@@ -45,43 +45,47 @@ Video adds a requirement that an unordered collection of frames cannot satisfy. 
 
 ## A common architecture
 
-A VLM usually contains:
+Almost every VLM is assembled from four parts, and each one has a distinct job:
 
-1. a visual encoder,
-2. a text encoder,
-3. a cross-modal comparison or fusion mechanism,
-4. an optional decoder.
+1. a **visual encoder**, which turns pixels into a sequence of vectors the rest of the model can treat like tokens,
+2. a **text encoder**, which turns subwords into contextual vectors,
+3. a **fusion or comparison mechanism**, which lets the two sequences influence each other, and which is the choice that most distinguishes one VLM from another,
+4. an **optional decoder**, needed only when the output is generated text rather than a score or a label.
 
 ![A general vision-language framework. Visual and text encoders produce features, a comparison or fusion module connects them, and an optional decoder supports generative outputs. Different pretraining objectives can supervise the same broad architecture.|860](../../../assets/vision-language-models/general-architecture.png)
 
-Let an image encoder produce a matrix
+Each encoder produces a matrix. Let the image encoder produce
 
 $$
-\mathbf{H}^{I}
+\mathbf{H}_{\mathrm{I}}
 \in
-\mathbb{R}^{M \times d_I},
+\mathbb{R}^{M \times d_{\mathrm{I}}},
 $$
 
-where row $\mathbf{h}^{I}_m$ represents visual unit $m$. Let the text encoder produce
+and the text encoder produce
 
 $$
-\mathbf{H}^{T}
+\mathbf{H}_{\mathrm{T}}
 \in
-\mathbb{R}^{N \times d_T},
+\mathbb{R}^{N \times d_{\mathrm{T}}}.
 $$
 
-where row $\mathbf{h}^{T}_n$ represents text token $n$. The number of visual units $M$ need not equal the number of text tokens $N$. Learned projections can map $d_I$ and $d_T$ into the dimensions expected by the fusion module.
+Both are sequences of embeddings rather than images or attention maps. Row $\mathbf{h}_{\mathrm{I},m}$ is one **visual unit**, meaning whatever the encoder decided a unit should be: the pooled feature of a detected object, one cell of a convolutional feature grid, or one image patch. So $M$ counts regions or patches, typically a few dozen regions or a few hundred patches. Row $\mathbf{h}_{\mathrm{T},n}$ is the contextual embedding of subword $n$, the same object [[bert|BERT]] emits, so $N$ counts the tokens of the caption or question.
 
-The boundaries between these components are conceptual. One Transformer can act as both the text encoder and the multimodal fusion module. A decoder-only language model can also perform text encoding, fusion, and generation inside one stack after visual features have been projected into its input space.
+Nothing makes the two line up. $M$ need not equal $N$, and $d_{\mathrm{I}}$ need not equal $d_{\mathrm{T}}$, so learned projections map both into whatever width the next stage expects. Bringing these two sequences into contact is the whole problem, and the fusion mechanisms below are three different answers to it.
+
+The boundaries between the four parts are conceptual rather than physical. One Transformer can act as both the text encoder and the fusion module, and a decoder-only language model can perform text encoding, fusion, and generation inside a single stack once visual features have been projected into its input space.
 
 ### Visual encoders
 
-Three common visual encoders turn an image into $\mathbf{H}^{I}$:
+Three common visual encoders turn an image into $\mathbf{H}_{\mathrm{I}}$, and they differ in what they are willing to assume a visual unit is.
 
-- **Object-region features:** a pretrained detector selects $M$ regions. Each region has an appearance vector $\mathbf{a}_m$, typically a pooled convolutional feature, and a normalized location vector $\mathbf{b}_m$. A common construction projects appearance and location separately, adds the results, and normalizes:
+- **Object-region features:** this is ordinary object detection used as a tokenizer. Run an off-the-shelf detector, in practice R-CNN or Faster R-CNN with a ResNet backbone trained on a detection dataset, keep its highest-scoring boxes, and take the pooled convolutional feature inside each box as that region's vector. A typical VLM keeps between 10 and 100 boxes per image, so an image arrives as a short sequence of *things* rather than a grid of pixels.
+
+  Each region therefore has an appearance vector $\mathbf{a}_m$, the pooled feature, and a normalized location vector $\mathbf{b}_m$ derived from its box coordinates. A common construction projects the two separately, adds them, and normalizes:
 
   $$
-  \mathbf{h}^{I}_m
+  \mathbf{h}_{\mathrm{I},m}
   =
   \mathrm{LayerNorm}
   \left(
@@ -91,45 +95,33 @@ Three common visual encoders turn an image into $\mathbf{H}^{I}$:
   \right).
   $$
 
-  What goes into $\mathbf{b}_m$ is a design choice rather than a standard. UNITER uses seven numbers, $[x_1,y_1,x_2,y_2,w,h,wh]^\top$, giving both corners, width, height, and area. ViLBERT uses five, the two normalized corners plus the fraction of image area covered. VisualBERT carries no geometry at all unless word-region alignments are supplied with the task, so its regions enter the model as an unordered bag. The detector supplies object-centred units, but its vocabulary and its mistakes become part of the VLM's input.
+  Location has to be supplied explicitly because, unlike words in a sentence, regions have no natural order and a Transformer would otherwise see them as a set. What goes into $\mathbf{b}_m$ is a design choice rather than a standard. UNITER uses seven numbers, $[x_1,y_1,x_2,y_2,w,h,wh]^\top$, giving both corners, width, height, and area. ViLBERT uses five, the two normalized corners plus the fraction of image area covered. VisualBERT carries no geometry at all unless word-region alignments are supplied with the task, so its regions really do enter as an unordered bag.
 
-- **Convolutional grid features:** a convolutional network produces a spatial feature map. Flattening its grid gives one vector per location. This avoids committing to detector proposals, although each vector covers a receptive field rather than one guaranteed object.
+  The appeal is that the units are already object-shaped, which suits tasks phrased in terms of objects and relations. The cost is that the detector's vocabulary and its mistakes become part of the VLM's input. Anything the detector has no class for is invisible to everything downstream.
 
-- **Vision Transformer patches:** split the image into patches, flatten each patch, apply a learned linear projection, and add [[positional-encoding|position information]]. A learned `[CLS]` vector can be prepended when the model needs a global state. A [[transformer]] then contextualizes the patch sequence. This makes the visual side structurally similar to a token sequence, but a patch remains a fixed spatial cell rather than a discovered semantic object.
+- **Convolutional grid features:** run a convolutional network and flatten its output feature map, giving one vector per spatial location. The assumption is weaker: a unit is a position, not an object. That avoids inheriting a detector's proposals and its class vocabulary, at the price that each vector covers a receptive field which may contain part of an object, several objects, or none.
 
-The term **end-to-end** concerns gradient flow, not merely the encoder family. If the downstream or pretraining loss updates the visual feature extractor from raw pixels, visual learning is end-to-end. A system that runs a frozen detector once and trains only the modules above its saved region features is not. A model may also occupy the middle ground by freezing the backbone while training a projection or a subset of its layers.
+- **Vision Transformer patches:** cut the image into fixed patches, flatten each, apply a learned linear projection, and add [[positional-encoding|position information]], optionally prepending a learned `[CLS]` vector for a global state. A [[transformer]] then contextualizes the sequence. Here a unit is a fixed spatial cell, assumed to be nothing in particular, and semantics are left for the model to discover. The payoff is that the visual side becomes structurally identical to a token sequence, so the same machinery applies to both modalities.
+
+The three arrived roughly in that order, and the direction of travel is toward assuming less. Detectors supply the most structure and the most baggage, patches the least of both.
+
+The three choices also decide something the diagram does not show, namely whether gradients reach the pixels at all. A VLM is called **end-to-end** when the pretraining or downstream loss updates the visual feature extractor from raw pixels. Detector features usually break that chain: the detector runs once, its region vectors are cached, and only the modules above them are trained. Patch encoders keep the chain intact, which is one reason they displaced detectors. In between, a model can freeze the backbone and train only a projection or a few of its layers. The term is about gradient flow, not about which encoder family was chosen.
 
 ### Text encoders
 
-The text side may use a dedicated encoder such as [[bert|BERT]] or RoBERTa, producing one contextual vector per subword. Earlier merged-attention models sometimes supplied only token embeddings to a BERT-initialized fusion Transformer. In that design, the shared Transformer performs text contextualization and cross-modal fusion together, so there is no meaningful standalone text-encoder stack.
+The text side offers far less to decide, because a solved answer already existed. A dedicated encoder such as [[bert|BERT]] or RoBERTa produces $\mathbf{H}_{\mathrm{T}}$ directly, one contextual vector per subword, and most VLMs simply initialize from one.
 
-### The optional decoder
-
-A decoder is unnecessary when the output is a score, class, or retrieved item. A pooled representation and a small prediction head may suffice.
-
-Captioning and open-ended visual question answering require a conditional [[language-modeling|language model]]:
-
-$$
-p_{\mathrm{LN}}(\mathbf{y}\mid I)
-=
-\prod_{t=1}^{n}
-p_{\mathrm{SM}}
-\left(
-y_t
-\mid
-\mathbf{y}_{<t}, I
-\right).
-$$
-
-An encoder-decoder model keeps a separate autoregressive text decoder. A decoder-only multimodal model instead projects visual features into the language model and lets its causal stack perform both fusion and generation.
+The only real question is whether a separate text stack exists at all, and that is decided by the fusion choice rather than by the text. A model that pools each side independently needs a genuine text encoder, since there is nothing else to produce the vector it compares. Several merged-attention models instead feed bare token embeddings into a BERT-initialized fusion Transformer, so contextualization and cross-modal fusion happen in the same layers and no standalone text encoder is identifiable.
 
 ## Three ways to connect vision and language
 
-The term **multimodal fusion** covers mechanisms with very different computational properties.
+Part three of the architecture is where the design space really opens up. **Multimodal fusion** is the name for it, but the name covers mechanisms with very different computational properties, and the choice between them decides how finely the two modalities can interact, what the model costs to run, and which downstream tasks are even reachable.
+
+The three options differ in one respect: how much of each input survives to the moment of comparison.
 
 ### Dual encoders compare after pooling
 
-A **dual encoder** processes the modalities independently, pools each into one vector, and computes a similarity such as
+A **dual encoder** refuses to fuse at all. It processes the modalities independently, pools each into a single vector, and compares them with a similarity such as
 
 $$
 s(I,T)
@@ -137,69 +129,104 @@ s(I,T)
 \mathbf{u}(I)^\top\mathbf{v}(T).
 $$
 
-The visual vectors for a database can be cached before a text query arrives. This makes dual encoders effective for large-scale retrieval and for language-defined classification. The limitation is visible in the formula: the model reduces each input to one vector before the comparison. A word cannot inspect a particular patch during the scoring pass.
+Training pushes $\mathbf{u}$ and $\mathbf{v}$ into a shared, **aligned representation space**, one in which a picture of a dog and the words *a dog* land near each other while unrelated pairs do not. Once such a space exists, cross-modal comparison is a dot product, and everything the model can do follows from that geometry.
 
-CLIP is the canonical dual-encoder example. Its complete normalization, temperature, symmetric contrastive loss, prompting, and retrieval construction are developed on the CLIP page.
+Two consequences follow. Because each side is encoded alone, embeddings for a whole database can be computed once and cached before any query arrives, which is what makes dual encoders the practical choice for large-scale retrieval and for language-defined classification. And because each input is reduced to one vector before the comparison, no word can inspect a particular patch during scoring. The model can say that an image and a caption match, but it cannot say which region the word *dog* refers to.
+
+[[clip|CLIP]] is the canonical dual encoder. Its normalization, learned temperature, symmetric contrastive loss, prompt construction, and retrieval geometry are developed on that page.
 
 ### Merged attention creates one sequence
 
-A **merged-attention encoder** concatenates visual and text features:
+A **merged-attention encoder** goes to the opposite extreme. It keeps every unit of both inputs and stacks them into a single sequence:
 
 $$
 \mathbf{H}^{0}
 =
 \begin{bmatrix}
-\mathbf{H}^{I}\mathbf{W}_{I}\\
-\mathbf{H}^{T}\mathbf{W}_{T}
+\mathbf{H}_{\mathrm{I}}\mathbf{W}_{\mathrm{I}}\\
+\mathbf{H}_{\mathrm{T}}\mathbf{W}_{\mathrm{T}}
 \end{bmatrix}
 \in
 \mathbb{R}^{(M+N)\times d}.
 $$
 
-Modality-type and position embeddings tell the model which rows came from which source. Ordinary [[attention#self-attention|self-attention]] over the combined sequence then contains four kinds of interaction in one score matrix:
+Modality-type and position embeddings tell the model which rows came from which source, and from there ordinary [[attention#self-attention|self-attention]] does all the work. No cross-modal pathway is designed, because the combined sequence already contains one. Splitting the score matrix along the boundary between the two blocks shows why. Its four quadrants are visual queries reading visual keys, text reading text, visual reading text, and text reading visual, and the last two are cross-modal attention obtained for free.
 
-- visual-to-visual,
-- text-to-text,
-- visual-to-text,
-- text-to-visual.
+![A merged-attention model in practice. Text tokens and detected image regions are embedded, summed with position, segment, and modality information, and passed through one Transformer, whose output states then serve both a masked-token objective and a pooled matching objective.|860](../../../assets/visualbert-2019/architecture.png)
 
-This gives every layer access to fine-grained cross-modal evidence. Its attention matrix has $(M+N)^2$ entries, so long patch or video sequences make merged attention expensive. It also ties the two inputs together during computation, which prevents the model from caching one independent representation for every database item.
-
-VisualBERT, VL-BERT, UNITER, OSCAR, ViLT, and GIT are all merged-attention models. VisualBERT is developed in full below.
+Every layer therefore reaches fine-grained cross-modal evidence, which is the design's real advantage. The costs are visible in the same picture. The matrix has $(M+N)^2$ entries, so long patch or video sequences make merged attention expensive, and that quadratic growth is why the design struggled once detectors giving a few dozen regions gave way to encoders giving hundreds of patches. Worse for retrieval, the two inputs are entangled from the first layer, so neither can be encoded independently and cached.
 
 ### Co-attention keeps two streams
 
-A **co-attention encoder** keeps visual and text streams separate, then inserts [[attention#cross-attention|cross-attention]] between them. If text reads from vision, the operation is
+A **co-attention encoder** takes the middle position. It keeps the two streams separate, as a dual encoder does, but connects them at chosen depths with [[attention#cross-attention|cross-attention]], so full sequences still meet.
+
+The mechanism is not new. It is exactly the cross-attention an encoder-decoder [[transformer]] already uses to let a decoder read the encoder's output, with the two roles filled by modalities instead of by source and target text. Queries come from one sequence, keys and values from the other. If text reads from vision, the operation is
 
 $$
 \operatorname{Attention}
 \left(
-\mathbf{Q}=\mathbf{H}^{T}\mathbf{W}_{Q},
-\mathbf{K}=\mathbf{H}^{I}\mathbf{W}_{K},
-\mathbf{V}=\mathbf{H}^{I}\mathbf{W}_{V}
+\mathbf{Q}=\mathbf{H}_{\mathrm{T}}\mathbf{W}_{Q},
+\mathbf{K}=\mathbf{H}_{\mathrm{I}}\mathbf{W}_{K},
+\mathbf{V}=\mathbf{H}_{\mathrm{I}}\mathbf{W}_{V}
 \right).
 $$
 
-The rectangular score matrix has shape $N\times M$. Entry $(n,m)$ records how strongly text token $n$ reads visual unit $m$.
+The score matrix is now rectangular, of shape $N\times M$, and entry $(n,m)$ records how strongly text token $n$ reads visual unit $m$. Compared with merged attention, this is the same cross-modal quadrant computed on its own, without also paying for the two within-modality blocks.
 
-Two variants matter, and both are developed below. **Bidirectional co-attention**, as in [[vilbert-2019|ViLBERT]] and LXMERT, also lets visual queries read text keys and values, so each stream is rewritten in terms of the other. **One-directional cross-attention**, as in ALBEF, BLIP, and [[flamingo-2022|Flamingo]], keeps the visual stream unchanged and only lets the language stream retrieve visual evidence. The second is the natural choice when the visual side is a frozen encoder that should not be disturbed.
+Two variants matter, and both are developed below. **Bidirectional co-attention**, as in [[vilbert-2019|ViLBERT]], also lets visual queries read text keys and values, so each stream is rewritten in terms of the other. **One-directional cross-attention**, as in [[flamingo-2022|Flamingo]], keeps the visual stream unchanged and only lets the language stream retrieve visual evidence. The second is the natural choice when the visual side is a frozen encoder that should not be disturbed.
 
 ![Co-attention preserves separate modality streams and connects them with cross-attention. Merged attention concatenates both streams and lets one self-attention block perform within-modality and cross-modal interactions.|760](../../../assets/vision-language-models/fusion-architectures.png)
 
-Co-attention makes the interaction points explicit. It can preserve pretrained modality-specific backbones and control which layers pay the cross-modal cost. Merged attention makes every layer a potential fusion layer. Neither design is universally stronger. The right choice depends on sequence length, retrieval requirements, how much token-region reasoning the task needs, and which pretrained components should remain reusable.
+Co-attention makes the interaction points explicit, which is what the other two designs give up. A dual encoder never lets the sequences meet, and merged attention makes every layer a fusion layer whether or not that helps. Choosing where the streams touch means pretrained modality-specific backbones survive intact, only the chosen layers pay the cross-modal cost, and everything below the first fusion layer can still be cached.
+
+## The optional decoder
+
+Fusion produces contextual vectors. What happens to them depends entirely on what the task wants back, and for a large class of tasks the answer is almost nothing.
+
+When the output is a score, a class, or a retrieved item, a pooled representation and a small head suffice:
+
+- **a score.** Read the pooled state after fusion, apply one linear layer and a sigmoid, and the number is a match probability. This is the image-text matching head described below.
+- **a class.** Visual question answering is often posed as classification over the few thousand most frequent answers, so the head is a linear layer into that answer vocabulary followed by a softmax. VisualBERT uses 3,129 answers this way. The model never generates language, it picks an index.
+- **a retrieved item.** No head at all. The dot product between two cached embeddings is the score, and ranking is a nearest-neighbour search.
+
+A decoder becomes necessary only when the output is text nobody supplied in advance, which is the case for captioning and for open-ended visual question answering. Then the model needs a conditional [[language-modeling|language model]] over the caption $\mathbf{y} = (y_1,\ldots,y_n)$:
+
+$$
+p(\mathbf{y}\mid I)
+=
+\prod_{t=1}^{n}
+p
+\left(
+y_t
+\mid
+\mathbf{y}_{<t}, I
+\right).
+$$
+
+The conditioning variable $I$ is where fusion reappears. Each next-token distribution must depend on the image, so the decoder needs the fused representation on every step, and the two standard ways of arranging that are the same two options seen above. An **encoder-decoder** model keeps a separate autoregressive text decoder and feeds it visual evidence through cross-attention, which is co-attention used one-directionally. A **decoder-only** model instead projects visual features into the language model's own input space and lets its causal stack perform fusion and generation together, which is merged attention with a causal mask.
+
+The decoder-only route has a consequence worth naming, because it decides how a *pretrained* language model can be given sight. If the language model is frozen and only the projection trains, the projected visual vectors are a learned **visual prefix**: a short sequence prepended to the text that the model reads as though it were tokens. The idea is [[prefix-tuning|prefix tuning]] with the prefix computed from an image rather than learned as free parameters, and it is cheap because the language model is never touched. The alternative leaves the input sequence alone and inserts cross-attention layers *inside* the frozen stack, which is what Flamingo does below. Prefix or insertion is the real fork once you have decided not to retrain the language model.
+
+Either way, generation is the strictly harder interface: a model that scores candidates only has to rank what it is given, while a decoder has to produce a sequence no one proposed.
 
 ## Four pretraining objective families
 
-Architecture specifies where information can flow. A pretraining objective specifies what the model must predict. One VLM can combine several objectives in one training run.
+Architecture specifies where information can flow. It does not make anything flow. A merged-attention model can perfectly well learn to answer every masked word from the surrounding text and ignore the image entirely, and nothing in the architecture forbids it. The objective is what makes the visual channel load-bearing, by choosing a prediction that cannot be made from one modality alone.
 
-| Objective | Training construction | Prediction | Typical prediction point |
-| --- | --- | --- | --- |
-| Multimodal masked language modeling | hide selected text tokens in an image-text pair | original token identities | token states after fusion |
-| Image-text matching | present one matched or mismatched pair | binary match label | pooled state after fusion |
-| Image-text contrastive learning | score every pairing in a batch | paired item among batch candidates | global encoder outputs before fusion |
-| Masked image modeling | hide visual regions or patches | feature, class, code, or candidate patch | masked visual states after fusion |
+The concern is not hypothetical, and the sharpest demonstration is a baseline that blacks the image out entirely at both training and test time. Such a model still answers visual questions at a respectable rate, because a language model that has read enough text knows bananas are yellow and that the answer to *how many* is usually *two*. Any claim that a VLM uses its visual input has to beat that blind baseline, not merely score well.
+
+Four families dominate, and they differ in what they withhold:
+
+- **masked language modeling** withholds words, so the image becomes useful context for recovering them,
+- **image-text matching** withholds nothing but asks a yes-or-no question about a pair, forcing a global judgment of whether the two belong together,
+- **image-text contrastive learning** asks the same question as a ranking problem across a whole batch, which is what produces a reusable shared space,
+- **masked image modeling** withholds visual units instead, making text useful context for recovering them.
+
+One VLM can combine several of these in a single training run, and most of the models below do.
 
 ### Multimodal masked language modeling
+
+This is [[bert#pretraining-objectives|BERT's masked language modeling]] with one term added to the conditioning. BERT hides a token and asks the model to recover it from the surrounding words. The multimodal version hides the same token and lets the model use the surrounding words *and* the paired image. Nothing else about the objective changes, which is much of why it was adopted so quickly: any BERT-initialized stack can run it on the first day of training.
 
 Choose a set of masked text positions $\mathcal{M}$ and corrupt those positions to obtain $\widetilde{\mathbf{y}}$. **Multimodal masked language modeling (MLM)** minimizes
 
@@ -220,13 +247,13 @@ y_t
 \right].
 $$
 
-The text context and the paired image can both help recover the target. For example, the sentence *a [MASK] hits the ball* may leave several plausible nouns until the visual input shows a tennis player. The BERT-style construction selects 15% of positions. The precise 80/10/10 corruption rule and the reason some selected tokens remain visible are explained on [[bert#pretraining-objectives]].
+The example that makes the point is a sentence like *a [MASK] hits the ball*, which leaves several plausible nouns open until the image shows a tennis player. The image is not decoration here, it is the only thing that disambiguates. As in BERT, 15% of positions are selected, and the 80/10/10 corruption rule and the reason some selected tokens are left visible carry over unchanged.
 
 Three related objectives should not be conflated:
 
 - **Bidirectional MLM** lets a masked position use visible text on both sides and the image,
 - **causally masked or sequential MLM** restricts which text positions can be used, making the visibility pattern closer to generation,
-- **image-conditioned language modeling** predicts each next token without inserting `[MASK]`:
+- **image-conditioned language modeling** inserts no `[MASK]` at all and simply predicts each next token. Its loss is the expected negative log of the decoder factorization above,
 
   $$
   L_{\mathrm{caption}}(\boldsymbol{\theta})
@@ -234,64 +261,68 @@ Three related objectives should not be conflated:
   -
   \mathbb{E}_{(I,\mathbf{y})\sim\mathcal{D}}
   \left[
-  \sum_{t=1}^{n}
   \log
-  p_{\boldsymbol{\theta}}
-  \left(
-  y_t
-  \mid
-  \mathbf{y}_{<t},I
-  \right)
-  \right].
+  p_{\boldsymbol{\theta}}(\mathbf{y}\mid I)
+  \right],
   $$
+
+  which is the only one of the three that trains a model able to generate.
 
 A **prefix language-model objective** exposes an image and an initial text segment bidirectionally, then predicts the remaining text causally. Despite the similar name, this is an attention pattern and training objective. It is not [[prefix-tuning|prefix tuning]], which freezes a model and learns continuous prefix parameters for adaptation.
 
 ### Image-text matching
 
-**Image-text matching (ITM)** is a binary classification task. Let $r=1$ for an observed pair and $r=0$ for a mismatched pair. A fusion encoder produces a pooled cross-modal state $\mathbf{h}_{\mathrm{pool}}$, then a head computes
+**Image-text matching (ITM)** is a binary classification task. Let $r=1$ for an observed pair and $r=0$ for a mismatched one. A fusion encoder produces a pooled cross-modal state $\mathbf{h}_{\mathrm{pool}}$, and the score head from the decoder section computes
 
 $$
-s_{\boldsymbol{\theta}}(I,T)
+s(I,T)
 =
 \sigma
 \left(
 \mathbf{w}^\top\mathbf{h}_{\mathrm{pool}}+b
-\right).
+\right),
 $$
 
-The binary cross-entropy loss is
+reusing $s$ for a compatibility score as in the dual-encoder formula above, with the difference that this score comes from a fused state rather than from a dot product. The binary cross-entropy loss is then
 
 $$
-L_{\mathrm{ITM}}(\boldsymbol{\theta})
+L_{\mathrm{ITM}}
 =
 -
 \mathbb{E}
 \left[
-r\log s_{\boldsymbol{\theta}}(I,T)
+r\log s(I,T)
 +
 (1-r)
 \log
 \left(
-1-s_{\boldsymbol{\theta}}(I,T)
+1-s(I,T)
 \right)
 \right].
 $$
 
-The computation is therefore concrete. The model runs one image-text pair through fusion, reads a pooled state such as `[CLS]`, and returns one match probability.
+The computation is concrete: run one image-text pair through fusion, read a pooled state such as `[CLS]`, return one probability.
 
-Random mismatches can be too easy. A dog caption paired with a diagram of a circuit teaches less than the same caption paired with a different dog. Contrastive similarities can therefore mine **hard negatives** that look plausible globally but are not the observed pair.
+Two things limit it. The first is that the observed data contains only positives, so every negative has to be manufactured, and the usual manufacturing method is to pair a caption with a random other image. Random mismatches are mostly trivial. A dog caption against a circuit diagram can be rejected on gist alone, and a model that only ever sees such negatives learns a coarse topic detector rather than anything about grounding. The fix is to mine **hard negatives**, pairs that look plausible globally but are not the observed pair, such as the same caption against a different dog, which the contrastive similarities below can supply cheaply.
+
+The second limit is cost. Because the score depends on a fused state, every candidate pair needs its own forward pass through the fusion stack. Scoring one image against a million captions means a million passes, which is exactly the situation the next objective avoids.
 
 ### Image-text contrastive learning
 
-**Image-text contrastive learning (ITC)** is not merely ITM with another name. For a batch of $N$ pairs, independently encoded and normalized vectors define
+**Image-text contrastive learning (ITC)** is [[clip|CLIP]]'s objective, written in the vocabulary of this page. It also goes by **InfoNCE**, a name the CLIP page earns by deriving the connection to mutual information. All three names refer to the same loss.
+
+It is not ITM with another name, though. ITM asks a yes-or-no question about one fused pair. ITC asks a ranking question about a whole batch at once, using only the global embeddings each encoder produced on its own, which is what makes it cheap and what makes the resulting space reusable.
+
+For a batch of $N$ pairs, independently encoded and normalized vectors $\mathbf{u}_i$ and $\mathbf{v}_j$ define scaled similarities
 
 $$
 Z_{ij}
 =
-\alpha
-\mathbf{u}_i^\top\mathbf{v}_j.
+\beta\,
+\mathbf{u}_i^\top\mathbf{v}_j,
 $$
+
+where $\beta$ is the learned logit scale, the reciprocal of a softmax temperature.
 
 The model predicts the diagonal partner in both directions:
 
@@ -321,11 +352,15 @@ L_{\mathrm{ITC}}
 \frac{L_{\mathrm{i2t}}+L_{\mathrm{t2i}}}{2}.
 $$
 
-ITC ranks $N$ candidates using global representations before fusion. ITM classifies one fused pair. The objectives can complement each other: ITC supplies efficient retrieval geometry and hard negatives, while ITM can inspect fine-grained token-region interactions before deciding.
+This is what the CLIP page calls $L_{\mathrm{CLIP}}$, and the two are the same expression.
+
+ITC and ITM are complements rather than rivals, and several models train both. ITC ranks $N$ candidates from cached global embeddings, so it is cheap enough to run over a large batch and it produces the aligned space that retrieval needs. Its similarities also identify which negatives are hard, which is exactly what ITM's manufactured negatives were missing. ITM then takes the few surviving candidates and inspects them at token-region granularity before deciding. The usual arrangement is ITC to shortlist and ITM to rerank.
 
 ### Masked image modeling
 
-**Masked image modeling (MIM)** hides visual units and asks the model to reconstruct targets using the visible visual units and the text. The word *reconstruct* does not specify one universal loss.
+**Masked image modeling (MIM)** is masked language modeling with the modalities swapped. Hide visual units instead of words, and ask the model to recover them from the visible visual units and the text.
+
+The symmetry is appealing but incomplete, and the reason is worth stating because it explains everything that follows. A masked word has a correct answer: one token from a finite vocabulary, so cross-entropy applies directly. A masked region has no such thing. Its "answer" is a real-valued feature vector, there is no vocabulary to index into, and any number of visually different regions could be equally consistent with the caption. So the word *reconstruct* does not name one loss, and each model has to decide what a visual target even is.
 
 For continuous region or patch features, a regression form is
 
@@ -334,18 +369,18 @@ L_{\mathrm{MIM-reg}}(\boldsymbol{\theta})
 =
 \mathbb{E}
 \left[
-\sum_{m\in\mathcal{M}_I}
+\sum_{m\in\mathcal{M}_{\mathrm{I}}}
 \left\lVert
-\mathbf{h}^{I}_m
+\mathbf{h}_{\mathrm{I},m}
 -
-\widehat{\mathbf{h}}^{I}_m
+\widehat{\mathbf{h}}_{\mathrm{I},m}
 \right\rVert_2^2
 \right].
 $$
 
-Detector-based models may replace a masked region feature with zeros and regress its original feature. They may instead predict the detector's object class, which changes the target from a continuous vector to a semantic label.
+Detector-based models such as LXMERT and UNITER take this route, zeroing a masked region's feature and regressing the original. The same models also try the alternative of predicting the detector's object class instead, which replaces a continuous target with a semantic label and so restores the vocabulary that made MLM straightforward. ViLBERT pushes that further and predicts the detector's whole class distribution, for reasons developed below.
 
-End-to-end patch models can assign each patch a discrete visual code $z_m$ using a pretrained vector-quantized tokenizer. They then minimize
+End-to-end patch models, including ViLT and METER, cannot call a detector, so they manufacture a vocabulary instead. A pretrained vector-quantized tokenizer assigns each patch a discrete visual code $z_m$, and the model minimizes
 
 $$
 L_{\mathrm{MIM-disc}}(\boldsymbol{\theta})
@@ -353,34 +388,34 @@ L_{\mathrm{MIM-disc}}(\boldsymbol{\theta})
 -
 \mathbb{E}
 \left[
-\sum_{m\in\mathcal{M}_I}
+\sum_{m\in\mathcal{M}_{\mathrm{I}}}
 \log
 p_{\boldsymbol{\theta}}
 \left(
 z_m
 \mid
-I_{\setminus\mathcal{M}_I},\mathbf{y}
+I_{\setminus\mathcal{M}_{\mathrm{I}}},\mathbf{y}
 \right)
 \right].
 $$
 
 Another variant treats the patches from the current batch as a temporary vocabulary and asks each masked position to identify its original patch among those candidates. This turns visual reconstruction into a contrastive classification problem.
 
-MIM is optional rather than a defining ingredient of a VLM. Reconstructing low-level appearance may help some representations while competing with the semantic alignment needed by other tasks. Its value therefore depends on the visual targets, architecture, data, and downstream evaluation.
+Unlike the other three, MIM is optional rather than a defining ingredient, and the field has largely dropped it. ViLT and METER both report that it does not help downstream performance, and VinVL, ALBEF, and VLMo do not pretrain with it at all. The likely reason is the mismatch above: reconstructing low-level appearance spends capacity on detail that the semantic alignment other tasks need does not use, and can compete with it. Whether MIM pays therefore depends on the visual target chosen, and choosing that target well is the interesting part.
 
 ## VisualBERT puts both modalities in one sequence
 
+None of these choices were made in the abstract. Three systems take three positions on them, and each is a reaction to what the previous one gave up, so they are worth reading in order. The first takes the simplest position available.
+
 [[visualbert-2019|VisualBERT]] is the minimal merged-attention model. Take [[bert|BERT]], add visual vectors to its input, and change nothing else. A pretrained object detector supplies the regions, and each visual embedding is a sum of three parts:
 
-- $\mathbf{f}_o$, the region's appearance feature from a convolutional network,
-- $\mathbf{f}_s$, a segment embedding marking the vector as visual rather than textual,
-- $\mathbf{f}_p$, a position embedding, used only when the task supplies word-region alignments, in which case it is the sum of the position embeddings of the aligned words.
+- $\mathbf{a}_m$, the region's appearance feature from a convolutional network,
+- $\mathbf{s}_{\mathrm{I}}$, a segment embedding marking the vector as visual rather than textual,
+- $\mathbf{p}_m$, a position embedding, used only when the task supplies word-region alignments, in which case it is the sum of the position embeddings of the aligned words.
 
-The third component repays a careful reading. In the default setting no alignments are supplied, so $\mathbf{f}_p$ contributes nothing and VisualBERT sees an unordered bag of regions carrying no coordinates. Any spatial relation must be recovered from appearance.
+Read against the general construction above, this is the design that leaves out $\mathbf{b}_m$ entirely. No alignments are supplied in the default setting, so $\mathbf{p}_m$ contributes nothing either, and any spatial relation has to be recovered from appearance alone.
 
-![VisualBERT places text tokens and detected visual regions in one Transformer sequence. Masked-token prediction reads the contextual token states, while a pooled representation supports the sentence-image objective.|820](../../../assets/visualbert-2019/architecture.png)
-
-Self-attention then discovers alignments implicitly, because a token query may read a region key and a region query may read a token key. Nothing in the model designates a cross-modal pathway, which is exactly the claim being tested.
+Its architecture is the merged-attention diagram shown earlier. Self-attention discovers alignments implicitly, because a token query may read a region key and a region query may read a token key, and nothing in the model designates a cross-modal pathway. That is exactly the claim being tested.
 
 ### Two visually grounded objectives
 
@@ -430,9 +465,29 @@ A **Co-TRM** block is an ordinary Transformer block with one change: each stream
 
 ![In a co-attentional transformer layer the visual stream's multi-head attention takes queries from vision and keys and values from language, and the linguistic stream does the reverse. Everything after the attention block, including the residual add, is unchanged.|560](../../../assets/vilbert-2019/co-attention-layer.png)
 
-Writing $V$ for the visual stream and $W$ for the word stream, as the figure does, the visual stream computes $\operatorname{Attention}(\mathbf{Q}_V,\mathbf{K}_W,\mathbf{V}_W)$ and the linguistic stream computes $\operatorname{Attention}(\mathbf{Q}_W,\mathbf{K}_V,\mathbf{V}_V)$. The queries come from $\mathbf{H}^{I}$ and $\mathbf{H}^{T}$ respectively, so this is the rectangular cross-attention above, run in both directions inside one block. The first is image-conditioned language attention and the second is language-conditioned image attention. Residual adds and feed-forward layers proceed as normal, so each stream leaves the block still shaped like itself, merely rewritten in terms of the other.
+Keeping the page's markers, the visual stream computes
 
-Region inputs carry a five-number spatial vector, the two normalized corners plus the fraction of image area covered, projected and added to the appearance feature. A special `IMG` token holds mean-pooled features over the whole image and plays the role `[CLS]` plays for text.
+$$
+\operatorname{Attention}
+\left(
+\mathbf{Q}_{\mathrm{I}},
+\mathbf{K}_{\mathrm{T}},
+\mathbf{V}_{\mathrm{T}}
+\right),
+\qquad
+\text{and the text stream}
+\qquad
+\operatorname{Attention}
+\left(
+\mathbf{Q}_{\mathrm{T}},
+\mathbf{K}_{\mathrm{I}},
+\mathbf{V}_{\mathrm{I}}
+\right),
+$$
+
+where each stream's queries come from its own hidden states and its keys and values from the other's. The paper's figure writes these streams $V$ and $W$ rather than $\mathrm{I}$ and $\mathrm{T}$. This is the rectangular cross-attention above, run in both directions inside one block: the first is image-conditioned language attention and the second is language-conditioned image attention. Residual adds and feed-forward layers proceed as normal, so each stream leaves the block still shaped like itself, merely rewritten in terms of the other.
+
+On the input side, ViLBERT makes the opposite choice to VisualBERT and supplies the five-number $\mathbf{b}_m$ described above. It also adds a special `IMG` token holding mean-pooled features over the whole image, which plays the role `[CLS]` plays for text and gives the visual stream a global state to pool from.
 
 ### Predicting classes, not features
 
@@ -536,15 +591,12 @@ Across 16 benchmarks the largest model beats every previous zero-shot or few-sho
 
 The paper is direct about the cost of generality. Flamingo's classification accuracy lags contrastive models, because those optimize image-text retrieval directly and classification is a special case of retrieval. Generating text is a strictly harder interface than scoring a fixed candidate set, and it is not free.
 
-## From vision-language to broader multimodality
+## Connecting the two without training
 
-The same interface extends beyond images:
+Every design above trains something, even if only a connector. It is worth knowing that a fourth option exists in which nothing is trained at all, and pretrained vision and language models are composed at inference time. Two mechanisms do this.
 
-1. a modality-specific encoder converts an input into vectors,
-2. a learned projection or cross-attention module connects those vectors to a language model,
-3. the language model performs reasoning or generates text,
-4. a non-text output requires a modality-specific output projection and generator.
+**Score-guided decoding** leaves the language model's next-token distribution alone and adds a visual term to the selection rule. At each step, take the model's top-$k$ candidate tokens, score each continuation against the image with a dual encoder such as CLIP, and pick the token that balances the language model's own confidence against that visual score. The image never enters the language model. It only reweights choices the language model was already considering, which is enough to keep a caption on topic. This is [[controlled-generation|guided decoding]] with the guidance signal supplied by a cross-modal similarity.
 
-An audio encoder, image encoder, and video encoder can therefore feed one language-model core without sharing their raw input format. Generating an image or waveform is a separate step. Language-model hidden states must condition an image, audio, or video decoder because text-token probabilities are not pixels or samples.
+**Language as the interface** goes further and refuses to exchange vectors at all. Run an existing captioner or tagger to describe the image in words, drop those words into a prompt, and let a text-only language model do the reasoning. Nothing multimodal is trained, or even executed, inside the language model. Several models of different modalities can be chained this way, each one's output becoming the next one's prompt, with natural language as the only interchange format. For knowledge-heavy visual questions this works surprisingly well, because the hard part is the world knowledge rather than the perception.
 
-Flamingo is the clean instance of steps one to three. Its resampler and gated cross-attention layers are the connector, and both the modality encoder and the language model stay frozen. That also gives empirical content to what “end-to-end multimodal” can mean. A system may train only the connector, jointly update the connector and language model, or update every modality encoder and decoder. Flamingo measured the middle option and found it worse than the first, by 8.0%, because updating the language model erodes what pretraining put there. The choice is a training decision layered on top of the architecture, not a new modality definition, and more end-to-end is not automatically better.
+Both trail trained VLMs, and the reason is the same in each case. A caption or a similarity score is a narrow channel compared with a sequence of visual vectors, so whatever the description leaves out is unrecoverable. What they buy is that the composition costs nothing, needs no paired data, and upgrades for free whenever either component is replaced.

@@ -2,7 +2,7 @@
 title: CLIP
 type: concept
 created: 2026-07-29
-updated: 2026-07-30
+updated: 2026-07-31
 tags: [training, embeddings, transformer, theory]
 status: mature
 sources: ["src:e328a65d2d", "[[clip-2021]]"]
@@ -11,6 +11,8 @@ sources: ["src:e328a65d2d", "[[clip-2021]]"]
 # CLIP
 
 **Contrastive Language-Image Pre-training (CLIP)** learns a shared representation for images and text, and was introduced in [Radford et al. (2021)](https://arxiv.org/abs/2103.00020) with a shorter [overview from OpenAI](https://openai.com/index/clip/). An image encoder maps an image to a vector, a text encoder maps a text description to another vector, and training pulls the vectors of paired inputs closer together than the other image-text combinations in the same batch.
+
+That layout, two encoders that never exchange information and meet only in a dot product, is the **dual encoder**, the loosest of the three ways a [[vision-language-models|vision-language model]] can connect its modalities.
 
 This produces an unusually flexible visual model, and the reason is worth stating early. A linear classifier scores a feature vector by taking one dot product per class, against one **weight vector** per class, and predicting whichever scores highest. Ordinarily those weight vectors are fitted from labeled examples. But CLIP's two encoders write into the *same* space, so the vector the text encoder produces for *a photo of a dog* is already the right shape and lives in the right coordinate system to serve as the dog class's weight vector. A class can therefore be specified by describing it rather than by collecting examples of it, which is why the image encoder is not tied to one fixed list of labels. This is a form of [[transfer-learning|transfer learning]] with no fitted task-specific head, and the same geometry supports text-to-image and image-to-text retrieval.
 
@@ -104,7 +106,9 @@ The tradeoff is the one named in the introduction. Matching learns quickly and y
 
 ## The symmetric contrastive objective
 
-Instead of predicting the caption or its words, the objective asks the ranking question directly. Take a batch of $N$ observed image-text pairs
+Instead of predicting the caption or its words, the objective asks the ranking question directly. In the vision-language literature this loss is called **image-text contrastive learning (ITC)**, and the derivation below also earns it a third name, InfoNCE. All three refer to what follows.
+
+Take a batch of $N$ observed image-text pairs
 
 $$
 \{(I_1,T_1),\ldots,(I_N,T_N)\}.
