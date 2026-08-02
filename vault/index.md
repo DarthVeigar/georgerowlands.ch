@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-31
+updated: 2026-08-02
 tags: [reference]
 status: mature
 sources: []
@@ -23,6 +23,11 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[vision-language-models]]: image-text, language-defined vision, and video-text tasks, visual and text encoders, dual versus merged versus co-attention fusion, multimodal pretraining objectives, and VisualBERT, ViLBERT, and Flamingo in full.
 - [[clip]]: dual image and text encoders, the symmetric contrastive loss, temperature scaling, in-batch alternatives, zero-shot classifier generation, prompting, retrieval, training scale, results, and limitations.
+
+### Information retrieval
+
+- [[sparse-retrieval]]: bag-of-words vectors, four TF choices, TF-IDF cosine scoring and its short-query simplification, inverted indexes, and the principal BM25 variants.
+- [[dense-retrieval]]: bi-encoders from mean-pooled word embeddings through Sentence Transformers, cross-encoder reranking, DPR's contrastive objective, and ANN search with Faiss, HNSW, and IVFFlat.
 
 ### Supervised learning
 

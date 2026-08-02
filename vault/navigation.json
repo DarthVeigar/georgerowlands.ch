@@ -18,6 +18,13 @@
               ]
             },
             {
+              "label": "information-retrieval",
+              "pages": [
+                "sparse-retrieval",
+                "dense-retrieval"
+              ]
+            },
+            {
               "label": "supervised-learning",
               "pages": [
                 "bias-variance-tradeoff",
