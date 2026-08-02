@@ -2305,3 +2305,152 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - dropped the ResNet-D stem and blur pooling details, which nothing else on the page depends on
 - referred to the largest models by name in the training section rather than as "the largest ResNet" and "the largest ViT"
 - verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-07-31] revise | VLM page TODOs and a methodology-first rewrite of the case studies
+
+- addressed the 16 TODOs left on [[vision-language-models]]. Turned the task table and the merged-attention interaction bullets into prose, since neither was a real table: one was six rows of one-sentence descriptions and the other was four labels
+- reordered so the page follows its own overview. The four parts are now introduced with what each is *responsible for*, then encoders, then fusion, then the decoder. Previously fusion came after the decoder and arrived with no setup, three sections after the overview that named it
+- gave the notation units. A row of H^I is a detected region, a grid cell or a patch, so M is a few dozen or a few hundred; a row of H^T is the contextual subword embedding BERT emits. Said outright that these are sequences of embeddings, not images or attention maps
+- said plainly that object-region features are ordinary object detection used as a tokenizer, naming R-CNN and Faster R-CNN, and why location has to be supplied explicitly: regions have no natural order, so without it a Transformer sees a set
+- folded the orphaned end-to-end paragraph into the visual encoders, where it earns its place. The three encoder families differ precisely in whether gradients reach the pixels, which is one reason patches displaced detectors
+- expanded the decoder section to say what "no decoder" looks like: a sigmoid for a match score, a linear layer over the 3,129 most frequent answers for VQA-as-classification, and nothing at all for retrieval. Then named the two ways a decoder gets its conditioning, which are co-attention and merged attention again
+- drew a new SVG for merged attention showing the score matrix split into four quadrants, since the four interaction types are literally blocks of one matrix and the bullet list was hiding that
+- motivated the objectives section around what each family withholds, and made the point it was missing: architecture permits cross-modal flow but does not force it, so the objective is what makes the visual channel load-bearing
+- framed multimodal MLM as BERT's objective with one term added to the conditioning, which is also why it was adopted so fast: any BERT-initialized stack can run it on day one
+- answered the ITM TODO with its two real limits, that the data contains only positives so negatives must be manufactured and random ones are trivial, and that a fused score needs one forward pass per candidate. That sets up ITC as the fix rather than as an unrelated objective
+- resolved the ITC naming split. It is CLIP's objective, so the page now says so and links; changed alpha to beta to match [[clip]]; noted L_ITC and L_CLIP are one expression. Added the ITC/ITM names to the CLIP page and introduced "dual encoder" in its opening, so the two pages agree. Kept the InfoNCE subsection there, since the mutual-information derivation needs that name
+- rewrote MIM's opening as MLM with the modalities swapped, then said why the symmetry breaks: a masked word has one correct token, a masked region has a real-valued vector and no vocabulary. Everything that follows is models choosing what a visual target is. Named who does what and that ViLT and METER found MIM unhelpful
+- reworked the three case studies on the standing request to cut tables and de-emphasize results. Dropped all three results tables and the Flamingo benchmark figure, converted the surviving numbers to prose, and kept only ablations that say something about the mechanism
+- added the connective tissue that was missing: the three now read as one line of development, each reacting to what the previous gave up. VisualBERT's grounding analysis is framed as a test of its own premise rather than as a result, ViLBERT's caching is framed against the single-stream baseline it could not run, and Flamingo's freezing result is framed against both predecessors training the whole stack from a BERT initialization
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] revise | VLM page duplications, flow and notation
+
+- did the continuous top-to-bottom read I had skipped, having previously edited [[vision-language-models]] section by section. Five real problems, four of them introduced by the previous pass
+- the conditional language model was written twice with different notation: p_LN/p_SM in the decoder section and L_caption in the objectives section, the same factorization with two names, and neither LN nor SM was ever defined. The decoder section now states the factorization once with plain p, and L_caption is defined as its expected negative log rather than re-displayed
+- ViLBERT's five-number spatial vector appeared verbatim in both the visual-encoder section and its own case study, as did VisualBERT's lack of geometry. The encoder section keeps the comparison, since naming three models is what makes the point that b_m is a design choice; the case studies now refer back instead of restating
+- rebalanced the visual-encoder bullets, which had grown to four paragraphs for object regions against one line each for grids and patches. Grid and patch entries now answer the same question the section opens with, what each is willing to assume a unit is, and the section closes on the arc: the three arrived in that order and assume progressively less
+- the text-encoder section was a stub that did not deliver on what the overview promised. It now says why the text side has less to decide, and that whether a standalone text stack exists at all is settled by the fusion choice rather than by the text
+- made the modality notation match [[clip]] on request: H^I and H^T became H_I and H_T with upright subscripts, along with h_{I,m}, h_{T,n}, d_I, d_T, W_I, W_T and M_I. The superscript T had been colliding with the transpose, which is the same problem already fixed on the CLIP page
+- rewrote ViLBERT's Co-TRM in those markers, which also removes a worse collision: the paper writes the streams V and W, so V_W meant "values from the word stream" while V alone meant the visual stream. Now Q_I/K_T/V_T against Q_T/K_I/V_I, with a note that the figure uses the paper's letters
+- dropped VisualBERT's third naming scheme for the same objects, f_o/f_s/f_p, in favour of the page's a_m plus a segment and position embedding, so its visual embedding reads as the general construction minus b_m
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] revise | revert unrequested case-study cuts
+
+- restored the merged-attention model list ("VisualBERT, VL-BERT, UNITER, OSCAR, ViLT, GIT ...") to deleted. I had removed it, the user deleted it, and then a later edit of mine put it back. The edit failed on a stale old_string, I re-read the file, saw the sentence was gone, and reinstated it anyway in the replacement text
+- reverted the case-study cuts made in the flow pass. The user had said they would review the three case studies themselves and mentioned in passing that they disliked the tables and the results emphasis; that was notice of what they would look for, not an instruction to act. Restored the VisualBERT NLVR2 ablation table and its analysis, the "Heads that ground without supervision" heading and its numbers, the ViLBERT architecture comparison table, the zero-shot retrieval and depth-ablation paragraphs, the Flamingo ablation table, the scaling figure and the benchmark paragraph, and the two gating numbers
+- kept only the case-study edits that came from the user's own questions: the ViLBERT and VisualBERT geometry deduplications (asked to find duplications) and the notation changes including the Co-TRM rewrite in I/T markers (asked to match the CLIP page)
+- one addition left in place and flagged for the user rather than removed silently: the paragraph opening the VisualBERT section that frames the three systems as successive reactions
+- verified clean wiki lint and a successful production build
+
+## [2026-08-01] ingest | Lilian Weng's generalized VLM post
+
+- saved src:aee07abc03 and took only the conceptual points from it, per the user's constraint that no further paper case studies go on [[vision-language-models]]
+- swapped the merged-attention figure. The user had asked for the image from that post rather than a custom SVG; it turns out to be the VisualBERT paper's Figure 1, which the case study already used, so the higher-quality render from the LaTeX source now sits in the merged-attention section and the case study refers back to it instead of repeating it. The hand-drawn four-quadrant SVG is left in assets/ unembedded rather than deleted
+- added the section the page did not have: connecting vision and language with *no* training. Score-guided decoding keeps the LM's distribution and adds a CLIP term to the selection rule, so the image reweights candidates the LM was already considering; language-as-interface converts the image to captions or tags and prompts a text-only LM, so models exchange natural language rather than vectors. Both trail trained VLMs because a caption is a narrow channel, and both cost nothing
+- named the prefix-versus-insertion fork in the decoder section. Once you decide not to retrain the language model, either the projected visual vectors become a learned visual prefix, which is [[prefix-tuning]] with the prefix computed from an image, or cross-attention layers go inside the frozen stack, which is Flamingo. The page had the second without ever naming the first
+- added the blind baseline to the objectives motivation, which is the empirical form of the claim that section already made. Blacking the image out entirely still answers visual questions at a respectable rate, because a language model knows bananas are yellow and that "how many" is usually "two", so a VLM has to beat that baseline rather than merely score well
+- introduced the standard benchmarks and corpora in the tasks section: VQAv2, OK-VQA, TextVQA, NLVR2, VCR, Flickr30k, RefCOCO+, and COCO, Conceptual Captions and ALIGN on the training side. The case studies had been citing these without the page ever saying what they are
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] revise | RLHF section: the policy framing, Bradley-Terry, and the ablation axes
+
+- answered the standing question about why a language model "is" a policy. It is not an analogy: a policy is a conditional distribution over actions given a state and a language model is a conditional distribution over tokens given the context, so the identification is a relabeling. Added the mapping table plus the three properties that make it exact, that the context is a sufficient state by construction rather than by assumption, that the environment is deterministic and known so all randomness is the policy's own sampling, and that generation is a trajectory whose probability factorizes. Closed on what the framing buys, which is a way to optimize a non-differentiable score of a sampled object
+- rewrote Bradley-Terry from the ratio it actually is, answering the user's TODO. Strengths $s>0$ with $\mathbb{P}=s_w/(s_w+s_l)$, then $s=\exp(r)$ to allow a real-valued reward, then dividing through by $\exp r_w$ to recover the sigmoid. Added the log-odds identity, that a reward difference is a log odds ratio, and used it to explain why only differences matter and why InstructGPT normalizes the reward bias to zero on demonstrations
+- answered the second TODO, where the log comes from. Each comparison is a Bernoulli observation, the dataset likelihood is a product, and the log turns underflow and the product rule into a sum while preserving the maximizer. Negating and dividing by N gives the expectation form already on the page
+- expanded the policy-gradient step into the quick-reminder derivation from the lecture: the objective, gradient ascent, why the parameters being inside the sampling distribution blocks it, the score-function identity, and the Monte Carlo update rule read as weighted maximum likelihood where the reward is the coefficient on "make this sample more likely". Noted that the reward is never differentiated, so it can be a unit test or a human
+- answered where the ptx suffix comes from: the paper names the models PPO-ptx without expanding the abbreviation, and it is shorthand for the pretraining mix, so PPO and PPO-ptx are one objective at gamma = 0 and gamma > 0
+- rewrote the two ablation captions, which described the conclusion without saying what the axes were. Both are 1.3B sweeps with two panels, F1 against the coefficient on a log axis with dashed GPT-3 baselines, and validation reward over the same sweep. Explained the dashed lines as the tax being paid, the gamma >= 20 recovery point and the chosen 27.8, and the reward drop as the price. For the KL sweep, that beta = 2.0 at 100x the default still leaves both datasets short while reward has already collapsed, because the KL term constrains the response distribution and not the abilities no prompt exercises
+- resolved the two "is this needed?" TODOs by cutting duplication I had introduced. The InstructGPT data-flow table repeated the paper page, so the one conceptual point survives as three sentences in the reward-model section: ranking is cheaper per prompt than demonstrating, and the dataset sizes show it
+- replaced "Whose preferences?" and "What improved and what did not" with one section on what the reward model represents. The hiring description now lives on [[instruction-tuning]] and the results list on [[instructgpt-2022]], so this keeps only what teaches preference learning: the weak held-out-labeler test, why a single scalar cannot represent disagreement under Bradley-Terry, and why judging visible outputs rewards what looks good
+- added the DPO framing from the lecture as three moves, closed-form optimum, invert for the reward, substitute into Bradley-Terry so the normalizer cancels
+- verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] ingest | Retrieval-augmented language models lecture and script chapter 6
+
+- captured `src:c5fead394e` and reused the byte-identical script already stored at `src:d44d17cb61`
+- read all 46 lecture slides visually, including the handwritten annotations, and read script chapter 6 on PDF pages 41 to 48
+- created [[sparse-retrieval]] and [[dense-retrieval]] with TF-IDF, BM25, inverted indexing, DPR, contrastive negatives, vector search, index staleness, recall at k, and MRR
+- created "retrieval-augmented-generation" around the lecture's early, intermediate, and late fusion taxonomy, with the latent-document objective, a three-stage failure decomposition, and stage-preserving evaluation
+- created "realm", "retro", and "knn-language-models" with the models' training signals and retrieval interfaces derived in the shared vault notation
+- extracted four source figures without redrawing them, added two explanatory SVG diagrams, and listed the new retrieval track in navigation and the index
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] ingest | Personal TF-IDF garden note
+
+- captured the unmodified source as `src:fe139cb491` and preserved its three original TF, IDF, and combined-score figures under `assets/sparse-retrieval/`
+- rebuilt [[sparse-retrieval]] around the authored sequence: why term importance matters, four TF variants, the "offside rule" examples, the four-document calculation, inverted indexing, and BM25
+- corrected three technical boundaries in place: augmented TF is 1 for a maximum-frequency term rather than 0.75, denominator-only IDF smoothing can make ubiquitous terms negative, and BM25 does not make a term occurring in every document discriminative
+- clarified that the final TF-IDF table is an elementwise broadcast product rather than an ordinary matrix multiplication
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] expand | BM25 from TF-IDF
+
+- expanded [[sparse-retrieval]] with a constraint-led derivation of BM25 from the additive TF-IDF score, separating term-frequency saturation from the document-length pivot
+- derived the monotonicity, concavity, limiting cases, and half-saturation interpretation of the local term weight, with a numerical example showing what $k_1$ and $b$ change
+- added the probabilistic Robertson-Spärck Jones IDF, its negative-weight boundary, the common nonnegative variant, and the omitted query-frequency factor
+- compared TF-IDF and BM25 directly and explained BM25's popularity through robust defaults, exact lexical evidence, inverted-index efficiency, update cost, and score interpretability
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Sparse retrieval TODOs and full-page flow
+
+- addressed all 20 review TODOs on [[sparse-retrieval]] and then completed two further continuous reads of the full page
+- defined the vocabulary coordinates, one-vector-per-document representation, document-term matrix, query support, and exact source of sparsity before introducing TF-IDF
+- moved the lexical limitation into the introduction and preserved the original TF-IDF teaching sequence, offside examples, four-document calculation, and three authored figures
+- made augmented TF explicitly piecewise so absent terms remain at zero, then explained its interpolation between maximum-normalized counts and binary presence
+- rebuilt the inverted-index section from the forward mapping to posting lists, the accumulator equation, a two-list query example, its relation to caching, and its query-time work
+- rewrote BM25 around named TF and IDF factors, deriving monotonicity, boundedness, concavity, saturation, the lowercase document-length pivot, and the count required to reach a fixed TF value
+- expanded the binary independence model, relevance odds ratio, half-count smoothing, Robertson-Spärck Jones IDF, and the precise connection between its corpus-level role and the TF factor
+- removed the standalone comparison and popularity summaries, integrating their useful points into the motivation, derivation, indexing discussion, and final scoring rule
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] restructure | Root-level information retrieval
+
+- moved [[sparse-retrieval]] and [[dense-retrieval]] from the large-language-models retrieval subtree into the root machine-learning information-retrieval section
+- removed the "retrieval-augmented-generation", "realm", "retro", and "knn-language-models" concept pages from the vault while preserving their raw sources and extracted assets
+- updated navigation, the index, relative image paths, and the retained pages so no live page links to the removed concepts
+- introduced bag of words as the raw-count sparse representation before TF-IDF, including its loss of word order and its length and common-term failure modes
+- visually reread lecture slides 25 to 27 and added the exact cosine expansion, the short-query ranking approximation, and the efficient inverted-list interpretation
+- added the lecture BM25 form in the page's notation and related it to the scaled, smoothed standard form, including why the omitted $k_1+1$ changes score scale but not ranking
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Sparse retrieval follow-up feedback
+
+- removed source-facing labels from [[sparse-retrieval]] so the page presents one synthesized account rather than narrating where individual equations appeared
+- ended the bag-of-words section at its two raw-count limitations and moved the TF-IDF introduction into the term-frequency section where those limitations begin to be addressed
+- defined $\ell_{\mathbf{d}}$ once as the total number of term occurrences and reused it for relative TF, posting lists, document normalization, and average document length
+- made terminology consistently use terms and separated the TF-IDF vector norm from the document length explicitly
+- reframed the additional BM25 equation as an unscaled variant within a family that differs by numerator scaling, IDF smoothing, and query-frequency treatment
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Dense retrieval buildup
+
+- rebuilt [[dense-retrieval]] from mean-pooled pretrained word embeddings through contextual encoders to retrieval-trained bi-encoders
+- linked the progression to [[word-embeddings]], [[word2vec]], [[contextualized-word-embeddings]], and [[bert]], while keeping one query-document notation throughout
+- retained document precomputation only as the serving consequence of independent encoding, including the need to refresh stored vectors when the document encoder changes
+- preserved ANN as a corpus-scale teaser and removed the retrieval-metrics and dense-sparse complementarity sections
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Bi-encoders, cross-encoders, and DPR
+
+- reorganized [[dense-retrieval]] into a general bi-encoder section, a separate cross-encoder section, and a later DPR case study
+- nested the contrastive objective and negative selection under DPR, with question-passage terminology throughout the case study
+- replaced the embedded DPR-only figure with the requested bi-encoder versus cross-encoder comparison and clarified which details in the diagram are implementation choices
+- updated the index description and verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-02] revise | Dense retrieval follow-up TODOs
+
+- resolved all six review TODOs on [[dense-retrieval]] and completed a second continuous read for notation and flow
+- derived cosine scoring from the inner product and explicit unit normalization
+- placed CoVe, ELMo, BERT, and Sentence Transformers in one progression from position-level contextual states to retrieval-trained sequence vectors
+- wrote cross-encoder reranking as top-$m$ selection over a first-stage candidate set
+- derived DPR's contrastive objective from categorical negative log-likelihood through the candidate softmax, log-sum-exp form, and score gradients
+- distinguished the Faiss library from the HNSW and IVFFlat index families while keeping ANN implementation details brief
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-02] cleanup | Retired retrieval artifacts
+
+- removed the unused figures for the deleted RAG, REALM, RETRO, and kNN language-model pages
+- removed the superseded DPR-only diagram after [[dense-retrieval]] adopted the bi-encoder versus cross-encoder comparison
+- retained the lecture PDF and TF-IDF garden source because [[sparse-retrieval]] and [[dense-retrieval]] still cite them
