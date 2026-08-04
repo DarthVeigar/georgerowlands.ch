@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-  <rect x="0" y="0" width="760" height="440" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="760" height="380" fill="#ffffff"/>
 
   <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">The fundamental hierarchy of sequential computation</text>
   <text x="24" y="52" fill="#64748b" font-size="13">every inclusion is known; not one of the single steps is known to be strict</text>
@@ -22,6 +22,4 @@
   <rect x="238" y="234" width="224" height="30" rx="7" fill="#ffffff" stroke="#10b981" stroke-width="1.6"/>
   <text x="350" y="254" text-anchor="middle" fill="#047857" font-size="13" font-weight="600">DLOG</text>
 
-  <text x="24" y="392" fill="#334155" font-size="13">Known strict, by the hierarchy theorems:  DLOG ⊊ PSPACE  and  P ⊊ EXPTIME. Somewhere inside each of those</text>
-  <text x="24" y="414" fill="#334155" font-size="13">chains an inclusion has to be proper, but which one is open. P vs NP is the famous instance.</text>
 </svg>

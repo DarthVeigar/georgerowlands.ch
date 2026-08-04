@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-  <rect x="0" y="0" width="720" height="340" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 322" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="720" height="322" fill="#ffffff"/>
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
@@ -51,5 +51,4 @@
   <text x="360" y="270" fill="#334155" font-size="12.5">d<tspan font-size="9" dy="3">model</tspan><tspan dy="-3">-wide vector per position:</tspan></text>
   <text x="360" y="292" fill="#0f172a" font-size="12.5">the layer chooses how much of</text>
   <text x="360" y="309" fill="#0f172a" font-size="12.5">each subspace to keep.</text>
-  <text x="30" y="325" fill="#64748b" font-size="11.5">Every position is processed the same way; one row of Z per token.</text>
 </svg>

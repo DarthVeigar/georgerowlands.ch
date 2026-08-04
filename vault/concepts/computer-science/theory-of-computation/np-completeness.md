@@ -71,7 +71,7 @@ A language $L$ is:
 - **NP-hard** if $L' \leq_p L$ for every $L' \in \mathbf{NP}$,
 - **NP-complete** if it is NP-hard **and** $L \in \mathbf{NP}$.
 
-![Two overlapping regions: NP-hard above, NP below with P inside it, and the lens where they meet labelled NP-complete|660](../../../assets/np-completeness/np-hard-and-complete.svg)
+![Two overlapping regions: NP-hard above, NP below with P inside it, and the lens where they meet labelled NP-complete. NP-hardness alone says nothing about membership, so a language can be NP-hard and undecidable.|660](../../../assets/np-completeness/np-hard-and-complete.svg)
 
 Keep the two apart. NP-hardness is a statement about difficulty only, and says nothing about membership: the [[undecidability|halting problem]] is NP-hard while not even being decidable. NP-complete problems are the hardest problems *inside* the class, and they are the interesting ones because they are all equivalent.
 

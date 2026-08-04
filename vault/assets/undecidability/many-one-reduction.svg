@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-  <rect x="0" y="0" width="800" height="260" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 224" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="800" height="224" fill="#ffffff"/>
   <defs>
     <marker id="mo-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
@@ -32,5 +32,4 @@
   <text x="702" y="148" fill="#0f172a" font-size="14">unchanged</text>
 
   <text x="366" y="212" text-anchor="middle" fill="#334155" font-size="14">the single obligation:  x ∈ L₁  ⟺  f(x) ∈ L₂</text>
-  <text x="366" y="236" text-anchor="middle" fill="#64748b" font-size="13">B never inspects, delays, or overrides what A says, so a "no" cannot be turned into a "yes"</text>
 </svg>

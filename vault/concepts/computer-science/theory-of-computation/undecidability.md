@@ -38,7 +38,7 @@ $$
 
 The rationals look denser than the integers, since between any two of them lies another. They are still countable. Write $\mathbb{Q}^+$ as the pairs $(a, b)$ standing for $a/b$ and lay them out in an infinite grid. Sweeping row by row fails, because the first row never ends. Sweeping along the **diagonals**, the sets of pairs with a fixed sum $a + b$, works, because each diagonal holds only finitely many pairs.
 
-![A six-by-six grid of fractions a/b, with each cell carrying the position it receives when the grid is enumerated diagonal by diagonal|660](../../../assets/undecidability/rational-enumeration.svg)
+![A six-by-six grid of fractions a/b, with each cell carrying the position it receives when the grid is enumerated diagonal by diagonal. Each diagonal holds only finitely many pairs, so every fraction is reached after finitely many steps, and dropping the grey repeats turns the surjection into a bijection.|660](../../../assets/undecidability/rational-enumeration.svg)
 
 The pair $(a, b)$ sits on the diagonal numbered $a + b - 1$, after the $\tfrac{(a+b-2)(a+b-1)}{2}$ pairs on the earlier diagonals and $b$ places into its own, so the enumeration is given in closed form by the pairing function
 
@@ -131,7 +131,7 @@ $$
 x \in L_1 \iff f_M(x) \in L_2 \qquad \text{for all } x \in \Sigma_1^* .
 $$
 
-![Input x passes through a machine M computing a total function f, and the resulting f(x) goes to a decider A for L2 whose answer is passed straight out|700](../../../assets/undecidability/many-one-reduction.svg)
+![Input x passes through a machine M computing a total function f, and the resulting f(x) goes to a decider A for L2 whose answer is passed straight out. The reduction never inspects, delays, or overrides the decider's answer, so a no cannot be turned into a yes.|700](../../../assets/undecidability/many-one-reduction.svg)
 
 Two constraints do the work. The transformation must **always halt**, and its output is handed to $L_2$ **once**, with whatever $L_2$ says taken as the final answer. Because the answer is passed through untouched, the equivalence has to hold in both directions: mapping a non-member of $L_1$ to a member of $L_2$ would produce a wrong "yes" with no chance to correct it.
 
@@ -228,7 +228,7 @@ It is recognizable, $L_H \in \mathcal{L}_{RE}$, by the same simulation: run $M$ 
 
 It is not decidable (**Satz 5.8**), by $L_U \leq_R L_H$.
 
-![Algorithm B deciding the universal language: a syntax check, then an oracle for the halting problem, and only then the simulation, so every branch terminates|760](../../../assets/undecidability/universal-from-halting.svg)
+![Algorithm B deciding the universal language: a syntax check, then an oracle for the halting problem, and only then the simulation, so every branch terminates. U only ever simulates a computation already known to stop, so B always halts and would decide the undecidable universal language, meaning no such oracle can exist.|760](../../../assets/undecidability/universal-from-halting.svg)
 
 Suppose $A$ decides $L_H$. Build $B$ for $L_U$: on input $x$, check that $x = \mathrm{Kod}(M)\#w$ and reject if not. Then ask $A$ whether $M$ halts on $w$. If the answer is no, reject, since a machine that never halts certainly never accepts. If the answer is yes, run the universal machine $U$ on $\mathrm{Kod}(M)\#w$ and copy its verdict. The dangerous case has been ruled out in advance, so $B$ always halts and decides $L_U$, which is impossible. Hence $L_H \notin \mathcal{L}_R$.
 
@@ -356,7 +356,7 @@ By condition 1 fix a machine $M_{\text{in}}$ with $\mathrm{Kod}(M_{\text{in}}) \
 
 Now reduce $L_{H,\epsilon} \leq_{EE} L$. Given input $x$: if $x$ is not a valid encoding, output $\mathrm{Kod}(M_\emptyset)$, which is outside $L$. Otherwise $x = \mathrm{Kod}(M)$, and output the encoding of the machine $M_{\text{crazy}}$ described below.
 
-![The constructed machine M_crazy: it discards its input, runs M on the empty word, and only if that stops does it run M_in, so its language is either L(M_in) or empty|720](../../../assets/undecidability/rice-construction.svg)
+![The constructed machine M_crazy: it discards its input, runs M on the empty word, and only if that stops does it run M_in, so its language is either L(M_in) or empty. Semantic nontriviality licenses both arrows, because membership in L depends only on the language a machine accepts, so M halts on the empty word exactly when M_crazy lands in L.|720](../../../assets/undecidability/rice-construction.svg)
 
 $M_{\text{crazy}}$, on input $y$, throws $y$ away and simulates $M$ on $\epsilon$. If that simulation ever stops, it then simulates $M_{\text{in}}$ on $y$ and accepts exactly when $M_{\text{in}}$ accepts. So its language depends on one thing only:
 

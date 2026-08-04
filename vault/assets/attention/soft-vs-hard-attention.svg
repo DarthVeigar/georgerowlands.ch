@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="title">Soft, averaging hard, and unique hard attention on the same score vector</title>
   <desc id="desc">A score vector of 2, 5, 1 and 5 over four positions is turned into attention weights by three projection functions. Softmax spreads a little mass everywhere, giving 0.024, 0.484, 0.009 and 0.484. Averaging hard attention splits all the mass evenly between the two tied maxima at positions 2 and 4, giving 0, one half, 0, one half. Unique hard attention gives all the mass to a single one of the tied maxima, giving 0, 1, 0, 0, and discards the other.</desc>
 
-  <rect x="0" y="0" width="760" height="350" rx="18" fill="#ffffff"/>
+  <rect x="0" y="0" width="760" height="320" rx="18" fill="#ffffff"/>
 
   <!-- column headers -->
   <g font-size="12" fill="#64748b" text-anchor="middle">
@@ -80,5 +80,4 @@
   <text x="655" y="277" font-size="11" fill="#c2410c" text-anchor="start">discarded</text>
 
   <line x1="200" y1="308" x2="700" y2="308" stroke="#e2e8f0"/>
-  <text x="450" y="332" text-anchor="middle" fill="#475569" font-size="13">All three sum to 1. Only unique hard attention drops a maximizing position.</text>
 </svg>

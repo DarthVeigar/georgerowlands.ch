@@ -351,7 +351,7 @@ $$
 
 Cutting one interval out of another leaves the two pieces either side. A collection closed under intersection whose differences break into finitely many members like this is called a **semiring**, and the intervals are the motivating example of one.
 
-So there is a ladder, and each rung asks for more:
+So there is a ladder, and each step asks for more:
 
 | collection | $\emptyset$ | $\Omega$ | $A \cap B$ | $B \setminus A$ | $A \cup B$ | $\bigcup_{i=1}^{\infty} A_i$ |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -360,11 +360,11 @@ So there is a ladder, and each rung asks for more:
 | **field** (= algebra) | yes | yes | yes | yes | yes | |
 | **sigma-field** (= sigma-algebra) | yes | yes | yes | yes | yes | yes |
 
-Reading it as a ladder: a ring is a semiring whose differences land properly inside, a field is a ring that contains the whole space, and a sigma-field is a field that survives infinite unions. The intervals sit on the bottom rung, closing under finite unions lifts them to a field, and $\sigma(\cdot)$ lifts that to the top.
+Reading it as a ladder: a ring is a semiring whose differences land properly inside, a field is a ring that contains the whole space, and a sigma-field is a field that survives infinite unions. The intervals sit at the bottom, closing under finite unions lifts them to a field, and $\sigma(\cdot)$ lifts that to the top.
 
 **On names.** *Field* and *algebra* are the same thing, as are *sigma-field* and *sigma-algebra*. Which you see is a matter of the author's training rather than any difference in content, and the same author often prefers one and defines the other in a footnote. This page says algebra.
 
-The reason to notice the bottom rung is that it is where the *judgement* lives. You know the length of an interval. You never separately decide the length of $(0.1, 0.3] \cup (0.6, 0.9]$: once the pieces are disjoint, additivity forces it to be $0.2 + 0.3$. Climbing from semiring to field costs no new opinions, only bookkeeping. The theorem below is the claim that climbing the last rung, from field to sigma-field, is also free.
+The reason to notice that bottom level is that it is where the *judgement* lives. You know the length of an interval. You never separately decide the length of $(0.1, 0.3] \cup (0.6, 0.9]$: once the pieces are disjoint, additivity forces it to be $0.2 + 0.3$. Climbing from semiring to field costs no new opinions, only bookkeeping. The theorem below is the claim that climbing the last step, from field to sigma-field, is also free.
 
 ### What a set function can be
 

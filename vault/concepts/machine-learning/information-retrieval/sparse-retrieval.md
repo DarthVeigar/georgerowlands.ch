@@ -407,7 +407,7 @@ $$
 
 The index may store the final normalized TF-IDF coordinate instead of the raw count, or retain the count and document length so that a score such as BM25 can be computed at query time. Corpus-wide values such as $n_t$ and IDF are stored once per term.
 
-![The query terms select two posting lists. Only documents in their union are scored, while every other document is skipped.|760](../../../assets/sparse-retrieval/inverted-index.svg)
+![The query terms select two posting lists. Only documents in their union are scored, while every other document is skipped. Posting entries also store the term statistics that TF-IDF and BM25 need.|760](../../../assets/sparse-retrieval/inverted-index.svg)
 
 For an additive sparse score, initialize an accumulator $S[\mathbf{d}]=0$. For each $t_j\in\Sigma_{\mathbf{x}}$, traverse only $\mathcal{P}(t_j)$. The inner-product numerator, for example, is accumulated as
 
