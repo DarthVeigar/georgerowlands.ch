@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 380" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="t">Only the corners of the simplex are tokens</title>
+  <desc id="d">The probability simplex over three tokens. The one-hot vectors sit at its three corners and are the only inputs that correspond to a real token. A gradient step from a corner lands in the interior, where the point is a mixture of tokens and cannot be sent to the model.</desc>
+  <defs>
+    <marker id="jar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="620" height="380" rx="18" fill="#ffffff"/>
+
+  <polygon points="230,70 380,300 80,300" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+
+  <text x="230" y="330" text-anchor="middle" fill="#64748b" font-size="12">interior: mixtures of tokens, not any token</text>
+
+  <circle cx="230" cy="70" r="9" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+  <text x="230" y="54" text-anchor="middle" fill="#312e81" font-size="13" font-weight="700">(1, 0, 0)</text>
+  <text x="230" y="38" text-anchor="middle" fill="#64748b" font-size="12">token A</text>
+
+  <circle cx="80" cy="300" r="9" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+  <text x="72" y="322" text-anchor="middle" fill="#312e81" font-size="13" font-weight="700">(0, 1, 0)</text>
+  <text x="72" y="338" text-anchor="middle" fill="#64748b" font-size="12">token B</text>
+
+  <circle cx="380" cy="300" r="9" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+  <text x="390" y="322" text-anchor="middle" fill="#312e81" font-size="13" font-weight="700">(0, 0, 1)</text>
+  <text x="390" y="338" text-anchor="middle" fill="#64748b" font-size="12">token C</text>
+
+  <line x1="230" y1="82" x2="196" y2="168" stroke="#dc2626" stroke-width="2.5" marker-end="url(#jar)"/>
+  <circle cx="192" cy="178" r="7" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="182" y="182" text-anchor="end" fill="#991b1b" font-size="13" font-weight="700">gradient step</text>
+  <text x="182" y="200" text-anchor="end" fill="#b91c1c" font-size="12">lands here</text>
+  <text x="182" y="218" text-anchor="end" fill="#b91c1c" font-size="12">(0.6, 0.3, 0.1)</text>
+
+  <rect x="410" y="120" width="190" height="96" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="505" y="146" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">not a token</text>
+  <text x="505" y="168" text-anchor="middle" fill="#b91c1c" font-size="12">nothing to tokenize,</text>
+  <text x="505" y="186" text-anchor="middle" fill="#b91c1c" font-size="12">nothing to send to</text>
+  <text x="505" y="204" text-anchor="middle" fill="#b91c1c" font-size="12">the model</text>
+
+  <text x="440" y="70" fill="#312e81" font-size="13" font-weight="700">corners = one-hot</text>
+  <text x="440" y="88" fill="#64748b" font-size="12">the only valid inputs</text>
+</svg>

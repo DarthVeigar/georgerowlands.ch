@@ -151,6 +151,18 @@
                     "preference-learning",
                     "prompting"
                   ]
+                },
+                {
+                  "label": "security-and-privacy",
+                  "pages": [
+                    "adversarial-examples",
+                    "jailbreaks",
+                    "prompt-injection",
+                    "data-poisoning",
+                    "watermarking",
+                    "privacy-in-models",
+                    "model-extraction"
+                  ]
                 }
               ]
             },
