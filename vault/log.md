@@ -2454,3 +2454,71 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - removed the unused figures for the deleted RAG, REALM, RETRO, and kNN language-model pages
 - removed the superseded DPR-only diagram after [[dense-retrieval]] adopted the bi-encoder versus cross-encoder comparison
 - retained the lecture PDF and TF-IDF garden source because [[sparse-retrieval]] and [[dense-retrieval]] still cite them
+
+## [2026-08-03] ingest | LLM security and privacy, part 1 of 2
+
+- archived seven lecture sources under `raw/lectures/`: the model-stealing, adversarial-examples, prompt-injection and poisoning decks, the differential-privacy and membership-inference decks, and the course's prose script covering both chapters
+- created the `security-and-privacy` track with six pages: [[model-privacy]], [[model-extraction]], [[distillation]], [[memorization]], [[membership-inference]], and [[differential-privacy]]
+- added the `security` tag to the taxonomy in `CLAUDE.md` and to `TAXONOMY` in `src/lint.rs`, since no existing tag covered the area and the course treats security and privacy as one subject
+- corrected the stealing deck's citation of Canales-Martínez et al. from 2013 to 2023, the paper being Eurocrypt 2024
+- separated three papers the deck presents as one: Carlini et al. 2021 for GPT-2 extraction, Nasr et al. 2023 for the leak rates and the divergence attack, and Rando and Tramèr et al. 2024 for the finetuning attack reaching 17%
+- rewrote the production-model attack in the script's column convention, so the reply matrix is $\mathbf{Q} = \mathbf{W}_u\mathbf{H}$ and matches the existing [[logits]] page rather than the slides
+- used the script's prose form $\tilde{\mathbf{W}} = \mathbf{U}\boldsymbol{\Sigma}$ over its boxed algorithm, whose step 4 returns $\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ and is therefore just the input matrix
+- documented both duals of the logit_bias attack, the slides suppressing seen tokens and the script promoting one chosen token
+- extracted 15 source figures from the decks and authored 12 SVG diagrams
+
+## [2026-08-03] revise | Style rules on plain words, in-figure captions, and source tables
+
+- added a plain-words rule to `[[style-guide]]` after feedback that "rung" is obscure, then replaced all 14 occurrences across [[context-free-languages]], [[finite-automata]], [[classical-language-models]], [[probability-spaces]], and the index
+- added a rule that the markdown alt text is the only caption, since an SVG ending in its own summary line renders two stacked captions and the inner one cannot be restyled or read as caption text
+- stripped in-figure captions from 22 SVGs and tightened each viewBox, moving the removed content into alt text where it was not already covered
+- added a rule that results tables from a source are reproduced as images rather than retyped, and replaced the extraction-cost table on [[model-extraction]] accordingly
+- verified 203 pages with clean `wiki lint` and a successful production build
+
+## [2026-08-03] ingest | LLM security and privacy, part 2 of 2
+
+- completed the `security-and-privacy` track with six integrity pages: [[adversarial-examples]], [[jailbreaks]], [[prompt-injection]], [[data-poisoning]], [[model-watermarking]], and [[llm-misuse]]
+- corrected the part 1 assumption that watermarking had no deck; it is covered on pages 55 to 66 of the prompt-injection deck, so the page draws on both the deck and script section 1.4
+- split jailbreaks from adversarial examples because the LLM case changes both the objective and the perturbation set, and the combined material ran to roughly 80 slides
+- added [[llm-misuse]] for the deck-only misuse section, which has no counterpart in the script and did not fit the four originally planned pages
+- placed the LLM inference attacks from that section alongside the aggregation argument on [[model-privacy]], since deducing a private attribute from public writing is a different failure from repeating training data
+- recorded the split between gradient proposal and exact evaluation in GCG, the reason affirmative-prefix loss works, and why transfer remains unexplained
+- traced the prompt-injection defences from delimiters through instruction hierarchy to dual-LLM isolation and CaMeL, noting that the SQL analogy fails because a parser enforces a boundary while a model only has a prior
+- separated the 1% needed to poison a reward model from the 5% needed for the backdoor to survive PPO into the policy
+- verified 209 pages with clean wiki lint and a successful production build
+
+## [2026-08-03] lint | Consistency pass over the security-and-privacy track
+
+- ran the semantic pass that the twelve pages had not received, since only [[model-extraction]] was reviewed against its neighbours at the time of writing
+- removed 10 prose semicolons, 9 of them on [[model-extraction]], which the style guide forbids
+- converted 42 British spellings to the vault's dominant American convention (behavior 61 to 22, normalize 12 to 0 elsewhere in the vault), covering behaviour, defence, neighbour, labour, favour, and judgement
+- corrected the sequence cross-entropy on [[membership-inference]], which was missing its minus sign and therefore stated a log-likelihood while the surrounding prose argued about lower loss; the script has the same error and the page now says so
+- confirmed notation is consistent across the track: varepsilon throughout, f for the trained model, M reserved for the randomized training algorithm in the differential-privacy sense
+- added a pointer from the [[model-privacy]] framing to the four integrity pages, which the reader previously had no route to from the track's opening page
+- linked [[model-watermarking]] to [[llm-misuse]], its only genuine neighbour beyond memorization
+- reordered navigation and the index to the course sequence, integrity before privacy, rather than the order the pages were written
+- verified 209 pages with clean wiki lint and a successful production build
+
+## [2026-08-04] restructure | Consolidated the security-and-privacy track
+
+- merged [[distillation]] into [[model-extraction]] as the behavioral-copy approach, so the page runs from imitation through the system prompt to exact weights in one escalation
+- added the Alpaca reading in both directions, an open community gaining instruction tuning it could not afford against a vendor's model being used to build a competitor, and a section on detecting distillation from traffic patterns rather than individual requests
+- added a system-prompt section resolving which attack class it belongs to: mechanically a jailbreak, in goal an extraction, and not a prompt injection because the user is the attacker rather than a victim
+- merged model-privacy, memorization, membership-inference, and differential-privacy into [[privacy-in-models]], since the four interlock: membership inference is the filter step of extraction, an output filter is itself a membership oracle, and differential privacy bounds exactly what membership inference measures
+- replaced hand-authored SVGs with the original published figures wherever the source contained one, covering the extraction threat model, teacher-student, Alpaca, the cipher analogy, the label-only boundary, ReLU cells, the transformer pipeline, reverse image search, GPT-2 extraction, and the membership inference game
+- built an ink-removal step that locates the blue annotation paths by fill color and paints their bounding boxes white, so slide regions can be used without handwriting
+- corrected three figures whose soft masks had been dropped on extraction and were rendering on black, including the lead figure on [[jailbreaks]]
+- replaced a figure that was a decorative download button captioned as a dataset table on [[data-poisoning]], and added the cost-versus-control plot showing ten dollars buys the backdoor threshold
+- removed every body reference to lectures, slides, and decks across the track, keeping the corrections they carried but phrasing them source-neutrally
+- verified 204 pages with clean wiki lint and a successful production build
+
+## [2026-08-04] lint | Final consistency pass over the security-and-privacy track
+
+- resolved a symbol collision on [[data-poisoning]], where $\phi$ denoted both the backdoor trigger indicator and the reward model's parameters; the trigger is now $\tau$ and the reward model keeps the $r_\phi$ used by [[preference-learning]]
+- bolded the input vectors on that page so it no longer mixed $x$ and $\mathbf{x}$ for the same object, matching the convention used across the vault
+- removed a positional "the previous page" reference on [[prompt-injection]] that depended on navigation order
+- refreshed stale updated dates so all seven pages read 2026-08-04
+- confirmed zero em dashes, zero prose semicolons, zero British spellings, and no body references to lectures or slides across the track
+- confirmed all 26 figure paths resolve, every figure carries descriptive alt text and an explicit width, and none render on a black background
+- confirmed no sentence is duplicated across pages, so shared ideas are linked rather than restated
+- verified 204 pages with clean wiki lint and a successful production build
