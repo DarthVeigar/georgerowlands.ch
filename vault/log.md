@@ -2522,3 +2522,13 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - confirmed all 26 figure paths resolve, every figure carries descriptive alt text and an explicit width, and none render on a black background
 - confirmed no sentence is duplicated across pages, so shared ideas are linked rather than restated
 - verified 204 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Model-extraction fidelity
+
+- clarified that behavioral extraction measures fidelity to the target model rather than accuracy against ground-truth labels
+- unpacked the disagreement rate, including why a faithful copy reproducing the target's mistakes scores better than a copy that corrects them
+
+## [2026-08-10] revise | Watermark partition and detection
+
+- made the seeded vocabulary shuffle explicit and separated the work required during generation from the membership check required during detection
+- traced detection position by position, clarified repeated-token seeds, and distinguished scored positions from total text length
