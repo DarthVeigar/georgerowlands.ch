@@ -2,7 +2,7 @@
 title: Watermarking
 type: concept
 created: 2026-08-03
-updated: 2026-08-04
+updated: 2026-08-10
 tags: [security, generative]
 status: draft
 sources: ["src:2ba757cbff", "src:53957e6d3d"]
@@ -60,6 +60,19 @@ The standard construction is Kirchenbauer et al. 2023, [*A Watermark for Large L
 
 At each generation step $t$, the vocabulary $V$ is split into two halves: a **green list** $G^{(t)}$ and a **red list** $R^{(t)}$. The split is random, but not freshly random each time. It is produced by hashing the previous token $s^{(t-1)}$, using that hash to seed a pseudorandom generator, and letting the generator choose the partition. The model is then pushed toward green, so a watermarked text ends up with more green tokens than chance would give. Reshaping the next-token distribution to satisfy a constraint is [[controlled-generation]], and a watermark is that machinery aimed at verifiability rather than at output quality.
 
+"Letting the generator choose the partition" is the whole trick, so it is worth writing out. A pseudorandom generator is a deterministic function of its seed, so seeding it with the previous token and asking it to shuffle the vocabulary gives a shuffle that anyone holding that same token can reproduce exactly:
+
+```python
+def green_list(prev_token, key, V, gamma=0.5):
+    rng  = PRNG(seed=hash(key, prev_token))  # deterministic given the seed
+    perm = rng.permutation(V)                # a shuffle of all vocabulary ids
+    return set(perm[: int(gamma * V)])       # the first half are green
+```
+
+The shuffle is what makes the assignment arbitrary with respect to meaning, and taking a fixed prefix of it is what makes exactly $\gamma|V|$ tokens green. With $\gamma = 0.5$ the vocabulary is halved. The `key` is a published constant when anyone should be able to verify, and a secret when only the vendor should.
+
+The two sides of the scheme then use this differently, and the asymmetry matters for cost. **Generation** needs the whole list, because every green token's score has to be adjusted before sampling. **Detection** only ever asks whether one specific token was in it, which a hash of the pair can answer directly without building the list at all.
+
 ![The previous token seeds a pseudorandom generator, which splits the vocabulary into a red half and a green half. The model's scores for the next token are listed alongside, so some high-scoring tokens land in red and some low-scoring ones in green.|660](../../../../assets/watermarking/red-green-partition.png)
 
 Seeding on the previous token buys two things. The partition changes at every position, so no fixed set of words is being avoided and the bias never shows up as a stylistic tic. And a verifier can **recompute** every partition from the text alone.
@@ -68,7 +81,33 @@ That second point is worth spelling out, since it is what makes the scheme deplo
 
 ### Counting green tokens
 
-Detection is then arithmetic. Someone who knows nothing about the scheme has no reason to prefer green words, so each of their tokens falls in the green half with probability $1/2$, independently. Over $T$ tokens they should produce about $T/2$ green ones. A watermarked text produces more. The only question is how many more is too many to be luck.
+Before the arithmetic, it is worth being exact about what the verifier does, because the seeding is easy to picture wrongly.
+
+**No seed is chosen at the start, and the prompt plays no part.** The partition is not fixed for the text. It is recomputed **at every position**, and the seed for each one is the token immediately before it, which is a token sitting in the text being checked. A text of $T$ tokens therefore has $T$ different partitions, and the verifier regenerates each in turn while walking left to right.
+
+:::example Walking through "the cat sat on the mat"
+At each step, hash the previous token, reseed the generator, rebuild that step's green list, and ask whether the token actually present is in it.
+
+| Checking | Seed comes from | Test |
+| --- | --- | --- |
+| `cat` | `the` | is `cat` in $G(\text{hash}(\texttt{the}))$? |
+| `sat` | `cat` | is `sat` in $G(\text{hash}(\texttt{cat}))$? |
+| `on` | `sat` | is `on` in $G(\text{hash}(\texttt{sat}))$? |
+| `the` | `on` | is `the` in $G(\text{hash}(\texttt{on}))$? |
+| `mat` | `the` | is `mat` in $G(\text{hash}(\texttt{the}))$? |
+
+Five positions scored, and $|s|_G$ is how many answered yes.
+
+Note the first and last rows. `the` occurs twice, and because the generator is *pseudo*random it is fully determined by its seed, so both occurrences rebuild the identical partition. Same seed, same green list, every time. That reproducibility is the entire mechanism: it is what lets a verifier who never saw the generation recover the exact lists the model was biased with.
+:::
+
+Two practical consequences follow.
+
+The **first token cannot be scored** on its own, since its seed is the last token of the prompt and a verifier handed only the output does not have it. Detection starts at the second token, costing one position out of $T$, which is negligible.
+
+And $T$ in what follows means **the number of positions actually scored**, not the length of the text. If some tokens are skipped, they leave both the count and the total.
+
+Detection is then arithmetic. Someone who knows nothing about the scheme has no reason to prefer green words, so each of their tokens falls in the green half with probability $1/2$, independently. Over $T$ scored positions they should produce about $T/2$ green ones. A watermarked text produces more. The only question is how many more is too many to be luck.
 
 The green count $|s|_G$ under the no-watermark hypothesis is a sum of $T$ independent coin flips, so it follows a binomial distribution with
 
