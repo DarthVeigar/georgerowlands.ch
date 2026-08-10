@@ -190,6 +190,45 @@
                 "factorial",
                 "binomial-coefficient",
                 "combinatorics"
+              ],
+              "children": [
+                {
+                  "label": "logic-and-proofs",
+                  "pages": [
+                    "propositional-logic",
+                    "predicate-logic",
+                    "proofs",
+                    "mathematical-induction",
+                    "recurrence-relations"
+                  ]
+                },
+                {
+                  "label": "sets-and-relations",
+                  "pages": [
+                    "sets",
+                    "relations",
+                    "equivalence-relations",
+                    "order-relations",
+                    "functions",
+                    "countability"
+                  ]
+                },
+                {
+                  "label": "numbers-and-order",
+                  "pages": [
+                    "number-sets",
+                    "real-numbers",
+                    "intervals",
+                    "supremum-and-infimum",
+                    "complex-numbers"
+                  ]
+                },
+                {
+                  "label": "abstract-algebra",
+                  "pages": [
+                    "algebraic-structures"
+                  ]
+                }
               ]
             },
             {

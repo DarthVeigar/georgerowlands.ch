@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-08-02
+updated: 2026-08-10
 tags: [reference]
 status: mature
 sources: []
@@ -160,6 +160,35 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$, and Stirling's approximation guessed from a Riemann sum, the trapezoid correction that supplies the $\sqrt{n}$, and where $\sqrt{2\pi}$ comes from.
 - [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
 - [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
+
+#### Logic and proofs
+
+- [[propositional-logic]]: statements and connectives, truth tables, the conditional and biconditional, tautologies and contradictions, the named laws with their derivations, and valid inference against its two lookalike fallacies.
+- [[predicate-logic]]: open sentences as predicates, the universal and existential quantifiers, negation as De Morgan across a set, and why the order of nested quantifiers changes the claim.
+- [[proofs]]: direct, case, contrapositive and contradiction proofs, biconditionals, constructive versus non-constructive existence, uniqueness, counterexamples and the asymmetry of disproof, element chasing, double counting, and resolution.
+- [[mathematical-induction]]: base case and inductive step, the well-ordering argument for why it works, strong induction, how many base cases a step needs, and the smallest-counterexample variant.
+- [[recurrence-relations]]: sequences defined from earlier terms, order and initial conditions, the Fibonacci call tree and its recomputation, and closed forms via the characteristic equation.
+
+#### Sets and relations
+
+- [[sets]]: elements and cardinality, subsets, set-builder notation, the five operations with their algebraic laws, De Morgan, power sets, partitions, indexed families, and multisets.
+- [[relations]]: relations as sets of pairs, matrix and digraph views, the six properties, heterogeneous relations, inverses, and composition as boolean matrix multiplication.
+- [[equivalence-relations]]: reflexive, symmetric and transitive as the abstraction of equality, equivalence classes and why they partition a set, quotient sets, and congruence modulo $n$.
+- [[order-relations]]: partial, strict and total orders, posets and incomparability, Hasse diagrams and cover relations, maximal versus greatest elements, and well-orders.
+- [[functions]]: functions as single-valued relations, image versus codomain and preimage, injective, surjective and bijective, composition, and inverses.
+- [[countability]]: infinity as a concept and its indeterminate forms, equinumerosity by bijection, countable sets including $\mathbb{Q}$, Cantor's diagonal argument, and Cantor's theorem.
+
+#### Numbers and order
+
+- [[number-sets]]: the chain $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R} \subset \mathbb{C}$ read as successive closure repairs, rationals and irrationals, and algebraic versus transcendental.
+- [[real-numbers]]: order compatible with arithmetic and its consequences, completeness against the gaps in $\mathbb{Q}$, the Archimedean property, existence of square roots, and Young's inequality.
+- [[intervals]]: the four interval forms, what closed actually means, and compactness as closed plus bounded.
+- [[supremum-and-infimum]]: upper and lower bounds, maximum and minimum, least upper bounds with the epsilon characterization, and the behaviour of sup and inf under unions, scaling and set addition.
+- [[complex-numbers]]: the imaginary unit, Cartesian and polar form, the complex plane, multiplication as rotation-scaling, de Moivre's theorem and roots, and Euler's formula with complex logarithms.
+
+#### Abstract algebra
+
+- [[algebraic-structures]]: operations as functions, closure and the five operation properties, the magma-to-field hierarchy with semirings and vector spaces, lattices and Boolean algebras, and homomorphisms.
 
 ### Linear algebra
 
