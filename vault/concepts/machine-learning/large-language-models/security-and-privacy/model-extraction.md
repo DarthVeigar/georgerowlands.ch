@@ -2,7 +2,7 @@
 title: Model Extraction
 type: concept
 created: 2026-08-02
-updated: 2026-08-04
+updated: 2026-08-10
 tags: [security, transformer]
 status: draft
 sources: ["src:e5a8bd7553", "src:53957e6d3d"]
@@ -10,13 +10,13 @@ sources: ["src:e5a8bd7553", "src:53957e6d3d"]
 
 # Model Extraction
 
-A deployed model is reachable only through its API: you send an input, you get an output. **Model extraction** asks how much of the model that channel gives away. The answer is uncomfortable. Depending on what the API returns, an adversary can recover a working imitation, the exact numerical weights of a small network, or, for a production language model, the size of its hidden layer and its entire final weight matrix.
+A deployed model is reachable only through its API: you send an input, you get an output. **Model extraction** asks how much of the model that channel gives away. The answer is uncomfortable. Depending on what the API returns, an adversary can recover a working imitation, the exact numerical weights of a small network, or, for a production language model, the size of its hidden layer and the weights of its final layer.
 
 The motivation is that everything else is secret. The GPT-4 technical report states outright that it contains "no further details about the architecture (including model size), hardware, training compute, dataset construction, training method, or similar". Extraction is the attempt to recover some of that from the outside, and it matters because the withheld details represent the vendor's investment: the architecture search, the data pipeline, and the training run.
 
 ## The threat model
 
-The setup is due to Tramèr et al. (2016). A victim model $f$ sits behind a prediction API. The adversary chooses inputs $\mathbf{x}_1,\dots,\mathbf{x}_q$, observes the responses $f(\mathbf{x}_1),\dots,f(\mathbf{x}_q)$, and from those pairs builds its own $\hat f$.
+The model is simple. A victim model $f$ sits behind a prediction API. The adversary chooses inputs $\mathbf{x}_1,\dots,\mathbf{x}_q$, observes the responses $f(\mathbf{x}_1),\dots,f(\mathbf{x}_q)$, and from those pairs builds its own $\hat f$.
 
 ![An ML service holding a database answers queries x1 through xq from an extraction adversary, returning f(x1) through f(xq), from which the adversary builds its own model f-hat.|520](../../../../assets/model-extraction/threat-model.png)
 
@@ -24,13 +24,21 @@ Write $f : \mathcal{X} \to \mathcal{Y}$ for the target, mapping a $d$-dimensiona
 
 The first is **what the API returns**. A full vector of scores gives away far more per query than a single class label, and a language-model API that returns the top few log-probabilities sits somewhere in between.
 
-The second is **what counts as success**, and this admits degrees. The weakest useful notion is agreement on the data you care about, the **test error** over a test set $D$,
+The second is **what counts as success**. The weakest useful notion is agreement on the data you care about, the **test error** over a test set $D$,
 
 $$
 R(f, \hat f) = \frac{1}{|D|}\sum_{(\mathbf{x}, y)\in D} \mathbb{1}\!\left[f(\mathbf{x}) \ne \hat f(\mathbf{x})\right],
 $$
 
-which is small when $\hat f$ behaves like $f$ on realistic inputs. A far stronger notion is **functional equivalence**, agreement everywhere,
+where $\mathbb{1}[\cdot]$ is $1$ when the condition holds and $0$ otherwise. So the sum counts the inputs in $D$ on which the two models disagree, and dividing by $|D|$ turns that into a fraction: $R = 0.03$ means the copy differs from the target on 3% of the test set and matches it on the other 97%.
+
+:::warning This measures agreement, not correctness
+The label $y$ is carried along by $D$ and never used. The condition inside the indicator compares $\hat f(\mathbf{x})$ against $f(\mathbf{x})$, the *target model's* answer, and never against the true answer.
+
+That is deliberate rather than sloppy. The adversary wants a copy of the model, not a good classifier, so a copy that faithfully reproduces the target's mistakes is a **better** copy and scores lower here, while a copy that quietly corrects them scores worse. The two ideas are worth separating by name: **accuracy** is agreement with $y$, and **fidelity** is agreement with $f$. Extraction is measured on fidelity.
+:::
+
+A far stronger notion is **functional equivalence**, agreement everywhere,
 
 $$
 \forall\, \mathbf{x} \in \mathcal{X}, \quad \hat f(\mathbf{x}) = f(\mathbf{x}).
