@@ -22,13 +22,13 @@ from manim import tempconfig
 from PIL import Image
 
 from figure import Animated, Figure, figures_in
-from scenes import sets
+from scenes import relations, sets
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
 OUT = Path(__file__).parent / "media" / "webp"
 
 #: Figure module to the vault asset folder its files belong in.
-MODULES = {sets: "sets"}
+MODULES = {sets: "sets", relations: "relations"}
 
 
 def settings(scene: type[Figure]) -> dict:
