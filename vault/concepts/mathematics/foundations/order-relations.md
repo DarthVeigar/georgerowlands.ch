@@ -111,7 +111,7 @@ A poset can be drawn as a graph with the elements as vertices and the relation a
 
 The edges it keeps are the **cover relations**. An element $b$ covers $a$ when $a \leq b$, the two are distinct, and there is no $c$ strictly between them, meaning no $c$ with $a \leq c \leq b$ other than $a$ and $b$ themselves. Loops are dropped as implied by reflexivity, short cuts are dropped as implied by transitivity, and direction is conveyed by drawing the larger element higher rather than by arrowheads.
 
-![A Hasse diagram of the subsets of 1, 2, 3, with the empty set at the bottom, the three singletons above it, the three pairs above those, and the full set at the top.|320](../../../assets/order-relations/power-set-hasse.png)
+![A Hasse diagram of the subsets of 1, 2, 3, with the empty set at the bottom, the three singletons above it, the three pairs above those, and the full set at the top.|320](../../../assets/order-relations/power-set-hasse.webp)
 
 The power set of $\{1,2,3\}$ under $\subseteq$ shows the effect. There is no edge from $\emptyset$ straight to $\{1,2,3\}$, even though the containment holds, because the singletons and pairs lie between them. Incomparability is visible too: $\{1\}$ and $\{2\}$ sit at the same height with no path running from one to the other.
 

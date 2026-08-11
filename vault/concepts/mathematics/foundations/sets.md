@@ -95,7 +95,7 @@ $$
 
 Sets are drawn as overlapping circles in a **Venn diagram**, with each region standing for a combination of memberships. Diagrams are the fastest way to guess whether a set identity holds, and the fastest way to find a counterexample when it does not.
 
-![A Venn diagram of three circles labeled dogs, cats and birds, with properties written in the regions: bark and like water for dogs alone, meow and retractable claws for cats alone, wings and beaks for birds alone, tails and fur in the dog-cat overlap, and can be pets in the center.|500](../../../assets/sets/venn-diagram.png)
+![Three overlapping circles A, B and C. Each of the seven regions is shaded more strongly the more sets it lies in, from the pale crescents belonging to one set, through the pairwise overlaps, to the darkest patch at the center that lies in all three.|460](../../../assets/sets/venn-diagram.webp)
 
 ## Subsets and supersets
 
@@ -128,7 +128,7 @@ $$
 A \subset B \iff A \subseteq B \land A \neq B
 $$
 
-![Two panels, each with a small circle S inside a larger circle T. On the left every dot lies inside S and S may equal T. On the right two dots lie in T but outside S, so the containment is strict.|560](../../../assets/sets/subset-and-proper-subset.png)
+![Two panels. On the left A is drawn almost as large as B, since a subset is allowed to equal its superset. On the right A is strictly smaller and three elements of B lie outside it, which is what makes the containment proper.|560](../../../assets/sets/subset-and-proper-subset.webp)
 
 :::example
 - $\{1,2\} \subset \{1,2,3\}$, since the containment holds and the sets differ.
@@ -221,7 +221,7 @@ $$
 A \cap B = \{x \mid x \in A \land x \in B\}
 $$
 
-![Two overlapping circles with only the lens-shaped overlap shaded.|200](../../../assets/sets/intersection.png)
+![Two overlapping circles A and B with only the lens-shaped overlap shaded.|420](../../../assets/sets/intersection.webp)
 
 :::example
 $$
@@ -273,6 +273,8 @@ $$
 A \cap B = \emptyset \iff |A \cap B| = 0
 $$
 
+![Two circles A and B drawn apart, with a dashed gap between them and no region shaded, since there is no overlap to shade.|420](../../../assets/sets/disjoint.webp)
+
 Disjointness is the condition under which counting becomes easy, and it is worth watching for. Every cardinality formula below simplifies when it holds, the blocks of a partition are required to satisfy it, and the additivity axiom of a probability measure assumes it.
 
 :::example
@@ -289,7 +291,7 @@ $$
 A \cup B = \{x \mid x \in A \lor x \in B\}
 $$
 
-![Two overlapping circles with both circles entirely shaded, including the overlap.|200](../../../assets/sets/union.png)
+![Two overlapping circles A and B with both circles entirely shaded, including the overlap.|420](../../../assets/sets/union.webp)
 
 :::example
 $$
@@ -386,7 +388,7 @@ $$
 A \setminus B = \{x \mid x \in A \land x \notin B\}
 $$
 
-![Two overlapping circles with only the part of the left circle outside the overlap shaded.|200](../../../assets/sets/difference.png)
+![Two overlapping circles A and B with only the part of A lying outside the overlap shaded.|420](../../../assets/sets/difference.webp)
 
 :::example
 $$
@@ -426,7 +428,7 @@ $$
 A \ominus B = (A \cup B) \setminus (A \cap B) = (A \setminus B) \cup (B \setminus A)
 $$
 
-![Two overlapping circles with both crescents shaded and the central overlap left blank.|200](../../../assets/sets/symmetric-difference.png)
+![Two overlapping circles A and B with both outer crescents shaded and the central overlap left blank.|420](../../../assets/sets/symmetric-difference.webp)
 
 :::example
 $$
@@ -454,7 +456,7 @@ $$
 A^c = U \setminus A
 $$
 
-![Two circles inside a rectangle, with everything in the rectangle outside the left circle shaded.|200](../../../assets/sets/complement.png)
+![A circle A inside a rounded box U, with everything in the box outside the circle shaded.|440](../../../assets/sets/complement.webp)
 
 The universal set is often left implicit, being obvious from context, but it is never optional. "Everything that is not a prime number" means one thing among the integers and another among the reals.
 
@@ -525,7 +527,7 @@ $$
 
 Building the product means walking the first set and pairing each of its elements with every element of the second.
 
-![A grid whose rows are labeled x, y, z from the set A and whose columns are labeled 1, 2, 3 from the set B, with each of the nine cells holding the corresponding ordered pair.|420](../../../assets/sets/cartesian-product.png)
+![An animated three by three grid. Each element x, y, z of A along the left edge is taken in turn and paired with each element 1, 2, 3 of B along the top, filling one cell per pairing until all nine ordered pairs are present.|460](../../../assets/sets/cartesian-product.webp)
 
 :::example
 $$
@@ -564,7 +566,7 @@ $$
 
 whose elements are ordered $n$-tuples. This is where coordinates come from. The points of the plane are $\mathbb{R}^2$, with the first entry of each pair read as the $x$ coordinate and the second as the $y$ coordinate, three-dimensional space is $\mathbb{R}^3$, and the same construction gives the space $\mathbb{R}^n$ that [[vectors]] live in.
 
-![The Cartesian plane with x and y axes, showing the points (2,3), (-3,1), (-1.5,-2.5) and the origin (0,0), each with dashed lines to its two coordinates.|420](../../../assets/sets/cartesian-plane.png)
+![The plane with x and y axes over a faint unit grid, showing three marked points, each with dashed guides dropped to its two coordinates.|420](../../../assets/sets/cartesian-plane.webp)
 
 ## Power set
 
@@ -578,7 +580,7 @@ Its elements are sets, which is the main thing to keep straight: $1 \in A$ but $
 
 Building it as a tree makes the count obvious. Walk the elements of $A$ one at a time, and for each one branch on a single yes-or-no question: is it in this subset? Every root-to-leaf path is one subset, and every subset is one path.
 
-![A binary decision tree over the set 1, 2, 3. Each level asks whether one element is in the set, and the eight leaves are the eight subsets from the empty set to the full set.|470](../../../assets/sets/power-set-tree.png)
+![An animated binary tree three levels deep. One path is walked in turn, answering whether each of 1, 2 and 3 is in the subset, while a readout above grows from the empty set to the set 1, 3. The remaining seven leaves then appear, giving all eight subsets.|760](../../../assets/sets/power-set-tree.webp)
 
 With $n$ elements there are $n$ independent binary choices, so the tree has $2^n$ leaves:
 
@@ -590,7 +592,7 @@ Counting the leaves by level gives the same number a second way. The subsets wit
 
 The same information can be drawn as a Hasse diagram, with the empty set at the bottom, $A$ at the top, and an edge whenever one subset sits directly inside another. That layout is about the subset relation being an ordering, which is the subject of [[order-relations]].
 
-![A Hasse diagram of the subsets of 1, 2, 3, with the empty set at the bottom, the three singletons above it, the three pairs above those, and the full set at the top.|320](../../../assets/sets/power-set-hasse.png)
+![A Hasse diagram of the subsets of 1, 2, 3, with the empty set at the bottom, the three singletons above it, the three pairs above those, and the full set at the top.|420](../../../assets/sets/power-set-hasse.webp)
 
 :::example
 $$
@@ -618,7 +620,7 @@ A **partition** $P$ of a set $A$ is a set of non-empty subsets of $A$, called bl
 
 Cutting a set into non-overlapping pieces that use it up is one of the most reusable ideas in the subject. It is how a sum gets split into cases, how [[equivalence-relations]] organize a set into classes, and how the law of total probability decomposes an event.
 
-![Three curved pieces separated on the left and fitted together on the right to form a single disc, showing that the blocks of a partition are disjoint and cover the whole set.|380](../../../assets/sets/partition.png)
+![A circle labeled A cut by three wandering lines into blocks of unequal size and irregular shape, shaded in increasing strength, which meet edge to edge with no overlap and no gap.|420](../../../assets/sets/partition.webp)
 
 :::example
 The set $\{1,2,3\}$ has exactly five partitions:
@@ -670,6 +672,6 @@ Countable unions and intersections are exactly the operations a sigma-algebra is
 
 A **multiset**, or **bag**, drops the distinctness requirement and lets an element appear several times, while still ignoring order. What it records for each object is a multiplicity rather than a yes or no, so $\{1,1,2\}$ and $\{1,2\}$ are different multisets and the same set.
 
-![Two boxes side by side. The left box, labeled set, holds six distinct numbered tiles. The right box, labeled multiset, holds six tiles with the values 1, 2 and 3 each appearing twice.|560](../../../assets/sets/multiset.png)
+![Two crates side by side. The one labeled set holds the distinct tiles 1, 2, 3, 4, while the one labeled bag holds 1, 1, 2, 3, 3, with two of the values appearing twice.|620](../../../assets/sets/multiset.webp)
 
 Multisets are rare in mathematics and common in computing, where a collection of items with repeats and no meaningful order comes up constantly. The bag-of-words representation used in [[sparse-retrieval]] is exactly this: a document reduced to how many times each term occurs, with the ordering thrown away.

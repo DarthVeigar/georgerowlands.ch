@@ -2554,3 +2554,32 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - kept the $\sqrt{2}$ irrationality proof on [[proofs]] only, where it is the archetypal contradiction argument, since both source pages carried the same proof. [[number-sets]] states the result and links to it
 - added cross-track links the sources had no way to make: diagonalization to [[undecidability]], counting descriptions to [[kolmogorov-complexity]], the free monoid to [[formal-languages]], semirings to the weighted extensions on [[finite-automata]] and [[context-free-languages]], fields to [[vector-spaces]], Hilbert spaces to [[inner-product]] and [[kernel-methods]], homomorphisms to [[linear-transformations]], complex rotation to [[positional-encoding]], and bags to [[sparse-retrieval]]
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Redrew the sets figures in manim
+
+- created the sibling project `../manim-wiki`, a uv project that renders the vault's figures with manim and copies the PNGs into `assets/`
+- replaced all 13 sourced images on [[sets]] with one consistent set of renders, and added a fourteenth for disjoint sets, which previously had a section and no figure
+- rendered every figure on a transparent background so the site's matte and its per-figure flip control both work, which meant choosing mid-tone colours legible on `#f6f6f4` and `#0e0e10` alike
+- took the site's own rule for the palette, B and W with purple only as signal: structure is grey and the accent marks whatever the figure is about, usually the shaded region
+- set figure text in LaTeX rather than a system font, so the notation matches the pages, which needed TeX Live plus manim's package list
+- redrew the opening three-circle diagram as an abstract A, B, C with each of the seven regions shaded by how many sets it lies in, replacing the dogs-cats-birds figure whose region labels were not all defensible
+- rewrote the alt text for every changed figure and widened the operation diagrams from 200 to 420 pixels, since the originals were small stock images
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Animated two sets figures and moved the assets to WebP
+
+- animated the power-set tree: one path is walked in full, answering whether each element is in the subset while a readout assembles $X$ from the empty set to $\{1,3\}$, and the remaining seven leaves then appear
+- animated the Cartesian product, filling one cell per pairing as each element of $A$ is walked along $B$, so the multiplication principle happens in view rather than being asserted by the finished grid
+- wrote both as ordinary manim scenes with `self.play`, since manim exports the frames itself as a transparent PNG sequence, and packed those frames into animated WebP in `render.py`, which is the only animated format carrying a real alpha channel
+- moved all 14 figures from PNG to lossless WebP, which is pixel-identical with the same transparency at 32% of the size, taking the folder from 936 kB to 552 kB even with two animations added
+- colored the subset panel's formula so $A$ is purple and $B$ is grey, matching the two circles, since the drawing carries no other names
+- strengthened the Cartesian plane's grid and extended it past the axes, so the figure reads as a plane rather than a boxed region
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Figure legibility on the light matte
+
+- tried the shaded regions at a lighter 0.38 and put them back to 0.55 after review, so the operation figures are unchanged in weight
+- moved $U$ out of the complement's shaded box and above it, since a grey label on the fill was hard to read on the light matte, and did the same for the partition labels by lowering the block tints
+- recut the partition with three wandering lines from an off-centre junction instead of equal wedges, so the blocks come out unequal in size and irregular in shape. Equal slices quietly suggest a partition must be tidy, when it asks only that the blocks be disjoint and cover the set
+- gave the Cartesian plane's axes arrowheads at both ends, filled rather than hollow, which needed set_color instead of set_stroke
+- verified 221 pages with clean wiki lint and a successful production build
