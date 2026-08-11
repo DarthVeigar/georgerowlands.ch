@@ -22,13 +22,13 @@ from manim import tempconfig
 from PIL import Image
 
 from figure import Animated, Figure, figures_in
-from scenes import relations, sets
+from scenes import equivalence, relations, sets
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
 OUT = Path(__file__).parent / "media" / "webp"
 
 #: Figure module to the vault asset folder its files belong in.
-MODULES = {sets: "sets", relations: "relations"}
+MODULES = {sets: "sets", relations: "relations", equivalence: "equivalence-relations"}
 
 
 def settings(scene: type[Figure]) -> dict:
@@ -96,6 +96,7 @@ def main() -> None:
             if args.no_copy:
                 print(f"{scene.file:26} {count} {size_kb:7.1f} kB  {built}")
                 continue
+            (VAULT / folder).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(built, VAULT / folder / built.name)
             print(f"{scene.file:26} {count} {size_kb:7.1f} kB  -> {folder}/{built.name}")
 
