@@ -114,13 +114,17 @@ Four words describe the sets involved, and two of them are frequently confused.
   f^{-1}(S) = \{x \in A \mid f(x) \in S\} \subseteq A
   $$
 
-![Two copies of one mapping diagram from A to B. On the left the three elements of B that receive an arrow are highlighted as the image, leaving one unhighlighted. On the right a two-element subset of B is highlighted along with the two elements of A that map into it, one member of the subset receiving no arrow at all.|700](../../../assets/functions/image-and-preimage.webp)
+![A mapping diagram from A to B, with the elements of A labeled domain and those of B labeled codomain. The three elements of B that receive an arrow are outlined and highlighted as the image, leaving d outside it.|520](../../../assets/functions/domain-codomain-image.webp)
 
-Both panels draw the same function, and the difference is only which way the arrows are read. On the left the image is collected by following every arrow forwards and keeping what is reached, so $c$ is left out. On the right a set of outputs is chosen first and traced backwards, and $c$ contributes nothing to the preimage because nothing maps to it.
+Three of the four are visible at once there. Domain and codomain are the two sets the function was declared with, and the image is the part of the codomain the arrows actually reach, which here leaves $d$ out.
 
 The codomain and image differ because the codomain is a promise about where outputs live and the image is the truth about where they are. For $f: \mathbb{R} \to \mathbb{R},\ x \mapsto x^2$, the codomain is $\mathbb{R}$ because that is how the function was declared, while the image is only $[0,\infty)$, since no square is negative. Declaring the same rule as $f: \mathbb{R} \to [0,\infty)$ gives a different function in the formal sense, with the same rule and the same values.
 
-The preimage runs backwards from a set of outputs to a set of inputs, and it works for **any** function, whether or not it can be inverted. For $x \mapsto x^2$, the preimage of $\{4\}$ is $\{-2, 2\}$, the preimage of $\{-1\}$ is $\emptyset$, and neither answer requires $f$ to have an inverse. The notation $f^{-1}$ is doing double duty here, once for this set-to-set operation and once for the inverse function below, and only the second needs $f$ to be bijective.
+The preimage runs backwards from a set of outputs to a set of inputs, and it works for **any** function, whether or not it can be inverted.
+
+![The same mapping diagram, with the two-element set of c and d outlined in B and labeled S, and the single element 4 outlined in A and labeled as the preimage of S. Nothing maps to d.|520](../../../assets/functions/preimage.webp)
+
+Reading the same diagram backwards from $S = \{c, d\}$ gives $f^{-1}(S) = \{4\}$. The preimage is smaller than the set it came from, because nothing maps to $d$ at all, and a set with no preimage at all contributes the empty set rather than breaking the operation. For $x \mapsto x^2$, the preimage of $\{4\}$ is $\{-2, 2\}$, the preimage of $\{-1\}$ is $\emptyset$, and neither answer requires $f$ to have an inverse. The notation $f^{-1}$ is doing double duty here, once for this set-to-set operation and once for the inverse function below, and only the second needs $f$ to be bijective.
 
 ## Properties of functions
 

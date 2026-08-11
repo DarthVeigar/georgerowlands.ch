@@ -2620,3 +2620,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - rebuilt the inverse graph around the page's own example, $f(x) = 2x+1$ against its inverse, rather than the unrelated exponential the sourced image used
 - namespaced the intermediate renders by folder in `render.py`, since two modules may legitimately use one figure name, as relations and functions both do for composition
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Function figure alignment and the four set names
+
+- split the image and preimage figure in two, since one panel could not carry four names. [[functions]] now shows domain, codomain and image together, and the preimage separately with the chosen set labelled $S$, which the earlier figure highlighted without ever saying what it was
+- chose the underlying map so each marked set is contiguous in its oval, because a rectangle drawn around non-adjacent elements silently encloses the one between them
+- kept an element in $S$ that nothing maps to, so the figure shows a preimage coming out smaller than the set it was taken from
+- fixed the panel captions, which were placed under each panel and so followed a bounding box that depends on how the arrows happen to run. They now sit on one baseline
+- added a `fit` step that measures a finished drawing and shrinks it only if it would leave the frame, so hand-written positions can no longer clip silently
+- moved the set labels off the ellipse outlines they were sitting on, keeping the vertical position of the hull each one names
+- made the highlighted table entries bold as well as accent-coloured, since colour alone was faint on the light matte, and added column separators with the plot's x axis lined up on the table's own rule
+- replaced the animated bold swap, which morphed one set of glyphs into another and passed through shapes that were neither
+- verified 221 pages with clean wiki lint and a successful production build
