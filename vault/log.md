@@ -2632,3 +2632,17 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - made the highlighted table entries bold as well as accent-coloured, since colour alone was faint on the light matte, and added column separators with the plot's x axis lined up on the table's own rule
 - replaced the animated bold swap, which morphed one set of glyphs into another and passed through shapes that were neither
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for complex numbers
+
+- redrew all six sourced figures on [[complex-numbers]] in manim, the last page on the track still carrying sourced images, and added three the page never had
+- gave every figure one plane at one scale, since half of them are about angles and a stretched axis would misdraw each one. The plane now takes a span per axis at a shared unit, so a figure that lives in the first quadrant crops the empty stretch of axis instead of shrinking its own content to fit it
+- added the four powers of $i$ as quarter turns around the unit circle, placed where multiplication becomes a rotation-scaling rather than back where the cycle is first computed, so the figure arrives once the reader has the geometry to read it
+- added the $n$-th roots as a regular pentagon, with $\tfrac{\varphi}{n}$ measured from a drawn real axis and $\tfrac{2\pi}{n}$ between successive roots. The angle was previously measured from an axis that was not on the page
+- animated $e^{i\varphi}$ walking once around the unit circle with its two coordinates tracked, which is Euler's formula being read off rather than asserted
+- made the addition figure earn its name by drawing the difference as the parallelogram's other diagonal, and opened the angle between the two numbers so all four labels fit inside
+- split the three arrows in the conjugation figure across three colours, since the same purple for a number and both of its images said they were the same kind of thing
+- extracted `shapes.py` in manim-wiki for the primitives more than one page needs, which `scenes/relations.py` had become a de-facto library for
+- fixed a stale-frame bug in `render.py`: a shorter re-render overwrote frame 0 onward and left the old tail behind, so an animation kept frames from a longer previous version
+- renamed the four duplicated headings, since addition, multiplication, division and powers each appeared once under arithmetic and again under the geometry
+- verified 221 pages with clean wiki lint and a successful production build

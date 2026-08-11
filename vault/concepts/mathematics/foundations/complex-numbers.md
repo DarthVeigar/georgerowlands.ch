@@ -214,7 +214,7 @@ $$
 
 is a bijection onto the plane. Drawing complex numbers this way gives the **complex plane**, also called the Gaussian plane, with the real part on the horizontal axis and the imaginary part on the vertical one.
 
-![The complex plane with axes labeled Re and Im, showing an arrow from the origin to a point z, with its horizontal component x drawn in blue along the real axis and its vertical component y in red along the imaginary axis.|420](../../../assets/complex-numbers/gaussian-plane.png)
+![The complex plane, with the real part a read off the horizontal axis and the imaginary part b off the vertical one, joined to the point by dashed guides.|420](../../../assets/complex-numbers/gaussian-plane.webp)
 
 :::warning
 Complex numbers are drawn as arrows, and they are not [[vectors]]. The picture is the same and the operations are not: two complex numbers can be multiplied and divided by each other, while two vectors in $\mathbb{R}^2$ cannot. The arrow is a phasor, and the resemblance holds only for addition.
@@ -273,7 +273,7 @@ The argument is only defined up to multiples of $2\pi$, since turning a full cir
 
 The modulus and argument are polar coordinates for the same point, and converting back gives a second way to write any complex number.
 
-![The complex plane showing a point with its distance r from the origin and the angle phi it makes with the positive real axis marked.|420](../../../assets/complex-numbers/polar-coordinates.png)
+![The same number given instead by its distance r from the origin and the angle phi it makes with the positive real axis.|420](../../../assets/complex-numbers/polar-coordinates.webp)
 
 Reading the components off the triangle gives $a = r\cos\varphi$ and $b = r\sin\varphi$, so
 
@@ -299,17 +299,17 @@ Each operation defined algebraically above has a geometric meaning in the plane,
 
 ### Conjugation and negation
 
-![The complex plane showing a point z, its conjugate mirrored across the real axis, and its negation placed opposite through the origin.|420](../../../assets/complex-numbers/conjugate-and-negation.png)
+![A number z in gray, its conjugate in purple reflected across the real axis, and its negation in blue placed opposite through the origin.|440](../../../assets/complex-numbers/conjugate-and-negation.webp)
 
 Conjugation flips the sign of the imaginary part, so it is a reflection in the real axis. Negation flips both parts, so it is a point reflection through the origin.
 
-### Addition and subtraction
+### The parallelogram rule
 
-![The complex plane showing two arrows from the origin and their sum obtained by placing one arrow at the tip of the other, forming a parallelogram.|420](../../../assets/complex-numbers/addition-and-subtraction.png)
+![Two numbers and the parallelogram they span. The sum is the diagonal drawn from the origin, and the difference in blue is the other diagonal, reaching from the tip of one to the tip of the other.|440](../../../assets/complex-numbers/addition-and-subtraction.webp)
 
 Addition combines the parts separately, which is the parallelogram rule. This is the one operation that looks like vector arithmetic. It is also the operation the polar form is bad at, since there is no simple formula for the modulus and argument of a sum, so sums are computed in Cartesian form.
 
-### Multiplication
+### Rotation-scaling
 
 In polar form, multiplication becomes strikingly simple. Expanding the product and applying the angle-addition identities for sine and cosine:
 
@@ -328,9 +328,13 @@ $$
 z_1 z_2 = \big(r_1\,\mathrm{cis}\,\varphi_1\big)\big(r_2\,\mathrm{cis}\,\varphi_2\big) = r_1 r_2\,\mathrm{cis}(\varphi_1 + \varphi_2)
 $$
 
-![The complex plane with arrows to z and w, their angles marked, and the product z times w drawn with an arc showing that its angle is the sum of the two and a box stating that the modulus of the product is the product of the moduli.|470](../../../assets/complex-numbers/multiplication.png)
+![Arrows to two numbers with their angles marked, and their product drawn with a third arc reaching as far as the other two together.|440](../../../assets/complex-numbers/multiplication.webp)
 
 Geometrically, multiplying by $z_2 = s\,\mathrm{cis}(\alpha)$ stretches an arrow by the factor $s$ and rotates it counterclockwise by $\alpha$. That combined action is called a rotation-scaling.
+
+This is what the four-cycle of $i$ was all along. Since $i = 1\,\mathrm{cis}\!\left(\tfrac{\pi}{2}\right)$, multiplying by $i$ leaves lengths alone and turns by a quarter of a full circle, so four of them return to where they started.
+
+![The four powers of i on the unit circle, joined by quarter-turn arrows. Each multiplication by i turns a quarter of the way counterclockwise, so the fourth returns to 1.|400](../../../assets/complex-numbers/powers-of-i.webp)
 
 :::example
 Two special cases are worth seeing.
@@ -352,7 +356,7 @@ $$
 so the unit-modulus complex numbers act as pure rotations of the plane. This is why complex multiplication is the compact way to write a two-dimensional rotation, and it is the same rotation that appears block by block in the rotary embeddings of [[positional-encoding]].
 :::
 
-### Division
+### Reversing a rotation-scaling
 
 Division reverses multiplication, so moduli divide and arguments subtract:
 
@@ -360,13 +364,13 @@ $$
 \frac{z_1}{z_2} = \frac{r_1\,\mathrm{cis}(\varphi_1)}{r_2\,\mathrm{cis}(\varphi_2)} = \frac{r_1}{r_2}\,\mathrm{cis}(\varphi_1 - \varphi_2)
 $$
 
-![The complex plane showing two arrows and their quotient, whose length is the ratio of the two lengths and whose angle is the difference of the two angles.|470](../../../assets/complex-numbers/division.png)
+![Arrows to two numbers and their quotient, whose length is the ratio of the two lengths and whose angle is the difference of the two angles.|440](../../../assets/complex-numbers/division.webp)
 
 Compared with the conjugate trick in Cartesian form, this is one line instead of four.
 
 ## De Moivre's theorem
 
-### Powers
+### Raising to a power
 
 Repeating the multiplication rule with $z_1 = z_2 = z$ squares the modulus and doubles the argument:
 
@@ -393,6 +397,8 @@ z_k = \sqrt[n]{r}\;\mathrm{cis}\!\left(\frac{\varphi}{n} + \frac{2\pi}{n}k\right
 $$
 
 Beyond $k = n-1$ the values repeat, since the added angle has then completed a full turn. All $n$ roots have the same modulus $\sqrt[n]{r}$ and are spaced evenly by $\tfrac{2\pi}{n}$, so they sit at the vertices of a regular $n$-gon centered at the origin.
+
+![Five fifth roots at the corners of a regular pentagon. The first sits at the angle phi over n from the real axis, and each next one is a further two pi over n around the circle.|420](../../../assets/complex-numbers/nth-roots.webp)
 
 :::example
 Solve $z^2 = i$.
@@ -434,6 +440,8 @@ z = re^{i\varphi}
 $$
 
 Read geometrically, $e^{i\varphi}$ traces the unit circle as $\varphi$ runs over the reals, which answers what the circle has to do with complex numbers. Multiplying by it moves a point around that circle, and every rule above becomes an exponent rule: $e^{i\varphi_1}e^{i\varphi_2} = e^{i(\varphi_1+\varphi_2)}$ is the statement that arguments add, and $(e^{i\varphi})^n = e^{in\varphi}$ is de Moivre's theorem.
+
+![The point e to the i phi walking once around the unit circle, with its real part read off the horizontal axis as cos phi and its imaginary part off the vertical one as sin phi.|420](../../../assets/complex-numbers/euler-circle.webp)
 
 ### Logarithms
 
