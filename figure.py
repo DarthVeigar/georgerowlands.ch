@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import ModuleType
 
 import numpy as np
-from manim import Scene
+from manim import ORIGIN, Mobject, Scene
 
 
 class Figure(Scene):
@@ -49,6 +49,19 @@ class Animated(Figure):
 def point(x: float, y: float) -> np.ndarray:
     """A manim position from plane coordinates."""
     return np.array([x, y, 0.0])
+
+
+def fit(drawing: Mobject, figure: Figure, margin: float = 0.3) -> Mobject:
+    """Centre a drawing, shrinking it if it would otherwise leave the frame.
+
+    Positions inside a figure are written by hand, so a label added later can
+    push the whole thing past an edge. Measuring the finished drawing and
+    scaling once is what keeps that from silently cropping.
+    """
+    room_w = figure.frame_w() - 2 * margin
+    room_h = figure.frame_h - 2 * margin
+    factor = min(room_w / drawing.width, room_h / drawing.height, 1.0)
+    return drawing.scale(factor).move_to(ORIGIN)
 
 
 def figures_in(module: ModuleType) -> list[type[Figure]]:

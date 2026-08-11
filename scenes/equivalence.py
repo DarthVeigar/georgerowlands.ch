@@ -21,22 +21,12 @@ from manim import (
 
 from figure import Figure, point
 from scenes.relations import digraph_of, matrix_of, side_by_side
-from theme import ACCENT, INK, STROKE_THIN, math, name, outline
+from theme import ACCENT, INK, STROKE_THIN, hull, math, name, outline
 
 #: Two classes over five elements: {1,2,3} and {4,5}.
 BLOCKS = ([0, 1, 2], [3, 4])
 TRIANGLE = (point(0, 0.75), point(-0.72, -0.5), point(0.72, -0.5))
 PAIR = (point(0, 0.65), point(0, -0.65))
-
-
-def hull_style(hull: RoundedRectangle) -> RoundedRectangle:
-    """The outline marking one class."""
-    return hull.set_stroke(ACCENT, width=1.8, opacity=0.55).set_fill(opacity=0)
-
-
-def hull_around(nodes: VGroup, radius: float = 0.5, buff: float = 0.4) -> SurroundingRectangle:
-    """A class outline fitted to whatever it is given."""
-    return hull_style(SurroundingRectangle(nodes, corner_radius=radius, buff=buff))
 
 
 class Blocks(Figure):
@@ -69,12 +59,12 @@ class Blocks(Figure):
         height = max(cluster.height for cluster in clusters) + 0.34
         drawing = VGroup()
         for cluster, tag in zip(clusters, ("[1]", "[4]")):
-            hull = hull_style(
+            hull_shape = hull(
                 RoundedRectangle(width=cluster.width + 0.44, height=height, corner_radius=0.42).move_to(
                     point(cluster.get_center()[0], 0)
                 )
             )
-            drawing.add(hull, cluster, math(tag, 30, ACCENT).next_to(hull, UP, buff=0.14))
+            drawing.add(hull_shape, cluster, math(tag, 30, ACCENT).next_to(hull_shape, UP, buff=0.14))
 
         self.add(side_by_side(matrix_of(rows, accents=pairs).scale(0.8), drawing, gap=1.0))
 
@@ -100,7 +90,7 @@ class Quotient(Figure):
             elements.add(math(str(index + 1), 24).next_to(spot, UP, buff=0.1))
 
         hulls = VGroup(
-            *(hull_around(VGroup(*(Dot(spots[i]) for i in block)), radius=0.4, buff=0.4) for block in BLOCKS)
+            *(hull(SurroundingRectangle(VGroup(*(Dot(spots[i]) for i in block)), corner_radius=0.4, buff=0.4)) for block in BLOCKS)
         )
         left = VGroup(outline(SurroundingRectangle(hulls, corner_radius=0.3, buff=0.3), STROKE_THIN), hulls, elements)
         left.add(name("A", 34).next_to(left, UP, buff=0.12))

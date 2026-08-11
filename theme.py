@@ -88,6 +88,11 @@ def outline(mobject: VMobject, width: float = STROKE, color: str = INK) -> VMobj
     return mobject.set_stroke(color, width=width).set_fill(opacity=0)
 
 
+def hull(shape: VMobject, color: str = ACCENT) -> VMobject:
+    """The outline marking a subset of a drawing, such as a class or an image."""
+    return shape.set_stroke(color, width=1.8, opacity=0.55).set_fill(opacity=0)
+
+
 def shade(mobject: VMobject, opacity: float = FILL, color: str = ACCENT) -> VMobject:
     """Fill marking the region a figure is about."""
     return mobject.set_stroke(width=0).set_fill(color, opacity=opacity)
