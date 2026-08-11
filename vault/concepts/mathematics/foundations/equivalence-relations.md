@@ -57,6 +57,12 @@ Reflexivity guarantees $a \in [a]_R$, so no class is empty and every element bel
 
 Two classes are therefore either identical or disjoint, and never partially overlapping. That is precisely the definition of a partition on [[sets]], so an equivalence relation cuts $A$ into non-overlapping blocks that use it up.
 
+Drawn in the two representations from [[relations]], that cutting is the whole shape of the thing. The digraph falls apart into separate clusters, each of them complete, and the matrix becomes block diagonal.
+
+![A five-element relation shown as a matrix beside its digraph. The matrix is block diagonal, with a three by three block of ones for 1, 2, 3 and a two by two block for 4, 5. The digraph is two separate clusters, each outlined and labeled with its class, carrying a loop at every node and a two-way arrow between every pair.|800](../../../assets/equivalence-relations/equivalence-blocks.webp)
+
+Each property is responsible for one feature of that picture. Reflexivity puts the loop on every node, symmetry makes every arrow two-way, and transitivity fills each cluster in, since any two elements joined through a third must be joined directly. Nothing then connects one cluster to another, because a single arrow across would drag the two clusters into one.
+
 :::proof
 Both statements follow from the three defining properties, with each property doing a distinct job.
 
@@ -68,6 +74,10 @@ Together with $a \in [a]_R$ from reflexivity, every element lies in exactly one 
 :::
 
 The set of all classes is the **quotient set**, written $A / R$ and read "$A$ modulo $R$". Passing from $A$ to $A/R$ is the act of deliberately forgetting the distinctions the relation calls irrelevant, and it is one of the most common constructions in mathematics.
+
+![The set A holding five elements grouped into two outlined classes, an arrow pointing right, and the quotient set A over R holding just two points, labeled with those classes.|620](../../../assets/equivalence-relations/quotient-set.webp)
+
+What the arrow does is worth stating plainly: each block on the left becomes a single element on the right. Five things become two, and everything the relation treated as the same has been made literally identical.
 
 :::example
 For $A = \{1,2,3\}$ with the relation $R$ above, the classes are
@@ -105,7 +115,9 @@ This is an equivalence relation on $\mathbb{Z}$, and each property comes from a 
 - **Transitive:** if $a - b = nk$ and $b - c = nl$, then adding gives $a - c = n(k+l)$, so a sum of multiples of $n$ is a multiple of $n$.
 :::
 
-The classes are the **residue classes**, one for each possible remainder $0, 1, \ldots, n-1$, and the quotient set is written $\mathbb{Z}/n\mathbb{Z}$.
+The classes are the **residue classes**, one for each possible remainder $0, 1, \ldots, n-1$, and the quotient set is written $\mathbb{Z}/n\mathbb{Z}$. Counting through the integers walks the classes in a cycle, returning to the start every $n$ steps, which is why there are exactly $n$ of them no matter how far the integers run in either direction.
+
+![Three points arranged in a triangle, labeled with the classes 0, 1 and 2 and each listing its members, with curved arrows cycling from one to the next labeled plus one.|520](../../../assets/equivalence-relations/congruence-mod-3.webp)
 
 :::example
 Modulo $3$, the integers split into three classes:

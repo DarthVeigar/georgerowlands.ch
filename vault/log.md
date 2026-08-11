@@ -2591,3 +2591,12 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - accented in each property figure exactly the cells and arrows its definition constrains, so the matrix is something to look at rather than a table to decode: the diagonal for reflexive and irreflexive, the mirrored pairs for the symmetry family, and the two-step chain with its short cut for transitive
 - hung each self-loop on the far side of its node from the rest of the graph, since a loop drawn always upward collided with the arrows arriving there
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for equivalence relations
+
+- added three figures to [[equivalence-relations]], which had none, choosing the three ideas that prose states but cannot show
+- drew the block structure in the matrix-and-digraph pair from [[relations]], so an equivalence relation is visibly a special case rather than a new object: the digraph falls into separate complete clusters and the matrix is block diagonal. Added a paragraph making each property responsible for one feature of that picture, and noting that a single arrow across would drag two clusters into one
+- drew the quotient as $A$ with its classes outlined, an arrow, and $A/R$ holding one point per class, since "forgetting the distinctions" is exactly a five-to-two collapse
+- drew congruence modulo 3 as three positions cycled by adding one, which is what keeps the number of classes finite and why the arithmetic survives the quotient
+- fixed `render.py`, which assumed the vault asset folder already existed and so silently copied nothing for a new figure module
+- verified 221 pages with clean wiki lint and a successful production build
