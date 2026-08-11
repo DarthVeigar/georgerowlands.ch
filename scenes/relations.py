@@ -76,8 +76,13 @@ def digraph_of(
     positions: tuple[np.ndarray, ...],
     edges: set[tuple[int, int]],
     accents: set[tuple[int, int]] = frozenset(),
+    labels: tuple[str, ...] | None = None,
 ) -> VGroup:
-    """Nodes as circles, pairs as arrows, and (a, a) as a loop."""
+    """Nodes as circles, pairs as arrows, and (a, a) as a loop.
+
+    `labels` names the nodes when they are not simply 1 to n, which is what a
+    graph drawn for one part of a larger set needs.
+    """
     middle = np.mean(positions, axis=0)
     graph = VGroup()
     for start, end in sorted(edges):
@@ -93,9 +98,10 @@ def digraph_of(
             arrow = Arrow(positions[start], positions[end], buff=NODE_R + 0.04, tip_length=0.18)
             graph.add(arrow.set_color(colour).set_stroke(width=width))
 
+    names = labels or tuple(str(k + 1) for k in range(len(positions)))
     for index, spot in enumerate(positions):
         graph.add(outline(Circle(radius=NODE_R).move_to(spot), STROKE_THIN))
-        graph.add(math(str(index + 1), 30).move_to(spot))
+        graph.add(math(names[index], 30).move_to(spot))
     return graph
 
 

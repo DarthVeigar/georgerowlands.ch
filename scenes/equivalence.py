@@ -9,37 +9,34 @@ from __future__ import annotations
 
 import numpy as np
 from manim import (
-    DOWN,
-    LEFT,
     RIGHT,
     UP,
     Arrow,
-    Circle,
     CurvedArrow,
     Dot,
+    RoundedRectangle,
     SurroundingRectangle,
     VGroup,
 )
 
 from figure import Figure, point
-from scenes.relations import NODE_R, digraph_of, matrix_of, side_by_side
+from scenes.relations import digraph_of, matrix_of, side_by_side
 from theme import ACCENT, INK, STROKE_THIN, math, name, outline
 
 #: Two classes over five elements: {1,2,3} and {4,5}.
 BLOCKS = ([0, 1, 2], [3, 4])
-PLACES = (
-    point(-1.2, 0.8),
-    point(-1.9, -0.55),
-    point(-0.5, -0.55),
-    point(2.0, 0.6),
-    point(2.0, -0.7),
-)
+TRIANGLE = (point(0, 0.75), point(-0.72, -0.5), point(0.72, -0.5))
+PAIR = (point(0, 0.65), point(0, -0.65))
 
 
-def hull_around(nodes: VGroup, radius: float = 0.5, buff: float = 0.62) -> SurroundingRectangle:
+def hull_style(hull: RoundedRectangle) -> RoundedRectangle:
     """The outline marking one class."""
-    hull = SurroundingRectangle(nodes, corner_radius=radius, buff=buff)
     return hull.set_stroke(ACCENT, width=1.8, opacity=0.55).set_fill(opacity=0)
+
+
+def hull_around(nodes: VGroup, radius: float = 0.5, buff: float = 0.4) -> SurroundingRectangle:
+    """A class outline fitted to whatever it is given."""
+    return hull_style(SurroundingRectangle(nodes, corner_radius=radius, buff=buff))
 
 
 class Blocks(Figure):
@@ -59,15 +56,27 @@ class Blocks(Figure):
         rows = [[1 if any(i in b and j in b for b in BLOCKS) else 0 for j in range(5)] for i in range(5)]
         pairs = {(i, j) for i in range(5) for j in range(5) if rows[i][j]}
 
-        graph = digraph_of(PLACES, pairs, accents=pairs)
-        hulls, tags = VGroup(), VGroup()
-        for block, tag in zip(BLOCKS, ("[1]", "[4]")):
-            nodes = VGroup(*(Circle(radius=NODE_R).move_to(PLACES[i]) for i in block))
-            hull = hull_around(nodes)
-            hulls.add(hull)
-            tags.add(math(tag, 30, ACCENT).next_to(hull, UP, buff=0.14))
+        # Each class is drawn as its own little digraph, so its loops radiate
+        # from its own centre and its hull can be measured around the result.
+        clusters = []
+        for places, labels, centre in ((TRIANGLE, ("1", "2", "3"), -1.6), (PAIR, ("4", "5"), 1.9)):
+            inside = {(i, j) for i in range(len(places)) for j in range(len(places))}
+            cluster = digraph_of(places, inside, accents=inside, labels=labels)
+            clusters.append(cluster.move_to(point(centre, 0)))
 
-        self.add(side_by_side(matrix_of(rows, accents=pairs).scale(0.8), VGroup(hulls, graph, tags), gap=1.0))
+        # One height for both hulls, so the two classes line up however many
+        # elements each of them happens to hold.
+        height = max(cluster.height for cluster in clusters) + 0.34
+        drawing = VGroup()
+        for cluster, tag in zip(clusters, ("[1]", "[4]")):
+            hull = hull_style(
+                RoundedRectangle(width=cluster.width + 0.44, height=height, corner_radius=0.42).move_to(
+                    point(cluster.get_center()[0], 0)
+                )
+            )
+            drawing.add(hull, cluster, math(tag, 30, ACCENT).next_to(hull, UP, buff=0.14))
+
+        self.add(side_by_side(matrix_of(rows, accents=pairs).scale(0.8), drawing, gap=1.0))
 
 
 class Quotient(Figure):
@@ -134,10 +143,17 @@ class ModularWheel(Figure):
             wheel.add(math(f"[{k}]", 30, ACCENT).move_to(spot - outward * 0.52))
             wheel.add(math(members[k], 24).move_to(spot + outward * 0.78))
 
-        # The steps bow outward, clear of the labels sitting inside the ring.
+        # The steps bow inward, clear of the class labels sitting on the ring.
         steps = VGroup()
         for start, end in ((0, 1), (1, 2), (2, 0)):
             arc = CurvedArrow(spots[start], spots[end], angle=-0.62, tip_length=0.16)
             steps.add(arc.set_color(INK).set_stroke(width=1.8, opacity=0.8))
 
-        self.add(VGroup(steps, wheel, math("+1", 26).move_to(point(0, 0))).move_to(point(0, 0)))
+        # The modulus goes in the middle, since it is what the whole figure is
+        # about, and the step label sits against one arc rather than competing
+        # with it for the centre.
+        subject = math(r"x \bmod 3", 30).move_to(point(0, 0))
+        anchor = steps[0].point_from_proportion(0.5)
+        step_tag = math("+1", 24).move_to(anchor + anchor / np.linalg.norm(anchor) * 0.3)
+
+        self.add(VGroup(steps, wheel, subject, step_tag).move_to(point(0, 0)))
