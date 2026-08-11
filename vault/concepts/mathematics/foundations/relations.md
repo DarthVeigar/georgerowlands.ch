@@ -42,7 +42,7 @@ A relation on a small set can be written three ways, and moving between them is 
 
 The **relation matrix** puts the elements along both axes and marks each cell $1$ when the pair is in the relation. The **directed graph**, or digraph, draws each element as a node and each pair as an arrow from $a$ to $b$, so a pair $(a,a)$ becomes a loop at $a$. Both say exactly the same thing about the parity relation above.
 
-![The same-parity relation on 1, 2, 3, 4 drawn twice. On the left a four by four matrix of ones and zeros, and on the right the matching digraph, with a loop at every node and a double-headed arrow between 1 and 3 and between 2 and 4.|680](../../../assets/relations/parity-relation.webp)
+![One relation, two representations: the matrix answers "is $(a,b)$ in $R$?" cell by cell, and the digraph draws each 1 as an arrow. Same parity relates every number to itself and to the other one of its kind.|680](../../../assets/relations/parity-relation.webp)
 
 Keeping the two side by side is worth the space, because each makes a different question easy. Whether a relation is symmetric is a glance at whether the matrix is mirrored along its diagonal, while whether one element can be reached from another is a walk in the digraph. Every property below is stated once and then read off both pictures.
 
@@ -82,7 +82,7 @@ $$
 
 The relation $\leq$ on the reals is reflexive, since every number is less than or equal to itself. In the matrix the entire diagonal is $1$, and in the digraph every node carries a loop.
 
-![A relation on 1, 2, 3 as a matrix beside its matching digraph. The three accented diagonal entries are all 1, and every node carries a loop.|560](../../../assets/relations/reflexive.webp)
+![Reflexivity is a claim about the diagonal only: every element must relate to itself, so the diagonal is all 1 and every node loops. What happens between distinct elements is not constrained.|560](../../../assets/relations/reflexive.webp)
 
 ### Irreflexive
 
@@ -94,7 +94,7 @@ $$
 
 The relation $<$ is irreflexive, since no number is less than itself. The diagonal is all $0$, and no node has a loop.
 
-![A relation on 1, 2, 3 as a matrix beside its matching digraph. The three accented diagonal entries are all 0, and no node carries a loop.|560](../../../assets/relations/irreflexive.webp)
+![Irreflexivity forbids the diagonal outright: no element relates to itself, so no node loops. That is a stronger statement than merely failing to be reflexive, which one missing loop would already achieve.|560](../../../assets/relations/irreflexive.webp)
 
 :::warning
 Irreflexive is not the negation of reflexive. Reflexive demands every loop present and irreflexive demands every loop absent, so a relation with some loops and not others is neither. On $\{1,2\}$, the relation $\{(1,1)\}$ is an example.
@@ -110,7 +110,7 @@ $$
 
 Equality is symmetric, since $a = b$ gives $b = a$. The matrix is mirrored along the diagonal, which is exactly what makes a matrix symmetric in the sense used on [[matrices]], and in the digraph every arrow between distinct nodes is matched by one going back.
 
-![A relation on 1, 2, 3 as a matrix beside its matching digraph. The accented off-diagonal entries come in mirrored pairs, and each such pair is drawn as a double-headed arrow.|560](../../../assets/relations/symmetric.webp)
+![Symmetry couples the cells mirrored across the diagonal: $(a,b)$ in the relation forces $(b,a)$ in as well, so an arrow between distinct nodes can never run one way only.|560](../../../assets/relations/symmetric.webp)
 
 ### Antisymmetric
 
@@ -122,7 +122,7 @@ $$
 
 The relation $\geq$ is antisymmetric, since $a \geq b$ and $b \geq a$ force $a = b$. Off the diagonal, at most one of each mirrored pair of cells is $1$. On the diagonal there is no restriction, so loops are allowed.
 
-![A relation on 1, 2, 3 as a matrix beside its matching digraph. Each accented mirrored pair holds a 1 on one side and a 0 on the other, so arrows between distinct nodes run one way only, while loops are still allowed.|560](../../../assets/relations/antisymmetric.webp)
+![Antisymmetry permits at most one direction between distinct elements, so no two-way arrows occur. Loops stay legal, because the condition only bites when $a \neq b$.|560](../../../assets/relations/antisymmetric.webp)
 
 ### Asymmetric
 
@@ -134,7 +134,7 @@ $$
 
 The relation $<$ is asymmetric, since $a < b$ makes $b < a$ impossible. This is the strict version of antisymmetry, and the two differ precisely on the diagonal: taking $a = b$ in the definition says $(a,a) \in R$ implies $(a,a) \notin R$, which forces every loop to be absent. So a relation is asymmetric exactly when it is both antisymmetric and irreflexive.
 
-![A relation on 1, 2, 3 as a matrix beside its matching digraph. The accented diagonal is all 0 and the accented mirrored pair holds at most one 1, so there are no loops and no two-way arrows.|560](../../../assets/relations/asymmetric.webp)
+![Asymmetry is antisymmetry with the diagonal forbidden as well: at most one direction between distinct elements, and no loops at all, which is why it equals antisymmetric plus irreflexive.|560](../../../assets/relations/asymmetric.webp)
 
 ### Transitive
 
@@ -146,7 +146,7 @@ $$
 
 The relation $\leq$ is transitive, since $a \leq b$ and $b \leq c$ give $a \leq c$. In the digraph, wherever a path of length two exists there must also be a direct arrow.
 
-![A relation on 1, 2, 3 as a matrix beside its matching digraph. The accented entries are the two-step chain from 1 to 2 to 3 together with the direct entry from 1 to 3, and the matching arrows are accented in the digraph.|560](../../../assets/relations/transitive.webp)
+![Transitivity closes short cuts: wherever the two-step chain $1 \to 2 \to 3$ exists, the direct arrow $1 \to 3$ must exist too. The accents mark exactly that chain and the arrow it forces.|560](../../../assets/relations/transitive.webp)
 
 :::info
 Transitivity forces loops in a place that is easy to miss. If $(a,b) \in R$ and $(b,a) \in R$, then taking $c = a$ in the definition gives $(a,a) \in R$, and taking the chain the other way gives $(b,b) \in R$. So a relation containing a two-way pair must contain both of the corresponding loops to be transitive. Checking a digraph for transitivity means checking these along with the obvious triangles.
@@ -162,7 +162,7 @@ $$
 
 The first set $A$ is the **domain** and the second set $B$ is the **codomain**, so the relation assigns elements of the domain to elements of the codomain. The natural picture is two columns of nodes with arrows crossing between them.
 
-![Two ovals, A on the left holding 1, 2, 5, 7 and B on the right holding a, c, m, n, with arrows running from the left elements to the right ones. The element m receives no arrow.|440](../../../assets/relations/heterogeneous-relation.webp)
+![Nothing requires the two slots of a relation to draw on one set: here numbers relate to letters. Reflexivity and its relatives lose their meaning in this setting, since a pair $(a,a)$ cannot even be formed.|440](../../../assets/relations/heterogeneous-relation.webp)
 
 Not every element of the codomain need be hit. The subset that is actually reached is the **range** of the relation. In the figure the domain is $\{1,2,5,7\}$, the codomain is $\{a,c,m,n\}$, and the range is $\{a,c,n\}$, since $m$ has no incoming arrow.
 
@@ -192,7 +192,7 @@ $$
 
 Domain and codomain swap roles, and in the digraph every arrow is simply turned around.
 
-![Two panels. On the left the relation R sends 1 to a, 1 to b and 3 to c. On the right the inverse sends a to 1, b to 1 and c to 3, with every arrow reversed.|620](../../../assets/relations/inverse-relation.webp)
+![Inverting a relation costs nothing and loses nothing: $R^{-1}$ holds exactly the pairs of $R$ read backwards, so its diagram is the same diagram with every arrow reversed.|620](../../../assets/relations/inverse-relation.webp)
 
 Inverting twice returns the original, so $(R^{-1})^{-1} = R$, and a relation is symmetric exactly when it equals its own inverse. In matrix terms the inverse is the transpose, which makes that last statement the same one as "the matrix is symmetric".
 
@@ -206,7 +206,7 @@ $$
 
 So $a$ relates to $c$ in the composite when there is at least one **intermediate** element $b$ that $a$ reaches and that reaches $c$. In the digraph the composite is read by following paths of length two from the left column to the right one.
 
-![Three ovals A, B and C. Grey arrows labeled R run from A to B, accent arrows labeled S run from B to C, and following one of each in sequence gives the composite relation from A to C.|500](../../../assets/relations/composition.webp)
+![The composite $S \circ R$ relates an element of $A$ to an element of $C$ exactly when an arrow of $R$ and then an arrow of $S$ carry it across $B$. A path that stalls in the middle contributes nothing.|500](../../../assets/relations/composition.webp)
 
 :::warning
 Composition notation is genuinely inconsistent across sources, and it is worth checking which convention a text uses before trusting a formula.

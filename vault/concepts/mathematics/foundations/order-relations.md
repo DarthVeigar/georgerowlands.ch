@@ -111,17 +111,17 @@ A poset can be drawn as a graph with the elements as vertices and the relation a
 
 The edges it keeps are the **cover relations**. An element $b$ covers $a$ when $a \leq b$, the two are distinct, and there is no $c$ strictly between them, meaning no $c$ with $a \leq c \leq b$ other than $a$ and $b$ themselves. Loops are dropped as implied by reflexivity, short cuts are dropped as implied by transitivity, and direction is conveyed by drawing the larger element higher rather than by arrowheads.
 
-![A Hasse diagram of the subsets of 1, 2, 3, with the empty set at the bottom, the three singletons above it, the three pairs above those, and the full set at the top.|320](../../../assets/order-relations/power-set-hasse.webp)
+![A Hasse diagram keeps only what cannot be inferred: no loops, no short cuts, and height instead of arrowheads, leaving the cover relations of $\subseteq$ on the subsets of $\{1,2,3\}$.|320](../../../assets/order-relations/power-set-hasse.webp)
 
 The power set of $\{1,2,3\}$ under $\subseteq$ shows the effect. There is no edge from $\emptyset$ straight to $\{1,2,3\}$, even though the containment holds, because the singletons and pairs lie between them. Incomparability is visible too: $\{1\}$ and $\{2\}$ sit at the same height with no path running from one to the other.
 
 For a total order the diagram collapses to a single line, since every pair is comparable and each element covers exactly one other. This is why a total order is also called a **linear order**.
 
-![A Hasse diagram drawn as a single vertical chain of the numbers 2, 4, 8, 16 and 32 from bottom to top.|240](../../../assets/order-relations/total-order-hasse.webp)
+![With every pair comparable there is nothing to draw side by side: the Hasse diagram of a total order collapses to one chain, which is why it is also called a linear order.|240](../../../assets/order-relations/total-order-hasse.webp)
 
 Most posets look like neither of those. Divisibility on $\{1,2,3,4,6,8,12\}$ has levels of different widths, a pair of edges that cross, and two elements at the top with nothing above either:
 
-![A Hasse diagram of divisibility on 1, 2, 3, 4, 6, 8 and 12. The number 1 sits at the bottom, 2 and 3 above it, 6 and 4 above those with their connecting edges crossing, and 12 and 8 at the top.|420](../../../assets/order-relations/divisibility-hasse.webp)
+![A typical poset is neither a chain nor a cube: divisibility on $\{1,2,3,4,6,8,12\}$ has levels of different widths, two maximal elements, and a crossing that is pure layout, since only height carries the order.|420](../../../assets/order-relations/divisibility-hasse.webp)
 
 Nothing there is drawn wrongly. Only height carries meaning in a Hasse diagram, so whether an element sits left or right says nothing about the order, and a crossing is an artefact of the layout rather than a fact about the poset. This one would disappear by drawing $6$ on the right, though there are posets whose diagrams cannot be drawn without crossings at all.
 
@@ -133,7 +133,7 @@ An element $m \in X$ is **maximal** when nothing is strictly above it, so no $x 
 
 The difference is what happens with incomparable elements. A maximal element is merely unbeaten, and a poset can have many of them sitting side by side, each incomparable to the others. A greatest element beats everything, which forces it to be comparable to everything, and there can be at most one. Uniqueness follows from antisymmetry: if $m$ and $m'$ were both greatest then $m \leq m'$ and $m' \leq m$, so $m = m'$.
 
-![Two small Hasse diagrams. On the left a diamond whose single top element d is highlighted. On the right a poset whose two top elements c and d are both highlighted, with nothing above either and no edge between them.|560](../../../assets/order-relations/maximal-versus-greatest.webp)
+![One top against two is the whole distinction: on the left $d$ is greatest because everything sits below it, while on the right $c$ and $d$ are each maximal, unbeaten but incomparable, so neither is greatest.|560](../../../assets/order-relations/maximal-versus-greatest.webp)
 
 On the left $d$ is greatest, since everything lies below it. On the right $c$ and $d$ are both maximal, since nothing sits above either, and neither is greatest, since neither sits above the other. The divisibility diagram above is the same situation with $8$ and $12$ at the top.
 

@@ -12,7 +12,7 @@ sources: ["src:5cf4724fee"]
 
 A function describes how one thing depends on another. The cost of a purchase is a function of how many items are bought, and the distance travelled is a function of speed and time. In each case something goes in and exactly one thing comes out.
 
-![A box labeled f with an arrow entering on the left carrying x and an arrow leaving on the right carrying f of x.|380](../../../assets/functions/input-output.webp)
+![A function is a rule with a guarantee: feed it any $x$ from its domain and exactly one $f(x)$ comes out, the same one every time.|380](../../../assets/functions/input-output.webp)
 
 Made precise, a **function** is a [[relations|relation]] between two [[sets]] with one extra requirement. It consists of an input set $A$, the **domain**, an output set $B$, the **codomain**, and a rule assigning to each element of the domain **exactly one** element of the codomain:
 
@@ -31,7 +31,7 @@ which maps each real number to twice itself plus one.
 :::warning
 Not every relation is a function. The requirement is that each element of the domain is assigned to exactly one element of the codomain, which rules out two failures at once.
 
-![Two mapping diagrams. On the left every element of A has exactly one arrow leaving it. On the right the element 2 has two arrows leaving it and the elements 3 and 4 have none, both highlighted.|600](../../../assets/functions/function-or-not.webp)
+![Exactly one output per input is the entire definition, and there are two ways to break it: an input that hedges with two outputs, and inputs that give none. The right panel commits both, and either alone disqualifies it.|600](../../../assets/functions/function-or-not.webp)
 
 The right-hand diagram fails twice. The element $2$ has two outputs, which would make $f(2)$ ambiguous, and the elements $3$ and $4$ have none, which would leave $f(3)$ undefined.
 
@@ -80,7 +80,7 @@ so it is a subset of the Cartesian product $A \times B$. This is worth taking li
 
 That also means the table and the picture hold the same information. Each column of the table is one pair, and one pair is one point:
 
-![A value table for f of x equals 2x plus 1 beside a pair of axes. Each column of the table lights up in turn and its pair appears as a point on the axes, and once all five are placed the line through them is drawn.|700](../../../assets/functions/value-table-to-graph.webp)
+![The table and the graph hold the same pairs, so each column lands as one point. Only the final line goes beyond the table: it asserts a value for every real $x$, not just the five listed.|700](../../../assets/functions/value-table-to-graph.webp)
 
 A table can only ever list finitely many pairs, while the graph of $f: \mathbb{R} \to \mathbb{R}$ has one point for every real number. Drawing the line through the plotted points is a claim about the rule rather than something the table established.
 
@@ -114,7 +114,7 @@ Four words describe the sets involved, and two of them are frequently confused.
   f^{-1}(S) = \{x \in A \mid f(x) \in S\} \subseteq A
   $$
 
-![A mapping diagram from A to B, with the elements of A labeled domain and those of B labeled codomain. The three elements of B that receive an arrow are outlined and highlighted as the image, leaving d outside it.|520](../../../assets/functions/domain-codomain-image.webp)
+![Domain and codomain are chosen when the function is declared; the image is what the arrows actually reach. The gap between promise and truth is $d$, declared as a possible output but never produced.|520](../../../assets/functions/domain-codomain-image.webp)
 
 Three of the four are visible at once there. Domain and codomain are the two sets the function was declared with, and the image is the part of the codomain the arrows actually reach, which here leaves $d$ out.
 
@@ -122,7 +122,7 @@ The codomain and image differ because the codomain is a promise about where outp
 
 The preimage runs backwards from a set of outputs to a set of inputs, and it works for **any** function, whether or not it can be inverted.
 
-![The same mapping diagram, with the two-element set of c and d outlined in B and labeled S, and the single element 4 outlined in A and labeled as the preimage of S. Nothing maps to d.|520](../../../assets/functions/preimage.webp)
+![The preimage collects every input landing in $S$, and it exists for any function whatsoever. Nothing reaches $d$, so that part of $S$ contributes nothing, which is how $f^{-1}(S)$ comes out smaller than $S$.|520](../../../assets/functions/preimage.webp)
 
 Reading the same diagram backwards from $S = \{c, d\}$ gives $f^{-1}(S) = \{4\}$. The preimage is smaller than the set it came from, because nothing maps to $d$ at all, and a set with no preimage at all contributes the empty set rather than breaking the operation. For $x \mapsto x^2$, the preimage of $\{4\}$ is $\{-2, 2\}$, the preimage of $\{-1\}$ is $\emptyset$, and neither answer requires $f$ to have an inverse. The notation $f^{-1}$ is doing double duty here, once for this set-to-set operation and once for the inverse function below, and only the second needs $f$ to be bijective.
 
@@ -146,7 +146,7 @@ $$
 
 On the graph this is the **horizontal line test**: no horizontal line meets the graph more than once, since two points at the same height would be two inputs sharing an output. For finite sets it forces $|A| \leq |B|$, since each input consumes an output of its own.
 
-![Two mapping diagrams. On the left no two arrows share a target. On the right two arrows land on the same element of B, highlighted, so two inputs share an output.|600](../../../assets/functions/injective.webp)
+![Injectivity fails at a collision: once two inputs share the output $a$, knowing the output no longer pins down the input, and that is precisely the information an inverse would need.|600](../../../assets/functions/injective.webp)
 
 ### Surjective
 
@@ -158,7 +158,7 @@ $$
 
 Equivalently $f(A) = B$. On the graph, every horizontal line at a height in $B$ meets it at least once. For finite sets it forces $|A| \geq |B|$, since the inputs have to cover every output.
 
-![Two mapping diagrams. On the left every element of B receives an arrow. On the right one element of B is highlighted and receives none.|600](../../../assets/functions/surjective.webp)
+![Surjectivity is a claim about the codomain being covered: every element of $B$ is hit. On the right one element is missed, so the image falls short of what the function promised.|600](../../../assets/functions/surjective.webp)
 
 Note that surjectivity depends on the declared codomain, not on the rule alone. The rule $x \mapsto x^2$ is not surjective as a map $\mathbb{R} \to \mathbb{R}$ and is surjective as a map $\mathbb{R} \to [0,\infty)$. Any function becomes surjective by shrinking the codomain to the image.
 
@@ -175,7 +175,7 @@ $$
 
 The two conditions are "at most once" and "at least once", and together they pair the two sets off perfectly. For finite sets this forces $|A| = |B|$.
 
-![Two mapping diagrams. On the left the two sets pair off exactly, each element of B receiving one arrow. On the right the map is neither injective nor surjective.|600](../../../assets/functions/bijective.webp)
+![A bijection pairs the two sets off exactly: one arrow out of every input and one arrow into every output, which is the property that makes a function reversible. The right panel fails on both counts at once.|600](../../../assets/functions/bijective.webp)
 
 A bijection is what makes two sets interchangeable, and taking that as the *definition* of having the same size is what allows infinite sets to be compared at all, which is the subject of [[countability]].
 
@@ -189,7 +189,7 @@ $$
 
 The notation reads right to left, which follows from the way $f(g(x))$ is written: the inner function acts first. This is the convention the composition of [[relations]] was matched to.
 
-![Three ovals A, B and C, with arrows labeled g from A to B and f from B to C, and a single arrow underneath labeled f after g running the whole way from A to C.|560](../../../assets/functions/composition.webp)
+![$f \circ g$ is g first, then f: each element crosses $B$ in two hops, and the composite underneath records only where it ends up. The middle set is scaffolding the composite no longer mentions.|560](../../../assets/functions/composition.webp)
 
 :::example
 Take $g(x) = x + 1$ and $f(x) = x^2$, both from $\mathbb{R}$ to $\mathbb{R}$. Then
@@ -225,11 +225,11 @@ $$
 
 Bijectivity is exactly what is needed, and each half handles one failure. Without injectivity some $y$ would come from two different inputs, and $f^{-1}(y)$ would be ambiguous. Without surjectivity some $y$ would come from none, and $f^{-1}(y)$ would be undefined. Those are the same two failures that stop a relation from being a function, now applied to the reversed arrows.
 
-![Two mapping diagrams. On the left f sends each element of A to one of B. On the right every arrow is reversed, sending each element of B back to its unique source.|620](../../../assets/functions/inverse.webp)
+![Only a bijection survives being read backwards: because exactly one arrow enters each element of $B$, reversing all of them still gives one output per input, and $f^{-1}$ undoes $f$.|620](../../../assets/functions/inverse.webp)
 
 Since the inverse swaps inputs and outputs, its graph is the graph of $f$ with the coordinates exchanged, which is a reflection in the line $y = x$.
 
-![The line f of x equals 2x plus 1 and the line for its inverse, drawn on one pair of axes with the dashed line y equals x between them, each the mirror reflection of the other.|400](../../../assets/functions/inverse-graph.webp)
+![Inverting a function swaps the roles of input and output, and on the graph that swap is the reflection in $y = x$: every pair $(x, y)$ of $f$ reappears as $(y, x)$ of $f^{-1}$.|400](../../../assets/functions/inverse-graph.webp)
 
 :::example
 Invert $f: \mathbb{R} \to \mathbb{R},\ x \mapsto 2x+1$.

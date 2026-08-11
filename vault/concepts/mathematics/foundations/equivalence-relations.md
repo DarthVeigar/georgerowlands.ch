@@ -59,7 +59,7 @@ Two classes are therefore either identical or disjoint, and never partially over
 
 Drawn in the two representations from [[relations]], that cutting is the whole shape of the thing. The digraph falls apart into separate clusters, each of them complete, and the matrix becomes block diagonal.
 
-![A five-element relation shown as a matrix beside its digraph. The matrix is block diagonal, with a three by three block of ones for 1, 2, 3 and a two by two block for 4, 5. The digraph is two separate clusters, each outlined and labeled with its class, carrying a loop at every node and a two-way arrow between every pair.|800](../../../assets/equivalence-relations/equivalence-blocks.webp)
+![The three properties force this shape and no other: reflexivity loops every node, symmetry doubles every arrow, and transitivity completes each cluster. An equivalence relation therefore falls apart into full blocks, which is why its matrix is block diagonal and why the classes partition the set.|800](../../../assets/equivalence-relations/equivalence-blocks.webp)
 
 Each property is responsible for one feature of that picture. Reflexivity puts the loop on every node, symmetry makes every arrow two-way, and transitivity fills each cluster in, since any two elements joined through a third must be joined directly. Nothing then connects one cluster to another, because a single arrow across would drag the two clusters into one.
 
@@ -75,7 +75,7 @@ Together with $a \in [a]_R$ from reflexivity, every element lies in exactly one 
 
 The set of all classes is the **quotient set**, written $A / R$ and read "$A$ modulo $R$". Passing from $A$ to $A/R$ is the act of deliberately forgetting the distinctions the relation calls irrelevant, and it is one of the most common constructions in mathematics.
 
-![The set A holding five elements grouped into two outlined classes, an arrow pointing right, and the quotient set A over R holding just two points, labeled with those classes.|620](../../../assets/equivalence-relations/quotient-set.webp)
+![Passing to the quotient forgets everything except which class an element is in: five elements collapse to the two points of $A/R$, one per block of the partition.|620](../../../assets/equivalence-relations/quotient-set.webp)
 
 What the arrow does is worth stating plainly: each block on the left becomes a single element on the right. Five things become two, and everything the relation treated as the same has been made literally identical.
 
@@ -117,7 +117,7 @@ This is an equivalence relation on $\mathbb{Z}$, and each property comes from a 
 
 The classes are the **residue classes**, one for each possible remainder $0, 1, \ldots, n-1$, and the quotient set is written $\mathbb{Z}/n\mathbb{Z}$. Counting through the integers walks the classes in a cycle, returning to the start every $n$ steps, which is why there are exactly $n$ of them no matter how far the integers run in either direction.
 
-![Three points arranged in a triangle, labeled with the classes 0, 1 and 2 and each listing its members, with curved arrows cycling from one to the next labeled plus one.|520](../../../assets/equivalence-relations/congruence-mod-3.webp)
+![Adding 1 steps around the wheel, and counting past $[2]$ wraps back to $[0]$, which is what keeps the classes finite: every integer lands on one of three positions, however far out it sits.|520](../../../assets/equivalence-relations/congruence-mod-3.webp)
 
 :::example
 Modulo $3$, the integers split into three classes:

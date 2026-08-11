@@ -2646,3 +2646,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - fixed a stale-frame bug in `render.py`: a shorter re-render overwrote frame 0 onward and left the old tail behind, so an animation kept frames from a longer previous version
 - renamed the four duplicated headings, since addition, multiplication, division and powers each appeared once under arithmetic and again under the geometry
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | One arrow style and manim's own coordinate systems
+
+- routed every arrowhead through one factory in manim-wiki's `shapes.py`, so straight arrows, curved steps, self-loops and axis tips all carry the same filled triangle at one size. Axis tips had been silently oversized all along, since `NumberLine` sizes its tip with `tip_width`/`tip_height` and ignores the `tip_length` the old code passed, and `add_tip` on a bare arc falls back to an oversized default width, which is what made the loop heads squat
+- named five stroke tiers in `theme.py`, subject over arrows over outlines over guides over hairlines, and swept the two dozen ad-hoc widths in the scenes onto them, with two shared dot radii doing the same for marked points
+- rebuilt the Cartesian plane on manim's `NumberPlane` and the complex plane on `ComplexPlane`, sharing one `AXIS_STYLE` with the plot axes, so a plane looks the same on every page and a complex position comes straight from the number via `n2p`. The complex figures gained the same faint unit grid the Cartesian plane already had
+- rebuilt the value table as manim's `MathTable`, replacing the hand-measured grid, with the plot's x axis still lined up on the table's own rule
+- redrew the power-set Hasse diagram through the shared `hasse_of`, whose edges now trim to each label's own extents, so a wide subset label and a bare digit get the same clearance. [[order-relations]] embeds the same figure, so `render.py` now copies a figure to every folder its `also` attribute names, replacing the hand-copied duplicate that had gone stale, and the leftover `total-order-hasse.png` is gone
+- extracted `chain_mapping` for the two composition figures, which had drawn the same three-oval chain independently on [[relations]] and [[functions]]
+- kept the digraphs and Hasse diagrams hand-rolled deliberately, since manim's `Graph` cannot draw self-loops, merge a symmetric pair into one two-headed arrow, or trim edges clear of bare labels, and said so in the docstrings
+- rewrote all 51 figure captions across the six pages to state what each figure means rather than what it looks like, since the site shows the alt text as the visible caption: the intersection caption now says an element must be in both sets to survive, not that a lens-shaped overlap is shaded
+- verified 221 pages with clean wiki lint and a successful production build
