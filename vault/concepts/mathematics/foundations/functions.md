@@ -12,7 +12,7 @@ sources: ["src:5cf4724fee"]
 
 A function describes how one thing depends on another. The cost of a purchase is a function of how many items are bought, and the distance travelled is a function of speed and time. In each case something goes in and exactly one thing comes out.
 
-![A box with an arrow entering on the left labeled input and an arrow leaving on the right labeled output.|200](../../../assets/functions/input-output.png)
+![A box labeled f with an arrow entering on the left carrying x and an arrow leaving on the right carrying f of x.|380](../../../assets/functions/input-output.webp)
 
 Made precise, a **function** is a [[relations|relation]] between two [[sets]] with one extra requirement. It consists of an input set $A$, the **domain**, an output set $B$, the **codomain**, and a rule assigning to each element of the domain **exactly one** element of the codomain:
 
@@ -31,11 +31,9 @@ which maps each real number to twice itself plus one.
 :::warning
 Not every relation is a function. The requirement is that each element of the domain is assigned to exactly one element of the codomain, which rules out two failures at once.
 
-![A mapping diagram where every element on the left has exactly one arrow leaving it.|200](../../../assets/functions/relation-that-is-a-function.png)
+![Two mapping diagrams. On the left every element of A has exactly one arrow leaving it. On the right the element 2 has two arrows leaving it and the elements 3 and 4 have none, both highlighted.|600](../../../assets/functions/function-or-not.webp)
 
-![A mapping diagram where the element 2 has two arrows leaving it and the elements 3 and 4 have none.|200](../../../assets/functions/relation-that-is-not-a-function.png)
-
-The second diagram fails twice. The element $2$ has two outputs, which would make $f(2)$ ambiguous, and the elements $3$ and $4$ have none, which would leave $f(3)$ undefined.
+The right-hand diagram fails twice. The element $2$ has two outputs, which would make $f(2)$ ambiguous, and the elements $3$ and $4$ have none, which would leave $f(3)$ undefined.
 
 What is allowed is the other direction: several inputs may share an output. The function $f: \mathbb{R} \to \mathbb{R},\ x \mapsto x^2$ sends both $-2$ and $2$ to $4$, and that is a perfectly good function.
 :::
@@ -80,6 +78,12 @@ $$
 
 so it is a subset of the Cartesian product $A \times B$. This is worth taking literally: the graph is not a picture of the function, it *is* the function, since knowing every pair is knowing every value.
 
+That also means the table and the picture hold the same information. Each column of the table is one pair, and one pair is one point:
+
+![A value table for f of x equals 2x plus 1 beside a pair of axes. Each column of the table lights up in turn and its pair appears as a point on the axes, and once all five are placed the line through them is drawn.|700](../../../assets/functions/value-table-to-graph.webp)
+
+A table can only ever list finitely many pairs, while the graph of $f: \mathbb{R} \to \mathbb{R}$ has one point for every real number. Drawing the line through the plotted points is a claim about the rule rather than something the table established.
+
 The number of entries in each tuple is the number of dimensions needed to draw it. A function $f: \mathbb{R} \to \mathbb{R}$ has pairs and lives in the plane, while $f: \mathbb{R}^2 \to \mathbb{R}$ has triples $(x_1, x_2, f(x_1,x_2))$ and needs three dimensions, appearing as a surface.
 
 The single-output requirement has a visual form here, the **vertical line test**: any vertical line meets the graph at most once. A line meeting it twice would be an input with two outputs.
@@ -110,6 +114,10 @@ Four words describe the sets involved, and two of them are frequently confused.
   f^{-1}(S) = \{x \in A \mid f(x) \in S\} \subseteq A
   $$
 
+![Two copies of one mapping diagram from A to B. On the left the three elements of B that receive an arrow are highlighted as the image, leaving one unhighlighted. On the right a two-element subset of B is highlighted along with the two elements of A that map into it, one member of the subset receiving no arrow at all.|700](../../../assets/functions/image-and-preimage.webp)
+
+Both panels draw the same function, and the difference is only which way the arrows are read. On the left the image is collected by following every arrow forwards and keeping what is reached, so $c$ is left out. On the right a set of outputs is chosen first and traced backwards, and $c$ contributes nothing to the preimage because nothing maps to it.
+
 The codomain and image differ because the codomain is a promise about where outputs live and the image is the truth about where they are. For $f: \mathbb{R} \to \mathbb{R},\ x \mapsto x^2$, the codomain is $\mathbb{R}$ because that is how the function was declared, while the image is only $[0,\infty)$, since no square is negative. Declaring the same rule as $f: \mathbb{R} \to [0,\infty)$ gives a different function in the formal sense, with the same rule and the same values.
 
 The preimage runs backwards from a set of outputs to a set of inputs, and it works for **any** function, whether or not it can be inverted. For $x \mapsto x^2$, the preimage of $\{4\}$ is $\{-2, 2\}$, the preimage of $\{-1\}$ is $\emptyset$, and neither answer requires $f$ to have an inverse. The notation $f^{-1}$ is doing double duty here, once for this set-to-set operation and once for the inverse function below, and only the second needs $f$ to be bijective.
@@ -134,7 +142,7 @@ $$
 
 On the graph this is the **horizontal line test**: no horizontal line meets the graph more than once, since two points at the same height would be two inputs sharing an output. For finite sets it forces $|A| \leq |B|$, since each input consumes an output of its own.
 
-![Two panels. The upper one shows an injective function, with a mapping diagram where no two arrows share a target and a graph no horizontal line crosses twice. The lower one shows a function that is not injective, where two inputs map to one output and a horizontal line crosses the curve twice.|620](../../../assets/functions/injective.png)
+![Two mapping diagrams. On the left no two arrows share a target. On the right two arrows land on the same element of B, highlighted, so two inputs share an output.|600](../../../assets/functions/injective.webp)
 
 ### Surjective
 
@@ -146,7 +154,7 @@ $$
 
 Equivalently $f(A) = B$. On the graph, every horizontal line at a height in $B$ meets it at least once. For finite sets it forces $|A| \geq |B|$, since the inputs have to cover every output.
 
-![Two panels. The upper one shows a surjective function, whose mapping diagram leaves no element of the codomain unhit. The lower one shows a function that is not surjective, with an element of the codomain receiving no arrow.|620](../../../assets/functions/surjective.png)
+![Two mapping diagrams. On the left every element of B receives an arrow. On the right one element of B is highlighted and receives none.|600](../../../assets/functions/surjective.webp)
 
 Note that surjectivity depends on the declared codomain, not on the rule alone. The rule $x \mapsto x^2$ is not surjective as a map $\mathbb{R} \to \mathbb{R}$ and is surjective as a map $\mathbb{R} \to [0,\infty)$. Any function becomes surjective by shrinking the codomain to the image.
 
@@ -163,7 +171,7 @@ $$
 
 The two conditions are "at most once" and "at least once", and together they pair the two sets off perfectly. For finite sets this forces $|A| = |B|$.
 
-![Two panels. The upper one shows a bijective function, whose mapping diagram pairs each element of the domain with exactly one element of the codomain and leaves nothing unmatched. The lower one shows a function that fails one of the two conditions.|620](../../../assets/functions/bijective.png)
+![Two mapping diagrams. On the left the two sets pair off exactly, each element of B receiving one arrow. On the right the map is neither injective nor surjective.|600](../../../assets/functions/bijective.webp)
 
 A bijection is what makes two sets interchangeable, and taking that as the *definition* of having the same size is what allows infinite sets to be compared at all, which is the subject of [[countability]].
 
@@ -177,7 +185,7 @@ $$
 
 The notation reads right to left, which follows from the way $f(g(x))$ is written: the inner function acts first. This is the convention the composition of [[relations]] was matched to.
 
-![A diagram with three sets, an arrow g from the first to the second, an arrow f from the second to the third, and a curved arrow from the first to the third labeled as the composition.|420](../../../assets/functions/composition.png)
+![Three ovals A, B and C, with arrows labeled g from A to B and f from B to C, and a single arrow underneath labeled f after g running the whole way from A to C.|560](../../../assets/functions/composition.webp)
 
 :::example
 Take $g(x) = x + 1$ and $f(x) = x^2$, both from $\mathbb{R}$ to $\mathbb{R}$. Then
@@ -213,11 +221,11 @@ $$
 
 Bijectivity is exactly what is needed, and each half handles one failure. Without injectivity some $y$ would come from two different inputs, and $f^{-1}(y)$ would be ambiguous. Without surjectivity some $y$ would come from none, and $f^{-1}(y)$ would be undefined. Those are the same two failures that stop a relation from being a function, now applied to the reversed arrows.
 
-![A mapping diagram with arrows from A to B alongside the same diagram with every arrow reversed, sending each element of B back to its unique source in A.|420](../../../assets/functions/inverse.png)
+![Two mapping diagrams. On the left f sends each element of A to one of B. On the right every arrow is reversed, sending each element of B back to its unique source.|620](../../../assets/functions/inverse.webp)
 
 Since the inverse swaps inputs and outputs, its graph is the graph of $f$ with the coordinates exchanged, which is a reflection in the line $y = x$.
 
-![The curve of f of x equals e to the x plus 20 in green and the curve of its inverse, the natural logarithm of x minus 20, in blue, with the dashed diagonal line y equals x between them showing that each is the mirror reflection of the other.|420](../../../assets/functions/inverse-graph.png)
+![The line f of x equals 2x plus 1 and the line for its inverse, drawn on one pair of axes with the dashed line y equals x between them, each the mirror reflection of the other.|400](../../../assets/functions/inverse-graph.webp)
 
 :::example
 Invert $f: \mathbb{R} \to \mathbb{R},\ x \mapsto 2x+1$.

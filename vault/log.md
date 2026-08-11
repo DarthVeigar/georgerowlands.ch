@@ -2609,3 +2609,14 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - added a two-panel figure for maximal against greatest, one top element beside two, which is the whole distinction and the one the prose had been carrying alone
 - trimmed each Hasse edge along its own direction rather than by a fixed vertical gap, so steep and shallow edges clear their labels equally
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for functions
+
+- redrew all nine sourced figures on [[functions]] in manim, reusing the mapping diagrams from [[relations]], since a function is a relation with one extra requirement and drawing it the same way makes that requirement visible rather than merely stated
+- merged the two "is this a function" images into one two-panel figure and highlighted both failures, the element with two arrows and the elements with none
+- gave each of injective, surjective and bijective a holds-and-fails pair rather than a single diagram, with the accent marking exactly what breaks: the shared target, the unreached element, or both
+- animated the value table becoming a graph, lighting each column in turn as its pair lands as a point and drawing the line once all five are placed, then noted what the animation cannot show, that a table lists finitely many pairs while the graph has one for every real number
+- added an image and preimage figure, one function drawn twice, so the two operations differ only in which way the arrows are read. The unreached element is in the chosen output set on the right, which is what makes a preimage smaller than expected
+- rebuilt the inverse graph around the page's own example, $f(x) = 2x+1$ against its inverse, rather than the unrelated exponential the sourced image used
+- namespaced the intermediate renders by folder in `render.py`, since two modules may legitimately use one figure name, as relations and functions both do for composition
+- verified 221 pages with clean wiki lint and a successful production build
