@@ -22,7 +22,7 @@ from manim import tempconfig
 from PIL import Image
 
 from figure import Animated, Figure, figures_in
-from scenes import equivalence, orders, relations, sets
+from scenes import equivalence, functions, orders, relations, sets
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
 OUT = Path(__file__).parent / "media" / "webp"
@@ -33,6 +33,7 @@ MODULES = {
     relations: "relations",
     equivalence: "equivalence-relations",
     orders: "order-relations",
+    functions: "functions",
 }
 
 
@@ -95,7 +96,7 @@ def main() -> None:
             if args.only and args.only != scene.file:
                 continue
             images = frames(scene)
-            built = save(images, scene, OUT / f"{scene.file}.webp")
+            built = save(images, scene, OUT / folder / f"{scene.file}.webp")
             size_kb = built.stat().st_size / 1024
             count = f"{len(images):3d} frames" if len(images) > 1 else "      still"
             if args.no_copy:
