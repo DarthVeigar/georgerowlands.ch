@@ -2600,3 +2600,12 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - drew congruence modulo 3 as three positions cycled by adding one, which is what keeps the number of classes finite and why the arithmetic survives the quotient
 - fixed `render.py`, which assumed the vault asset folder already existed and so silently copied nothing for a new figure module
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for order relations
+
+- redrew the total-order chain in manim, which was the last sourced PNG on the track, and drew it vertically so the collapse to a single line reads at a glance
+- added a divisibility poset on $\{1,2,3,4,6,8,12\}$ as the untidy counterpart to the power set and the chain, since those two are unrepresentatively clean: it has levels of different widths, a pair of crossing edges, and two elements at the top
+- said what a crossing means, which is nothing. Only height carries order in a Hasse diagram, so a crossing is an artefact of the layout, removable here by drawing 6 on the right and not removable at all for some posets
+- added a two-panel figure for maximal against greatest, one top element beside two, which is the whole distinction and the one the prose had been carrying alone
+- trimmed each Hasse edge along its own direction rather than by a fixed vertical gap, so steep and shallow edges clear their labels equally
+- verified 221 pages with clean wiki lint and a successful production build

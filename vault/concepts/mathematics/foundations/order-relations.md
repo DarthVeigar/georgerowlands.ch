@@ -117,7 +117,13 @@ The power set of $\{1,2,3\}$ under $\subseteq$ shows the effect. There is no edg
 
 For a total order the diagram collapses to a single line, since every pair is comparable and each element covers exactly one other. This is why a total order is also called a **linear order**.
 
-![A Hasse diagram drawn as a single straight chain of five dots labeled 2, 4, 8, 16 and 32 from bottom to top.|400](../../../assets/order-relations/total-order-hasse.png)
+![A Hasse diagram drawn as a single vertical chain of the numbers 2, 4, 8, 16 and 32 from bottom to top.|240](../../../assets/order-relations/total-order-hasse.webp)
+
+Most posets look like neither of those. Divisibility on $\{1,2,3,4,6,8,12\}$ has levels of different widths, a pair of edges that cross, and two elements at the top with nothing above either:
+
+![A Hasse diagram of divisibility on 1, 2, 3, 4, 6, 8 and 12. The number 1 sits at the bottom, 2 and 3 above it, 6 and 4 above those with their connecting edges crossing, and 12 and 8 at the top.|420](../../../assets/order-relations/divisibility-hasse.webp)
+
+Nothing there is drawn wrongly. Only height carries meaning in a Hasse diagram, so whether an element sits left or right says nothing about the order, and a crossing is an artefact of the layout rather than a fact about the poset. This one would disappear by drawing $6$ on the right, though there are posets whose diagrams cannot be drawn without crossings at all.
 
 ## Extreme elements
 
@@ -126,6 +132,10 @@ Posets have two different notions of "at the top", and they coincide only when t
 An element $m \in X$ is **maximal** when nothing is strictly above it, so no $x \in X$ has $m < x$. It is the **greatest** element when it is above everything, so $x \leq m$ for all $x \in X$. **Minimal** and **least** are defined the same way downwards.
 
 The difference is what happens with incomparable elements. A maximal element is merely unbeaten, and a poset can have many of them sitting side by side, each incomparable to the others. A greatest element beats everything, which forces it to be comparable to everything, and there can be at most one. Uniqueness follows from antisymmetry: if $m$ and $m'$ were both greatest then $m \leq m'$ and $m' \leq m$, so $m = m'$.
+
+![Two small Hasse diagrams. On the left a diamond whose single top element d is highlighted. On the right a poset whose two top elements c and d are both highlighted, with nothing above either and no edge between them.|560](../../../assets/order-relations/maximal-versus-greatest.webp)
+
+On the left $d$ is greatest, since everything lies below it. On the right $c$ and $d$ are both maximal, since nothing sits above either, and neither is greatest, since neither sits above the other. The divisibility diagram above is the same situation with $8$ and $12$ at the top.
 
 :::example
 In the Hasse diagram of $\mathcal{P}(\{1,2,3\})$ above, $\{1,2,3\}$ is greatest and $\emptyset$ is least, since containment relates them to everything.
