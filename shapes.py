@@ -2,9 +2,16 @@
 
 These are the shapes the vault's pages keep reaching for: a set as an oval of
 labelled elements, a relation as a matrix or a digraph, a poset as a Hasse
-diagram, and a pair of axes. Keeping them here rather than in whichever page
-happened to need one first is what lets a function be drawn as the relation it
-is, and an equivalence relation as the relation it is.
+diagram, and the coordinate systems. Keeping them here rather than in whichever
+page happened to need one first is what lets a function be drawn as the
+relation it is, and an equivalence relation as the relation it is.
+
+Anything with an arrowhead goes through `arrow`, `curved_arrow` or the axis
+style below, so every head in every figure is the same filled triangle at the
+same size. Coordinate systems are manim's own (`Axes`, `NumberPlane`,
+`ComplexPlane`) restyled once in `AXIS_STYLE`; digraphs and Hasse diagrams stay
+hand-rolled because manim's `Graph` cannot draw the things these figures are
+about (self-loops, merged two-way arrows, edges trimmed clear of bare labels).
 
 The layout of any particular figure stays in its own module. Only the pieces
 belong here.
@@ -14,23 +21,41 @@ from __future__ import annotations
 
 import numpy as np
 from manim import (
+    DOWN,
     LEFT,
     PI,
     RIGHT,
     UP,
     Arc,
+    ArcBetweenPoints,
     Arrow,
     Axes,
     Circle,
+    ComplexPlane,
+    DashedLine,
     DoubleArrow,
     Ellipse,
     Line,
     Matrix,
+    NumberPlane,
     VGroup,
 )
 
 from figure import Figure, fit, point
-from theme import ACCENT, INK, STROKE_THIN, math, name, outline, text
+from theme import (
+    ACCENT,
+    GUIDE,
+    HAIRLINE,
+    INK,
+    STROKE,
+    STROKE_MID,
+    STROKE_THIN,
+    TIP,
+    math,
+    name,
+    outline,
+    text,
+)
 
 Pair = tuple[int, int]
 
@@ -39,6 +64,138 @@ NODE_R = 0.42
 #: Panel captions share one height rather than following each panel's own
 #: extent, which depends on how its arrows happen to run.
 CAPTION_Y = -1.6
+
+
+# --- arrows and guides, one style for all of them -----------------------------
+
+
+def arrow(start: np.ndarray, end: np.ndarray, *, color: str = INK, width: float = STROKE_MID,
+          buff: float = 0.0, both: bool = False) -> Arrow:
+    """A straight arrow with the standard head.
+
+    The length-ratio caps are lifted so a short arrow keeps the same head and
+    stroke as a long one; consistency across figures is the whole point.
+    set_color rather than set_stroke, so the head's fill is coloured too.
+    """
+    kind = DoubleArrow if both else Arrow
+    drawn = kind(
+        start,
+        end,
+        buff=buff,
+        tip_length=TIP,
+        max_tip_length_to_length_ratio=0.5,
+        max_stroke_width_to_length_ratio=25.0,
+    )
+    return drawn.set_color(color).set_stroke(width=width)
+
+
+def curved_arrow(start: np.ndarray, end: np.ndarray, angle: float, *, color: str = INK,
+                 width: float = STROKE_THIN, opacity: float = 1.0) -> ArcBetweenPoints:
+    """An arc between two points with the standard head, for cyclic steps.
+
+    Stroke is set before the tip is added: a tip added first keeps its own
+    default colour and comes out as an empty outline.
+    """
+    arc = ArcBetweenPoints(start, end, angle=angle)
+    arc.set_stroke(color, width=width, opacity=opacity)
+    # Width as well as length: add_tip on a bare arc falls back to manim's
+    # oversized default width, which is what made curved heads squat.
+    arc.add_tip(tip_length=TIP, tip_width=TIP)
+    return arc
+
+
+def guide(start: np.ndarray, end: np.ndarray, *, color: str = INK, opacity: float = 0.5) -> DashedLine:
+    """A dashed guide: construction lines, mirrors, dropped coordinates."""
+    return DashedLine(start, end).set_stroke(color, width=GUIDE, opacity=opacity)
+
+
+# --- coordinate systems, manim's own restyled once ----------------------------
+
+#: One axis style for every coordinate system, so an axis in one figure is an
+#: axis in all of them: same stroke, same ticks, same tip as `arrow`. NumberLine
+#: sizes its tip with `tip_width`/`tip_height`, not `tip_length`; passing the
+#: wrong key is silently ignored and falls back to manim's oversized default.
+AXIS_STYLE = {
+    "stroke_width": STROKE_THIN,
+    "include_ticks": True,
+    "tick_size": 0.06,
+    "include_tip": True,
+    "tip_width": TIP,
+    "tip_height": TIP,
+}
+
+#: How the background grid of a plane is drawn, faint under everything else.
+GRID_STYLE = {"stroke_color": INK, "stroke_width": HAIRLINE}
+
+
+def plot_axes(x_range: list[float], y_range: list[float], length: float = 4.2, height: float | None = None) -> Axes:
+    """Plain axes for a function graph.
+
+    `height` defaults to `length`. Passing it lets an axis run further than the
+    other without changing the scale, which is how a figure crops away empty
+    space while keeping angles true.
+    """
+    axes = Axes(
+        x_range=x_range,
+        y_range=y_range,
+        x_length=length,
+        y_length=length if height is None else height,
+        axis_config=dict(AXIS_STYLE),
+    )
+    axes.set_color(INK)
+    return axes
+
+
+Span = tuple[float, float]
+
+
+def number_grid(across: Span, up: Span | None = None, unit: float = 1.0, grid_opacity: float = 0.3) -> NumberPlane:
+    """The plane as manim's NumberPlane: themed axes over a faint unit grid.
+
+    One `unit` fixes the screen length of 1 on both axes, so the scale stays
+    uniform however far each axis runs and an angle on the page is the angle in
+    the data. Giving the axes different spans is then just cropping: it trims a
+    stretch of axis nothing is drawn on.
+    """
+    up = up or across
+    plane = NumberPlane(
+        x_range=[*across, 1],
+        y_range=[*up, 1],
+        x_length=(across[1] - across[0]) * unit,
+        y_length=(up[1] - up[0]) * unit,
+        axis_config=dict(AXIS_STYLE),
+        background_line_style=dict(GRID_STYLE, stroke_opacity=grid_opacity),
+        faded_line_ratio=0,
+    )
+    plane.axes.set_color(INK)
+    return plane
+
+
+def complex_plane(across: Span = (-3.0, 3.0), up: Span | None = None, unit: float = 0.73,
+                  grid_opacity: float = 0.22) -> ComplexPlane:
+    """The complex plane, with Re and Im named and `n2p` taking a complex number.
+
+    Built on manim's ComplexPlane so positions come straight from the numbers,
+    at one uniform `unit` for the same reason as `number_grid`: half the
+    complex figures are about angles, and a stretched axis would quietly
+    misdraw every one of them.
+    """
+    up = up or across
+    plane = ComplexPlane(
+        x_range=[*across, 1],
+        y_range=[*up, 1],
+        x_length=(across[1] - across[0]) * unit,
+        y_length=(up[1] - up[0]) * unit,
+        axis_config=dict(AXIS_STYLE),
+        background_line_style=dict(GRID_STYLE, stroke_opacity=grid_opacity),
+        faded_line_ratio=0,
+    )
+    plane.axes.set_color(INK)
+    plane.add(
+        math(r"\mathrm{Re}", 24).next_to(plane.x_axis.get_end(), DOWN + RIGHT, buff=0.08),
+        math(r"\mathrm{Im}", 24).next_to(plane.y_axis.get_end(), UP + LEFT, buff=0.08),
+    )
+    return plane
 
 
 # --- sets drawn as ovals of elements ------------------------------------------
@@ -70,8 +227,7 @@ def link(source, target, accent: bool = False) -> Arrow:
     rightwards = target.get_center()[0] >= source.get_center()[0]
     tail = source.get_right() if rightwards else source.get_left()
     head = target.get_left() if rightwards else target.get_right()
-    arrow = Arrow(tail, head, buff=0.16, tip_length=0.16)
-    return arrow.set_color(ACCENT if accent else INK).set_stroke(width=2.0)
+    return arrow(tail, head, color=ACCENT if accent else INK, buff=0.16)
 
 
 def mapping(
@@ -88,6 +244,34 @@ def mapping(
     right, to_b = oval(outputs, centre + RIGHT * 1.15, tags[1], height)
     arrows = VGroup(*(link(from_a[i], to_b[j], accent=(i, j) in accents) for i, j in pairs))
     return VGroup(left, right, arrows), from_a, to_b
+
+
+def chain_mapping(
+    stations: list[tuple[str, list[str]]],
+    hops: list[tuple[list[Pair], frozenset[Pair]]],
+    centre: np.ndarray,
+    height: float = 2.6,
+    spread: float = 2.6,
+) -> tuple[VGroup, list[VGroup], list[list]]:
+    """A row of ovals joined by one family of arrows per hop.
+
+    This is how a composition is drawn, of relations and of functions alike:
+    `stations` names each set and its elements, and each hop gives its pairs
+    with the ones to accent. Returns the drawing, the ovals, and the element
+    labels per station, so a caller can hang its own tags and arrows on the
+    result.
+    """
+    ovals, elements = [], []
+    for k, (tag, items) in enumerate(stations):
+        drawn, spots = oval(items, centre + RIGHT * spread * (k - (len(stations) - 1) / 2), tag, height)
+        ovals.append(drawn)
+        elements.append(spots)
+
+    arrows = VGroup()
+    for k, (pairs, accents) in enumerate(hops):
+        for i, j in pairs:
+            arrows.add(link(elements[k][i], elements[k + 1][j], accent=(i, j) in accents))
+    return VGroup(*ovals, arrows), ovals, elements
 
 
 # --- relations drawn as matrices and digraphs ---------------------------------
@@ -126,11 +310,15 @@ def matrix_of(rows: list[list[int]], accents: set[Pair] = frozenset()) -> VGroup
 
 def loop_at(centre: np.ndarray, outward: np.ndarray, accent: bool = False) -> Arc:
     """A self-loop, hung on the far side of its node from the rest of the graph
-    so it does not collide with the arrows arriving there."""
+    so it does not collide with the arrows arriving there.
+
+    manim's Graph cannot draw these at all, which is one of the reasons the
+    digraphs here are hand-rolled. Stroke before tip, as in `curved_arrow`.
+    """
     bearing = np.arctan2(outward[1], outward[0])
     arc = Arc(radius=0.3, start_angle=bearing + 1.2 * PI, angle=1.6 * PI, arc_center=centre + 0.62 * outward)
-    arc.set_stroke(ACCENT if accent else INK, width=2.4 if accent else 2.0)
-    arc.add_tip(tip_length=0.17)
+    arc.set_stroke(ACCENT if accent else INK, width=STROKE if accent else STROKE_THIN)
+    arc.add_tip(tip_length=TIP, tip_width=TIP)
     return arc
 
 
@@ -142,23 +330,24 @@ def digraph_of(
 ) -> VGroup:
     """Nodes as circles, pairs as arrows, and (a, a) as a loop.
 
-    `labels` names the nodes when they are not simply 1 to n, which is what a
-    graph drawn for one part of a larger set needs.
+    Deliberately not manim's DiGraph: these figures need self-loops, and a
+    symmetric pair merged into one two-headed arrow rather than two arrows
+    lying on top of each other. `labels` names the nodes when they are not
+    simply 1 to n, which is what a graph drawn for one part of a larger set
+    needs.
     """
     middle = np.mean(positions, axis=0)
     graph = VGroup()
     for start, end in sorted(edges):
         lit = (start, end) in accents
-        colour, width = (ACCENT, 2.8) if lit else (INK, 2.0)
+        colour, width = (ACCENT, STROKE) if lit else (INK, STROKE_MID)
         if start == end:
             away = positions[start] - middle
             graph.add(loop_at(positions[start], away / np.linalg.norm(away), lit))
         elif (end, start) in edges and start < end:
-            arrow = DoubleArrow(positions[start], positions[end], buff=NODE_R + 0.04, tip_length=0.18)
-            graph.add(arrow.set_color(colour).set_stroke(width=width))
+            graph.add(arrow(positions[start], positions[end], color=colour, width=width, buff=NODE_R + 0.04, both=True))
         elif (end, start) not in edges:
-            arrow = Arrow(positions[start], positions[end], buff=NODE_R + 0.04, tip_length=0.18)
-            graph.add(arrow.set_color(colour).set_stroke(width=width))
+            graph.add(arrow(positions[start], positions[end], color=colour, width=width, buff=NODE_R + 0.04))
 
     names = labels or tuple(str(k + 1) for k in range(len(positions)))
     for index, spot in enumerate(positions):
@@ -176,20 +365,26 @@ def hasse_of(
     """Labels at their positions, joined by an edge for each cover.
 
     No arrowheads: a Hasse diagram lets height carry the direction. Each edge
-    is trimmed along its own direction rather than by a fixed vertical gap, so
-    a steep edge and a shallow one clear their labels equally.
+    is trimmed to its own labels' extents along its own direction, so a wide
+    label such as a subset and a bare digit both get the same clearance, and a
+    steep edge and a shallow one clear their labels equally.
     """
+
+    def reach(label, along: np.ndarray) -> float:
+        """Distance from a label's centre to its edge along a direction."""
+        halves = ((0, label.width / 2), (1, label.height / 2))
+        spans = [half / abs(along[axis]) for axis, half in halves if abs(along[axis]) > 1e-6]
+        return min(spans) + 0.16
+
+    labels = {t: math(t, size, ACCENT if t in accents else INK).move_to(spot) for t, spot in places.items()}
     edges = VGroup()
     for lower, upper in covers:
         start, end = places[lower], places[upper]
         along = (end - start) / np.linalg.norm(end - start)
-        edges.add(Line(start + along * 0.34, end - along * 0.34))
-    edges.set_stroke(INK, width=1.8, opacity=0.7)
+        edges.add(Line(start + along * reach(labels[lower], along), end - along * reach(labels[upper], along)))
+    edges.set_stroke(INK, width=GUIDE, opacity=0.7)
 
-    labels = VGroup(
-        *(math(t, size, ACCENT if t in accents else INK).move_to(spot) for t, spot in places.items())
-    )
-    return VGroup(edges, labels)
+    return VGroup(edges, VGroup(*labels.values()))
 
 
 # --- arranging and captioning --------------------------------------------------
@@ -208,34 +403,22 @@ def caption(words: str, centre_x: float, accent: bool = False) -> VGroup:
 
 def divider(height: float = 2.1) -> Line:
     """The rule between two panels."""
-    return Line(point(0, height), point(0, -height)).set_stroke(INK, width=1, opacity=0.35)
+    return Line(point(0, height), point(0, -height)).set_stroke(INK, width=HAIRLINE, opacity=0.35)
 
 
 def two_panels(left: VGroup, right: VGroup, words: tuple[str, str], figure: Figure) -> VGroup:
-    """A holds-and-fails pair, captioned on one baseline and fitted."""
+    """A holds-and-fails pair, captioned on one baseline and fitted.
+
+    Captions sit under their own panel's centre, however wide each panel
+    happens to be.
+    """
     return fit(
-        VGroup(left, right, divider(), caption(words[0], -2.6), caption(words[1], 2.6, accent=True)),
+        VGroup(
+            left,
+            right,
+            divider(),
+            caption(words[0], left.get_center()[0]),
+            caption(words[1], right.get_center()[0], accent=True),
+        ),
         figure,
     )
-
-
-# --- plots ---------------------------------------------------------------------
-
-
-def plot_axes(x_range: list[float], y_range: list[float], length: float = 4.2, height: float | None = None) -> Axes:
-    """Axes styled to match everything else, with tips and small ticks.
-
-    `height` defaults to `length`. Passing it lets an axis run further than the
-    other without changing the scale, which is how a figure crops away empty
-    space while keeping angles true.
-    """
-    axes = Axes(
-        x_range=x_range,
-        y_range=y_range,
-        x_length=length,
-        y_length=length if height is None else height,
-        tips=True,
-        axis_config={"stroke_width": 2.0, "tip_length": 0.18, "include_ticks": True, "tick_size": 0.06},
-    )
-    axes.set_color(INK)
-    return axes

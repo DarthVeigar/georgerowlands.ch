@@ -14,10 +14,8 @@ from manim import (
     UP,
     Circle,
     Create,
-    DashedLine,
     Difference,
     Dot,
-    DoubleArrow,
     Exclusion,
     FadeIn,
     Intersection,
@@ -31,8 +29,23 @@ from manim import (
     VMobject,
 )
 
-from figure import Animated, Figure, point
-from theme import ACCENT, INK, STROKE, STROKE_THIN, math, math_parts, name, outline, shade, text
+from figure import Animated, Figure, fit, point
+from shapes import divider, guide, hasse_of, number_grid
+from theme import (
+    ACCENT,
+    DOT_R,
+    DOT_SMALL,
+    HAIRLINE,
+    INK,
+    STROKE,
+    STROKE_THIN,
+    math,
+    math_parts,
+    name,
+    outline,
+    shade,
+    text,
+)
 
 RADIUS = 1.55
 
@@ -123,12 +136,11 @@ class SubsetPanels(Figure):
         panel = VGroup(shade(inner.copy()), outer, outline(inner.copy(), STROKE, ACCENT), tag)
         if strict:
             spare = ((0, 1.08), (-0.95, 0.55), (1.0, 0.45))
-            panel.add(*(Dot(centre + point(*spot), radius=0.06, color=INK) for spot in spare))
+            panel.add(*(Dot(centre + point(*spot), radius=DOT_SMALL, color=INK) for spot in spare))
         return panel
 
     def construct(self):
-        divider = Line(point(0, 2.0), point(0, -1.9)).set_stroke(INK, width=1, opacity=0.35)
-        self.add(self.panel(point(-2.3, 0.25), strict=False), self.panel(point(2.3, 0.25), strict=True), divider)
+        self.add(self.panel(point(-2.3, 0.25), strict=False), self.panel(point(2.3, 0.25), strict=True), divider(1.95))
 
 
 class Intersect(Operation):
@@ -184,8 +196,7 @@ class Disjoint(Figure):
     def construct(self):
         left = outline(Circle(radius=1.3).shift(LEFT * 1.65))
         right = outline(Circle(radius=1.3).shift(RIGHT * 1.65))
-        gap = DashedLine(point(-0.35, 0), point(0.35, 0), dash_length=0.09)
-        self.add(left, right, gap.set_stroke(INK, width=2, opacity=0.7), set_names(left, right))
+        self.add(left, right, guide(point(-0.35, 0), point(0.35, 0), opacity=0.7), set_names(left, right))
 
 
 class CartesianProduct(Animated):
@@ -210,7 +221,7 @@ class CartesianProduct(Animated):
         for i in range(len(rows)):
             for j in range(len(cols)):
                 box = Rectangle(width=cell, height=cell).move_to(centre_of(i, j))
-                blanks.add(box.set_stroke(INK, width=1.2, opacity=0.35).set_fill(opacity=0))
+                blanks.add(box.set_stroke(INK, width=HAIRLINE, opacity=0.35).set_fill(opacity=0))
 
         row_tags = VGroup(*(math(t, 32).move_to(centre_of(i, -1)) for i, t in enumerate(rows)))
         col_tags = VGroup(*(math(t, 32).move_to(origin + point(j * cell, cell)) for j, t in enumerate(cols)))
@@ -227,7 +238,7 @@ class CartesianProduct(Animated):
             self.play(row_tags[i].animate.set_color(ACCENT), run_time=0.18)
             for j, col in enumerate(cols):
                 filled = Rectangle(width=cell, height=cell).move_to(centre_of(i, j))
-                filled.set_stroke(INK, width=1.2, opacity=0.5).set_fill(ACCENT, opacity=0.16)
+                filled.set_stroke(INK, width=HAIRLINE, opacity=0.5).set_fill(ACCENT, opacity=0.16)
                 pair = math(f"({row},{col})", 26).move_to(centre_of(i, j))
                 self.play(
                     col_tags[j].animate.set_color(ACCENT),
@@ -249,29 +260,23 @@ class CartesianPlane(Figure):
     frame_h = 7.2
 
     def construct(self):
-        span, reach = 3.0, 3.2
-        # The grid runs past the axes on every side, so the figure reads as a
-        # plane continuing outwards rather than as a box.
-        grid = VGroup(
-            *(Line(point(-reach, k), point(reach, k)) for k in range(-3, 4) if k),
-            *(Line(point(k, -reach), point(k, reach)) for k in range(-3, 4) if k),
-        )
-        axes = VGroup(
-            DoubleArrow(point(-span, 0), point(span, 0), buff=0, tip_length=0.22),
-            DoubleArrow(point(0, -span), point(0, span), buff=0, tip_length=0.22),
+        plane = number_grid((-3.2, 3.2))
+        names = VGroup(
+            math("x", 26).next_to(plane.x_axis.get_end(), DOWN + RIGHT, buff=0.08),
+            math("y", 26).next_to(plane.y_axis.get_end(), UP + LEFT, buff=0.08),
         )
 
         marks = VGroup()
         for x, y in ((2, 1.5), (-1.5, 0.8), (-1, -2)):
-            dot = Dot(point(x, y), radius=0.07, color=ACCENT)
-            guides = VGroup(DashedLine(point(x, y), point(x, 0)), DashedLine(point(x, y), point(0, y)))
-            marks.add(guides.set_stroke(ACCENT, width=1.6, opacity=0.55), dot)
-            marks.add(math(f"({x:g}, {y:g})", 28, ACCENT).next_to(dot, UP + RIGHT, buff=0.06))
-
-        # set_color rather than set_stroke, so the arrow tips are filled too.
-        self.add(grid.set_stroke(INK, width=1.2, opacity=0.35), axes.set_color(INK).set_stroke(width=2.2))
-        self.add(math("x", 32).move_to(point(span + 0.3, -0.32)), math("y", 32).move_to(point(-0.32, span + 0.3)))
-        self.add(marks)
+            spot = plane.c2p(x, y)
+            dot = Dot(spot, radius=DOT_R, color=ACCENT)
+            marks.add(
+                guide(spot, plane.c2p(x, 0), color=ACCENT, opacity=0.55),
+                guide(spot, plane.c2p(0, y), color=ACCENT, opacity=0.55),
+                dot,
+                math(f"({x:g}, {y:g})", 28, ACCENT).next_to(dot, UP + RIGHT, buff=0.06),
+            )
+        self.add(plane, names, marks)
 
 
 class PowerSetTree(Animated):
@@ -302,9 +307,9 @@ class PowerSetTree(Animated):
                     child = parent + point(spread * (1 if chosen else -1), -drop)
                     nodes[(depth + 1, 2 * index + chosen)] = child
                     edge = Line(parent + point(0, -0.18), child + point(0, 0.18))
-                    edges[(depth, index, chosen)] = edge.set_stroke(INK, width=2, opacity=0.4)
+                    edges[(depth, index, chosen)] = edge.set_stroke(INK, width=STROKE_THIN, opacity=0.4)
 
-        dots = VGroup(*(Dot(spot, radius=0.06, color=INK) for key, spot in nodes.items() if key[0] < 3))
+        dots = VGroup(*(Dot(spot, radius=DOT_SMALL, color=INK) for key, spot in nodes.items() if key[0] < 3))
         prompts = VGroup(*(math(rf"{d + 1} \in X\,?", 28).move_to(point(-4.6, top - d * drop)) for d in range(3)))
         branch_tags = VGroup(
             text("out", 24).move_to((nodes[(0, 0)] + nodes[(1, 0)]) / 2 + point(-0.5, 0.12)),
@@ -348,35 +353,30 @@ class PowerSetHasse(Figure):
     file = "power-set-hasse"
     size = (420, 440)
     frame_h = 5.8
+    also = ("order-relations",)
+
+    LEVELS = [[r"\emptyset"], [r"\{1\}", r"\{2\}", r"\{3\}"], [r"\{1,2\}", r"\{1,3\}", r"\{2,3\}"], [r"\{1,2,3\}"]]
 
     def construct(self):
-        levels = [[r"\emptyset"], [r"\{1\}", r"\{2\}", r"\{3\}"], [r"\{1,2\}", r"\{1,3\}", r"\{2,3\}"], [r"\{1,2,3\}"]]
         spread, step = 1.6, 1.6
-        rows = {
-            i: [(t, point((j - (len(texts) - 1) / 2) * spread, -2.2 + i * step)) for j, t in enumerate(texts)]
-            for i, texts in enumerate(levels)
+        places = {
+            expr: point((j - (len(level) - 1) / 2) * spread, -2.2 + i * step)
+            for i, level in enumerate(self.LEVELS)
+            for j, expr in enumerate(level)
         }
 
         def members(expr: str) -> set[str]:
             return set(expr.replace(r"\{", "").replace(r"\}", "").split(",")) - {r"\emptyset"}
 
-        edges = VGroup(
-            *(
-                Line(lower_at + point(0, 0.26), upper_at + point(0, -0.26))
-                for i in range(3)
-                for lower, lower_at in rows[i]
-                for upper, upper_at in rows[i + 1]
-                if members(lower) < members(upper)
-            )
-        )
-        nodes = VGroup(
-            *(
-                math(expr, 28, ACCENT if i in (0, 3) else INK).move_to(spot)
-                for i, entries in rows.items()
-                for expr, spot in entries
-            )
-        )
-        self.add(edges.set_stroke(INK, width=1.8, opacity=0.7), nodes)
+        covers = [
+            (lower, upper)
+            for i in range(len(self.LEVELS) - 1)
+            for lower in self.LEVELS[i]
+            for upper in self.LEVELS[i + 1]
+            if members(lower) < members(upper)
+        ]
+        ends = frozenset({self.LEVELS[0][0], self.LEVELS[-1][0]})
+        self.add(fit(hasse_of(places, covers, accents=ends), self))
 
 
 class Partition(Figure):
@@ -430,7 +430,7 @@ class Partition(Figure):
 
         cuts = VGroup(*(VMobject().set_points_as_corners(path) for path in paths))
         edge = outline(Circle(radius=self.RADIUS))
-        self.add(blocks, cuts.set_stroke(INK, width=2, opacity=0.6), edge, tags)
+        self.add(blocks, cuts.set_stroke(INK, width=STROKE_THIN, opacity=0.6), edge, tags)
         self.add(name("A").next_to(edge, UP, buff=0.18))
 
 
@@ -447,7 +447,7 @@ class Multiset(Figure):
         for i, value in enumerate(values):
             spot = centre + point((i - (len(values) - 1) / 2) * 0.86, 0)
             chip = RoundedRectangle(width=0.62, height=0.62, corner_radius=0.1).move_to(spot)
-            crate.add(chip.set_stroke(ACCENT, width=2).set_fill(ACCENT, opacity=0.2))
+            crate.add(chip.set_stroke(ACCENT, width=STROKE_THIN).set_fill(ACCENT, opacity=0.2))
             crate.add(math(value, 30, ACCENT).move_to(spot))
         return crate
 

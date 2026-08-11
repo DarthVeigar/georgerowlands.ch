@@ -50,8 +50,25 @@ SERIES_SOFT = (
 VIOLET_RAMP = ("#ede9fe", "#c4b5fd", "#a78bfa", ACCENT, "#7c3aed", "#5b21b6")
 
 FILL = 0.55
-STROKE = 3.0
-STROKE_THIN = 2.0
+
+# Stroke tiers. Every stroke in every figure is one of these five, so two
+# figures always agree on how heavy a given kind of line is: the subject is
+# boldest, arrows sit just under it, outlines and axes under that, and guides
+# and grids recede.
+STROKE = 3.0  # the subject: accented arrows, plotted curves, results
+STROKE_MID = 2.2  # ordinary arrows
+STROKE_THIN = 2.0  # outlines, axes, node circles, angle arcs
+GUIDE = 1.6  # dashed guides, Hasse edges, hulls, faint rings
+HAIRLINE = 1.2  # grids and table rules
+
+#: The one arrowhead size. Arrow, DoubleArrow, axis tips, curved arrows and
+#: self-loops all take this, which is what keeps heads identical across figures.
+TIP = 0.18
+
+# Marked points share two radii: a point the figure is about, and the small
+# dots that are mere scenery (spare elements, tree vertices).
+DOT_R = 0.08
+DOT_SMALL = 0.06
 
 
 def mpl_cycle() -> list[str]:
@@ -90,7 +107,7 @@ def outline(mobject: VMobject, width: float = STROKE, color: str = INK) -> VMobj
 
 def hull(shape: VMobject, color: str = ACCENT) -> VMobject:
     """The outline marking a subset of a drawing, such as a class or an image."""
-    return shape.set_stroke(color, width=1.8, opacity=0.55).set_fill(opacity=0)
+    return shape.set_stroke(color, width=GUIDE, opacity=0.55).set_fill(opacity=0)
 
 
 def shade(mobject: VMobject, opacity: float = FILL, color: str = ACCENT) -> VMobject:

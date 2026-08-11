@@ -21,6 +21,11 @@ class Figure(Scene):
     frame_h = 5.0
     scale = 3
 
+    #: Extra vault asset folders that also embed this figure, beyond the one
+    #: its module renders into. render.py copies the file to each, so a page
+    #: reusing a figure never holds a stale duplicate.
+    also: tuple[str, ...] = ()
+
     @classmethod
     def frame_w(cls) -> float:
         width, height = cls.size

@@ -11,8 +11,6 @@ import numpy as np
 from manim import (
     RIGHT,
     UP,
-    Arrow,
-    CurvedArrow,
     Dot,
     RoundedRectangle,
     SurroundingRectangle,
@@ -20,8 +18,8 @@ from manim import (
 )
 
 from figure import Figure, point
-from shapes import digraph_of, matrix_of, side_by_side
-from theme import ACCENT, INK, STROKE_THIN, hull, math, name, outline
+from shapes import arrow, curved_arrow, digraph_of, matrix_of, side_by_side
+from theme import ACCENT, DOT_R, INK, STROKE_THIN, hull, math, name, outline
 
 #: Two classes over five elements: {1,2,3} and {4,5}.
 BLOCKS = ([0, 1, 2], [3, 4])
@@ -86,7 +84,7 @@ class Quotient(Figure):
         }
         elements = VGroup()
         for index, spot in spots.items():
-            elements.add(Dot(spot, radius=0.075, color=INK))
+            elements.add(Dot(spot, radius=DOT_R, color=INK))
             elements.add(math(str(index + 1), 24).next_to(spot, UP, buff=0.1))
 
         hulls = VGroup()
@@ -98,14 +96,13 @@ class Quotient(Figure):
 
         classes = VGroup()
         for tag, spot in (("[1]", point(2.5, 0.45)), ("[4]", point(2.5, -0.6))):
-            classes.add(Dot(spot, radius=0.09, color=ACCENT))
+            classes.add(Dot(spot, radius=DOT_R, color=ACCENT))
             classes.add(math(tag, 28, ACCENT).next_to(spot, RIGHT, buff=0.16))
 
         right = VGroup(outline(SurroundingRectangle(classes, corner_radius=0.3, buff=0.35), STROKE_THIN), classes)
         right.add(math("A/R", 32).next_to(right, UP, buff=0.12))
 
-        arrow = Arrow(left.get_right(), right.get_left(), buff=0.22, tip_length=0.2)
-        self.add(left, right, arrow.set_color(INK).set_stroke(width=2.2))
+        self.add(left, right, arrow(left.get_right(), right.get_left(), buff=0.22))
 
 
 class ModularWheel(Figure):
@@ -130,15 +127,17 @@ class ModularWheel(Figure):
         wheel = VGroup()
         for k, (spot, angle) in enumerate(zip(spots, angles, strict=True)):
             outward = point(np.cos(np.radians(angle)), np.sin(np.radians(angle)))
-            wheel.add(Dot(spot, radius=0.1, color=ACCENT))
+            wheel.add(Dot(spot, radius=DOT_R, color=ACCENT))
             wheel.add(math(f"[{k}]", 30, ACCENT).move_to(spot - outward * 0.52))
             wheel.add(math(members[k], 24).move_to(spot + outward * 0.78))
 
         # The steps bow inward, clear of the class labels sitting on the ring.
-        steps = VGroup()
-        for start, end in ((0, 1), (1, 2), (2, 0)):
-            arc = CurvedArrow(spots[start], spots[end], angle=-0.62, tip_length=0.16)
-            steps.add(arc.set_color(INK).set_stroke(width=1.8, opacity=0.8))
+        steps = VGroup(
+            *(
+                curved_arrow(spots[start], spots[end], angle=-0.62, opacity=0.8)
+                for start, end in ((0, 1), (1, 2), (2, 0))
+            )
+        )
 
         # The modulus goes in the middle, since it is what the whole figure is
         # about, and the step label sits against one arc rather than competing

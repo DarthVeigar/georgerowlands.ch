@@ -15,26 +15,26 @@ from manim import (
     LEFT,
     RIGHT,
     UP,
-    Arrow,
     Create,
     DashedVMobject,
     Dot,
     FadeIn,
-    Line,
+    MathTable,
     RoundedRectangle,
     SurroundingRectangle,
     VGroup,
 )
 
 from figure import Animated, Figure, fit, point
-from shapes import divider, link, mapping, oval, plot_axes, two_panels
-from theme import ACCENT, INK, STROKE_THIN, hull, math, outline, text
+from shapes import arrow, chain_mapping, divider, link, mapping, plot_axes, two_panels
+from theme import ACCENT, DOT_R, GUIDE, HAIRLINE, INK, STROKE, STROKE_THIN, hull, math, outline, text
 
 Pair = tuple[int, int]
 
 #: One map serves both the image and the preimage figures: 3 shares b with 2,
 #: and d is reached by nothing, which is what makes the two ideas differ.
 SAMPLE = [(0, 0), (1, 1), (2, 1), (3, 2)]
+
 
 class InputOutput(Figure):
     """A function as a machine: one thing in, exactly one thing out."""
@@ -45,10 +45,8 @@ class InputOutput(Figure):
 
     def construct(self):
         box = outline(RoundedRectangle(width=1.5, height=1.5, corner_radius=0.18), STROKE_THIN)
-        incoming = Arrow(point(-2.1, 0), box.get_left(), buff=0.12, tip_length=0.18)
-        outgoing = Arrow(box.get_right(), point(2.1, 0), buff=0.12, tip_length=0.18)
-        for arrow in (incoming, outgoing):
-            arrow.set_color(INK).set_stroke(width=2.2)
+        incoming = arrow(point(-2.1, 0), box.get_left(), buff=0.12)
+        outgoing = arrow(box.get_right(), point(2.1, 0), buff=0.12)
         self.add(
             fit(
                 VGroup(
@@ -210,24 +208,18 @@ class Composition(Figure):
     frame_h = 5.0
 
     def construct(self):
-        left, from_a = oval(["a", "b", "c"], point(-2.6, 0.3), "A", 2.6)
-        middle, through_b = oval(["1", "2", "3"], point(0, 0.3), "B", 2.6)
-        right, to_c = oval(["I", "II"], point(2.6, 0.3), "C", 2.6)
-
-        first = VGroup(link(from_a[0], through_b[0]), link(from_a[1], through_b[2]), link(from_a[2], through_b[0]))
-        second = VGroup(link(through_b[0], to_c[1]), link(through_b[2], to_c[0]))
-
-        composite = Arrow(left.get_bottom() + DOWN * 0.1, right.get_bottom() + DOWN * 0.1, buff=0.1, tip_length=0.18)
-        composite.set_color(ACCENT).set_stroke(width=2.2)
-
+        drawing, ovals, _ = chain_mapping(
+            [("A", ["a", "b", "c"]), ("B", ["1", "2", "3"]), ("C", ["I", "II"])],
+            [([(0, 0), (1, 2), (2, 0)], frozenset()), ([(0, 1), (2, 0)], frozenset())],
+            centre=point(0, 0.3),
+        )
+        composite = arrow(
+            ovals[0].get_bottom() + DOWN * 0.1, ovals[2].get_bottom() + DOWN * 0.1, color=ACCENT, buff=0.1
+        )
         self.add(
             fit(
                 VGroup(
-                    left,
-                    middle,
-                    right,
-                    first,
-                    second,
+                    drawing,
                     composite,
                     math("g", 30).move_to(point(-1.3, 1.9)),
                     math("f", 30).move_to(point(1.3, 1.9)),
@@ -249,14 +241,7 @@ class Inverse(Figure):
         pairs = [(0, 1), (1, 0), (2, 2)]
         forwards, _, _ = mapping(pairs, ["1", "2", "3"], ["a", "b", "c"], point(-2.6, 0.1))
         backwards, from_a, to_b = mapping([], ["1", "2", "3"], ["a", "b", "c"], point(2.6, 0.1))
-        reversed_arrows = VGroup(
-            *(
-                Arrow(to_b[j].get_left(), from_a[i].get_right(), buff=0.16, tip_length=0.16)
-                .set_color(ACCENT)
-                .set_stroke(width=2.0)
-                for i, j in pairs
-            )
-        )
+        reversed_arrows = VGroup(*(link(to_b[j], from_a[i], accent=True) for i, j in pairs))
         self.add(
             fit(
                 VGroup(
@@ -281,11 +266,11 @@ class InverseGraph(Figure):
 
     def construct(self):
         axes = plot_axes([-4, 4, 1], [-4, 4, 1])
-        forwards = axes.plot(lambda x: 2 * x + 1, x_range=[-2.4, 1.4], color=ACCENT, stroke_width=3)
-        backwards = axes.plot(lambda x: (x - 1) / 2, x_range=[-4, 4], color=ACCENT, stroke_width=3)
+        forwards = axes.plot(lambda x: 2 * x + 1, x_range=[-2.4, 1.4], color=ACCENT, stroke_width=STROKE)
+        backwards = axes.plot(lambda x: (x - 1) / 2, x_range=[-4, 4], color=ACCENT, stroke_width=STROKE)
         backwards.set_stroke(opacity=0.55)
         mirror = DashedVMobject(axes.plot(lambda x: x, x_range=[-3.6, 3.6]), num_dashes=26)
-        mirror.set_stroke(INK, width=1.6, opacity=0.6)
+        mirror.set_stroke(INK, width=GUIDE, opacity=0.6)
 
         self.add(
             fit(
@@ -307,8 +292,9 @@ class TableToGraph(Animated):
     """A value table becoming a graph, one point at a time.
 
     The two representations hold the same information, and watching each column
-    of the table land as a point is the shortest way to say so. The plot's x
-    axis is lined up with the table's own rule, so the two read as one object.
+    of the table land as a point is the shortest way to say so. The table is
+    manim's MathTable, and the plot's x axis is lined up with the table's own
+    rule, so the two read as one object.
     """
 
     file = "value-table-to-graph"
@@ -317,62 +303,56 @@ class TableToGraph(Animated):
     fps = 15
 
     INPUTS = [-2, -1, 0, 1, 2]
-    STEP = 0.86
 
     def construct(self):
         def rule(x: float) -> float:
             return 2 * x + 1
 
-        origin = point(-4.2, 0.55)
-        rule_y = origin[1] - 0.55
-
-        def column_x(index: int) -> float:
-            return origin[0] + 1.0 + index * self.STEP
-
-        headers = VGroup(math("x", 26).move_to(origin), math("f(x)", 26).move_to(origin + point(0, -1.1)))
-        plain, lit = [], []
-        for k, value in enumerate(self.INPUTS):
-            spot = point(column_x(k), origin[1])
-            plain.append(
-                VGroup(math(str(value), 26).move_to(spot), math(str(rule(value)), 26).move_to(spot + point(0, -1.1)))
-            )
-            # Bold as well as coloured, since accent alone is faint on the light matte.
-            lit.append(
-                VGroup(
-                    math(rf"\mathbf{{{value}}}", 26, ACCENT).move_to(spot),
-                    math(rf"\mathbf{{{rule(value)}}}", 26, ACCENT).move_to(spot + point(0, -1.1)),
-                )
-            )
-
-        left_edge, right_edge = origin[0] - 0.42, column_x(len(self.INPUTS) - 1) + self.STEP / 2
-        grid = VGroup(Line(point(left_edge, rule_y), point(right_edge, rule_y)))
-        for k in range(len(self.INPUTS)):
-            divide = column_x(k) - self.STEP / 2
-            grid.add(Line(point(divide, rule_y + 0.85), point(divide, rule_y - 1.05)))
-        grid.set_stroke(INK, width=1.2, opacity=0.45)
+        table = MathTable(
+            [[str(value) for value in self.INPUTS], [f"{rule(value):g}" for value in self.INPUTS]],
+            row_labels=[math("x", 26), math("f(x)", 26)],
+            include_outer_lines=False,
+            h_buff=0.55,
+            v_buff=0.55,
+            element_to_mobject_config={"font_size": 26},
+        ).move_to(point(-2.55, 0.05))
+        table.get_entries().set_color(INK)
+        table.get_horizontal_lines().set_stroke(INK, width=HAIRLINE, opacity=0.45)
+        table.get_vertical_lines().set_stroke(INK, width=HAIRLINE, opacity=0.45)
 
         # The plot sits so its x axis continues the table's rule.
+        rule_y = table.get_horizontal_lines()[0].get_y()
         axes = plot_axes([-3, 3, 1], [-4, 6, 1], length=3.6).move_to(point(2.9, 0))
         axes.shift(point(0, rule_y - axes.c2p(0, 0)[1]))
 
-        self.add(headers, VGroup(*plain), grid, axes)
+        # Bold as well as coloured, since accent alone is faint on the light
+        # matte. The bold column is swapped in outright rather than animated:
+        # morphing one set of glyphs into another passes through shapes that
+        # are neither, and at this frame rate that is visible.
+        columns = table.get_columns()[1:]
+        lit = [
+            VGroup(
+                math(rf"\mathbf{{{value}}}", 26, ACCENT).move_to(column[0]),
+                math(rf"\mathbf{{{rule(value):g}}}", 26, ACCENT).move_to(column[1]),
+            )
+            for value, column in zip(self.INPUTS, columns, strict=True)
+        ]
+
+        self.add(table, axes)
         self.wait(0.4)
 
-        # The bold column is swapped in outright rather than animated into
-        # place: morphing one set of glyphs into another passes through shapes
-        # that are neither, and at this frame rate that is visible.
         dots = VGroup()
-        for value, column, bold in zip(self.INPUTS, plain, lit, strict=True):
-            dot = Dot(axes.c2p(value, rule(value)), radius=0.075, color=ACCENT)
-            self.remove(column)
+        for value, column, bold in zip(self.INPUTS, columns, lit, strict=True):
+            dot = Dot(axes.c2p(value, rule(value)), radius=DOT_R, color=ACCENT)
+            column.set_opacity(0)
             self.add(bold)
             self.play(FadeIn(dot, scale=0.6), run_time=0.3)
             self.remove(bold)
-            self.add(column)
+            column.set_opacity(1)
             self.wait(0.1)
             dots.add(dot)
 
-        curve = axes.plot(rule, x_range=[-2.6, 2.4], color=ACCENT, stroke_width=3)
+        curve = axes.plot(rule, x_range=[-2.6, 2.4], color=ACCENT, stroke_width=STROKE)
         self.play(Create(curve), run_time=0.9)
         self.add(dots)
         self.wait(0.5)

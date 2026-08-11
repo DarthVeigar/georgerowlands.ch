@@ -101,10 +101,12 @@ def main() -> None:
     parser.add_argument("--no-copy", action="store_true", help="skip copying into the vault")
     args = parser.parse_args()
 
+    rendered = 0
     for module, folder in MODULES.items():
         for scene in figures_in(module):
             if args.only and args.only != scene.file:
                 continue
+            rendered += 1
             images = frames(scene)
             built = save(images, scene, OUT / folder / f"{scene.file}.webp")
             size_kb = built.stat().st_size / 1024
@@ -112,9 +114,15 @@ def main() -> None:
             if args.no_copy:
                 print(f"{scene.file:26} {count} {size_kb:7.1f} kB  {built}")
                 continue
-            (VAULT / folder).mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(built, VAULT / folder / built.name)
-            print(f"{scene.file:26} {count} {size_kb:7.1f} kB  -> {folder}/{built.name}")
+            # A figure lands in its module's folder plus any `also` folders, so
+            # a page reusing it never holds a stale duplicate.
+            for destination in (folder, *scene.also):
+                (VAULT / destination).mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(built, VAULT / destination / built.name)
+            print(f"{scene.file:26} {count} {size_kb:7.1f} kB  -> {', '.join((folder, *scene.also))}/{built.name}")
+
+    if args.only and not rendered:
+        raise SystemExit(f"no figure named {args.only!r}")
 
 
 if __name__ == "__main__":

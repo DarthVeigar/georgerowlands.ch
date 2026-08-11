@@ -23,11 +23,19 @@ video rather than images.
 
 | File | What it holds |
 | --- | --- |
-| `theme.py` | Palette, LaTeX text helpers, and the fill and stroke styling |
+| `theme.py` | Palette, LaTeX text helpers, the five stroke tiers, the arrowhead size, and the dot radii |
 | `figure.py` | The `Figure` and `Animated` base classes, `point()`, `fit()`, and scene discovery |
-| `shapes.py` | Drawing primitives used by more than one page: ovals, mapping arrows, relation matrices, digraphs, Hasse diagrams, panels, axes |
+| `shapes.py` | Drawing primitives used by more than one page: the arrow and guide factories, the coordinate systems (manim's `Axes`, `NumberPlane` and `ComplexPlane` restyled once in `AXIS_STYLE`), ovals, mapping arrows, relation matrices, digraphs, Hasse diagrams, panels |
 | `scenes/*.py` | One module per vault page, holding only that page's layouts |
 | `render.py` | Renders figures and copies the WebP files into the vault |
+
+Every arrowhead comes from one place: straight arrows through `arrow`, curved
+ones through `curved_arrow`, axis tips through `AXIS_STYLE`, all at the same
+`TIP` size with the same filled triangle. Every stroke is one of five named
+tiers in `theme.py`, so two figures always agree on how heavy a given kind of
+line is. Coordinate systems are manim's own; digraphs and Hasse diagrams stay
+hand-rolled because manim's `Graph` cannot draw self-loops, merged two-way
+arrows, or edges trimmed clear of bare text labels.
 
 `shapes.py` exists so a function can be drawn as the relation it is, and an
 equivalence relation as the relation it is. A primitive moves there the moment a
@@ -68,4 +76,6 @@ Subclass `Figure` in a module under `scenes/`, set `file`, `size` and
 for motion, and use `self.play(...)` as in any manim scene. Anything that names
 its own `file` is picked up automatically, so an abstract base shared by several
 figures is skipped. Register a new module in `MODULES` in `render.py` to say
-which vault asset folder its files belong in.
+which vault asset folder its files belong in. A figure that a second page
+embeds lists that page's asset folder in `also`, and `render.py` copies it
+there too, so the duplicate can never go stale.

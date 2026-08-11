@@ -10,7 +10,7 @@ from __future__ import annotations
 from manim import VGroup
 
 from figure import Figure, point
-from shapes import digraph_of, link, matrix_of, oval, side_by_side
+from shapes import chain_mapping, digraph_of, link, matrix_of, oval, side_by_side
 from theme import ACCENT, math
 
 TRIPLE = (point(-1.2, 0.85), point(1.2, 0.85), point(0.0, -1.05))
@@ -134,15 +134,14 @@ class Composition(Figure):
     frame_h = 5.0
 
     def construct(self):
-        left, from_a = oval(["a", "b", "c"], point(-2.5, -0.2), "A", height=2.6)
-        middle, through_b = oval(["1", "2", "3"], point(0, -0.2), "B", height=2.6)
-        right, to_c = oval(["I", "II"], point(2.5, -0.2), "C", height=2.6)
-
-        first = VGroup(link(from_a[0], through_b[0]), link(from_a[1], through_b[2]), link(from_a[2], through_b[0]))
-        second = VGroup(link(through_b[0], to_c[1], accent=True), link(through_b[2], to_c[0], accent=True))
-
+        drawing, _, _ = chain_mapping(
+            [("A", ["a", "b", "c"]), ("B", ["1", "2", "3"]), ("C", ["I", "II"])],
+            [([(0, 0), (1, 2), (2, 0)], frozenset()), ([(0, 1), (2, 0)], frozenset({(0, 1), (2, 0)}))],
+            centre=point(0, -0.2),
+            spread=2.5,
+        )
         tags = VGroup(
             math("R", 30).move_to(point(-1.25, 1.55)),
             math("S", 30, ACCENT).move_to(point(1.25, 1.55)),
         )
-        self.add(left, middle, right, first, second, tags)
+        self.add(drawing, tags)
