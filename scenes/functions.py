@@ -10,14 +10,12 @@ shrinks it if it would otherwise run past an edge.
 
 from __future__ import annotations
 
-import numpy as np
 from manim import (
     DOWN,
     LEFT,
     RIGHT,
     UP,
     Arrow,
-    Axes,
     Create,
     DashedVMobject,
     Dot,
@@ -29,7 +27,7 @@ from manim import (
 )
 
 from figure import Animated, Figure, fit, point
-from scenes.relations import link, oval
+from shapes import divider, link, mapping, oval, plot_axes, two_panels
 from theme import ACCENT, INK, STROKE_THIN, hull, math, outline, text
 
 Pair = tuple[int, int]
@@ -37,43 +35,6 @@ Pair = tuple[int, int]
 #: One map serves both the image and the preimage figures: 3 shares b with 2,
 #: and d is reached by nothing, which is what makes the two ideas differ.
 SAMPLE = [(0, 0), (1, 1), (2, 1), (3, 2)]
-
-#: Captions sit at one fixed height rather than under each panel, whose own
-#: extent depends on how its arrows happen to run.
-CAPTION_Y = -1.6
-
-
-def mapping(
-    pairs: list[Pair],
-    inputs: list[str],
-    outputs: list[str],
-    centre: np.ndarray,
-    height: float = 2.5,
-    accents: frozenset[Pair] = frozenset(),
-) -> tuple[VGroup, list, list]:
-    """Two ovals joined by one arrow per pair, the shape every figure here uses."""
-    left, from_a = oval(inputs, centre + LEFT * 1.15, "A", height)
-    right, to_b = oval(outputs, centre + RIGHT * 1.15, "B", height)
-    arrows = VGroup(*(link(from_a[i], to_b[j], accent=(i, j) in accents) for i, j in pairs))
-    return VGroup(left, right, arrows), from_a, to_b
-
-
-def caption(words: str, centre_x: float, accent: bool = False) -> VGroup:
-    """The one word saying which case a panel is."""
-    return text(words, 26, ACCENT if accent else INK).move_to(point(centre_x, CAPTION_Y))
-
-
-def divider(height: float = 2.1) -> Line:
-    return Line(point(0, height), point(0, -height)).set_stroke(INK, width=1, opacity=0.35)
-
-
-def two_panels(left: VGroup, right: VGroup, words: tuple[str, str], figure: Figure) -> VGroup:
-    """The holds-and-fails pair, captioned on one baseline and fitted."""
-    return fit(
-        VGroup(left, right, divider(), caption(words[0], -2.6), caption(words[1], 2.6, accent=True)),
-        figure,
-    )
-
 
 class InputOutput(Figure):
     """A function as a machine: one thing in, exactly one thing out."""
@@ -311,19 +272,6 @@ class Inverse(Figure):
         )
 
 
-def plot_axes(x_range: list[float], y_range: list[float], length: float = 4.2) -> Axes:
-    axes = Axes(
-        x_range=x_range,
-        y_range=y_range,
-        x_length=length,
-        y_length=length,
-        tips=True,
-        axis_config={"stroke_width": 2.0, "tip_length": 0.18, "include_ticks": True, "tick_size": 0.06},
-    )
-    axes.set_color(INK)
-    return axes
-
-
 class InverseGraph(Figure):
     """Swapping the inputs and outputs reflects the graph in the line y = x."""
 
@@ -372,7 +320,9 @@ class TableToGraph(Animated):
     STEP = 0.86
 
     def construct(self):
-        rule = lambda x: 2 * x + 1
+        def rule(x: float) -> float:
+            return 2 * x + 1
+
         origin = point(-4.2, 0.55)
         rule_y = origin[1] - 0.55
 
@@ -412,7 +362,7 @@ class TableToGraph(Animated):
         # place: morphing one set of glyphs into another passes through shapes
         # that are neither, and at this frame rate that is visible.
         dots = VGroup()
-        for value, column, bold in zip(self.INPUTS, plain, lit):
+        for value, column, bold in zip(self.INPUTS, plain, lit, strict=True):
             dot = Dot(axes.c2p(value, rule(value)), radius=0.075, color=ACCENT)
             self.remove(column)
             self.add(bold)

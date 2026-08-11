@@ -73,7 +73,7 @@ def math_parts(parts: Sequence[tuple[str, str]], size: float = 34) -> MathTex:
     """Math whose pieces are coloured separately, so a symbol can be tied to
     the thing it names in the drawing."""
     expr = MathTex(*(piece for piece, _ in parts), font_size=size)
-    for rendered, (_, colour) in zip(expr, parts):
+    for rendered, (_, colour) in zip(expr, parts, strict=True):
         rendered.set_color(colour)
     return expr
 

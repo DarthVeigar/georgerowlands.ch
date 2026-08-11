@@ -22,7 +22,7 @@ from manim import tempconfig
 from PIL import Image
 
 from figure import Animated, Figure, figures_in
-from scenes import equivalence, functions, orders, relations, sets
+from scenes import complex_numbers, equivalence, functions, orders, relations, sets
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
 OUT = Path(__file__).parent / "media" / "webp"
@@ -34,6 +34,7 @@ MODULES = {
     equivalence: "equivalence-relations",
     orders: "order-relations",
     functions: "functions",
+    complex_numbers: "complex-numbers",
 }
 
 
@@ -57,6 +58,9 @@ def frames(scene: type[Figure]) -> list[Image.Image]:
     """Render a figure and return its frames, one for a still."""
     config = settings(scene)
     if issubclass(scene, Animated):
+        # A shorter re-render overwrites frame 0 onward and leaves the old tail
+        # behind, so the sequence starts from an empty directory every time.
+        shutil.rmtree(Path("media") / scene.file, ignore_errors=True)
         config |= {"frame_rate": scene.fps, "media_dir": str(Path("media") / scene.file)}
     else:
         config |= {"save_last_frame": True, "write_to_movie": False}
@@ -79,7 +83,13 @@ def save(images: list[Image.Image], scene: type[Figure], destination: Path) -> P
     if len(images) > 1:
         step = round(1000 / scene.fps)
         durations = [step] * (len(images) - 1) + [step + scene.hold_ms]
-        options |= {"save_all": True, "append_images": images[1:], "duration": durations, "loop": 0, "minimize_size": True}
+        options |= {
+            "save_all": True,
+            "append_images": images[1:],
+            "duration": durations,
+            "loop": 0,
+            "minimize_size": True,
+        }
 
     images[0].save(destination, **options)
     return destination

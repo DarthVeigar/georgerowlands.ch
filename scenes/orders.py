@@ -7,40 +7,10 @@ element is below the upper one.
 
 from __future__ import annotations
 
-import numpy as np
-from manim import Line, VGroup
+from manim import VGroup
 
-from figure import Figure, point
-from theme import ACCENT, INK, math
-
-Cover = tuple[str, str]
-
-
-def hasse_of(
-    places: dict[str, np.ndarray],
-    covers: list[Cover],
-    accents: frozenset[str] = frozenset(),
-    size: float = 28,
-) -> VGroup:
-    """Labels at their positions, joined by an edge for each cover.
-
-    Each edge is trimmed along its own direction rather than by a fixed
-    vertical gap, so a steep edge and a shallow one clear their labels equally.
-    """
-    edges = VGroup()
-    for lower, upper in covers:
-        start, end = places[lower], places[upper]
-        along = (end - start) / np.linalg.norm(end - start)
-        edges.add(Line(start + along * 0.34, end - along * 0.34))
-    edges.set_stroke(INK, width=1.8, opacity=0.7)
-
-    labels = VGroup(
-        *(
-            math(text, size, ACCENT if text in accents else INK).move_to(spot)
-            for text, spot in places.items()
-        )
-    )
-    return VGroup(edges, labels)
+from figure import Figure, fit, point
+from shapes import divider, hasse_of
 
 
 class TotalOrderChain(Figure):
@@ -53,7 +23,7 @@ class TotalOrderChain(Figure):
     def construct(self):
         places = {value: point(0, -2.2 + k * 1.1) for k, value in enumerate(("2", "4", "8", "16", "32"))}
         covers = [("2", "4"), ("4", "8"), ("8", "16"), ("16", "32")]
-        self.add(hasse_of(places, covers))
+        self.add(fit(hasse_of(places, covers), self))
 
 
 class DivisibilityHasse(Figure):
@@ -80,7 +50,7 @@ class DivisibilityHasse(Figure):
     COVERS = [("1", "2"), ("1", "3"), ("2", "6"), ("2", "4"), ("3", "6"), ("6", "12"), ("4", "12"), ("4", "8")]
 
     def construct(self):
-        self.add(hasse_of(self.PLACES, self.COVERS))
+        self.add(fit(hasse_of(self.PLACES, self.COVERS), self))
 
 
 class MaximalVersusGreatest(Figure):
@@ -111,5 +81,4 @@ class MaximalVersusGreatest(Figure):
             [("a", "b"), ("b", "c"), ("b", "d")],
             accents=frozenset({"c", "d"}),
         )
-        divider = Line(point(0, 1.9), point(0, -1.9)).set_stroke(INK, width=1, opacity=0.35)
-        self.add(left, right, divider)
+        self.add(fit(VGroup(left, right, divider(1.9)), self))

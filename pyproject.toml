@@ -1,9 +1,19 @@
 [project]
 name = "manim-wiki"
 version = "0.1.0"
-description = "Add your description here"
+description = "Manim figures for the llm-wiki vault"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "manim>=0.20.1",
 ]
+
+[tool.ruff]
+# A figure is mostly coordinates and keyword arguments, and wrapping those
+# reads worse than the long line does.
+line-length = 120
+
+[tool.ruff.lint]
+# F catches the undefined name a scene would only hit once rendered, which is
+# minutes into a run. I is import order.
+select = ["E", "F", "I", "UP", "B"]

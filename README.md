@@ -24,13 +24,20 @@ video rather than images.
 | File | What it holds |
 | --- | --- |
 | `theme.py` | Palette, LaTeX text helpers, and the fill and stroke styling |
-| `figure.py` | The `Figure` and `Animated` base classes, `point()`, and scene discovery |
-| `scenes/sets.py` | Figures for the vault's `sets` page |
+| `figure.py` | The `Figure` and `Animated` base classes, `point()`, `fit()`, and scene discovery |
+| `shapes.py` | Drawing primitives used by more than one page: ovals, mapping arrows, relation matrices, digraphs, Hasse diagrams, panels, axes |
+| `scenes/*.py` | One module per vault page, holding only that page's layouts |
 | `render.py` | Renders figures and copies the WebP files into the vault |
+
+`shapes.py` exists so a function can be drawn as the relation it is, and an
+equivalence relation as the relation it is. A primitive moves there the moment a
+second page needs it, rather than being imported from whichever page happened to
+need it first.
 
 `SERIES` in `theme.py` is matplotlib's tab10 with its purple swapped for the
 site accent, so a matplotlib plot can share the same colour order through
-`mpl_cycle()`.
+`mpl_cycle()`. Accent marks whatever the figure is about, and `SERIES[1]` marks
+a second result when one figure has two, such as a sum and a difference.
 
 ## Rendering
 
@@ -38,6 +45,7 @@ site accent, so a matplotlib plot can share the same colour order through
 uv run render.py                 # every figure, copied into the vault
 uv run render.py --only union    # one figure
 uv run render.py --no-copy       # leave the renders in media/
+uvx ruff check .                 # catches an undefined name before a render does
 ```
 
 ## Requirements

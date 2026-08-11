@@ -7,108 +7,14 @@ the cells and arrows the definition actually constrains.
 
 from __future__ import annotations
 
-import numpy as np
-from manim import (
-    DOWN,
-    LEFT,
-    PI,
-    RIGHT,
-    UP,
-    Arc,
-    Arrow,
-    Circle,
-    DoubleArrow,
-    Ellipse,
-    Matrix,
-    VGroup,
-)
+from manim import VGroup
 
 from figure import Figure, point
-from theme import ACCENT, INK, STROKE_THIN, math, name, outline
+from shapes import digraph_of, link, matrix_of, oval, side_by_side
+from theme import ACCENT, math
 
-NODE_R = 0.42
 TRIPLE = (point(-1.2, 0.85), point(1.2, 0.85), point(0.0, -1.05))
 SQUARE = (point(-1.1, 1.0), point(1.1, 1.0), point(-1.1, -1.0), point(1.1, -1.0))
-
-
-def matrix_of(rows: list[list[int]], accents: set[tuple[int, int]] = frozenset()) -> VGroup:
-    """A relation matrix with its row and column headers.
-
-    Accented cells are the ones the property under discussion constrains, which
-    is what turns the matrix from a table into something to look *at*.
-    """
-    labels = [str(k + 1) for k in range(len(rows))]
-    grid = Matrix(
-        [[str(value) for value in row] for row in rows],
-        h_buff=0.95,
-        v_buff=0.8,
-        bracket_h_buff=0.12,
-        element_to_mobject_config={"font_size": 34},
-    )
-    grid.set_color(INK)
-    for i, row in enumerate(rows):
-        for j in range(len(row)):
-            if (i, j) in accents:
-                grid.get_entries()[i * len(row) + j].set_color(ACCENT)
-
-    # Headers are placed against the grid's outer edge rather than against a row
-    # or column, which would put them under the brackets.
-    headers = VGroup()
-    above, beside = grid.get_top()[1] + 0.34, grid.get_left()[0] - 0.42
-    for j, label in enumerate(labels):
-        headers.add(math(label, 28).move_to(point(grid.get_columns()[j].get_center()[0], above)))
-    for i, label in enumerate(labels):
-        headers.add(math(label, 28).move_to(point(beside, grid.get_rows()[i].get_center()[1])))
-    return VGroup(grid, headers)
-
-
-def loop_at(centre: np.ndarray, outward: np.ndarray, accent: bool = False) -> Arc:
-    """A self-loop, hung on the far side of its node from the rest of the graph
-    so it does not collide with the arrows arriving there."""
-    bearing = np.arctan2(outward[1], outward[0])
-    arc = Arc(radius=0.3, start_angle=bearing + 1.2 * PI, angle=1.6 * PI, arc_center=centre + 0.62 * outward)
-    arc.set_stroke(ACCENT if accent else INK, width=2.4 if accent else 2.0)
-    arc.add_tip(tip_length=0.17)
-    return arc
-
-
-def digraph_of(
-    positions: tuple[np.ndarray, ...],
-    edges: set[tuple[int, int]],
-    accents: set[tuple[int, int]] = frozenset(),
-    labels: tuple[str, ...] | None = None,
-) -> VGroup:
-    """Nodes as circles, pairs as arrows, and (a, a) as a loop.
-
-    `labels` names the nodes when they are not simply 1 to n, which is what a
-    graph drawn for one part of a larger set needs.
-    """
-    middle = np.mean(positions, axis=0)
-    graph = VGroup()
-    for start, end in sorted(edges):
-        lit = (start, end) in accents
-        colour, width = (ACCENT, 2.8) if lit else (INK, 2.0)
-        if start == end:
-            away = positions[start] - middle
-            graph.add(loop_at(positions[start], away / np.linalg.norm(away), lit))
-        elif (end, start) in edges and start < end:
-            arrow = DoubleArrow(positions[start], positions[end], buff=NODE_R + 0.04, tip_length=0.18)
-            graph.add(arrow.set_color(colour).set_stroke(width=width))
-        elif (end, start) not in edges:
-            arrow = Arrow(positions[start], positions[end], buff=NODE_R + 0.04, tip_length=0.18)
-            graph.add(arrow.set_color(colour).set_stroke(width=width))
-
-    names = labels or tuple(str(k + 1) for k in range(len(positions)))
-    for index, spot in enumerate(positions):
-        graph.add(outline(Circle(radius=NODE_R).move_to(spot), STROKE_THIN))
-        graph.add(math(names[index], 30).move_to(spot))
-    return graph
-
-
-def side_by_side(left: VGroup, right: VGroup, gap: float = 1.3) -> VGroup:
-    """The matrix and the digraph of one relation, shown together."""
-    right.next_to(left, RIGHT, buff=gap)
-    return VGroup(left, right).move_to(point(0, 0))
 
 
 class Property(Figure):
@@ -177,24 +83,6 @@ class Transitive(Property):
     accents = {(0, 1), (1, 2), (0, 2)}
 
 
-def oval(items: list[str], centre: np.ndarray, tag: str, height: float = 3.1) -> tuple[VGroup, list]:
-    """A set drawn as an oval of labelled elements, with its name above."""
-    shell = outline(Ellipse(width=1.25, height=height).move_to(centre), STROKE_THIN)
-    group = VGroup(shell, name(tag, 34).next_to(shell, UP, buff=0.18))
-    spots = []
-    for k, item in enumerate(items):
-        spot = centre + point(0, (len(items) - 1) / 2 * 0.62 - k * 0.62)
-        label = math(item, 28).move_to(spot)
-        spots.append(label)
-        group.add(label)
-    return group, spots
-
-
-def link(source, target, accent: bool = False) -> Arrow:
-    arrow = Arrow(source.get_right(), target.get_left(), buff=0.16, tip_length=0.16)
-    return arrow.set_color(ACCENT if accent else INK).set_stroke(width=2.0)
-
-
 class Heterogeneous(Figure):
     """A relation between two different sets, where the slots hold different
     kinds of thing and the properties above no longer make sense."""
@@ -230,9 +118,7 @@ class InverseRelation(Figure):
         arrows = VGroup()
         for i, j in pairs:
             source, target = (to_b[j], from_a[i]) if backwards else (from_a[i], to_b[j])
-            tail = source.get_left() if backwards else source.get_right()
-            head = target.get_right() if backwards else target.get_left()
-            arrows.add(Arrow(tail, head, buff=0.16, tip_length=0.16).set_color(INK).set_stroke(width=2.0))
+            arrows.add(link(source, target))
 
         return VGroup(left, right, arrows, math(tag, 32).move_to(point(shift, 1.75)))
 

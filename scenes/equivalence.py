@@ -20,7 +20,7 @@ from manim import (
 )
 
 from figure import Figure, point
-from scenes.relations import digraph_of, matrix_of, side_by_side
+from shapes import digraph_of, matrix_of, side_by_side
 from theme import ACCENT, INK, STROKE_THIN, hull, math, name, outline
 
 #: Two classes over five elements: {1,2,3} and {4,5}.
@@ -58,7 +58,7 @@ class Blocks(Figure):
         # elements each of them happens to hold.
         height = max(cluster.height for cluster in clusters) + 0.34
         drawing = VGroup()
-        for cluster, tag in zip(clusters, ("[1]", "[4]")):
+        for cluster, tag in zip(clusters, ("[1]", "[4]"), strict=True):
             hull_shape = hull(
                 RoundedRectangle(width=cluster.width + 0.44, height=height, corner_radius=0.42).move_to(
                     point(cluster.get_center()[0], 0)
@@ -89,9 +89,10 @@ class Quotient(Figure):
             elements.add(Dot(spot, radius=0.075, color=INK))
             elements.add(math(str(index + 1), 24).next_to(spot, UP, buff=0.1))
 
-        hulls = VGroup(
-            *(hull(SurroundingRectangle(VGroup(*(Dot(spots[i]) for i in block)), corner_radius=0.4, buff=0.4)) for block in BLOCKS)
-        )
+        hulls = VGroup()
+        for block in BLOCKS:
+            members = VGroup(*(Dot(spots[i]) for i in block))
+            hulls.add(hull(SurroundingRectangle(members, corner_radius=0.4, buff=0.4)))
         left = VGroup(outline(SurroundingRectangle(hulls, corner_radius=0.3, buff=0.3), STROKE_THIN), hulls, elements)
         left.add(name("A", 34).next_to(left, UP, buff=0.12))
 
@@ -127,7 +128,7 @@ class ModularWheel(Figure):
         members = [r"\ldots, 0, 3, 6, \ldots", r"\ldots, 1, 4, 7, \ldots", r"\ldots, 2, 5, 8, \ldots"]
 
         wheel = VGroup()
-        for k, (spot, angle) in enumerate(zip(spots, angles)):
+        for k, (spot, angle) in enumerate(zip(spots, angles, strict=True)):
             outward = point(np.cos(np.radians(angle)), np.sin(np.radians(angle)))
             wheel.add(Dot(spot, radius=0.1, color=ACCENT))
             wheel.add(math(f"[{k}]", 30, ACCENT).move_to(spot - outward * 0.52))
