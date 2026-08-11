@@ -40,20 +40,11 @@ Reading the pairs, $1$ relates to $1$ and $1$ relates to $3$, and so on. The pat
 
 A relation on a small set can be written three ways, and moving between them is how most questions get answered.
 
-The **relation matrix** puts the elements along both axes and marks each cell $1$ when the pair is in the relation. For the parity relation above:
+The **relation matrix** puts the elements along both axes and marks each cell $1$ when the pair is in the relation. The **directed graph**, or digraph, draws each element as a node and each pair as an arrow from $a$ to $b$, so a pair $(a,a)$ becomes a loop at $a$. Both say exactly the same thing about the parity relation above.
 
-| $R$ | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-|**1**|1|0|1|0|
-|**2**|0|1|0|1|
-|**3**|1|0|1|0|
-|**4**|0|1|0|1|
+![The same-parity relation on 1, 2, 3, 4 drawn twice. On the left a four by four matrix of ones and zeros, and on the right the matching digraph, with a loop at every node and a double-headed arrow between 1 and 3 and between 2 and 4.|680](../../../assets/relations/parity-relation.webp)
 
-The **directed graph**, or digraph, draws each element as a node and each pair as an arrow from $a$ to $b$. A pair $(a,a)$ becomes a loop at $a$.
-
-![A digraph on the nodes 0, 1, 2 and 3, with a double-headed arrow between 2 and 0 and another between 1 and 3, and no loops.|420](../../../assets/relations/parity-relation.png)
-
-That figure draws a slightly different relation, "differs by exactly two" on $\{0,1,2,3\}$, which is the parity relation with the loops removed. It is worth keeping in view, because it is a small example of a relation that is symmetric and yet fails both of the other properties below.
+Keeping the two side by side is worth the space, because each makes a different question easy. Whether a relation is symmetric is a glance at whether the matrix is mirrored along its diagonal, while whether one element can be reached from another is a walk in the digraph. Every property below is stated once and then read off both pictures.
 
 The third representation is the **set-builder description**, which is the only one that survives when $A$ is infinite. The relation $\leq$ on the reals has no drawable digraph and no finite matrix, but it is perfectly well described as $\{(a,b) \mid b - a \geq 0\}$.
 
@@ -91,7 +82,7 @@ $$
 
 The relation $\leq$ on the reals is reflexive, since every number is less than or equal to itself. In the matrix the entire diagonal is $1$, and in the digraph every node carries a loop.
 
-![On the left a relation matrix on 1, 2, 3 with the diagonal highlighted and all three diagonal entries equal to 1. On the right the matching digraph, where every node has a loop.|560](../../../assets/relations/reflexive.png)
+![A relation on 1, 2, 3 as a matrix beside its matching digraph. The three accented diagonal entries are all 1, and every node carries a loop.|560](../../../assets/relations/reflexive.webp)
 
 ### Irreflexive
 
@@ -103,7 +94,7 @@ $$
 
 The relation $<$ is irreflexive, since no number is less than itself. The diagonal is all $0$, and no node has a loop.
 
-![On the left a relation matrix on 1, 2, 3 with the diagonal highlighted and all three diagonal entries equal to 0. On the right the matching digraph, with arrows between distinct nodes and no loops anywhere.|560](../../../assets/relations/irreflexive.png)
+![A relation on 1, 2, 3 as a matrix beside its matching digraph. The three accented diagonal entries are all 0, and no node carries a loop.|560](../../../assets/relations/irreflexive.webp)
 
 :::warning
 Irreflexive is not the negation of reflexive. Reflexive demands every loop present and irreflexive demands every loop absent, so a relation with some loops and not others is neither. On $\{1,2\}$, the relation $\{(1,1)\}$ is an example.
@@ -119,7 +110,7 @@ $$
 
 Equality is symmetric, since $a = b$ gives $b = a$. The matrix is mirrored along the diagonal, which is exactly what makes a matrix symmetric in the sense used on [[matrices]], and in the digraph every arrow between distinct nodes is matched by one going back.
 
-![On the left a relation matrix on 1, 2, 3 whose entries are mirrored across the diagonal. On the right the matching digraph, where node 1 has a loop and every arrow between distinct nodes is paired with one in the opposite direction.|560](../../../assets/relations/symmetric.png)
+![A relation on 1, 2, 3 as a matrix beside its matching digraph. The accented off-diagonal entries come in mirrored pairs, and each such pair is drawn as a double-headed arrow.|560](../../../assets/relations/symmetric.webp)
 
 ### Antisymmetric
 
@@ -131,7 +122,7 @@ $$
 
 The relation $\geq$ is antisymmetric, since $a \geq b$ and $b \geq a$ force $a = b$. Off the diagonal, at most one of each mirrored pair of cells is $1$. On the diagonal there is no restriction, so loops are allowed.
 
-![On the left a relation matrix on 1, 2, 3 where no off-diagonal pair of mirrored cells is both 1, while two diagonal entries are 1. On the right the matching digraph, with loops on two nodes and only one-way arrows between distinct nodes.|560](../../../assets/relations/antisymmetric.png)
+![A relation on 1, 2, 3 as a matrix beside its matching digraph. Each accented mirrored pair holds a 1 on one side and a 0 on the other, so arrows between distinct nodes run one way only, while loops are still allowed.|560](../../../assets/relations/antisymmetric.webp)
 
 ### Asymmetric
 
@@ -143,7 +134,7 @@ $$
 
 The relation $<$ is asymmetric, since $a < b$ makes $b < a$ impossible. This is the strict version of antisymmetry, and the two differ precisely on the diagonal: taking $a = b$ in the definition says $(a,a) \in R$ implies $(a,a) \notin R$, which forces every loop to be absent. So a relation is asymmetric exactly when it is both antisymmetric and irreflexive.
 
-![On the left a relation matrix on 1, 2, 3 with an all-zero diagonal and no mirrored pair of cells both equal to 1. On the right the matching digraph, with one-way arrows only and no loops.|560](../../../assets/relations/asymmetric.png)
+![A relation on 1, 2, 3 as a matrix beside its matching digraph. The accented diagonal is all 0 and the accented mirrored pair holds at most one 1, so there are no loops and no two-way arrows.|560](../../../assets/relations/asymmetric.webp)
 
 ### Transitive
 
@@ -155,7 +146,7 @@ $$
 
 The relation $\leq$ is transitive, since $a \leq b$ and $b \leq c$ give $a \leq c$. In the digraph, wherever a path of length two exists there must also be a direct arrow.
 
-![On the left a relation matrix on 1, 2, 3. On the right the matching digraph, with arrows from 1 to 2, 1 to 3 and 2 to 3, plus loops on 2 and 3, so that every two-step path is matched by a direct arrow.|560](../../../assets/relations/transitive.png)
+![A relation on 1, 2, 3 as a matrix beside its matching digraph. The accented entries are the two-step chain from 1 to 2 to 3 together with the direct entry from 1 to 3, and the matching arrows are accented in the digraph.|560](../../../assets/relations/transitive.webp)
 
 :::info
 Transitivity forces loops in a place that is easy to miss. If $(a,b) \in R$ and $(b,a) \in R$, then taking $c = a$ in the definition gives $(a,a) \in R$, and taking the chain the other way gives $(b,b) \in R$. So a relation containing a two-way pair must contain both of the corresponding loops to be transitive. Checking a digraph for transitivity means checking these along with the obvious triangles.
@@ -171,7 +162,7 @@ $$
 
 The first set $A$ is the **domain** and the second set $B$ is the **codomain**, so the relation assigns elements of the domain to elements of the codomain. The natural picture is two columns of nodes with arrows crossing between them.
 
-![Two ovals, A on the left holding 1, 2, 5, 7 and B on the right holding a, c, m, n, with arrows from the left elements to the right ones. The element m receives no arrow.|420](../../../assets/relations/heterogeneous-relation.png)
+![Two ovals, A on the left holding 1, 2, 5, 7 and B on the right holding a, c, m, n, with arrows running from the left elements to the right ones. The element m receives no arrow.|440](../../../assets/relations/heterogeneous-relation.webp)
 
 Not every element of the codomain need be hit. The subset that is actually reached is the **range** of the relation. In the figure the domain is $\{1,2,5,7\}$, the codomain is $\{a,c,m,n\}$, and the range is $\{a,c,n\}$, since $m$ has no incoming arrow.
 
@@ -201,7 +192,7 @@ $$
 
 Domain and codomain swap roles, and in the digraph every arrow is simply turned around.
 
-![Two panels. On the left the relation p sends each element of A to an element of B. On the right the inverse relation q sends each of those elements of B back to the matching element of A, with every arrow reversed.|600](../../../assets/relations/inverse-relation.png)
+![Two panels. On the left the relation R sends 1 to a, 1 to b and 3 to c. On the right the inverse sends a to 1, b to 1 and c to 3, with every arrow reversed.|620](../../../assets/relations/inverse-relation.webp)
 
 Inverting twice returns the original, so $(R^{-1})^{-1} = R$, and a relation is symmetric exactly when it equals its own inverse. In matrix terms the inverse is the transpose, which makes that last statement the same one as "the matrix is symmetric".
 
@@ -215,7 +206,7 @@ $$
 
 So $a$ relates to $c$ in the composite when there is at least one **intermediate** element $b$ that $a$ reaches and that reaches $c$. In the digraph the composite is read by following paths of length two from the left column to the right one.
 
-![Three columns of nodes. Arrows labeled R run from the set A to the set B, arrows labeled S run from B to C, and following one of each in sequence gives the composite relation from A to C.|470](../../../assets/relations/composition.png)
+![Three ovals A, B and C. Grey arrows labeled R run from A to B, accent arrows labeled S run from B to C, and following one of each in sequence gives the composite relation from A to C.|500](../../../assets/relations/composition.webp)
 
 :::warning
 Composition notation is genuinely inconsistent across sources, and it is worth checking which convention a text uses before trusting a formula.

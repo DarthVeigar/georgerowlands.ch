@@ -2583,3 +2583,11 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - recut the partition with three wandering lines from an off-centre junction instead of equal wedges, so the blocks come out unequal in size and irregular in shape. Equal slices quietly suggest a partition must be tidy, when it asks only that the blocks be disjoint and cover the set
 - gave the Cartesian plane's axes arrowheads at both ends, filled rather than hollow, which needed set_color instead of set_stroke
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Redrew the relations figures in manim
+
+- redrew all ten figures on [[relations]] in the manim project, so the page now matches [[sets]] rather than the mixed sourced images it carried
+- merged the relation matrix and the digraph into one side-by-side figure, replacing the markdown table and the separate digraph image. The old figure drew a different relation from the table, "differs by exactly two" rather than the parity relation, and needed a paragraph to explain the mismatch. Both halves now show the same relation and the paragraph is gone
+- accented in each property figure exactly the cells and arrows its definition constrains, so the matrix is something to look at rather than a table to decode: the diagonal for reflexive and irreflexive, the mirrored pairs for the symmetry family, and the two-step chain with its short cut for transitive
+- hung each self-loop on the far side of its node from the rest of the graph, since a loop drawn always upward collided with the arrows arriving there
+- verified 221 pages with clean wiki lint and a successful production build
