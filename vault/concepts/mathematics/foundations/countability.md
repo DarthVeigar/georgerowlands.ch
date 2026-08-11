@@ -2,7 +2,7 @@
 title: Countability
 type: concept
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-08-11
 tags: [math, theory]
 status: draft
 sources: ["src:1110f9f699"]
@@ -74,11 +74,15 @@ A set is **infinite** when it is not finite, so no $\{1,\ldots,n\}$ is large eno
 
 Infinite sets break a rule that finite sets obey. On [[sets]] a proper subset was strictly smaller than its superset, and for infinite sets that fails outright: the even numbers are a proper subset of $\mathbb{N}$, and doubling, $k \mapsto 2k$, is a bijection between the two. So there are exactly as many even numbers as natural numbers, and this is not a paradox but the price of defining size by matching. Being matchable with a proper subset of itself is in fact an alternative definition of infinite.
 
+![Every natural number has exactly one double, and every even number is exactly one number's double, so the two rows pair off with nothing left over on either side. The marked entries of the top row are the whole of the bottom row, which is a set matched against a proper subset of itself.|660](../../../assets/countability/evens-bijection.webp)
+
 ## Countable sets
 
 Some infinite sets can still be counted off, provided the counting is allowed to run forever. A set is **countably infinite** when there is a bijection between it and $\mathbb{N}$, which is to say its elements can be arranged in an infinite list $a_1, a_2, a_3, \ldots$ in which every element appears exactly once. A set is **countable** when it is finite or countably infinite.
 
 The list is the whole idea. Providing one is providing the bijection, since the position in the list is the natural number assigned to the element. What matters is that every element appears at some finite position, and an enumeration that never reaches certain elements is not a valid one.
+
+![Alternating outward from $0$ is what makes this list valid: each hop crosses zero and reaches one step further, so every integer arrives at a finite position. Setting off in one direction only would enumerate the positives perfectly and never come back for anything negative.|700](../../../assets/countability/integers-listed.webp)
 
 :::example
 - $\mathbb{N}$ is countable by the identity.
@@ -95,13 +99,15 @@ The list is the whole idea. Providing one is providing the bijection, since the 
 
 The rationals are countable too, which is a bigger surprise, since between any two of them lies another. Arrange the fractions $\tfrac{p}{q}$ in a grid with $p$ along one axis and $q$ along the other, then walk the grid along its diagonals rather than along a row, skipping any fraction already seen in lower terms. Every fraction sits at a finite position in some finite diagonal, so every one is reached. Walking a row instead would never finish the first row, which is why the diagonal order is the point.
 
+![A diagonal holds finitely many fractions, so walking one diagonal at a time reaches every $\tfrac{p}{q}$ after finitely many steps, at the position marked beside it. Struck entries are values already listed in lower terms, and the first row alone would consume the whole list without ever reaching $\tfrac{2}{1}$.|540](../../../assets/countability/rationals-diagonal-walk.webp)
+
 That construction settles something the intuition gets wrong. Density, the property that between any two elements lies another, has nothing to do with countability: $\mathbb{Q}$ is dense and countable. Whatever makes $\mathbb{R}$ bigger, it is not that its elements are packed closely together.
 
 ## Uncountable sets
 
 A set is **uncountable** when it is infinite and no such list exists. The real numbers are the standard example.
 
-![A number line being magnified repeatedly, with each zoom revealing further points between the ones already shown.|420](../../../assets/countability/zooming-the-real-line.png)
+![Each step magnifies the marked stretch tenfold, and the new window comes out as crowded as the one it was cut from. The points are rationals throughout, so this is a picture of $\mathbb{Q}$ under a microscope, not of what makes $\mathbb{R}$ larger.|520](../../../assets/countability/zooming-the-rationals.webp)
 
 Zooming in forever is the usual intuition offered for why $\mathbb{R}$ is uncountable, and as noted above it does not work, since $\mathbb{Q}$ behaves the same way under a microscope and is countable. An actual proof has to show that **every** proposed list of reals misses one, and Cantor found the way to do it.
 
@@ -133,6 +139,8 @@ But $y$ cannot be anywhere in the list. It is not $x_1$, because their first dig
 
 So the list, which was supposed to contain every real in $(0,1)$, misses $y$. Since the list was arbitrary, no list can work. $\blacksquare$
 :::
+
+![The list is granted first, complete as claimed, and then $y$ is built to disagree with it one row at a time: it differs from $x_1$ in the first digit, from $x_2$ in the second, and from $x_i$ in the $i$-th. A single disagreement rules a row out, and every row gets one.|500](../../../assets/countability/diagonal-argument.webp)
 
 The argument is worth remembering as a technique rather than as a fact about $\mathbb{R}$. Diagonalization defeats any proposed enumeration by building an object that disagrees with the $i$-th entry in the $i$-th place, and the same move recurs across mathematics and computer science. It is how [[undecidability]] produces a language no Turing machine recognizes, and how the halting problem is shown to be unsolvable.
 
@@ -166,6 +174,8 @@ $D$ is a subset of $A$, so it is an element of $\mathcal{P}(A)$. Suppose $D = f(
 
 So $D$ is not in the image of $f$, and no function from $A$ can reach every subset. $\blacksquare$
 :::
+
+![Each row is the subset one element was assigned, each column asks about one element, and $D$ answers the opposite of the boxed cell in every column. So $D$ disagrees with $f(a_i)$ about $a_i$ itself, for every $i$ at once, and is none of the four rows.|540](../../../assets/countability/power-set-diagonal.webp)
 
 This is the diagonal argument again, with membership playing the role of the digits: $D$ is built to disagree with $f(a)$ about the element $a$, for every $a$ at once. Applied to $\mathbb{N}$ it gives another proof that $\mathcal{P}(\mathbb{N})$ is uncountable, and applied repeatedly it produces an unending tower of strictly larger infinities, which is the promised justification for the remark about $\mathcal{P}(\mathbb{R}^2)$ on [[sets]].
 

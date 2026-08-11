@@ -2658,3 +2658,14 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - kept the digraphs and Hasse diagrams hand-rolled deliberately, since manim's `Graph` cannot draw self-loops, merge a symmetric pair into one two-headed arrow, or trim edges clear of bare labels, and said so in the docstrings
 - rewrote all 51 figure captions across the six pages to state what each figure means rather than what it looks like, since the site shows the alt text as the visible caption: the intersection caption now says an element must be in both sets to survive, not that a lens-shaped overlap is shaded
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for countability
+
+- drew six figures for [[countability]], which had one sourced PNG and nothing else, and made three of them animations, since every claim on the page is that some set can or cannot be put in a list and a list is a process rather than a picture
+- animated Cantor's diagonal: the list is granted first, row by row, and only then is $y$ built one digit at a time, so the argument reads as answering a list that already exists rather than racing it
+- drew Cantor's theorem as a membership table with the same boxed diagonal and the same row underneath, since it is the same argument with $\in$ where the digits were, and one shared `marked` helper draws the boxes in both
+- animated the walk through the grid of fractions, striking each value already listed in lower terms, and cut the strike to the fraction's own corners after a longer one read as one more arrow crossing the grid
+- animated the integers as hops alternating outward from 0, at a fixed turning angle so each arc is as tall as its jump is long, which makes the widening zigzag the walk reaching further out
+- replaced the zooming figure, which was the page's last sourced image, and made its points explicitly rational, so the figure now shows what the paragraph after it claims: the microscope cannot tell $\mathbb{Q}$ from $\mathbb{R}$
+- drew that zoom by taking the simplest fraction in each equal part of the window rather than every fraction below a denominator cap. The cap version left the hundredfold window bare except for a clump beside $\frac{1}{3}$, which is a fact about the cap and not about $\mathbb{Q}$
+- verified 221 pages with clean wiki lint and a successful production build
