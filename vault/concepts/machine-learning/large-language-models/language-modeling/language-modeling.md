@@ -288,7 +288,7 @@ This is also the sharpest way to see the local-versus-global contrast. A locally
 
 ### Every language model can be locally normalized
 
-Local normalization looks like a restriction, as though factoring a distribution into next-symbol steps could only reach some of the distributions over $\Sigma^*$. It is not. Every language model admits such a factorization, and the construction shows where the factors come from.
+Local normalization looks like a restriction, as though factoring a distribution into next-symbol steps could only reach some of the distributions over $\Sigma^*$. No generality is lost. Every language model admits such a factorization, and the construction shows where the factors come from.
 
 Define the **prefix probability** of a string as the total probability of everything that starts with it:
 
@@ -718,7 +718,7 @@ Hot means uniform, cold puts all mass on the winner. The cold limit lands on $\a
 
 ### What the softmax is actually optimizing
 
-The two limits look like separate facts. They are not. Both fall out of a single characterization, the most illuminating thing about the softmax:
+The two limits look like separate facts, but both fall out of a single characterization, the most illuminating thing about the softmax:
 
 $$
 \mathrm{softmax}_\tau(\mathbf{x})
@@ -983,7 +983,7 @@ The reverse direction needs $p_{\mathrm{LM}}(\mathbf{y})$, a *probability*, for 
 So the choice is forced by what a dataset is, not by which divergence describes language better. That asymmetry is also why methods reaching for mode-seeking behaviour end up borrowing from reinforcement learning, where a reward model stands in for the query we cannot make.
 :::
 
-The family assumption fails too, and it is worth knowing what training does when it does. If the truth were inside the family, maximum likelihood would be **consistent**, converging in probability to the true parameters as the corpus grows (see [[estimators]]). It is not inside. Real models are misspecified, and the optimum then becomes an **information projection**: the point on the manifold of reachable models closest to $p_{\mathrm{LM}}$, where "closest" is measured by the divergence chosen. Training does not fail when the truth is unreachable, it lands on the nearest reachable thing. That gives $M$ its final significance. It is not only an objective but the definition of *which* wrong model you get when no right one exists, and since misspecification is the normal case, that projection is what a trained model always is.
+The family assumption fails too, and it is worth knowing what training does when it does. If the truth were inside the family, maximum likelihood would be **consistent**, converging in probability to the true parameters as the corpus grows (see [[estimators]]). Real models are misspecified, so the truth lies outside the family, and the optimum then becomes an **information projection**: the point on the manifold of reachable models closest to $p_{\mathrm{LM}}$, where "closest" is measured by the divergence chosen. Training does not fail when the truth is unreachable, it lands on the nearest reachable thing. That gives $M$ its final significance. It is not only an objective but the definition of *which* wrong model you get when no right one exists, and since misspecification is the normal case, that projection is what a trained model always is.
 
 ### Label smoothing and the confidence penalty
 

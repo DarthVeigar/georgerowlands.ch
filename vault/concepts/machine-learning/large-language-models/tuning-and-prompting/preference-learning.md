@@ -454,7 +454,7 @@ The ablation matters because it distinguishes two explanations for the regressio
 
 ![The same two panels for a sweep of the KL reward coefficient, with the pretraining mix switched off. Left: DROP and SQuAD v2 F1 plateau below their dashed GPT-3 baselines no matter how large the coefficient. Right: validation reward collapses once the coefficient passes about 0.01.|700](../../../../assets/instructgpt-2022/kl-penalty-ablation.png)
 
-It does not. Sweeping $\beta$ up to 2.0, a hundred times the default, leaves SQuAD v2 and DROP short of their dashed baselines, while the right panel shows validation reward collapsing well before that. Staying close to the SFT policy is not the same as keeping the pretraining capabilities, because the KL term constrains the *distribution over responses to prompts*, and says nothing about the abilities that no prompt in $\mathcal{D}_x$ happens to exercise.
+Tightening it restores nothing. Sweeping $\beta$ up to 2.0, a hundred times the default, leaves SQuAD v2 and DROP short of their dashed baselines, while the right panel shows validation reward collapsing well before that. Staying close to the SFT policy is not the same as keeping the pretraining capabilities, because the KL term constrains the *distribution over responses to prompts*, and says nothing about the abilities that no prompt in $\mathcal{D}_x$ happens to exercise.
 
 The broader lesson is that an alignment objective can improve the measured target and still damage behavior outside that target distribution. A reference-policy penalty limits change. Rehearsal data specifies which capabilities should stay practiced.
 

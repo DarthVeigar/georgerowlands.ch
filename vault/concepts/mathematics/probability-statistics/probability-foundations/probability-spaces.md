@@ -392,7 +392,7 @@ A **pre-measure** $\mathbb{P}_0 : \mathcal{A} \to [0,1]$ is, to answer the obvio
 
 Compare these with the two axioms in the [probability measure definition](#probability-measure) above: normalization is identical, and countable additivity is identical apart from the bolded clause. That clause is forced rather than chosen. On a sigma-algebra, $\bigcup_n A_n$ is guaranteed to be an event, so $\mathbb{P}(\bigcup_n A_n)$ always means something. On an algebra it might not be, and an axiom cannot constrain a quantity that is undefined. So the requirement is simply not made in those cases.
 
-It would be easy to read that clause as gutting the axiom, leaving only finite additivity. It does not. Countable unions of algebra members land back in the algebra often enough for the requirement to have real force, as the next example shows.
+It would be easy to read that clause as gutting the axiom and leaving only finite additivity. Enough survives it. Countable unions of algebra members land back in the algebra often enough for the requirement to have real force, as the next example shows.
 
 :::example Length is a pre-measure
 Keep $\Omega = (0,1]$ and the interval algebra. Define $\mathbb{P}_0$ on a member as the total length of its pieces:

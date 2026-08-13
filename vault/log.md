@@ -2682,3 +2682,11 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - wrote the motivation the later sections never had. Uncountable sets now open on what makes the claim hard (it must defeat every list, not merely the ones tried), the diagonal argument on why an arbitrary list is enough and what the grid and its diagonal are, and Cantor's theorem on the fact that nothing in the first proof depended on digits
 - said outright that diagonalization is a recipe that survives changing the entries and the disagreement, with the power set theorem and [[undecidability]] as the two adaptations
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Pairing direction, powers of ten, and a wording rule
+
+- turned the evens figure around to run $E \to \mathbb{N}$, since it was the only pairing on the page starting from $\mathbb{N}$ while the other two counted a set with the naturals. All three now run counted-set down to positions, and accent means the counted set throughout, which lets the $\mathbb{N}$ row light up 2, 4 and 6 to show $E$ sitting inside the set it was just matched with
+- redrew the zoom on tenths, hundredths and thousandths, which is what the prose beside it names. The old $\tfrac{k}{20}$, $\tfrac{k}{200}$ families matched nothing in the text and, drawn as an even lattice, read as an inventory of what lies between 0 and 1. The figure now magnifies the gap between two *neighbouring* marks and shows nine more appearing inside it, which claims only what is true of the family drawn
+- carried the diagonal argument from $(0,1)$ to $\mathbb{R}$, which the proof had asserted in its first line and never done: a list of $\mathbb{R}$ becomes a list of $(0,1)$ by deletion, and $x \mapsto \tan(\pi(x - \tfrac{1}{2}))$ makes the two exactly equinumerous
+- added a style rule against the terse negating fragment ("It is not.", "They do not always arrive.") after the user flagged it, and removed all six instances across [[language-modeling]], [[privacy-in-models]], [[preference-learning]], [[probability-spaces]] and [[countability]]
+- verified 221 pages with clean wiki lint and a successful production build

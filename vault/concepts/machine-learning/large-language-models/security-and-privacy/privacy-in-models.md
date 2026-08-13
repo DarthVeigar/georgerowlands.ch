@@ -56,7 +56,7 @@ The encoded images look like noise, and looking like noise is not privacy. Carli
 
 Federated learning tries a different split: keep the data on the device and share only gradients. If a server sees only an aggregate $g = \sum_{i=1}^{B}\nabla f(x_i)$ over a batch, that feels safe.
 
-It is not. The server can search for inputs whose gradients reproduce what it received, minimizing
+The aggregate leaks anyway. The server can search for inputs whose gradients reproduce what it received, minimizing
 
 $$
 \Big\lVert \textstyle\sum_i \nabla f(\tilde{x}_i) - g \Big\rVert,

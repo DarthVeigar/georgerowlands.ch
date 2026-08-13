@@ -74,9 +74,9 @@ Not finite:
 
 A set is **infinite** when it is not finite, so no $\{1,\ldots,n\}$ is large enough to match it. Informally, it is any set whose listing ends in "$\ldots$".
 
-Infinite sets break a rule that finite sets obey. On [[sets]] a proper subset was strictly smaller than its superset, and for infinite sets that fails outright: the even numbers $E = \{2, 4, 6, \ldots\}$ are a proper subset of $\mathbb{N}$, and doubling, $k \mapsto 2k$, is a bijection from $\mathbb{N}$ onto $E$. So there are exactly as many even numbers as natural numbers, and this is not a paradox but the price of defining size by matching. Being matchable with a proper subset of itself is in fact an alternative definition of infinite.
+Infinite sets break a rule that finite sets obey. On [[sets]] a proper subset was strictly smaller than its superset, and for infinite sets that fails outright: the even numbers $E = \{2, 4, 6, \ldots\}$ are a proper subset of $\mathbb{N}$, and yet halving, $2k \mapsto k$, pairs $E$ off with the whole of $\mathbb{N}$. So there are exactly as many even numbers as natural numbers, and this is not a paradox but the price of defining size by matching. Being matchable with a proper subset of itself is in fact an alternative definition of infinite.
 
-![Every natural number has exactly one double and every even number is exactly one number's double, so the rows pair off with nothing left over on either side. The marked entries of the top row are the whole of the bottom row, which is $\mathbb{N}$ matched against a proper subset of itself.|660](../../../assets/countability/evens-bijection.webp)
+![Halving gives every even number exactly one natural number and every natural number exactly one even number, so the rows pair off with nothing left over on either side. The marked entries of the lower row are the upper row over again, which is $E$ sitting inside the very set it has just been matched with.|660](../../../assets/countability/evens-bijection.webp)
 
 ## Countable sets
 
@@ -119,15 +119,15 @@ The construction settles something the intuition gets wrong. **Density**, the pr
 
 ## Uncountable sets
 
-Every set so far has turned out to be countable, several of them against expectation, and the lists have kept arriving in stranger and stranger orders. They do not always arrive.
+Every set so far has turned out to be countable, several of them against expectation and only once the right order was found. That run ends here, with sets for which no order works at all.
 
-A set is **uncountable** when it is infinite and no list of its elements exists. That claim is stronger than it sounds. It does not say that no list has been found, it says that none can be, so it has to defeat every enumeration anyone could ever propose, including the clever ones that rescued $\mathbb{Z}$ and $\mathbb{Q}$. Ruling out an infinity of unseen attempts is what makes uncountability hard to establish, and Cantor's first proof of one came in 1874, with the sharper argument below following in 1891.
+A set is **uncountable** when it is infinite and no list of its elements exists. That claim is stronger than it sounds. It is not that no list has been found, but that none can be, so it has to defeat every enumeration anyone could ever propose, including the clever ones that rescued $\mathbb{Z}$ and $\mathbb{Q}$. Ruling out an infinity of unseen attempts is what makes uncountability hard to establish, and Cantor's first proof of one came in 1874, with the sharper argument below following in 1891.
 
 The real numbers are the standard example, and the wrong reason for believing it is worth clearing away first.
 
-![Each step magnifies the marked stretch tenfold, and the three marked points inside it become twenty-one on the line below, for a denominator ten times larger. The points are rationals at every level, so this is a picture of $\mathbb{Q}$ under a microscope, not of what makes $\mathbb{R}$ larger.|520](../../../assets/countability/zooming-the-rationals.webp)
+![Each line marks the multiples of one power of ten, and each step magnifies the gap between two neighbouring marks. That gap holds nothing at all at the resolution above it and nine marks at the next, and the same happens again a level down. These are only the decimal fractions, a thin sliver of $\mathbb{Q}$, and even they never run out.|520](../../../assets/countability/zooming-the-rationals.webp)
 
-Zooming in forever is the usual intuition offered for why $\mathbb{R}$ is uncountable, and it does not work, since $\mathbb{Q}$ behaves the same way under a microscope and is countable. Made precise, the window $[0.33, 0.34]$ already contains $\tfrac{3301}{10^4}, \tfrac{3302}{10^4}, \ldots, \tfrac{3399}{10^4}$, and shrinking it to $[0.33, 0.3301]$ only means moving to denominator $10^6$ to find a hundred more. In general, between any two rationals $a < b$ sits $\tfrac{a + b}{2}$, so no interval however short is ever exhausted. That is the density noted above, and $\mathbb{R}$ has no more of it than $\mathbb{Q}$ does.
+Zooming in forever is the usual intuition offered for why $\mathbb{R}$ is uncountable, and it does not work, since $\mathbb{Q}$ behaves the same way under a microscope and is countable. Made precise, $\tfrac{3}{10}$ and $\tfrac{4}{10}$ are neighbours among the tenths with nothing between them, and yet $[0.3, 0.4]$ holds nine numbers of the form $\tfrac{k}{100}$, ninety-nine of the form $\tfrac{k}{1000}$, nine hundred and ninety-nine of the form $\tfrac{k}{10^4}$, and so on without end. That undersells it, since between any two rationals $a < b$ sits $\tfrac{a + b}{2}$, so no interval however short is ever exhausted, by decimal fractions or by anything else. That is the density noted above, and $\mathbb{R}$ has no more of it than $\mathbb{Q}$ does.
 
 So an actual proof has to work differently, and show that **every** proposed list of reals misses one. Cantor found the way to do it.
 
@@ -138,7 +138,7 @@ Defeating every list at once sounds impossible, and the way through is not to tr
 What to build is the idea. A real number in $(0,1)$ is a sequence of decimal digits, so a list of them is a grid, one number per row. Reading that grid down its diagonal takes the first digit of the first number, the second digit of the second, and so on, meeting every row exactly once and each in a different place. Changing every digit met along the way produces a number that differs from row $i$ in place $i$, for every $i$ at once, and differing in one place is enough.
 
 :::proof
-The interval $(0,1)$ is uncountable, and therefore so is $\mathbb{R}$, which contains it.
+The interval $(0,1)$ is uncountable, and so is $\mathbb{R}$.
 
 Suppose for the sake of contradiction that the reals in $(0,1)$ can be listed as $x_1, x_2, x_3, \ldots$, and write each in decimal:
 
@@ -161,7 +161,15 @@ Then $y$ is a real number in $(0,1)$, since it is a decimal expansion beginning 
 
 But $y$ cannot be anywhere in the list. It is not $x_1$, because their first digits differ by construction. It is not $x_2$, because their second digits differ. In general it is not $x_i$ for any $i$, because they differ at the $i$-th digit. Restricting the digits to $4$ and $5$ avoids the one loophole in this argument, namely that $0.4999\ldots$ and $0.5000\ldots$ are the same number, since no number built this way ends in all nines or all zeros.
 
-So the list, which was supposed to contain every real in $(0,1)$, misses $y$. Since the list was arbitrary, no list can work. $\blacksquare$
+So the list, which was supposed to contain every real in $(0,1)$, misses $y$. Since the list was arbitrary, no list can work.
+
+That settles the interval, and the whole line follows from it. A list of $\mathbb{R}$ would become a list of $(0,1)$ by deleting every entry outside the interval, and deleting entries from a list leaves a list, so $\mathbb{R}$ can have no list either. The two are in fact exactly the same size, since
+
+$$
+x \mapsto \tan\!\left(\pi\left(x - \tfrac{1}{2}\right)\right)
+$$
+
+is a bijection from $(0,1)$ onto $\mathbb{R}$: it is continuous and strictly increasing on the interval, and it runs from $-\infty$ to $+\infty$ across it, stretching the interval over the entire line. $\blacksquare$
 :::
 
 ![The list is granted first, complete as claimed, and only then is $y$ built to disagree with it one row at a time: it differs from $x_1$ in the first digit, from $x_2$ in the second, and from $x_i$ in the $i$-th. A single disagreement rules a row out, and every row gets one.|560](../../../assets/countability/diagonal-argument.webp)
