@@ -4,17 +4,18 @@ Every figure here answers one question: can these elements be put in a list? So
 three of them build a list in front of the reader, a position at a time, since
 an enumeration is a process and watching it run is what makes it believable.
 
-The two diagonal figures are laid out the same way on purpose. Cantor's theorem
-is the diagonal argument again with membership in place of the digits, and
-drawing the membership table like the digit table is what makes that visible
-rather than merely stated.
+Two shapes carry the page. `paired_rows` draws a pairing as two rows joined by
+one arrow per column, with the map named beside it, so counting a finite set,
+doubling, and enumerating the integers can be read against each other.
+`Diagonalisation` draws a list, its diagonal, and the object built to differ
+from every row, which is Cantor's argument once for digits and once for
+membership. Both exist so that two figures making one point look like one
+figure, rather than like two drawings that happen to be adjacent.
 """
 
 from __future__ import annotations
 
-from fractions import Fraction
-from itertools import count
-from math import ceil, gcd
+from math import gcd
 
 import numpy as np
 from manim import (
@@ -39,7 +40,6 @@ from theme import (
     GUIDE,
     HAIRLINE,
     INK,
-    STROKE,
     STROKE_THIN,
     hull,
     math,
@@ -47,14 +47,73 @@ from theme import (
 
 
 def marked(cell: VMobject) -> VMobject:
-    """The box around one cell the diagonal passes through.
+    """The box around one cell the diagonal passes through."""
+    return hull(SurroundingRectangle(cell, buff=0.13, corner_radius=0.06)).set_fill(ACCENT, opacity=0.12)
 
-    Both diagonal figures use it, which is the point: the two arguments are one
-    argument, so the digit it changes and the membership it flips are marked the
-    same way.
+
+def paired_rows(
+    figure: Figure,
+    top: list[str],
+    bottom: list[str],
+    names: tuple[str, str],
+    rule: str,
+    endless: bool = True,
+    lit: frozenset[int] = frozenset(),
+    pitch: float = 0.84,
+    gap: float = 0.72,
+) -> VGroup:
+    """Two rows of values paired off by one arrow per column.
+
+    Every bijection on the page is drawn this way, with the source on top, the
+    target under it, and the map named on the right, so the three pairings can
+    be compared. `endless` appends the dots that say the rows run on, which is
+    the one visible difference between counting a finite set and counting an
+    infinite one. `lit` accents entries of the top row, which is how the even
+    numbers are shown sitting inside the naturals they are paired with.
     """
-    box = SurroundingRectangle(cell, buff=0.13, corner_radius=0.06)
-    return hull(box).set_fill(ACCENT, opacity=0.12)
+    columns = [(k - (len(top) - 1) / 2) * pitch for k in range(len(top))]
+    drawing = VGroup()
+    for k, (above, below) in enumerate(zip(top, bottom, strict=True)):
+        drawing.add(math(above, 28, ACCENT if k in lit else INK).move_to(point(columns[k], gap)))
+        drawing.add(math(below, 28, ACCENT).move_to(point(columns[k], -gap)))
+        drawing.add(arrow(point(columns[k], gap - 0.26), point(columns[k], -gap + 0.26), width=STROKE_THIN))
+
+    end = columns[-1]
+    if endless:
+        end += pitch
+        drawing.add(math(r"\cdots", 28).move_to(point(end, gap)))
+        drawing.add(math(r"\cdots", 28, ACCENT).move_to(point(end, -gap)))
+
+    drawing.add(math(names[0], 30).next_to(point(columns[0] - 0.3, gap), LEFT, buff=0))
+    drawing.add(math(names[1], 30, ACCENT).next_to(point(columns[0] - 0.3, -gap), LEFT, buff=0))
+    drawing.add(math(rule, 24, ACCENT).move_to(point(end + 0.95, 0)))
+    return fit(drawing, figure)
+
+
+class FiniteCount(Figure):
+    """Counting a finite set, which is a bijection onto an initial segment.
+
+    Nothing here runs on, and that is the whole difference from the two figures
+    after it: the pairing stops, and the number it stops at is the cardinality.
+    """
+
+    # Narrower than the two infinite pairings, since it has fewer columns and
+    # they should come out the same size on the page.
+    file = "finite-count"
+    size = (560, 230)
+    frame_h = 2.9
+
+    def construct(self):
+        self.add(
+            paired_rows(
+                self,
+                ["a", "b", "c", "d", "e"],
+                ["1", "2", "3", "4", "5"],
+                names=("A", r"\{1,\ldots,5\}"),
+                rule="|A| = 5",
+                endless=False,
+            )
+        )
 
 
 class EvensBijection(Figure):
@@ -71,33 +130,18 @@ class EvensBijection(Figure):
     frame_h = 2.9
 
     COUNT = 7
-    STEP = 0.84
 
     def construct(self):
-        top, bottom = 0.72, -0.72
-        far = (self.COUNT - 1) / 2 * self.STEP
-
-        rows = VGroup()
-        for k in range(1, self.COUNT + 1):
-            x = (k - 1) * self.STEP - far
-            # Accent means "even" in both rows, so the top row's marked entries
-            # read as the bottom row's list, sitting inside N.
-            rows.add(math(str(k), 28, ACCENT if k % 2 == 0 else INK).move_to(point(x, top)))
-            rows.add(math(str(2 * k), 28, ACCENT).move_to(point(x, bottom)))
-            rows.add(arrow(point(x, top - 0.26), point(x, bottom + 0.26), width=STROKE_THIN))
-
-        ends = far + self.STEP
+        counting = [str(k) for k in range(1, self.COUNT + 1)]
+        doubled = [str(2 * k) for k in range(1, self.COUNT + 1)]
         self.add(
-            fit(
-                VGroup(
-                    rows,
-                    math(r"\cdots", 28).move_to(point(ends, top)),
-                    math(r"\cdots", 28, ACCENT).move_to(point(ends, bottom)),
-                    math(r"\mathbb{N}", 30).move_to(point(-far - self.STEP, top)),
-                    math(r"2\mathbb{N}", 30, ACCENT).move_to(point(-far - self.STEP, bottom)),
-                    math(r"k \mapsto 2k", 24, ACCENT).move_to(point(ends + 0.1, 0)),
-                ),
+            paired_rows(
                 self,
+                counting,
+                doubled,
+                names=(r"\mathbb{N}", "E"),
+                rule=r"k \mapsto 2k",
+                lit=frozenset(k for k in range(self.COUNT) if (k + 1) % 2 == 0),
             )
         )
 
@@ -107,21 +151,24 @@ class IntegersListed(Animated):
 
     Walking outward from 0 is what makes the list valid: every integer is
     reached after finitely many hops, where walking off in one direction only
-    would never come back for the other half.
+    would never come back for the other half. The strip underneath is the same
+    pairing the other two figures draw, with the page's own formula naming it.
     """
 
     file = "integers-listed"
-    size = (700, 335)
-    frame_h = 4.4
+    size = (700, 430)
+    frame_h = 6.0
     fps = 15
 
     ORDER = [0, 1, -1, 2, -2, 3, -3]
     UNIT = 1.05
     #: Low enough that the widest arc, the one reaching from 3 to -3, still
     #: clears the top of the frame.
-    LINE_Y = 0.85
+    LINE_Y = 1.55
+    VALUE_Y = 0.0
+    INDEX_Y = -1.2
 
-    def hop(self, here: int, there: int) -> object:
+    def hop(self, here: int, there: int) -> VMobject:
         """The arc from one integer to the next one visited.
 
         A fixed turning angle makes each arc as tall as its jump is long, so the
@@ -133,29 +180,30 @@ class IntegersListed(Animated):
         return curved_arrow(start, end, angle=-1.3 * heading, color=ACCENT, opacity=0.8)
 
     def construct(self):
-        value_y, index_y = -0.75, -1.55
         spots = {}
-
         line = VGroup(arrow(point(-4.0, self.LINE_Y), point(4.0, self.LINE_Y), width=STROKE_THIN, both=True))
         for k in range(-3, 4):
             spots[k] = Dot(point(k * self.UNIT, self.LINE_Y), radius=DOT_SMALL, color=INK)
             line.add(spots[k], math(str(k), 24).next_to(spots[k], DOWN, buff=0.22))
 
-        rows = VGroup(
-            math(r"\mathbb{Z}", 28).move_to(point(-3.95, value_y)),
-            math(r"\mathbb{N}", 28).move_to(point(-3.95, index_y)),
-            math(r"\cdots", 26, ACCENT).move_to(point(3.9, value_y)),
-            math(r"\cdots", 26).move_to(point(3.9, index_y)),
+        strip = VGroup(
+            math(r"\mathbb{Z}", 28).move_to(point(-3.95, self.VALUE_Y)),
+            math(r"\mathbb{N}", 28, ACCENT).move_to(point(-3.95, self.INDEX_Y)),
+            math(r"\cdots", 26, ACCENT).move_to(point(3.9, self.VALUE_Y)),
+            math(r"\cdots", 26, ACCENT).move_to(point(3.9, self.INDEX_Y)),
+            math(r"f(n) = \begin{cases} 2n & n \geq 1 \\ -2n + 1 & n \leq 0 \end{cases}", 24, ACCENT)
+            .move_to(point(0, self.INDEX_Y - 1.15)),
         )
 
-        self.add(line, rows)
+        self.add(line, strip)
         self.wait(0.4)
 
         for step, value in enumerate(self.ORDER):
             x = (step - 3) * self.UNIT
             landed = VGroup(
-                math(str(value), 26, ACCENT).move_to(point(x, value_y)),
-                math(str(step + 1), 26).move_to(point(x, index_y)),
+                math(str(value), 26).move_to(point(x, self.VALUE_Y)),
+                arrow(point(x, self.VALUE_Y - 0.26), point(x, self.INDEX_Y + 0.26), width=STROKE_THIN),
+                math(str(step + 1), 26, ACCENT).move_to(point(x, self.INDEX_Y)),
             )
             moves = [FadeIn(landed, scale=0.75), spots[value].animate.set_color(ACCENT).scale(1.3)]
             if step:
@@ -250,134 +298,149 @@ class RationalsDiagonalWalk(Animated):
 class ZoomingTheRationals(Figure):
     """The rationals under a microscope, magnified a hundredfold in two steps.
 
-    Each window looks nearly empty from the level above and turns out to be as
-    crowded as the one before it, which is what density looks like. The dots are
-    rationals throughout, so this is not a picture of what separates R from Q.
+    Each line marks one family of fractions, the multiples of 1/N, so the points
+    are evenly spaced and the picture says something exact: the three marked
+    points inside the window become twenty-one at the next magnification, and
+    would become twenty-one again at the next, for a denominator ten times
+    larger. Nothing here distinguishes Q from R, which is the point.
     """
 
     file = "zooming-the-rationals"
-    size = (520, 420)
+    size = (520, 430)
     frame_h = 5.8
 
     LENGTH = 6.2
-    #: Each window and its two end labels, every step a tenfold magnification.
+    #: Window, the denominator whose multiples are drawn across it, and the two
+    #: end labels. Each denominator is ten times the last, matching the zoom, so
+    #: all three lines carry the same twenty-one points.
     LEVELS = [
-        ((Fraction(0), Fraction(1)), ("0", "1")),
-        ((Fraction(3, 10), Fraction(2, 5)), ("0.3", "0.4")),
-        ((Fraction(33, 100), Fraction(17, 50)), ("0.33", "0.34")),
+        ((0.0, 1.0), 20, ("0", "1")),
+        ((0.3, 0.4), 200, ("0.3", "0.4")),
+        ((0.33, 0.34), 2000, ("0.33", "0.34")),
     ]
     HEIGHTS = (1.85, 0.0, -1.85)
-    PARTS = 22
 
-    def place(self, value: Fraction, window: tuple[Fraction, Fraction], y: float) -> np.ndarray:
+    def place(self, value: float, window: tuple[float, float], y: float) -> np.ndarray:
         low, high = window
-        return point(float((value - low) / (high - low)) * self.LENGTH - self.LENGTH / 2, y)
+        return point((value - low) / (high - low) * self.LENGTH - self.LENGTH / 2, y)
 
     @staticmethod
-    def simplest(low: Fraction, high: Fraction) -> Fraction:
-        """The fraction with the smallest denominator in the interval.
-
-        Drawing every fraction below some denominator would not do here: at a
-        hundredfold magnification those bunch up around 1/3 and leave most of
-        the line bare, which is a fact about that cutoff and not about Q. One
-        point per equal part of the window says the true thing instead, that
-        no part of the line, however small, is without rationals.
-        """
-        for q in count(1):
-            p = ceil(low * q)
-            if p <= high * q:
-                return Fraction(p, q)
-        raise AssertionError("unreachable: every interval holds a rational")
-
-    def marks(self, window: tuple[Fraction, Fraction]) -> list[Fraction]:
+    def marks(window: tuple[float, float], denominator: int) -> list[float]:
+        """The multiples of 1/denominator lying in the window."""
         low, high = window
-        span = (high - low) / self.PARTS
-        found = [self.simplest(low + k * span, low + (k + 1) * span) for k in range(self.PARTS)]
-        return list(dict.fromkeys(found))
+        return [k / denominator for k in range(round(low * denominator), round(high * denominator) + 1)]
 
     def construct(self):
         drawing = VGroup()
-        for level, ((window, ends), y) in enumerate(zip(self.LEVELS, self.HEIGHTS, strict=True)):
+        for level, ((window, denominator, ends), y) in enumerate(zip(self.LEVELS, self.HEIGHTS, strict=True)):
+            below = self.LEVELS[level + 1][0] if level + 1 < len(self.LEVELS) else None
             drawing.add(Line(self.place(window[0], window, y), self.place(window[1], window, y))
                         .set_stroke(INK, width=STROKE_THIN))
 
-            # The points stay grey on all three lines: accent belongs to the
-            # magnifying here, and the figure is about the three lines being
-            # equally crowded, which a change of colour would only muddle.
-            for value in self.marks(window):
-                drawing.add(Dot(self.place(value, window, y), radius=DOT_SMALL, color=INK))
+            # Accent marks the three points the next line magnifies, so what
+            # becomes twenty-one points below can be counted here.
+            for value in self.marks(window, denominator):
+                inside = below is not None and below[0] <= value <= below[1]
+                drawing.add(Dot(self.place(value, window, y), radius=DOT_SMALL, color=ACCENT if inside else INK))
 
             for end, label in zip(window, ends, strict=True):
                 drawing.add(math(label, 22).next_to(self.place(end, window, y), DOWN, buff=0.24))
+            # Above the middle of the line, which is the one place on it that
+            # neither an end label nor a magnifying line ever reaches.
+            drawing.add(math(rf"\tfrac{{k}}{{{denominator}}}", 22)
+                        .next_to(self.place(sum(window) / 2, window, y), UP, buff=0.22))
 
-            if level + 1 == len(self.LEVELS):
+            if below is None:
                 continue
 
-            # The stretch about to be magnified, and the two lines carrying its
-            # ends down to the full width of the next.
-            below, next_y = self.LEVELS[level + 1][0], self.HEIGHTS[level + 1]
-            corners = [self.place(end, window, y) for end in below]
-            drawing.add(Line(*corners).set_stroke(ACCENT, width=STROKE))
-            for corner, side in zip(corners, (-1, 1), strict=True):
-                drawing.add(Line(corner + point(0, -0.17), corner + point(0, 0.17))
+            # A tick at each end of the stretch about to be magnified, and a
+            # line carrying it down to the full width of the next.
+            for end, side in zip(below, (-1, 1), strict=True):
+                corner = self.place(end, window, y)
+                drawing.add(Line(corner + point(0, -0.19), corner + point(0, 0.19))
                             .set_stroke(ACCENT, width=STROKE_THIN))
-                drawing.add(guide(corner + point(0, -0.17),
-                                  point(side * self.LENGTH / 2, next_y + 0.17), color=ACCENT, opacity=0.45))
+                drawing.add(guide(corner + point(0, -0.19),
+                                  point(side * self.LENGTH / 2, self.HEIGHTS[level + 1] + 0.19),
+                                  color=ACCENT, opacity=0.45))
 
-        first = self.LEVELS[0][0]
-        top = math(r"\mathbb{Q}", 26).next_to(self.place(first[0], first, self.HEIGHTS[0]), RIGHT, buff=0.1)
-        self.add(fit(VGroup(drawing, top.shift(point(0, 0.42))), self))
+        self.add(fit(drawing, self))
 
 
-class DiagonalArgument(Animated):
-    """Cantor's diagonal, walked down a list that was supposed to be complete.
+class Diagonalisation(Animated):
+    """A list, its diagonal, and the thing built to differ from every row.
 
-    The list is built first, so the number underneath is answering a list that
-    already exists. Each step changes one digit of one number, and that single
-    digit is enough to rule out the whole row it came from.
+    Both of Cantor's arguments are this figure. The list is granted first, one
+    row at a time, and only then is the diagonal walked, so the construction is
+    watched answering a list that already exists rather than racing it.
+
+    The subclasses supply what a cell holds and what disagreeing with one means.
+    Everything else is fixed here, including the column pitch, the row step and
+    the frame, so the two figures come out at one scale and the second reads as
+    the first one again rather than as a different drawing.
     """
 
-    file = "diagonal-argument"
-    size = (500, 480)
+    size = (560, 470)
     frame_h = 5.6
     fps = 15
 
-    #: Five listed reals, five digits each. Three of the diagonal digits are 5,
-    #: so both branches of the rule are exercised.
-    ROWS = ["37104", "65293", "14086", "92751", "48365"]
-    COLUMN = 0.62
-    STEP = 0.65
+    PITCH = 0.78
+    STEP = 0.66
+    FONT = 28
 
-    def digit(self, value: str, x: float, y: float, lit: bool = False) -> object:
-        expr = rf"\mathbf{{{value}}}" if lit else value
-        return math(expr, 28, ACCENT if lit else INK).move_to(point(x, y))
+    #: The listed rows, the label beside each, the optional column headers, and
+    #: the label on the row built to differ from all of them.
+    CELLS: list[list[str]] = []
+    LABELS: list[str] = []
+    HEADERS: list[str] = []
+    ANSWER = ""
 
-    def column_x(self, index: int) -> float:
-        return -1.15 + index * self.COLUMN
+    def flip(self, value: str) -> str:
+        """The cell that disagrees with `value`."""
+        raise NotImplementedError
 
     def construct(self):
-        tail = self.column_x(len(self.ROWS) - 1) + 0.68
-        prefixes, cells = [], []
+        rows, columns = len(self.CELLS), len(self.CELLS[0])
+        labels = [math(text, self.FONT) for text in [*self.LABELS, self.ANSWER]]
+        widest = max(label.width for label in labels)
 
-        for i, row in enumerate(self.ROWS):
-            y = 1.9 - i * self.STEP
-            prefix = math(rf"x_{{{i + 1}}} = 0.", 28).next_to(point(-1.45, y), LEFT, buff=0)
-            digits = [self.digit(value, self.column_x(j), y) for j, value in enumerate(row)]
-            prefixes.append(prefix)
-            cells.append(digits)
+        # Columns sit either side of the middle, then the whole table slides so
+        # the row labels on the left and the dots on the right balance.
+        xs = [(j - (columns - 1) / 2) * self.PITCH for j in range(columns)]
+        shift = (widest + 0.3 - self.PITCH) / 2
+        xs = [x + shift for x in xs]
+        edge, tail = xs[0] - 0.3, xs[-1] + self.PITCH
+
+        head = self.STEP if self.HEADERS else 0.0
+        drop = (0.62, 0.45, 0.55)  # to the vertical dots, the rule, the answer
+        top = (head + (rows - 1) * self.STEP + sum(drop)) / 2 - head
+        ys = [top - i * self.STEP for i in range(rows)]
+        dots_y = ys[-1] - drop[0]
+        rule_y, answer_y = dots_y - drop[1], dots_y - drop[1] - drop[2]
+
+        if self.HEADERS:
+            self.add(VGroup(*(math(t, self.FONT).move_to(point(xs[j], top + head))
+                              for j, t in enumerate(self.HEADERS))))
+
+        cells = []
+        for i, row in enumerate(self.CELLS):
+            drawn = [math(value, self.FONT).move_to(point(xs[j], ys[i])) for j, value in enumerate(row)]
+            cells.append(drawn)
             self.play(
-                FadeIn(VGroup(prefix, *digits, math(r"\cdots", 26).move_to(point(tail, y))), shift=RIGHT * 0.16),
+                FadeIn(
+                    VGroup(labels[i].next_to(point(edge, ys[i]), LEFT, buff=0), *drawn,
+                           math(r"\cdots", 26).move_to(point(tail, ys[i]))),
+                    shift=RIGHT * 0.16,
+                ),
                 run_time=0.3,
             )
 
-        answer_y = 1.9 - len(self.ROWS) * self.STEP - 0.95
-        rule = Line(point(-2.65, answer_y + 0.5), point(tail + 0.3, answer_y + 0.5))
         self.play(
             FadeIn(
                 VGroup(
-                    math(r"\vdots", 26).move_to(point(-1.95, 1.9 - len(self.ROWS) * self.STEP - 0.05)),
-                    rule.set_stroke(INK, width=HAIRLINE, opacity=0.45),
-                    math("y = 0.", 28, ACCENT).next_to(point(-1.45, answer_y), LEFT, buff=0),
+                    math(r"\vdots", 26).move_to(point(edge - widest / 2, dots_y)),
+                    Line(point(edge - widest - 0.15, rule_y), point(tail + 0.3, rule_y))
+                    .set_stroke(INK, width=HAIRLINE, opacity=0.45),
+                    labels[-1].set_color(ACCENT).next_to(point(edge, answer_y), LEFT, buff=0),
                     math(r"\cdots", 26, ACCENT).move_to(point(tail, answer_y)),
                 )
             ),
@@ -385,67 +448,65 @@ class DiagonalArgument(Animated):
         )
         self.wait(0.4)
 
-        for i, row in enumerate(self.ROWS):
-            found = row[i]
-            lit = self.digit(found, self.column_x(i), 1.9 - i * self.STEP, lit=True)
+        for i in range(rows):
+            found = self.CELLS[i][i]
             # Swapped in rather than morphed: growing one glyph into another
             # passes through shapes that are neither, and that is visible here.
+            lit = math(rf"\boldsymbol{{{found}}}", self.FONT, ACCENT).move_to(cells[i][i])
             cells[i][i].set_opacity(0)
             self.add(lit)
             self.play(
                 FadeIn(marked(lit)),
-                FadeIn(self.digit("5" if found != "5" else "4", self.column_x(i), answer_y, lit=True), scale=0.7),
-                prefixes[i].animate.set_color(ACCENT),
+                FadeIn(math(rf"\boldsymbol{{{self.flip(found)}}}", self.FONT, ACCENT)
+                       .move_to(point(xs[i], answer_y)), scale=0.7),
+                labels[i].animate.set_color(ACCENT),
                 run_time=0.4,
             )
-            self.play(prefixes[i].animate.set_color(INK), run_time=0.12)
+            self.play(labels[i].animate.set_color(INK), run_time=0.12)
 
         self.wait(0.7)
 
 
-class PowerSetDiagonal(Figure):
-    """Cantor's theorem as a table, with membership where the digits were.
+class DiagonalArgument(Diagonalisation):
+    """Cantor's diagonal, walked down a list of reals that was supposed to be
+    complete.
 
-    Each row is the subset one element was assigned, each column asks about one
-    element, and D is read off the diagonal by answering the opposite. So D
-    disagrees with row i in column i, and is therefore none of the rows.
+    Each step changes one digit of one number, and that single digit is enough
+    to rule out the whole row it came from.
+    """
+
+    file = "diagonal-argument"
+
+    #: Five listed reals, five digits each. Three of the diagonal digits are 5,
+    #: so both branches of the rule are exercised.
+    CELLS = [list(row) for row in ("37104", "65293", "14086", "92751", "48365")]
+    LABELS = [rf"x_{{{i + 1}}} = 0." for i in range(5)]
+    ANSWER = "y = 0."
+
+    def flip(self, value: str) -> str:
+        return "5" if value != "5" else "4"
+
+
+class PowerSetDiagonal(Diagonalisation):
+    """Cantor's theorem as the same table, with membership where the digits were.
+
+    Each row is the subset one element was assigned and each column asks about
+    one element, so answering the opposite down the diagonal builds a subset
+    that disagrees with every row about one element: its own.
     """
 
     file = "power-set-diagonal"
-    size = (540, 380)
-    frame_h = 5.6
 
-    #: f(a_1) = {a_1, a_3}, f(a_2) = {a_3}, f(a_3) = everything, f(a_4) = {a_2}.
-    ASSIGNED = [(1, 0, 1, 0), (0, 0, 1, 0), (1, 1, 1, 1), (0, 1, 0, 0)]
-    COLUMN = 1.25
-    STEP = 0.8
+    #: f(a_1) = {a_1, a_3}, f(a_2) = {a_3}, f(a_3) holds all four, f(a_4) = {a_2}.
+    CELLS = [
+        [r"\in", r"\notin", r"\in", r"\notin"],
+        [r"\notin", r"\notin", r"\in", r"\notin"],
+        [r"\in", r"\in", r"\in", r"\in"],
+        [r"\notin", r"\in", r"\notin", r"\notin"],
+    ]
+    LABELS = [rf"f(a_{{{i + 1}}})" for i in range(4)]
+    HEADERS = [rf"a_{{{j + 1}}}" for j in range(4)]
+    ANSWER = "D"
 
-    def cell(self, member: bool, x: float, y: float, accent: bool = False) -> object:
-        return math(r"\in" if member else r"\notin", 28, ACCENT if accent else INK).move_to(point(x, y))
-
-    def construct(self):
-        side = len(self.ASSIGNED)
-        column_x = [(j - (side - 1) / 2) * self.COLUMN for j in range(side)]
-        row_y = [1.15 - i * self.STEP for i in range(side)]
-        answer_y = row_y[-1] - 1.0
-        left = column_x[0] - 1.45
-
-        table = VGroup(*(math(f"a_{j + 1}", 26).move_to(point(x, row_y[0] + 0.85)) for j, x in enumerate(column_x)))
-        for i, assigned in enumerate(self.ASSIGNED):
-            table.add(math(f"f(a_{i + 1})", 26).move_to(point(left, row_y[i])))
-            for j, member in enumerate(assigned):
-                table.add(self.cell(bool(member), column_x[j], row_y[i], accent=i == j))
-
-        boxes = VGroup(
-            *(
-                marked(self.cell(bool(self.ASSIGNED[k][k]), column_x[k], row_y[k]))
-                for k in range(side)
-            )
-        )
-
-        answer = VGroup(math("D", 26, ACCENT).move_to(point(left, answer_y)))
-        for k in range(side):
-            answer.add(self.cell(not self.ASSIGNED[k][k], column_x[k], answer_y, accent=True))
-
-        rule = Line(point(left - 0.6, answer_y + 0.5), point(column_x[-1] + 0.55, answer_y + 0.5))
-        self.add(fit(VGroup(boxes, table, rule.set_stroke(INK, width=HAIRLINE, opacity=0.45), answer), self))
+    def flip(self, value: str) -> str:
+        return r"\notin" if value == r"\in" else r"\in"
