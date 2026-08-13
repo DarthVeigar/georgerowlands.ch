@@ -2669,3 +2669,16 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - replaced the zooming figure, which was the page's last sourced image, and made its points explicitly rational, so the figure now shows what the paragraph after it claims: the microscope cannot tell $\mathbb{Q}$ from $\mathbb{R}$
 - drew that zoom by taking the simplest fraction in each equal part of the window rather than every fraction below a denominator cap. The cap version left the hundredfold window bare except for a clump beside $\frac{1}{3}$, which is a fact about the cap and not about $\mathbb{Q}$
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Countability figures and the missing motivation
+
+- added a seventh figure for the finite case, so the three pairings on the page are one drawing three times: source on top, target under it, one arrow per column, and the map named beside it. The finite one is the one that stops, which is the only difference and now the visible one
+- extracted `paired_rows` in manim-wiki for that shape, and `Diagonalisation` for the other one the page uses twice. The two diagonal figures were laid out independently and came out at different scales, so the same font size rendered forty percent larger in one than the other. They now share a canvas, a column pitch, a row step and the whole animation, and [[countability]]'s power-set table animates like its digit table because it is the same class
+- named the even numbers $E$ rather than writing $2\mathbb{N}$ in the figure, and gave [[countability]] the definition on first mention
+- gave the integers animation the page's own piecewise $f$, since the other two pairings carry their formula and it did not
+- fixed "the even numbers and the odd numbers are countable, by halving", which was true of the evens and meaningless for the odds. They now get $2k \mapsto k$ and $2k - 1 \mapsto k$
+- said why the diagonal walk may skip a fraction, which the page had asserted and never justified: deleting entries from a list leaves a list, and separately the walk hands out positions by a formula, $N(\tfrac{p}{q}) = \tfrac{(p+q-2)(p+q-1)}{2} + p$, injective on lowest terms, so the skipped cells are unused positions rather than deletions
+- redrew the zoom on fixed denominators, $\tfrac{k}{20}$ then $\tfrac{k}{200}$ then $\tfrac{k}{2000}$, so the points are evenly spaced and the picture states something exact: three marked points become twenty-one for a denominator ten times larger. The previous sampling was uneven enough to read as an accident of the drawing
+- wrote the motivation the later sections never had. Uncountable sets now open on what makes the claim hard (it must defeat every list, not merely the ones tried), the diagonal argument on why an arbitrary list is enough and what the grid and its diagonal are, and Cantor's theorem on the fact that nothing in the first proof depended on digits
+- said outright that diagonalization is a recipe that survives changing the entries and the disagreement, with the power set theorem and [[undecidability]] as the two adaptations
+- verified 221 pages with clean wiki lint and a successful production build

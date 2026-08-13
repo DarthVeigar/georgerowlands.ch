@@ -47,6 +47,8 @@ They are undefined not from squeamishness but because the answer depends on how 
 
 A set is **finite** when its elements can be counted off and the count is a natural number. Made precise, $A$ is finite when there is a bijection, in the sense of [[functions]], between $A$ and $\{1, 2, \ldots, n\}$ for some $n \in \mathbb{N}$. That bijection is literally the act of counting: it points at each element once and assigns it a position. The number $n$ is the cardinality $|A|$ from [[sets]]. With $n = 0$ the right-hand set is empty, so the empty set is finite with cardinality $0$.
 
+![Counting is a pairing, and the number counted to is the last position it uses. The pairing stops, which is the only thing separating this figure from the two after it, and where it stops is the cardinality.|560](../../../assets/countability/finite-count.webp)
+
 Building the definition on bijections rather than on counting is what lets it be extended. Two sets are **equinumerous**, or of equal cardinality, when a bijection exists between them, and that phrasing never mentions a number:
 
 $$
@@ -72,9 +74,9 @@ Not finite:
 
 A set is **infinite** when it is not finite, so no $\{1,\ldots,n\}$ is large enough to match it. Informally, it is any set whose listing ends in "$\ldots$".
 
-Infinite sets break a rule that finite sets obey. On [[sets]] a proper subset was strictly smaller than its superset, and for infinite sets that fails outright: the even numbers are a proper subset of $\mathbb{N}$, and doubling, $k \mapsto 2k$, is a bijection between the two. So there are exactly as many even numbers as natural numbers, and this is not a paradox but the price of defining size by matching. Being matchable with a proper subset of itself is in fact an alternative definition of infinite.
+Infinite sets break a rule that finite sets obey. On [[sets]] a proper subset was strictly smaller than its superset, and for infinite sets that fails outright: the even numbers $E = \{2, 4, 6, \ldots\}$ are a proper subset of $\mathbb{N}$, and doubling, $k \mapsto 2k$, is a bijection from $\mathbb{N}$ onto $E$. So there are exactly as many even numbers as natural numbers, and this is not a paradox but the price of defining size by matching. Being matchable with a proper subset of itself is in fact an alternative definition of infinite.
 
-![Every natural number has exactly one double, and every even number is exactly one number's double, so the two rows pair off with nothing left over on either side. The marked entries of the top row are the whole of the bottom row, which is a set matched against a proper subset of itself.|660](../../../assets/countability/evens-bijection.webp)
+![Every natural number has exactly one double and every even number is exactly one number's double, so the rows pair off with nothing left over on either side. The marked entries of the top row are the whole of the bottom row, which is $\mathbb{N}$ matched against a proper subset of itself.|660](../../../assets/countability/evens-bijection.webp)
 
 ## Countable sets
 
@@ -93,7 +95,7 @@ The list is the whole idea. Providing one is providing the bijection, since the 
   $$
 
   sending the positives to the even numbers and the rest to the odd ones, so $f(0) = 1$, $f(1) = 2$, $f(-1) = 3$, $f(2) = 4$ and so on.
-- The even numbers and the odd numbers are countable, by halving.
+- The even numbers are countable by halving, $2k \mapsto k$, and the odd numbers by $2k - 1 \mapsto k$, each pairing off with $\mathbb{N}$ as the figure above does.
 - The primes are countable, being an infinite subset of $\mathbb{N}$, and every infinite subset of a countable set is countable: keep the list and delete the entries that are not in the subset, and what remains is still a list.
 :::
 
@@ -101,17 +103,39 @@ The rationals are countable too, which is a bigger surprise, since between any t
 
 ![A diagonal holds finitely many fractions, so walking one diagonal at a time reaches every $\tfrac{p}{q}$ after finitely many steps, at the position marked beside it. Struck entries are values already listed in lower terms, and the first row alone would consume the whole list without ever reaching $\tfrac{2}{1}$.|540](../../../assets/countability/rationals-diagonal-walk.webp)
 
-That construction settles something the intuition gets wrong. Density, the property that between any two elements lies another, has nothing to do with countability: $\mathbb{Q}$ is dense and countable. Whatever makes $\mathbb{R}$ bigger, it is not that its elements are packed closely together.
+The skipping deserves a word, since throwing entries away could in principle break an enumeration. It does not, for the same reason the primes were countable above: deleting entries from a list leaves a list, because the survivors keep their order and move up to fill the gaps, so each still sits at a finite position.
+
+Nothing even has to be deleted. The walk hands out positions by a formula, since $\tfrac{p}{q}$ lies on the diagonal $d = p + q$, the diagonals before it hold $1 + 2 + \cdots + (d - 2)$ cells, and it is the $p$-th cell of its own:
+
+$$
+N\!\left(\tfrac{p}{q}\right) = \frac{(p + q - 2)(p + q - 1)}{2} + p
+$$
+
+giving $N(\tfrac{1}{1}) = 1$, $N(\tfrac{1}{2}) = 2$, $N(\tfrac{2}{1}) = 3$, $N(\tfrac{1}{3}) = 4$, which is the numbering in the figure. Restricted to fractions in lowest terms $N$ is injective, and an injection into $\mathbb{N}$ is all that countability asks: it matches $\mathbb{Q}^+$ with a subset of $\mathbb{N}$, and every subset of a countable set is countable. The skipped cells are simply positions that go unused.
+
+That handles the positive rationals, and the rest come from the trick already used for $\mathbb{Z}$: start at $0$ and alternate between the positive list and its negative mirror.
+
+The construction settles something the intuition gets wrong. **Density**, the property that between any two elements of a set lies another, has nothing to do with countability: $\mathbb{Q}$ is dense and countable. Whatever makes $\mathbb{R}$ bigger, it is not that its elements are packed closely together.
 
 ## Uncountable sets
 
-A set is **uncountable** when it is infinite and no such list exists. The real numbers are the standard example.
+Every set so far has turned out to be countable, several of them against expectation, and the lists have kept arriving in stranger and stranger orders. They do not always arrive.
 
-![Each step magnifies the marked stretch tenfold, and the new window comes out as crowded as the one it was cut from. The points are rationals throughout, so this is a picture of $\mathbb{Q}$ under a microscope, not of what makes $\mathbb{R}$ larger.|520](../../../assets/countability/zooming-the-rationals.webp)
+A set is **uncountable** when it is infinite and no list of its elements exists. That claim is stronger than it sounds. It does not say that no list has been found, it says that none can be, so it has to defeat every enumeration anyone could ever propose, including the clever ones that rescued $\mathbb{Z}$ and $\mathbb{Q}$. Ruling out an infinity of unseen attempts is what makes uncountability hard to establish, and Cantor's first proof of one came in 1874, with the sharper argument below following in 1891.
 
-Zooming in forever is the usual intuition offered for why $\mathbb{R}$ is uncountable, and as noted above it does not work, since $\mathbb{Q}$ behaves the same way under a microscope and is countable. An actual proof has to show that **every** proposed list of reals misses one, and Cantor found the way to do it.
+The real numbers are the standard example, and the wrong reason for believing it is worth clearing away first.
+
+![Each step magnifies the marked stretch tenfold, and the three marked points inside it become twenty-one on the line below, for a denominator ten times larger. The points are rationals at every level, so this is a picture of $\mathbb{Q}$ under a microscope, not of what makes $\mathbb{R}$ larger.|520](../../../assets/countability/zooming-the-rationals.webp)
+
+Zooming in forever is the usual intuition offered for why $\mathbb{R}$ is uncountable, and it does not work, since $\mathbb{Q}$ behaves the same way under a microscope and is countable. Made precise, the window $[0.33, 0.34]$ already contains $\tfrac{3301}{10^4}, \tfrac{3302}{10^4}, \ldots, \tfrac{3399}{10^4}$, and shrinking it to $[0.33, 0.3301]$ only means moving to denominator $10^6$ to find a hundred more. In general, between any two rationals $a < b$ sits $\tfrac{a + b}{2}$, so no interval however short is ever exhausted. That is the density noted above, and $\mathbb{R}$ has no more of it than $\mathbb{Q}$ does.
+
+So an actual proof has to work differently, and show that **every** proposed list of reals misses one. Cantor found the way to do it.
 
 ### Cantor's diagonal argument
+
+Defeating every list at once sounds impossible, and the way through is not to try them one by one. Take an arbitrary list as given, whatever it happens to be, and build from the list itself a number it cannot contain. The construction is allowed to read the list, which is the only thing distinguishing one attempt from another, so an argument that works against an arbitrary list works against all of them.
+
+What to build is the idea. A real number in $(0,1)$ is a sequence of decimal digits, so a list of them is a grid, one number per row. Reading that grid down its diagonal takes the first digit of the first number, the second digit of the second, and so on, meeting every row exactly once and each in a different place. Changing every digit met along the way produces a number that differs from row $i$ in place $i$, for every $i$ at once, and differing in one place is enough.
 
 :::proof
 The interval $(0,1)$ is uncountable, and therefore so is $\mathbb{R}$, which contains it.
@@ -140,9 +164,14 @@ But $y$ cannot be anywhere in the list. It is not $x_1$, because their first dig
 So the list, which was supposed to contain every real in $(0,1)$, misses $y$. Since the list was arbitrary, no list can work. $\blacksquare$
 :::
 
-![The list is granted first, complete as claimed, and then $y$ is built to disagree with it one row at a time: it differs from $x_1$ in the first digit, from $x_2$ in the second, and from $x_i$ in the $i$-th. A single disagreement rules a row out, and every row gets one.|500](../../../assets/countability/diagonal-argument.webp)
+![The list is granted first, complete as claimed, and only then is $y$ built to disagree with it one row at a time: it differs from $x_1$ in the first digit, from $x_2$ in the second, and from $x_i$ in the $i$-th. A single disagreement rules a row out, and every row gets one.|560](../../../assets/countability/diagonal-argument.webp)
 
-The argument is worth remembering as a technique rather than as a fact about $\mathbb{R}$. Diagonalization defeats any proposed enumeration by building an object that disagrees with the $i$-th entry in the $i$-th place, and the same move recurs across mathematics and computer science. It is how [[undecidability]] produces a language no Turing machine recognizes, and how the halting problem is shown to be unsolvable.
+The argument is worth remembering as a technique rather than as a fact about $\mathbb{R}$. **Diagonalization** defeats any proposed enumeration by building an object that disagrees with the $i$-th entry in the $i$-th place, and the recipe survives changing what the entries are and what disagreeing with one means, which is why it turns up in such different places.
+
+- Cantor's theorem, below, keeps the diagonal and replaces digits with membership, so the object built is a subset rather than a number.
+- [[undecidability]] replaces them with whether a machine accepts its own description, producing a language no Turing machine recognizes, and the halting problem falls to the same move.
+
+In each case the work is finding the right grid and the right way to disagree. The diagonal itself never changes.
 
 :::example
 The irrational numbers $\mathbb{R} \setminus \mathbb{Q}$ are uncountable.
@@ -156,7 +185,7 @@ The conclusion is sharper than it looks. The rationals are countable and the irr
 
 ### Cantor's theorem
 
-Diagonalization proves something more general, and it shows that there is no largest infinity.
+Uncountable is not a second and final size, and diagonalization is what shows it. Nothing in the argument above actually depended on digits. What it used was a grid, a way of asking the $i$-th row a yes-or-no question about position $i$, and the freedom to answer the opposite. Subsets supply all three, with membership as the question, and the result is stronger than the one about $\mathbb{R}$: it needs no list to begin with and applies to every set, however large.
 
 :::proof
 For any set $A$, there is no surjection from $A$ onto its power set $\mathcal{P}(A)$, so $|\mathcal{P}(A)| > |A|$.
@@ -175,8 +204,8 @@ $D$ is a subset of $A$, so it is an element of $\mathcal{P}(A)$. Suppose $D = f(
 So $D$ is not in the image of $f$, and no function from $A$ can reach every subset. $\blacksquare$
 :::
 
-![Each row is the subset one element was assigned, each column asks about one element, and $D$ answers the opposite of the boxed cell in every column. So $D$ disagrees with $f(a_i)$ about $a_i$ itself, for every $i$ at once, and is none of the four rows.|540](../../../assets/countability/power-set-diagonal.webp)
+![The same table as before, with membership where the digits were: each row is the subset one element was assigned, each column asks about one element, and $D$ answers the opposite of the boxed cell down the diagonal. So $D$ disagrees with $f(a_i)$ about $a_i$ itself, for every $i$ at once, and is none of the rows.|560](../../../assets/countability/power-set-diagonal.webp)
 
-This is the diagonal argument again, with membership playing the role of the digits: $D$ is built to disagree with $f(a)$ about the element $a$, for every $a$ at once. Applied to $\mathbb{N}$ it gives another proof that $\mathcal{P}(\mathbb{N})$ is uncountable, and applied repeatedly it produces an unending tower of strictly larger infinities, which is the promised justification for the remark about $\mathcal{P}(\mathbb{R}^2)$ on [[sets]].
+Applied to $\mathbb{N}$ the theorem gives another proof that $\mathcal{P}(\mathbb{N})$ is uncountable, and applied to its own output over and over it produces an unending tower of strictly larger infinities, $|\mathbb{N}| < |\mathcal{P}(\mathbb{N})| < |\mathcal{P}(\mathcal{P}(\mathbb{N}))| < \cdots$, with no largest one. That is the promised justification for the remark about $\mathcal{P}(\mathbb{R}^2)$ on [[sets]].
 
 The countable-versus-uncountable split has direct consequences wherever objects are described by finite means. There are only countably many finite strings over a finite alphabet, hence only countably many programs, proofs or descriptions, while there are uncountably many real numbers. Most real numbers therefore have no description at all, which is the counting argument behind incompressible strings on [[kolmogorov-complexity]].
