@@ -53,39 +53,42 @@ def marked(cell: VMobject) -> VMobject:
 
 def paired_rows(
     figure: Figure,
-    top: list[str],
-    bottom: list[str],
+    counted: list[str],
+    positions: list[str],
     names: tuple[str, str],
     rule: str,
     endless: bool = True,
-    lit: frozenset[int] = frozenset(),
+    shared: frozenset[int] = frozenset(),
     pitch: float = 0.84,
     gap: float = 0.72,
 ) -> VGroup:
     """Two rows of values paired off by one arrow per column.
 
-    Every bijection on the page is drawn this way, with the source on top, the
-    target under it, and the map named on the right, so the three pairings can
-    be compared. `endless` appends the dots that say the rows run on, which is
-    the one visible difference between counting a finite set and counting an
-    infinite one. `lit` accents entries of the top row, which is how the even
-    numbers are shown sitting inside the naturals they are paired with.
+    Every bijection on the page runs the same way, from the set being counted
+    down to the numbers counting it, with the map named on the right, so the
+    three pairings can be compared. Accent marks the counted set throughout.
+
+    `endless` appends the dots that say the rows run on, which is the one
+    visible difference between counting a finite set and counting an infinite
+    one. `shared` accents entries of the lower row that are themselves members
+    of the upper one, which is how the even numbers are shown sitting inside
+    the naturals they are being paired with.
     """
-    columns = [(k - (len(top) - 1) / 2) * pitch for k in range(len(top))]
+    columns = [(k - (len(counted) - 1) / 2) * pitch for k in range(len(counted))]
     drawing = VGroup()
-    for k, (above, below) in enumerate(zip(top, bottom, strict=True)):
-        drawing.add(math(above, 28, ACCENT if k in lit else INK).move_to(point(columns[k], gap)))
-        drawing.add(math(below, 28, ACCENT).move_to(point(columns[k], -gap)))
+    for k, (above, below) in enumerate(zip(counted, positions, strict=True)):
+        drawing.add(math(above, 28, ACCENT).move_to(point(columns[k], gap)))
+        drawing.add(math(below, 28, ACCENT if k in shared else INK).move_to(point(columns[k], -gap)))
         drawing.add(arrow(point(columns[k], gap - 0.26), point(columns[k], -gap + 0.26), width=STROKE_THIN))
 
     end = columns[-1]
     if endless:
         end += pitch
-        drawing.add(math(r"\cdots", 28).move_to(point(end, gap)))
-        drawing.add(math(r"\cdots", 28, ACCENT).move_to(point(end, -gap)))
+        drawing.add(math(r"\cdots", 28, ACCENT).move_to(point(end, gap)))
+        drawing.add(math(r"\cdots", 28).move_to(point(end, -gap)))
 
-    drawing.add(math(names[0], 30).next_to(point(columns[0] - 0.3, gap), LEFT, buff=0))
-    drawing.add(math(names[1], 30, ACCENT).next_to(point(columns[0] - 0.3, -gap), LEFT, buff=0))
+    drawing.add(math(names[0], 30, ACCENT).next_to(point(columns[0] - 0.3, gap), LEFT, buff=0))
+    drawing.add(math(names[1], 30).next_to(point(columns[0] - 0.3, -gap), LEFT, buff=0))
     drawing.add(math(rule, 24, ACCENT).move_to(point(end + 0.95, 0)))
     return fit(drawing, figure)
 
@@ -117,12 +120,12 @@ class FiniteCount(Figure):
 
 
 class EvensBijection(Figure):
-    """Every natural number paired with its double.
+    """Every even number paired with its half.
 
-    The accented entries in the top row are the same numbers as the whole
-    bottom row, so the drawing pairs a set off with a proper subset of itself.
-    No finite set can do that, which is why this is where counting by matching
-    stops agreeing with counting.
+    The accented entries of the lower row are the upper row over again, so the
+    figure counts a set using numbers it is itself a proper subset of. No
+    finite set can do that, which is where counting by matching parts company
+    with counting.
     """
 
     file = "evens-bijection"
@@ -133,15 +136,15 @@ class EvensBijection(Figure):
 
     def construct(self):
         counting = [str(k) for k in range(1, self.COUNT + 1)]
-        doubled = [str(2 * k) for k in range(1, self.COUNT + 1)]
+        evens = [str(2 * k) for k in range(1, self.COUNT + 1)]
         self.add(
             paired_rows(
                 self,
+                evens,
                 counting,
-                doubled,
-                names=(r"\mathbb{N}", "E"),
-                rule=r"k \mapsto 2k",
-                lit=frozenset(k for k in range(self.COUNT) if (k + 1) % 2 == 0),
+                names=("E", r"\mathbb{N}"),
+                rule=r"2k \mapsto k",
+                shared=frozenset(k for k in range(self.COUNT) if (k + 1) % 2 == 0),
             )
         )
 
@@ -187,10 +190,10 @@ class IntegersListed(Animated):
             line.add(spots[k], math(str(k), 24).next_to(spots[k], DOWN, buff=0.22))
 
         strip = VGroup(
-            math(r"\mathbb{Z}", 28).move_to(point(-3.95, self.VALUE_Y)),
-            math(r"\mathbb{N}", 28, ACCENT).move_to(point(-3.95, self.INDEX_Y)),
+            math(r"\mathbb{Z}", 28, ACCENT).move_to(point(-3.95, self.VALUE_Y)),
+            math(r"\mathbb{N}", 28).move_to(point(-3.95, self.INDEX_Y)),
             math(r"\cdots", 26, ACCENT).move_to(point(3.9, self.VALUE_Y)),
-            math(r"\cdots", 26, ACCENT).move_to(point(3.9, self.INDEX_Y)),
+            math(r"\cdots", 26).move_to(point(3.9, self.INDEX_Y)),
             math(r"f(n) = \begin{cases} 2n & n \geq 1 \\ -2n + 1 & n \leq 0 \end{cases}", 24, ACCENT)
             .move_to(point(0, self.INDEX_Y - 1.15)),
         )
@@ -201,9 +204,9 @@ class IntegersListed(Animated):
         for step, value in enumerate(self.ORDER):
             x = (step - 3) * self.UNIT
             landed = VGroup(
-                math(str(value), 26).move_to(point(x, self.VALUE_Y)),
+                math(str(value), 26, ACCENT).move_to(point(x, self.VALUE_Y)),
                 arrow(point(x, self.VALUE_Y - 0.26), point(x, self.INDEX_Y + 0.26), width=STROKE_THIN),
-                math(str(step + 1), 26, ACCENT).move_to(point(x, self.INDEX_Y)),
+                math(str(step + 1), 26).move_to(point(x, self.INDEX_Y)),
             )
             moves = [FadeIn(landed, scale=0.75), spots[value].animate.set_color(ACCENT).scale(1.3)]
             if step:
@@ -298,11 +301,12 @@ class RationalsDiagonalWalk(Animated):
 class ZoomingTheRationals(Figure):
     """The rationals under a microscope, magnified a hundredfold in two steps.
 
-    Each line marks one family of fractions, the multiples of 1/N, so the points
-    are evenly spaced and the picture says something exact: the three marked
-    points inside the window become twenty-one at the next magnification, and
-    would become twenty-one again at the next, for a denominator ten times
-    larger. Nothing here distinguishes Q from R, which is the point.
+    Each line marks the multiples of one power of ten, and each magnification
+    opens the gap between two neighbouring marks. The drawing is exact about
+    what it claims: that gap holds nothing at the resolution above it and nine
+    marks at the next, and the same happens again a level down, forever. These
+    are only the decimal fractions, a thin sliver of Q, and even they never run
+    out. Nothing here distinguishes Q from R, which is the point.
     """
 
     file = "zooming-the-rationals"
@@ -312,11 +316,11 @@ class ZoomingTheRationals(Figure):
     LENGTH = 6.2
     #: Window, the denominator whose multiples are drawn across it, and the two
     #: end labels. Each denominator is ten times the last, matching the zoom, so
-    #: all three lines carry the same twenty-one points.
+    #: the two marks bounding one window reappear with nine between them.
     LEVELS = [
-        ((0.0, 1.0), 20, ("0", "1")),
-        ((0.3, 0.4), 200, ("0.3", "0.4")),
-        ((0.33, 0.34), 2000, ("0.33", "0.34")),
+        ((0.0, 1.0), 10, ("0", "1")),
+        ((0.3, 0.4), 100, ("0.3", "0.4")),
+        ((0.33, 0.34), 1000, ("0.33", "0.34")),
     ]
     HEIGHTS = (1.85, 0.0, -1.85)
 
@@ -337,8 +341,8 @@ class ZoomingTheRationals(Figure):
             drawing.add(Line(self.place(window[0], window, y), self.place(window[1], window, y))
                         .set_stroke(INK, width=STROKE_THIN))
 
-            # Accent marks the three points the next line magnifies, so what
-            # becomes twenty-one points below can be counted here.
+            # Accent marks the two the next line pulls apart. They are
+            # neighbours here, with nothing whatever between them.
             for value in self.marks(window, denominator):
                 inside = below is not None and below[0] <= value <= below[1]
                 drawing.add(Dot(self.place(value, window, y), radius=DOT_SMALL, color=ACCENT if inside else INK))
