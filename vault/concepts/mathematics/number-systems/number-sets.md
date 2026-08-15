@@ -22,7 +22,7 @@ $$
 - **Real numbers** $\mathbb{R}$: the rationals together with the irrationals.
 - **Complex numbers** $\mathbb{C}$: numbers of the form $a + bi$ where $i$ is the imaginary unit.
 
-![Each set sits inside the next, so the ring a number lands in says exactly which extensions were needed to reach it: $3$ needs none, $-2$ needs the integers, and $3i$ needs all four. Only one ring has a name of its own, $\mathbb{R} \setminus \mathbb{Q}$, and the two numbers in it are the reason it does.|620](../../../assets/number-sets/number-sets-venn.webp)
+![Each set sits inside the next, so the ring a number lands in says exactly which extensions were needed to reach it: $3$ needs none, $-2$ needs the integers, and $3i$ needs all four. Only one ring has a name of its own, the irrationals, and the two numbers sitting in it are the reason it does.|620](../../../assets/number-sets/number-sets-venn.webp)
 
 ## Why the chain exists
 
@@ -165,7 +165,7 @@ $$
 
 A number that is a root of some non-zero polynomial with rational coefficients is called **algebraic**, and one that is not is **transcendental**. Lindemann's theorem says $\pi$ is transcendental, and that immediately gives irrationality, because every rational number $\tfrac{p}{q}$ is a root of the degree-one polynomial $qx - p$. So being a root of no such polynomial rules out being rational. The implication runs in one direction only: $\sqrt{2}$ is irrational and still algebraic, since it is a root of $x^2 - 2$.
 
-![Algebraic and rational are two different cuts through $\mathbb{R}$, and $\sqrt{2}$ is what separates them: irrational, and yet a root of $x^2 - 2$. Transcendental is the outer ring, so it forces irrational while irrational forces nothing.|560](../../../assets/number-sets/algebraic-and-transcendental.webp)
+![Algebraic and rational are two different cuts through $\mathbb{R}$, and $\sqrt{2}$ is what separates them: irrational, and yet a root of the polynomial written under it. Transcendental is the outer ring, so it forces irrational while irrational forces nothing.|560](../../../assets/number-sets/algebraic-and-transcendental.webp)
 
 :::warning
 The requirement that the coefficients be rational is not decoration. Every real number, $\pi$ included, is a root of a polynomial with *real* coefficients, namely $x - \pi$. It is the restriction to rational coefficients that makes transcendence a meaningful and hard-won property.

@@ -2723,3 +2723,9 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - dropped the shaded rings from both nested-set figures. At the opacity that keeps accent readable on two mattes the fill just reads as grey, so the irrationals are named $\mathbb{R} \setminus \mathbb{Q}$ in the ring instead
 - moved `endpoint` from the intervals module into `shapes.py`, since the derivative step needs the same hollow ring
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Two marks on the number-set rings
+
+- accented the polynomial $x^2 - 2$ on the algebraic figure. It was the one mark left in ink, on the grounds that a polynomial is not a number, but it is there to say why $\sqrt{2}$ sits in that ring and so belongs with the number rather than set apart from it
+- named the irrational ring in words rather than as $\mathbb{R} \setminus \mathbb{Q}$, which also matches the sibling figure, where the two rings are labelled "algebraic" and "transcendental"
+- verified 221 pages with clean wiki lint and a successful production build
