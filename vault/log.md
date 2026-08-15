@@ -2700,3 +2700,14 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - the `foundations` label is gone from `navigation.json` and `index.md`. It was the vault's only track named for its position in the reading order rather than its subject
 - page URLs changed with the folders, `/notes/mathematics/foundations/...` becoming `/notes/mathematics/discrete-mathematics/...` and `/notes/mathematics/number-systems/...`. Wikilinks resolve by slug, so no link needed touching
 - verified 221 pages with clean wiki lint and a successful production build, with the figures on the moved pages resolving at the new routes
+
+## [2026-08-11] expand | Figures for absolute value, number sets and intervals
+
+- drew twelve figures across the three pages of [[number-systems]] still carrying sourced PNGs, and deleted all four of those images
+- [[absolute-value]] gets the distance read off the line twice, from zero and between two points, since the page claims those are one measurement; the graph with a coloured branch per case of the definition; and the triangle inequality twice, once on the line as the cancellation that makes it strict and once as the vector triangle the name comes from
+- added prose for the cancellation figure, which the page had never explained. It listed the inequality and proved it without ever saying why it is an inequality rather than an equation
+- [[number-sets]] gets the five sets as nested rings with a representative number in each, so the ring a number lands in says which extensions were needed to reach it; the chain of extensions animated, with the expression that fails above each arrow and the answer it gains below; and the real line with rationals and irrationals interleaved
+- added an algebraic-against-transcendental figure, since the page spends a paragraph on an implication running one way only and $\sqrt{2}$ sitting outside $\mathbb{Q}$ but inside the algebraic numbers is the whole content of it
+- [[intervals]] gets all seven forms sharing one pair of endpoints, so the bracket is the only variable; the same bounds attained and not attained, which the prose describes and the old table could not show; the sequence walking to a limit $(0,1)$ does not contain, animated, with the bracket then closing to catch it; and the two independent ways compactness fails
+- extracted `real_line` into manim-wiki's `shapes.py`, hand-rolled rather than built on manim's `NumberLine`, which draws an arrowhead at one end only. Three pages now draw a line that runs on in both directions
+- verified 221 pages with clean wiki lint and a successful production build

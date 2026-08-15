@@ -2,7 +2,7 @@
 title: Number Sets
 type: concept
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-08-11
 tags: [math, theory]
 status: draft
 sources: ["src:cb2c17939d", "src:1d94be593a"]
@@ -22,7 +22,7 @@ $$
 - **Real numbers** $\mathbb{R}$: the rationals together with the irrationals.
 - **Complex numbers** $\mathbb{C}$: numbers of the form $a + bi$ where $i$ is the imaginary unit.
 
-![A Venn diagram inside an ellipse labeled real numbers, with rational numbers containing the integers containing the whole numbers containing the naturals, and a separate disjoint region for the irrationals holding pi, e and various roots.|520](../../../assets/number-sets/number-sets-venn.png)
+![Each set sits inside the next, so the ring a number lands in says exactly which extensions were needed to reach it: $3$ needs none, $-2$ needs the integers, and $3i$ needs all four. The shaded ring is the only one with a name of its own, the irrationals.|620](../../../assets/number-sets/number-sets-venn.webp)
 
 ## Why the chain exists
 
@@ -43,6 +43,8 @@ $$
 has no real solution, because the square of a real number is never negative. Defining a number whose square is $-1$ produces the complex numbers $\mathbb{C}$, and there the process finally stops: every non-constant polynomial with complex coefficients has a complex root, so no further extension is forced.
 
 Each step is a **set extension** in the same disciplined sense. The old set sits inside the new one, the old operations keep working and agree with the old answers, and one new operation becomes total.
+
+![Every arrow is forced by something that cannot be written down on its left. The expression above an arrow has no answer in the set it leaves, the number below is the answer it gains, and after $\mathbb{C}$ there is no fifth expression to force a fifth set.|720](../../../assets/number-sets/closure-chain.webp)
 
 ## Natural numbers
 
@@ -163,6 +165,8 @@ $$
 
 A number that is a root of some non-zero polynomial with rational coefficients is called **algebraic**, and one that is not is **transcendental**. Lindemann's theorem says $\pi$ is transcendental, and that immediately gives irrationality, because every rational number $\tfrac{p}{q}$ is a root of the degree-one polynomial $qx - p$. So being a root of no such polynomial rules out being rational. The implication runs in one direction only: $\sqrt{2}$ is irrational and still algebraic, since it is a root of $x^2 - 2$.
 
+![Algebraic and rational are two different cuts through $\mathbb{R}$, and $\sqrt{2}$ is what separates them: irrational, and yet a root of $x^2 - 2$. Transcendental is the outer ring, so it forces irrational while irrational forces nothing.|560](../../../assets/number-sets/algebraic-and-transcendental.webp)
+
 :::warning
 The requirement that the coefficients be rational is not decoration. Every real number, $\pi$ included, is a root of a polynomial with *real* coefficients, namely $x - \pi$. It is the restriction to rational coefficients that makes transcendence a meaningful and hard-won property.
 :::
@@ -171,7 +175,7 @@ The requirement that the coefficients be rational is not decoration. Every real 
 
 The **real numbers** $\mathbb{R}$ are the rationals and irrationals together, which is to say every point on the number line.
 
-![A number line from -5 to 5 with the integers marked in blue and further points labeled below and above it, including -4.25, -7/2, -1.75, -1/2, 1/2, 1.5, e at about 2.72 and pi at about 3.14.|600](../../../assets/number-sets/real-number-line.png)
+![Rational and irrational numbers are interleaved with no pattern a drawing can show, since neither kind holds a stretch of the line to itself. Between any two marks here, of either kind, there are infinitely many more of both.|640](../../../assets/number-sets/real-number-line.webp)
 
 Describing $\mathbb{R}$ as "the line with no gaps" is the right intuition, and making it precise is what the completeness property does. That property, the order structure it depends on, and the consequences drawn from both are the subject of [[real-numbers]].
 
