@@ -22,7 +22,7 @@ $$
 - **Real numbers** $\mathbb{R}$: the rationals together with the irrationals.
 - **Complex numbers** $\mathbb{C}$: numbers of the form $a + bi$ where $i$ is the imaginary unit.
 
-![Each set sits inside the next, so the ring a number lands in says exactly which extensions were needed to reach it: $3$ needs none, $-2$ needs the integers, and $3i$ needs all four. The shaded ring is the only one with a name of its own, the irrationals.|620](../../../assets/number-sets/number-sets-venn.webp)
+![Each set sits inside the next, so the ring a number lands in says exactly which extensions were needed to reach it: $3$ needs none, $-2$ needs the integers, and $3i$ needs all four. Only one ring has a name of its own, $\mathbb{R} \setminus \mathbb{Q}$, and the two numbers in it are the reason it does.|620](../../../assets/number-sets/number-sets-venn.webp)
 
 ## Why the chain exists
 

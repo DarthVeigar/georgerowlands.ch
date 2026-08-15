@@ -2711,3 +2711,15 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - [[intervals]] gets all seven forms sharing one pair of endpoints, so the bracket is the only variable; the same bounds attained and not attained, which the prose describes and the old table could not show; the sequence walking to a limit $(0,1)$ does not contain, animated, with the bracket then closing to catch it; and the two independent ways compactness fails
 - extracted `real_line` into manim-wiki's `shapes.py`, hand-rolled rather than built on manim's `NumberLine`, which draws an arrowhead at one end only. Three pages now draw a line that runs on in both directions
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | The derivative of the absolute value, and clearer figures for it
+
+- gave [[absolute-value]] the section it was missing. The page defined a function, proved two inequalities about it and never differentiated it, which leaves out the one property a reader coming from optimization actually needs
+- the derivative is the sign function away from the origin and undefined at it, with the failure proved from the two one-sided limits of $\tfrac{|h|}{h}$, which are $1$ and $-1$ and never approach each other
+- drew the derivative as a step with a hollow ring at each end of the jump, and hid that panel's vertical axis, since the jump sits exactly on $x = 0$ and an axis there runs straight through both rings. The panels are aligned instead, which locates the origin without drawing over it
+- drew the corner as a fan of candidate tangents, which is the subdifferential $[-1,1]$, and said what it is for: $0$ lies inside it, so the origin is a minimum with no derivative vanishing there, which is why $L_1$ penalties drive weights to exactly zero and why [[linear-regression|Lasso]] has no closed form
+- rebuilt the graph figure as the fold it actually is. It was two coloured branches asserting the piecewise definition, and it is now $y = x$ with its lower half reflected up, animated, so the mirror is visible and one colour does the work two were doing
+- linked [[inner-product]] from the triangle-inequality note, which had described the vector form and its proof without pointing at the page that gives them
+- dropped the shaded rings from both nested-set figures. At the opacity that keeps accent readable on two mattes the fill just reads as grey, so the irrationals are named $\mathbb{R} \setminus \mathbb{Q}$ in the ring instead
+- moved `endpoint` from the intervals module into `shapes.py`, since the derivative step needs the same hollow ring
+- verified 221 pages with clean wiki lint and a successful production build

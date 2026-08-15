@@ -22,9 +22,9 @@ The most useful way to picture it is as a **distance**: $|x|$ is how far $x$ sit
 
 ![Stripping the sign is measuring a length, and the two readings are the same measurement. From zero it gives $|x|$, so $4$ and $-4$ are both four away, and between any two points it gives $|x - y|$, which is what makes the definition worth having.|620](../../../assets/absolute-value/distance-on-the-line.webp)
 
-Graphed, the two cases of the definition are two straight lines meeting at the origin.
+Graphed, that makes $|x|$ a single line with half of it reflected. The part of $y = x$ lying below the horizontal axis is flipped up across it, becoming $y = -x$, and the two halves meet in a corner at the origin.
 
-![Each branch is one line of the piecewise definition: the negative inputs are reflected up by $y = -x$ and the rest are left alone by $y = x$. Inputs of opposite sign land at the same height, which is the sign being discarded.|420](../../../assets/absolute-value/absolute-value-graph.webp)
+![Folding $y = x$ upward across the axis is the whole operation, and halfway through the fold the moving half lies flat on the mirror it is turning about. What stays behind dashed is the only part of $y = x$ that the absolute value discards.|440](../../../assets/absolute-value/absolute-value-graph.webp)
 
 :::example
 $$
@@ -87,9 +87,51 @@ $$
 :::
 
 :::note Why the triangle inequality matters
-The name is geometric. For vectors it becomes $\lVert \mathbf{u} + \mathbf{v} \rVert \leq \lVert \mathbf{u} \rVert + \lVert \mathbf{v} \rVert$: the straight path from a point to a destination is never longer than a detour through a third point, the two sides of a triangle beat the third.
+The name is geometric. For vectors it becomes $\lVert \mathbf{u} + \mathbf{v} \rVert \leq \lVert \mathbf{u} \rVert + \lVert \mathbf{v} \rVert$, which [[inner-product]] states as one of the defining properties of a norm and proves for the Euclidean one: the straight path from a point to a destination is never longer than a detour through a third point, the two sides of a triangle beat the third.
 
 ![The two grey arrows are the detour and the accented one is the direct route, which is never the longer of the two. Cancellation on the line becomes a corner to cut here, and equality survives only when the two vectors point the same way and there is no corner.|440](../../../assets/absolute-value/triangle-inequality.webp)
 
 This inequality is one of the axioms that make $|x - y|$ (and its vector version) a valid **distance** or metric, which is what lets algorithms reason about "closeness", from nearest-neighbor search to bounding errors in numerical methods.
 :::
+
+## The derivative
+
+Away from the origin the absolute value *is* one of two straight lines, so there is nothing to differentiate. On $x > 0$ it is $x$, with slope $1$; on $x < 0$ it is $-x$, with slope $-1$. The derivative is therefore the **sign function**:
+
+$$
+\frac{d}{dx}|x| = \operatorname{sgn}(x) = \begin{cases} 1 & x > 0 \\ -1 & x < 0 \end{cases}
+$$
+
+which for $x \neq 0$ can also be written $\tfrac{x}{|x|}$, since dividing a number by its own size leaves exactly its sign behind.
+
+![Every point but one has a slope, and there are only two slopes to have. The jump between them is not a gap waiting to be filled in, because the two values never approach each other on the way to the origin.|420](../../../assets/absolute-value/derivative-of-absolute-value.webp)
+
+The origin is missing from that formula, and not by oversight. A derivative is a limit of difference quotients, and at $0$ the quotient is
+
+$$
+\frac{|0 + h| - |0|}{h} = \frac{|h|}{h}
+$$
+
+which equals $+1$ for every positive $h$ and $-1$ for every negative one, however small. It never settles.
+
+:::proof $|x|$ is not differentiable at $0$
+A two-sided limit exists only when both one-sided limits exist and agree. From the right, $h > 0$ gives $|h| = h$, so
+
+$$
+\lim_{h \to 0^+} \frac{|h|}{h} = \lim_{h \to 0^+} \frac{h}{h} = 1
+$$
+
+From the left, $h < 0$ gives $|h| = -h$, so
+
+$$
+\lim_{h \to 0^-} \frac{|h|}{h} = \lim_{h \to 0^-} \frac{-h}{h} = -1
+$$
+
+The two one-sided limits are $1$ and $-1$, which differ, so $\lim_{h \to 0} \tfrac{|h|}{h}$ does not exist and $|x|$ has no derivative at $0$. $\blacksquare$
+:::
+
+Geometrically the failure is the corner. A tangent is the one line a graph settles onto, and a corner offers no single candidate: every slope between the two one-sided answers gives a line that touches the origin without ever crossing the graph.
+
+![No line here is the tangent, because too many qualify. The two extremes lie along the branches themselves and are the one-sided limits from the proof, and every slope between them touches the corner from below.|440](../../../assets/absolute-value/no-tangent-at-zero.webp)
+
+That fan has a name rather than being a defect. For a convex function, any slope $g$ satisfying $|x| \geq g\,x$ for every $x$ is a **subgradient** at the origin, and the set of them is exactly $[-1, 1]$, the interval the figure sweeps out. Optimization uses subgradients precisely where derivatives run out, which is what makes $L_1$ penalties workable: the absolute value is the one-dimensional $L_1$ norm, and this corner is the reason [[linear-regression|Lasso]] has no closed-form solution and is solved by coordinate descent or a proximal method instead. The corner is also where the penalty does its work, since $0$ lies inside $[-1,1]$ and so the origin can be a minimum without any derivative vanishing there.
