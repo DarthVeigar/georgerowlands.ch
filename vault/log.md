@@ -2761,3 +2761,9 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - answered the question the subtraction figure had been dodging, which is which of the two heads the arrow points at. It is now two panels differing in nothing but the arrow's direction, and [[vectors]] states the rule outright: the difference points at whichever vector is written first, because $\mathbf{y} + (\mathbf{x} - \mathbf{y}) = \mathbf{x}$ leaves it nowhere else to end
 - tied that rule back to $\overrightarrow{AB} = B - A$ from the top of the same page, ends minus starts, which the page had defined and never once connected to subtraction
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Six routes in six colours
+
+- put the colours back on the associativity figure. The scaffold version drew all six routes but in one grey, so the many-routes reading was there and the many-colours one was not, which is what the sourced figure had been carrying
+- laid the six routes slightly apart across the line they all follow, since they share edges and each new colour drawn on top would otherwise bury the last, leaving one visible route out of six
+- verified 221 pages with clean wiki lint and a successful production build
