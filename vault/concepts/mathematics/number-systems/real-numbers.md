@@ -2,7 +2,7 @@
 title: Real Numbers
 type: concept
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-08-11
 tags: [math, theory]
 status: draft
 sources: ["src:2b157c2353"]
@@ -20,6 +20,8 @@ The order relation is not free-floating. It is tied to the arithmetic by two com
 - **Multiplication by a non-negative number preserves order:** if $a \leq b$ and $0 \leq c$ then $ac \leq bc$.
 
 The asymmetry in the second rule is the one to watch. Multiplying by a negative number reverses the inequality, since applying the rule to $-c \geq 0$ gives $-ac \le -bc$, which rearranged is $bc \leq ac$.
+
+![Negating sends every number to the other side of zero, and the two arrows cross. Whichever was further right comes back further left, which is the whole content of the rule: the order survives, turned around.|560](../../../assets/real-numbers/negation-reverses-order.webp)
 
 :::proof Addition preserves order
 The rule for a single addition extends to adding two inequalities. Suppose $a \leq b$ and $c \leq d$. Then
@@ -105,7 +107,7 @@ $$
 a \leq c \leq b \quad \text{for all } a \in A,\ b \in B
 $$
 
-![A number line with two hatched blocks, A on the left and B on the right, and a tick mark labeled c in the gap between them.|420](../../../assets/real-numbers/completeness.png)
+![Both lines carry the same two sets, $A$ running up to $\sqrt{2}$ and $B$ down to it, and completeness demands a number sitting between them. $\mathbb{R}$ has one and $\mathbb{Q}$ does not, and that single mark is the whole difference between the two number systems.|560](../../../assets/real-numbers/completeness.webp)
 
 An equivalent and more commonly used formulation says that every non-empty set bounded above has a least upper bound, which is the existence claim underlying [[supremum-and-infimum]]. The separating element $c$ in the picture is exactly $\sup A$.
 
@@ -139,7 +141,7 @@ $$
 
 so a short stick, laid end to end enough times, eventually passes any given point. Equivalently, the set $\{nx : n \in \mathbb{N}\}$ is unbounded above for every $x > 0$.
 
-![A number line with a short blue segment of length x at the top and a longer green segment of length y below it. Equal arcs step the segment x along the line four times, and the resulting total n times x, marked in red, reaches past the end of y.|420](../../../assets/real-numbers/archimedean-property.svg)
+![A step of any positive size, laid end to end enough times, passes any point named in advance. That is what rules out one length being infinitely small beside another, and it is what every argument that chooses $n$ large enough is quietly using.|660](../../../assets/real-numbers/archimedean-property.webp)
 
 A second formulation is often more useful in proofs: for any real $x$ there is exactly one integer $n$ with
 
@@ -229,6 +231,8 @@ $$
 It follows from the plain version by feeding it rescaled inputs. Apply $2xy \leq x^2 + y^2$ with $x = \sqrt{\varepsilon}\,|a|$ and $y = \tfrac{1}{\sqrt{\varepsilon}}|b|$. The left side becomes $2|ab|$, since the two factors of $\sqrt{\varepsilon}$ cancel, and the right side becomes $\varepsilon a^2 + \tfrac{1}{\varepsilon}b^2$.
 
 The point of $\varepsilon$ is that it buys a trade. Taking it small makes the $a^2$ term cheap at the cost of blowing up the $b^2$ term, which is exactly what is wanted when one of the two quantities must be kept negligible. The best possible choice, giving equality, is $\varepsilon = \tfrac{|b|}{|a|}$, since then both terms equal $|ab|$.
+
+![The bound holds at every $\varepsilon$ and touches $2|ab|$ at exactly one of them. Moving off that point lifts the bound, and that slack is what is being paid for the freedom to make either term as small as it needs to be.|460](../../../assets/real-numbers/youngs-inequality.webp)
 
 :::example
 Bound $2ab$ for $a = 3$ and $b = 4$, where the true value is $24$.

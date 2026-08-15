@@ -2,7 +2,7 @@
 title: Supremum and Infimum
 type: concept
 created: 2026-08-10
-updated: 2026-08-10
+updated: 2026-08-11
 tags: [math, theory]
 status: draft
 sources: ["src:d86a52460c"]
@@ -93,9 +93,9 @@ That last observation is the definition. Among all the upper bounds there is a s
 
 The supremum is the least upper bound and the infimum the greatest lower bound. Where a maximum is the largest element, a supremum is the closest the set gets to having one.
 
-![A number line drawn twice. On the top line an open interval is marked, with red dots to its left labeled lower bounds and to its right labeled upper bounds, and arrows pointing at the two endpoints labeled infimum and supremum. On the bottom line the same interval is closed, and the same two endpoints are labeled minimum and maximum.|520](../../../assets/supremum-and-infimum/supremum-and-infimum.png)
+![The two rows have the same endpoints and therefore the same infimum and supremum. All that differs is whether the set contains them, and a bound the set contains is precisely what a minimum and a maximum are.|620](../../../assets/supremum-and-infimum/bounds-attained-or-not.webp)
 
-The figure is the cleanest statement of what the two notions add. Both lines have the same endpoints, so both have the same supremum and infimum. What changes is whether those two numbers belong to the set, and that is exactly what the brackets of an interval record: a closed end attains its bound as a maximum or minimum, and an open end does not.
+The figure is the cleanest statement of what the two notions add. Both lines have the same endpoints, so both have the same supremum and infimum. What changes is whether those two numbers belong to the set, and that is exactly what the brackets of an [[intervals|interval]] record: a closed end attains its bound as a maximum or minimum, and an open end does not.
 
 That such a number exists at all is not automatic. It is exactly the completeness property of [[real-numbers]], which is what $\mathbb{Q}$ lacks: the set $\{a \in \mathbb{Q} \mid a^2 < 2\}$ is bounded above by $2$ and has no least upper bound among the rationals. Within $\mathbb{R}$ the supremum of a non-empty set bounded above always exists, and it is unique.
 
@@ -121,6 +121,8 @@ $$
 and correspondingly $I = \inf A$ when it is a lower bound and $\forall \varepsilon > 0, \exists a \in A: a < I + \varepsilon$.
 
 The reading is that shaving any positive amount off the supremum stops it from being an upper bound, since some element of the set has already crept above the reduced value. That is what "least" means, stated in a form that can be verified by producing a single element rather than by quantifying over all other bounds. Nearly every proof below uses this version.
+
+![Take anything at all off the supremum and the set has already reached past what is left, so nothing below $1$ bounds it. The witness $a$ can always be produced, which is what makes this version of the definition one a proof can use.|660](../../../assets/supremum-and-infimum/epsilon-characterization.webp)
 
 :::example
 Take $A = \{1, \tfrac{1}{2}, \tfrac{1}{3}, \ldots\}$, the reciprocals of the positive integers.
@@ -241,6 +243,8 @@ $$
 
 so the upper bounds are an unbounded interval starting at the supremum, closed at that end because the supremum is itself an upper bound. Read the other way, $\sup A$ is the minimum of the set of upper bounds, and $\inf A$ is the maximum of the set of lower bounds.
 
+![Anything above an upper bound is another upper bound, so neither kind is a single number: each is a whole ray. The end a ray starts at is closed even where the set is open there, and those two ends are what $\inf A$ and $\sup A$ name.|620](../../../assets/supremum-and-infimum/bounds-as-rays.webp)
+
 For a non-empty set, $\inf A \leq \sup A$, since the infimum is at most any element and the supremum at least any element. The two coincide exactly when $A$ has a single element.
 
 **Monotonicity.** If $A \subseteq B$ then a bound for $B$ is a bound for $A$, so the extremes of the smaller set are trapped inside those of the larger:
@@ -331,6 +335,8 @@ $$
 \inf\big((-1)A\big) = -3 = (-1)\sup A
 $$
 :::
+
+![Adding the sets adds their endpoints and does nothing else. The smallest sum is $1 + 3$ and the largest is $2 + 5$, both of them reached, so the supremum of the sum is the sum of the suprema.|600](../../../assets/supremum-and-infimum/adding-sets.webp)
 
 Set addition behaves as simply as possible, with the extremes adding:
 

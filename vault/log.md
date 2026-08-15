@@ -2729,3 +2729,17 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - accented the polynomial $x^2 - 2$ on the algebraic figure. It was the one mark left in ink, on the grounds that a polynomial is not a number, but it is there to say why $\sqrt{2}$ sits in that ring and so belongs with the number rather than set apart from it
 - named the irrational ring in words rather than as $\mathbb{R} \setminus \mathbb{Q}$, which also matches the sibling figure, where the two rings are labelled "algebraic" and "transcendental"
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for the real numbers and for the supremum
+
+- drew seven figures for the last two pages of [[number-systems]] carrying sourced images, and deleted all three of those
+- [[real-numbers]] gets completeness as the same two sets drawn twice, once in $\mathbb{R}$ and once in $\mathbb{Q}$, differing by exactly one mark. That is the entire difference between the two number systems, and the figure spends nothing else saying it
+- animated the Archimedean property as the walk it describes, a short step laid end to end until it passes the point named in advance
+- drew the sign-reversal rule as two arrows that cross, which is the content of "multiplying by a negative reverses the inequality" and the part of the order axioms the page flags as the one to watch
+- plotted Young's inequality against $\varepsilon$ for the page's own $a = 3$ and $b = 4$, so the trade the parameter buys is visible: the bound touches $2|ab|$ at $\tfrac{4}{3}$ and lifts away either side, and the example's three values are marked on it
+- [[supremum-and-infimum]] gets the two sets of bounds drawn as rays, closed at exactly the end the set is open at, which is the sentence the page had been carrying alone
+- animated the epsilon characterization, stopping the shave well short of zero: taken all the way, the measured gap closes to nothing, its two arrowheads meet in a blob and every label piles onto one point, which shows less than the wider gap does
+- drew set addition on three aligned lines with the two sums written under the endpoints they come from
+- reused the intervals figure for attained and unattained bounds here through `also`, rather than drawing a near-copy that could drift, since the paragraph on this page already describes exactly that figure
+- moved `stretch` and the endpoint kinds into `shapes.py`, which three pages now draw
+- verified 221 pages with clean wiki lint and a successful production build
