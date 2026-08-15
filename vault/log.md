@@ -2743,3 +2743,14 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - reused the intervals figure for attained and unattained bounds here through `also`, rather than drawing a near-copy that could drift, since the paragraph on this page already describes exactly that figure
 - moved `stretch` and the endpoint kinds into `shapes.py`, which three pages now draw
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for vectors and linear equations
+
+- redrew all fifteen sourced figures on [[vectors]] and [[linear-equations]], the first two pages of the linear algebra track, and deleted the eleven PNGs and four SVGs they replace
+- put every vector figure on one plane through one `vec` helper, and carried the same $\mathbf{x}$ and $\mathbf{y}$ across addition, subtraction and both readings of a difference, so the operations can be read against each other rather than each drawing being read from scratch
+- animated associativity as two routes through the same three movements arriving at the same point, which is the one claim on that page that is about a process
+- built the four combination types by `shift` rather than `move_to`, after the first render put the panels on top of each other: each panel holds a different shape, so re-centring by bounding box lines up their extents instead of their origins
+- shortened the two vectors in that figure until the line through their tips had room to run past both before leaving the panel, since that overshoot is the only thing separating the affine panel from the convex one
+- retied the three-solution-cases figure to the page's own three systems, $x + y = 2$ against $x - y = 0$, $x + y = 3$ and $2x + 2y = 4$, and wrote each pair under its panel, so the figure and the example beside it are the same lines
+- started every line in that figure at the axis and stopped it short of the tip, since the first version ran two of them straight through an arrowhead
+- verified 221 pages with clean wiki lint and a successful production build
