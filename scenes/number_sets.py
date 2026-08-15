@@ -9,11 +9,11 @@ containment, four operations that fail and the four extensions that repair them.
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, LEFT, Difference, Dot, Ellipse, FadeIn, RoundedRectangle, VGroup
+from manim import DOWN, LEFT, Dot, Ellipse, FadeIn, RoundedRectangle, VGroup
 
 from figure import Animated, Figure, fit, point
 from shapes import arrow, at, guide, real_line
-from theme import ACCENT, DOT_R, INK, STROKE_MID, STROKE_THIN, math, outline, shade, text
+from theme import ACCENT, DOT_R, INK, STROKE_MID, STROKE_THIN, math, outline, text
 
 
 class NestedSets(Figure):
@@ -21,8 +21,8 @@ class NestedSets(Figure):
 
     The rings are what the figure is for. A number in one of them is in every
     set outside it and in none inside it, so where a number sits says exactly
-    which extensions were needed to reach it. The shaded ring is the one with a
-    name of its own, the irrationals.
+    which extensions were needed to reach it. Only one ring has a name of its
+    own, and it is written in it.
     """
 
     file = "number-sets-venn"
@@ -44,11 +44,11 @@ class NestedSets(Figure):
             for _, half_w, half_h, middle in self.RINGS
         ]
 
-        # The one ring the page gives a name of its own: the reals that are not
-        # rational. Drawn as a fill so it reads as a region, not a gap.
-        irrationals = shade(Difference(ovals[0].copy(), ovals[1].copy()), 0.13)
-
-        names = VGroup(math(r"\mathbb{C}", 30).move_to(point(0, 2.32)))
+        names = VGroup(
+            math(r"\mathbb{C}", 30).move_to(point(0, 2.32)),
+            # The one ring the page gives a name of its own, named in it.
+            math(r"\mathbb{R} \setminus \mathbb{Q}", 26).move_to(point(2.15, 0.95)),
+        )
         for tag, _, half_h, middle in self.RINGS:
             # Just inside the top of its own ellipse, which is the one strip of
             # each ring that no smaller ellipse reaches into.
@@ -59,7 +59,7 @@ class NestedSets(Figure):
                           (r"\sqrt{2}", (2.3, 0.3)), (r"\pi", (2.3, -0.45)), ("3i", (3.5, -1.75))):
             members.add(math(tag, 26, ACCENT).move_to(point(*spot)))
 
-        self.add(fit(VGroup(irrationals, box, *(outline(o, STROKE_THIN) for o in ovals), names, members), self))
+        self.add(fit(VGroup(box, *(outline(o, STROKE_THIN) for o in ovals), names, members), self))
 
 
 class AlgebraicAndTranscendental(Figure):
@@ -90,7 +90,6 @@ class AlgebraicAndTranscendental(Figure):
         self.add(
             fit(
                 VGroup(
-                    shade(Difference(reals.copy(), algebraic.copy()), 0.13),
                     outline(reals, STROKE_THIN),
                     outline(algebraic, STROKE_THIN),
                     outline(rationals, STROKE_THIN),

@@ -35,17 +35,20 @@ from manim import (
     Circle,
     ComplexPlane,
     DashedLine,
+    Dot,
     DoubleArrow,
     Ellipse,
     Line,
     Matrix,
     NumberPlane,
     VGroup,
+    VMobject,
 )
 
 from figure import Figure, fit, point
 from theme import (
     ACCENT,
+    DOT_R,
     GUIDE,
     HAIRLINE,
     INK,
@@ -203,6 +206,18 @@ def complex_plane(across: Span = (-3.0, 3.0), up: Span | None = None, unit: floa
 def at(value: float, unit: float = 1.0, y: float = 0.0) -> np.ndarray:
     """Where a real number sits on a line drawn by `real_line`."""
     return point(value * unit, y)
+
+
+def endpoint(spot: np.ndarray, included: bool, colour: str = ACCENT) -> VMobject:
+    """A filled dot where a value belongs to a set, a hollow ring where it does not.
+
+    The ring is left unpainted rather than filled with the background, since
+    these figures are transparent and there is no background colour to use. A
+    line reaching a hollow end is trimmed to the ring instead of running under it.
+    """
+    if included:
+        return Dot(spot, radius=DOT_R, color=colour)
+    return Circle(radius=DOT_R).move_to(spot).set_stroke(colour, width=STROKE_THIN).set_fill(opacity=0)
 
 
 def real_line(across: Span, unit: float = 1.0, y: float = 0.0, ticks: Sequence[float] = (),

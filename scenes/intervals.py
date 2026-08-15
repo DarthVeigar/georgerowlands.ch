@@ -9,21 +9,14 @@ it with, so a segment reaching a hollow end stops at the ring instead.
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, LEFT, RIGHT, UP, Circle, Create, Dot, FadeIn, Line, VGroup, VMobject
+from manim import DOWN, LEFT, RIGHT, UP, Create, Dot, FadeIn, Line, VGroup
 
 from figure import Animated, Figure, fit, point
-from shapes import arrow, guide
+from shapes import arrow, endpoint, guide
 from theme import ACCENT, DOT_R, DOT_SMALL, INK, STROKE, STROKE_THIN, math, text
 
 #: An endpoint is in the set, out of it, or infinitely far off.
 IN, OUT, AWAY = "in", "out", "away"
-
-
-def endpoint(spot: np.ndarray, kind: str, colour: str = ACCENT) -> VMobject:
-    """The mark at one end of an interval."""
-    if kind == IN:
-        return Dot(spot, radius=DOT_R, color=colour)
-    return Circle(radius=DOT_R).move_to(spot).set_stroke(colour, width=STROKE_THIN).set_fill(opacity=0)
 
 
 def stretch(left: np.ndarray, right: np.ndarray, kinds: tuple[str, str], colour: str = ACCENT,
@@ -48,7 +41,7 @@ def stretch(left: np.ndarray, right: np.ndarray, kinds: tuple[str, str], colour:
 
     for spot, kind in ((left, kinds[0]), (right, kinds[1])):
         if kind != AWAY:
-            drawn.add(endpoint(spot, kind, colour))
+            drawn.add(endpoint(spot, kind == IN, colour))
     return drawn
 
 
@@ -113,7 +106,7 @@ class ClosedUnderLimits(Animated):
 
     def construct(self):
         left, right = self.at(0.0), self.at(1.0)
-        ends = VGroup(endpoint(left, OUT, INK), endpoint(right, OUT, INK))
+        ends = VGroup(endpoint(left, False, INK), endpoint(right, False, INK))
         self.add(
             Line(left + point(DOT_R, 0), right - point(DOT_R, 0)).set_stroke(INK, width=STROKE),
             ends,
@@ -139,7 +132,7 @@ class ClosedUnderLimits(Animated):
 
         # Closing the interval catches it, and nothing else has moved.
         self.play(
-            FadeIn(endpoint(left, IN, ACCENT), scale=0.6),
+            FadeIn(endpoint(left, True, ACCENT), scale=0.6),
             FadeIn(math("[0,\\, 1)", 26).move_to(notation), shift=UP * 0.1),
             notation.animate.set_opacity(0),
             run_time=0.45,

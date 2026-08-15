@@ -9,11 +9,11 @@ strict and once as the triangle it is named after.
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, LEFT, RIGHT, UP, Dot, VGroup
+from manim import DOWN, LEFT, RIGHT, UP, DashedVMobject, Dot, FadeIn, Line, Transform, VGroup
 
-from figure import Figure, fit, point
-from shapes import arrow, at, guide, plot_axes, real_line
-from theme import ACCENT, DOT_R, INK, SERIES, STROKE, STROKE_MID, math
+from figure import Animated, Figure, fit, point
+from shapes import arrow, at, endpoint, guide, plot_axes, real_line
+from theme import ACCENT, DOT_R, GUIDE, INK, STROKE, STROKE_MID, STROKE_THIN, math
 
 
 def span(left: np.ndarray, right: np.ndarray, label: str, lift: float, colour: str = ACCENT,
@@ -78,43 +78,136 @@ class DistanceOnTheLine(Figure):
         )
 
 
-class AbsoluteValueGraph(Figure):
-    """The graph of |x|, one branch per case of the definition.
+class AbsoluteValueGraph(Animated):
+    """The graph of |x| as the graph of x with its lower half folded up.
 
-    The branches are the two lines of the piecewise definition drawn out, and
-    the pair of points at one height is the sign being discarded.
+    Halfway through the fold the moving branch lies flat on the axis, which is
+    the mirror it is being reflected in. What is left behind dashed is the only
+    part of $y = x$ the absolute value throws away.
     """
 
     file = "absolute-value-graph"
-    size = (420, 380)
-    frame_h = 5.0
+    size = (440, 400)
+    frame_h = 5.6
+    fps = 15
+
+    REACH = 2.6
 
     def construct(self):
-        axes = plot_axes([-3, 3, 1], [-0.6, 3.2, 1], length=4.4, height=2.8)
-        branches = VGroup(
-            axes.plot(lambda x: -x, x_range=[-2.8, 0], color=SERIES[1], stroke_width=STROKE),
-            axes.plot(lambda x: x, x_range=[0, 2.8], color=ACCENT, stroke_width=STROKE),
+        axes = plot_axes([-3, 3, 1], [-3, 3, 1], length=4.4, height=4.4)
+        rising = axes.plot(lambda x: x, x_range=[0, self.REACH], color=INK, stroke_width=STROKE)
+        falling = axes.plot(lambda x: x, x_range=[-self.REACH, 0], color=INK, stroke_width=STROKE)
+        naming = math("y = x", 24).next_to(axes.c2p(self.REACH, self.REACH), UP + RIGHT, buff=0.05)
+
+        self.add(axes, rising, falling, naming)
+        self.wait(0.6)
+
+        # A straight morph from (x, x) to (x, -x) passes through (x, 0), so the
+        # branch folds flat onto the axis and comes back up the other side.
+        ghost = DashedVMobject(falling.copy(), num_dashes=22).set_stroke(INK, width=GUIDE, opacity=0.5)
+        self.add(ghost)
+        self.play(
+            Transform(falling, axes.plot(lambda x: -x, x_range=[-self.REACH, 0], color=ACCENT, stroke_width=STROKE)),
+            rising.animate.set_color(ACCENT),
+            naming.animate.set_color(ACCENT),
+            run_time=1.3,
+        )
+        self.play(
+            FadeIn(math("y = -x", 24, ACCENT).next_to(axes.c2p(-self.REACH, self.REACH), UP + LEFT, buff=0.05)),
+            FadeIn(math("y = |x|", 26, ACCENT).move_to(axes.c2p(1.5, -1.7))),
+            run_time=0.4,
+        )
+        self.wait(0.9)
+
+
+class DerivativeOfAbsoluteValue(Figure):
+    """The slope of |x| above and the slope itself below.
+
+    Every point but one has a slope, and the two answers never approach each
+    other on the way in, so the jump at the origin is not a gap to be filled.
+    """
+
+    file = "derivative-of-absolute-value"
+    size = (420, 460)
+    frame_h = 6.4
+
+    REACH = 2.4
+
+    def construct(self):
+        above = plot_axes([-3, 3, 1], [-0.5, 2.9, 1], length=4.0, height=2.3).move_to(point(0, 1.35))
+        below = plot_axes([-3, 3, 1], [-1.8, 1.8, 1], length=4.0, height=2.0).move_to(point(0, -1.4))
+        # The jump sits exactly on x = 0, so a vertical axis there would run
+        # straight through both rings. The panels are aligned instead.
+        below.get_y_axis().set_opacity(0)
+
+        graph = VGroup(
+            above.plot(abs, x_range=[-self.REACH, 0], color=ACCENT, stroke_width=STROKE),
+            above.plot(abs, x_range=[0, self.REACH], color=ACCENT, stroke_width=STROKE),
         )
 
-        reading = VGroup()
-        for value, colour in ((-2.0, SERIES[1]), (2.0, ACCENT)):
-            spot = axes.c2p(value, abs(value))
-            reading.add(
-                guide(spot, axes.c2p(value, 0), color=colour, opacity=0.6),
-                guide(spot, axes.c2p(0, abs(value)), color=colour, opacity=0.6),
-                Dot(spot, radius=DOT_R, color=colour),
-                math(f"{value:g}", 22, colour).next_to(axes.c2p(value, 0), DOWN, buff=0.2),
-            )
+        # Hollow at both ends, since the derivative has no value at the origin
+        # rather than an awkward one.
+        slope = VGroup()
+        for side, height in ((-1, -1), (1, 1)):
+            start, stop = below.c2p(0, height), below.c2p(side * self.REACH, height)
+            slope.add(Line(start + point(side * DOT_R, 0), stop).set_stroke(ACCENT, width=STROKE))
+            slope.add(endpoint(start, False))
 
         self.add(
             fit(
                 VGroup(
+                    above,
+                    below,
+                    graph,
+                    slope,
+                    math("|x|", 24, ACCENT).next_to(above.c2p(self.REACH, self.REACH), RIGHT, buff=0.1),
+                    math(r"\tfrac{d}{dx}|x|", 24, ACCENT).next_to(below.c2p(self.REACH, 1), RIGHT, buff=0.1),
+                    math("1", 20).next_to(below.c2p(0, 1), LEFT, buff=0.22),
+                    math("-1", 20).next_to(below.c2p(0, -1), RIGHT, buff=0.22),
+                ),
+                self,
+            )
+        )
+
+
+class NoTangentAtZero(Figure):
+    """Why the origin has no derivative: it has too many candidates.
+
+    A tangent is the one line the graph settles on, and here every slope from
+    $-1$ to $1$ gives a line touching the corner without crossing it. The two
+    extremes are the one-sided limits of the difference quotient, and they are
+    the reason the two-sided one does not exist.
+    """
+
+    file = "no-tangent-at-zero"
+    size = (440, 330)
+    frame_h = 4.4
+
+    REACH = 2.2
+
+    def construct(self):
+        axes = plot_axes([-2.6, 2.6, 1], [-1.9, 2.4, 1], length=4.4, height=3.4)
+        # Short enough to stay inside the frame: the fan is about the slopes it
+        # takes at the corner, not about how far the lines run.
+        fan = VGroup(
+            *(
+                axes.plot(lambda x, m=slope: m * x, x_range=[-1.6, 1.6])
+                .set_stroke(INK, width=STROKE_THIN, opacity=0.55)
+                for slope in (-1.0, -0.5, 0.0, 0.5, 1.0)
+            )
+        )
+        graph = VGroup(
+            axes.plot(abs, x_range=[-self.REACH, 0], color=ACCENT, stroke_width=STROKE),
+            axes.plot(abs, x_range=[0, self.REACH], color=ACCENT, stroke_width=STROKE),
+        )
+        self.add(
+            fit(
+                VGroup(
+                    fan,
                     axes,
-                    branches,
-                    reading,
-                    math("y = -x", 24, SERIES[1]).next_to(axes.c2p(-2.6, 2.6), LEFT, buff=0.08),
-                    math("y = x", 24, ACCENT).next_to(axes.c2p(2.6, 2.6), RIGHT, buff=0.08),
-                    math("2", 22).next_to(axes.c2p(0, 2), LEFT, buff=0.16),
+                    graph,
+                    Dot(axes.c2p(0, 0), radius=DOT_R, color=ACCENT),
+                    math("|x|", 24, ACCENT).next_to(axes.c2p(self.REACH, self.REACH), UP + RIGHT, buff=0.05),
                 ),
                 self,
             )
