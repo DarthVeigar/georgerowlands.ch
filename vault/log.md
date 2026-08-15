@@ -2754,3 +2754,10 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - retied the three-solution-cases figure to the page's own three systems, $x + y = 2$ against $x - y = 0$, $x + y = 3$ and $2x + 2y = 4$, and wrote each pair under its panel, so the figure and the example beside it are the same lines
 - started every line in that figure at the axis and stopped it short of the tip, since the first version ran two of them straight through an arrowhead
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | All six routes, and which way a difference points
+
+- redrew the associativity figure to show every route rather than two of them. Its faint scaffold is the eight running totals joined by the single steps between them, so all six orders are on the page at once and each animated route is one way of walking it from the origin to the opposite corner. The page already said the count is $n!$ and the figure now agrees with it
+- answered the question the subtraction figure had been dodging, which is which of the two heads the arrow points at. It is now two panels differing in nothing but the arrow's direction, and [[vectors]] states the rule outright: the difference points at whichever vector is written first, because $\mathbf{y} + (\mathbf{x} - \mathbf{y}) = \mathbf{x}$ leaves it nowhere else to end
+- tied that rule back to $\overrightarrow{AB} = B - A$ from the top of the same page, ends minus starts, which the page had defined and never once connected to subtraction
+- verified 221 pages with clean wiki lint and a successful production build

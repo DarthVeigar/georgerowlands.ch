@@ -70,7 +70,7 @@ $$
 
 Visually, every grouping and every order gives a different route to the same endpoint. The number of routes is the number of ways to order the vectors, which for $n$ vectors is $n!$.
 
-![Two orders, one destination. Each route walks the same three movements in a different order and finishes in the same place, which is what associativity and commutativity together buy: a sum does not remember how it was assembled.|460](../../../assets/vectors/vector-addition-associative.webp)
+![Every route at once. The faint scaffold's corners are the eight running totals and its edges the single steps between them, so each of the six orders of $\mathbf{a}$, $\mathbf{b}$ and $\mathbf{c}$ is one way of walking from the origin to the opposite corner. Six is $3!$, and all six finish in the same place.|500](../../../assets/vectors/vector-addition-associative.webp)
 
 ## Scalar multiplication
 
@@ -114,9 +114,17 @@ Geometrically there are two useful readings. The first follows the definition: f
 
 ![Subtraction by its definition, with the second vector flipped and chained onto the first. This is $\mathbf{x} + (-\mathbf{y})$ drawn exactly as it is written.|440](../../../assets/vectors/vector-subtraction.webp)
 
-The second places both tails at the same point: then $\mathbf{x} - \mathbf{y}$ is the vector from the head of $\mathbf{y}$ to the head of $\mathbf{x}$. This reading shows that subtraction is **not commutative**: swapping the order flips the result, exactly as with numbers, where $1 - 2 = -1$ but $2 - 1 = 1$. And if $\mathbf{c} = \mathbf{b} - \mathbf{a}$, then $\mathbf{a} + \mathbf{c} = \mathbf{b}$, which is the same triangle read forwards.
+The second places both tails at the same point: then $\mathbf{x} - \mathbf{y}$ is the vector from the head of $\mathbf{y}$ to the head of $\mathbf{x}$. This reading shows that subtraction is **not commutative**: swapping the order flips the result, exactly as with numbers, where $1 - 2 = -1$ but $2 - 1 = 1$.
 
-![The other reading. With both tails at the origin the difference runs from the head of $\mathbf{y}$ to the head of $\mathbf{x}$, so swapping the two turns it around. It is the triangle $\mathbf{y} + (\mathbf{x} - \mathbf{y}) = \mathbf{x}$ read forwards.|480](../../../assets/vectors/vector-subtraction-geometric.webp)
+Which of the two heads the arrow points at is the part that is easy to get backwards, and one rule settles it: **the difference points at whichever vector is written first**. The reason is that
+
+$$
+\mathbf{y} + (\mathbf{x} - \mathbf{y}) = \mathbf{x}
+$$
+
+so walking $\mathbf{y}$ and then the difference must arrive at $\mathbf{x}$, which leaves the difference no choice but to end there. It is the same rule as $\overrightarrow{AB} = B - A$ from the top of this page, ends minus starts: the vector from one point to another is the destination minus the origin, so the one being subtracted is the one you leave.
+
+![The same two vectors twice, and the only difference between the panels is which way the arrow runs. It points at whichever vector is written first, because that is the one it arrives at.|640](../../../assets/vectors/vector-subtraction-geometric.webp)
 
 ## Linear combinations
 
