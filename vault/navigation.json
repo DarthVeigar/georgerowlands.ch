@@ -183,14 +183,7 @@
           "label": "mathematics",
           "children": [
             {
-              "label": "foundations",
-              "pages": [
-                "scientific-notation",
-                "absolute-value",
-                "factorial",
-                "binomial-coefficient",
-                "combinatorics"
-              ],
+              "label": "discrete-mathematics",
               "children": [
                 {
                   "label": "logic-and-proofs",
@@ -213,6 +206,23 @@
                     "countability"
                   ]
                 },
+                {
+                  "label": "counting",
+                  "pages": [
+                    "factorial",
+                    "binomial-coefficient",
+                    "combinatorics"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "number-systems",
+              "pages": [
+                "scientific-notation",
+                "absolute-value"
+              ],
+              "children": [
                 {
                   "label": "numbers-and-order",
                   "pages": [

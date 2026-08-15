@@ -2690,3 +2690,13 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - carried the diagonal argument from $(0,1)$ to $\mathbb{R}$, which the proof had asserted in its first line and never done: a list of $\mathbb{R}$ becomes a list of $(0,1)$ by deletion, and $x \mapsto \tan(\pi(x - \tfrac{1}{2}))$ makes the two exactly equinumerous
 - added a style rule against the terse negating fragment ("It is not.", "They do not always arrive.") after the user flagged it, and removed all six instances across [[language-modeling]], [[privacy-in-models]], [[preference-learning]], [[probability-spaces]] and [[countability]]
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Split foundations into discrete mathematics and number systems
+
+- `mathematics/foundations/` had grown to 22 pages covering two unrelated subjects, and the name had stopped meaning anything more than "prerequisite". Split it in two, at the same nesting level, so no `../` in any image path changed
+- `discrete-mathematics/` takes the fourteen pages a discrete course would recognize: [[propositional-logic]], [[predicate-logic]], [[proofs]], [[mathematical-induction]] and [[recurrence-relations]]; [[sets]], [[relations]], [[equivalence-relations]], [[order-relations]], [[functions]] and [[countability]]; and [[factorial]], [[binomial-coefficient]] and [[combinatorics]], which now sit under their own `counting` group in navigation rather than loose at the top
+- `number-systems/` takes the other eight: [[scientific-notation]], [[absolute-value]], [[number-sets]], [[real-numbers]], [[intervals]], [[supremum-and-infimum]], [[complex-numbers]] and [[algebraic-structures]]. It is named for what it holds rather than left as whatever discrete mathematics did not take
+- [[algebraic-structures]] is the one page that could have gone either way, since lattices and Boolean algebras are discrete and the magma-to-field hierarchy is not. It sits with the number systems it classifies, keeping its own `abstract-algebra` group, which is where a future group or ring page joins it
+- the `foundations` label is gone from `navigation.json` and `index.md`. It was the vault's only track named for its position in the reading order rather than its subject
+- page URLs changed with the folders, `/notes/mathematics/foundations/...` becoming `/notes/mathematics/discrete-mathematics/...` and `/notes/mathematics/number-systems/...`. Wikilinks resolve by slug, so no link needed touching
+- verified 221 pages with clean wiki lint and a successful production build, with the figures on the moved pages resolving at the new routes

@@ -153,13 +153,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[vanishing-gradients]]: how realized Jacobian gains compound across depth and time; sigmoid saturation, diagnosis, initialization and normalization, residual paths, gated memory, and the limits of clipping and truncated BPTT.
 - [[optimizers]]: momentum and Nesterov, AdaGrad, RMSProp, Adam and AdamW's decoupled weight decay, and Muon's matrix-level orthogonalization.
 
-### Mathematics
-
-- [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
-- [[absolute-value]]: sign-stripping and distance-from-zero; the triangle and reverse triangle inequalities with proofs.
-- [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$, and Stirling's approximation guessed from a Riemann sum, the trapezoid correction that supplies the $\sqrt{n}$, and where $\sqrt{2\pi}$ comes from.
-- [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
-- [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
+### Discrete mathematics
 
 #### Logic and proofs
 
@@ -177,6 +171,17 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[order-relations]]: partial, strict and total orders, posets and incomparability, Hasse diagrams and cover relations, maximal versus greatest elements, and well-orders.
 - [[functions]]: functions as single-valued relations, image versus codomain and preimage, injective, surjective and bijective, composition, and inverses.
 - [[countability]]: infinity as a concept and its indeterminate forms, equinumerosity by bijection, countable sets including $\mathbb{Q}$, Cantor's diagonal argument, and Cantor's theorem.
+
+#### Counting
+
+- [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$, and Stirling's approximation guessed from a Riemann sum, the trapezoid correction that supplies the $\sqrt{n}$, and where $\sqrt{2\pi}$ comes from.
+- [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
+- [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
+
+### Number systems
+
+- [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
+- [[absolute-value]]: sign-stripping and distance-from-zero; the triangle and reverse triangle inequalities with proofs.
 
 #### Numbers and order
 
