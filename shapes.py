@@ -220,6 +220,36 @@ def endpoint(spot: np.ndarray, included: bool, colour: str = ACCENT) -> VMobject
     return Circle(radius=DOT_R).move_to(spot).set_stroke(colour, width=STROKE_THIN).set_fill(opacity=0)
 
 
+#: An endpoint is in the set, out of it, or infinitely far off.
+IN, OUT, AWAY = "in", "out", "away"
+
+
+def stretch(left: np.ndarray, right: np.ndarray, kinds: tuple[str, str], colour: str = ACCENT,
+            reach: float = 0.9) -> VGroup:
+    """One interval drawn between two positions, with the marks its ends deserve.
+
+    An infinite end runs past the position given and finishes in an arrowhead,
+    an excluded end stops at its ring, and an included end runs into its dot.
+    """
+    away = [left - point(reach, 0), right + point(reach, 0)]
+    start = away[0] if kinds[0] == AWAY else left + point(DOT_R if kinds[0] == OUT else 0, 0)
+    end = away[1] if kinds[1] == AWAY else right - point(DOT_R if kinds[1] == OUT else 0, 0)
+
+    if kinds == (AWAY, AWAY):
+        drawn = VGroup(arrow(start, end, color=colour, width=STROKE, both=True))
+    elif kinds[0] == AWAY:
+        drawn = VGroup(arrow(end, start, color=colour, width=STROKE))
+    elif kinds[1] == AWAY:
+        drawn = VGroup(arrow(start, end, color=colour, width=STROKE))
+    else:
+        drawn = VGroup(Line(start, end).set_stroke(colour, width=STROKE))
+
+    for spot, kind in ((left, kinds[0]), (right, kinds[1])):
+        if kind != AWAY:
+            drawn.add(endpoint(spot, kind == IN, colour))
+    return drawn
+
+
 def real_line(across: Span, unit: float = 1.0, y: float = 0.0, ticks: Sequence[float] = (),
               size: float = 22, reach: float = 0.45) -> VGroup:
     """The real line: one two-headed axis, with a labelled tick per value given.

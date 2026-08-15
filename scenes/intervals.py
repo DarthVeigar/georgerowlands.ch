@@ -12,37 +12,8 @@ import numpy as np
 from manim import DOWN, LEFT, RIGHT, UP, Create, Dot, FadeIn, Line, VGroup
 
 from figure import Animated, Figure, fit, point
-from shapes import arrow, endpoint, guide
+from shapes import AWAY, IN, OUT, arrow, endpoint, guide, stretch
 from theme import ACCENT, DOT_R, DOT_SMALL, INK, STROKE, STROKE_THIN, math, text
-
-#: An endpoint is in the set, out of it, or infinitely far off.
-IN, OUT, AWAY = "in", "out", "away"
-
-
-def stretch(left: np.ndarray, right: np.ndarray, kinds: tuple[str, str], colour: str = ACCENT,
-            reach: float = 0.9) -> VGroup:
-    """One interval drawn between two positions, with the marks its ends deserve.
-
-    An infinite end runs past the position given and finishes in an arrowhead,
-    an excluded end stops at its ring, and an included end runs into its dot.
-    """
-    away = [left - point(reach, 0), right + point(reach, 0)]
-    start = away[0] if kinds[0] == AWAY else left + point(DOT_R if kinds[0] == OUT else 0, 0)
-    end = away[1] if kinds[1] == AWAY else right - point(DOT_R if kinds[1] == OUT else 0, 0)
-
-    if kinds == (AWAY, AWAY):
-        drawn = VGroup(arrow(start, end, color=colour, width=STROKE, both=True))
-    elif kinds[0] == AWAY:
-        drawn = VGroup(arrow(end, start, color=colour, width=STROKE))
-    elif kinds[1] == AWAY:
-        drawn = VGroup(arrow(start, end, color=colour, width=STROKE))
-    else:
-        drawn = VGroup(Line(start, end).set_stroke(colour, width=STROKE))
-
-    for spot, kind in ((left, kinds[0]), (right, kinds[1])):
-        if kind != AWAY:
-            drawn.add(endpoint(spot, kind == IN, colour))
-    return drawn
 
 
 class IntervalForms(Figure):
@@ -152,6 +123,9 @@ class BoundsAttainedOrNot(Figure):
     file = "bounds-attained-or-not"
     size = (620, 260)
     frame_h = 3.0
+    #: `supremum-and-infimum` argues the same point in prose, so it embeds this
+    #: rather than keeping a near-copy that could drift out of step.
+    also = ("supremum-and-infimum",)
 
     EDGE = 1.6
 

@@ -31,8 +31,10 @@ from scenes import (
     intervals,
     number_sets,
     orders,
+    real_numbers,
     relations,
     sets,
+    supremum_infimum,
 )
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
@@ -48,8 +50,10 @@ MODULES = {
     complex_numbers: "complex-numbers",
     countability: "countability",
     number_sets: "number-sets",
+    real_numbers: "real-numbers",
     absolute_value: "absolute-value",
     intervals: "intervals",
+    supremum_infimum: "supremum-and-infimum",
 }
 
 
