@@ -260,6 +260,9 @@ class TriangleInequality(Figure):
     file = "triangle-inequality"
     size = (460, 340)
     frame_h = 4.4
+    #: `inner-product` states the same inequality for norms and proves it,
+    #: so it embeds this rather than keeping a second drawing of one triangle.
+    also = ("inner-product",)
 
     def construct(self):
         origin = point(-1.9, -1.15)
@@ -277,9 +280,9 @@ class TriangleInequality(Figure):
                     along,
                     across,
                     direct,
-                    math(r"\lVert \mathbf{u} \rVert", 24).next_to(along.get_center(), DOWN, buff=0.16),
-                    math(r"\lVert \mathbf{v} \rVert", 24).next_to(across.get_center(), RIGHT, buff=0.16),
-                    math(r"\lVert \mathbf{u} + \mathbf{v} \rVert", 24, ACCENT)
+                    math(r"\lVert \mathbf{x} \rVert", 24).next_to(along.get_center(), DOWN, buff=0.16),
+                    math(r"\lVert \mathbf{y} \rVert", 24).next_to(across.get_center(), RIGHT, buff=0.16),
+                    math(r"\lVert \mathbf{x} + \mathbf{y} \rVert", 24, ACCENT)
                     .next_to(direct.get_center(), LEFT, buff=0.2),
                 ),
                 self,

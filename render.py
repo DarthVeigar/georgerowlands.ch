@@ -28,6 +28,7 @@ from scenes import (
     countability,
     equivalence,
     functions,
+    inner_product,
     intervals,
     linear_equations,
     number_sets,
@@ -57,6 +58,7 @@ MODULES = {
     intervals: "intervals",
     supremum_infimum: "supremum-and-infimum",
     vectors: "vectors",
+    inner_product: "inner-product",
     linear_equations: "linear-equations",
 }
 
