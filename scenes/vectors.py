@@ -9,6 +9,8 @@ rather than each drawing being read from scratch.
 
 from __future__ import annotations
 
+from itertools import combinations, permutations
+
 from manim import (
     DOWN,
     LEFT,
@@ -17,8 +19,8 @@ from manim import (
     Circle,
     Create,
     Dot,
-    FadeIn,
     Intersection,
+    LaggedStart,
     Line,
     NumberPlane,
     Rectangle,
@@ -168,44 +170,55 @@ class VectorAddition(Figure):
 
 
 class VectorAssociative(Animated):
-    """Three movements, two orders, one destination.
+    """All six orders of three movements, every one arriving in the same place.
 
-    Each route walks the same three vectors in a different order and finishes
-    in the same place, which is what associativity and commutativity together
-    buy: a sum does not remember how it was assembled.
+    The faint scaffold is every route at once: its corners are the eight
+    running totals and its edges the single steps between them, so each route
+    is one way of walking the corner opposite the origin. Six is $3!$, the
+    number of orders, and the destination is the same for all of them.
     """
 
     file = "vector-addition-associative"
-    size = (460, 400)
-    frame_h = 5.0
+    size = (500, 420)
+    frame_h = 5.2
     fps = 15
 
-    LEGS = [(2.2, 0.5), (0.6, 1.9), (1.4, -0.8)]
-    NAMES = [r"\mathbf{a}", r"\mathbf{b}", r"\mathbf{c}"]
-    ORDERS = [(0, 1, 2), (2, 0, 1)]
+    LEGS = [(2.4, 0.3), (0.5, 2.0), (1.2, -1.0)]
+
+    def total(self, taken: tuple[int, ...]) -> Pair:
+        return summed((0.0, 0.0), *(self.LEGS[i] for i in taken))
 
     def construct(self):
-        plane = number_grid((-0.8, 5.4), (-0.8, 3.8), unit=0.66)
-        end = summed(*self.LEGS)
+        plane = number_grid((-0.8, 5.0), (-1.6, 2.8), unit=0.74)
+        end = self.total((0, 1, 2))
 
-        self.add(plane, Dot(plane.c2p(*end), radius=DOT_R, color=INK))
-        self.add(label(plane, r"\mathbf{a} + \mathbf{b} + \mathbf{c}", end, INK, UP, 22))
-        self.wait(0.4)
+        # Every single step between two running totals, drawn once. The six
+        # routes are the six ways of walking this from corner to corner, so the
+        # scaffold is all of them at the same time.
+        parts = [taken for size in range(4) for taken in combinations(range(3), size)]
+        lattice = VGroup(
+            *(
+                vec(plane, self.total(tuple(sorted(taken + (step,)))), self.total(taken), INK, STROKE_MID)
+                .set_opacity(0.28)
+                for taken in parts
+                for step in range(3)
+                if step not in taken
+            )
+        )
 
-        for run, colour, side in zip(self.ORDERS, (ACCENT, SERIES[1]), (UP, DOWN), strict=True):
+        self.add(plane, lattice, Dot(plane.c2p(0, 0), radius=DOT_R, color=INK))
+        self.add(Dot(plane.c2p(*end), radius=DOT_R, color=ACCENT))
+        self.add(label(plane, r"\mathbf{a} + \mathbf{b} + \mathbf{c}", end, ACCENT, UP + RIGHT, 22))
+        self.wait(0.5)
+
+        for run in permutations(range(3)):
             walked = VGroup()
-            here: Pair = (0.0, 0.0)
-            for index in run:
-                nxt = summed(here, self.LEGS[index])
-                leg = vec(plane, nxt, here, colour, STROKE_MID)
-                named = math(self.NAMES[index], 22, colour).next_to(leg, side, buff=0.1)
-                walked.add(leg, named)
-                self.play(Create(leg), FadeIn(named), run_time=0.4)
-                here = nxt
-            self.wait(0.6)
-            if colour == ACCENT:
-                self.play(walked.animate.set_opacity(0.3), run_time=0.3)
-        self.wait(0.8)
+            for step in range(3):
+                walked.add(vec(plane, self.total(run[: step + 1]), self.total(run[:step]), ACCENT, STROKE))
+            self.play(LaggedStart(*(Create(leg) for leg in walked), lag_ratio=0.5), run_time=0.62)
+            self.wait(0.16)
+            self.remove(walked)
+        self.wait(0.9)
 
 
 class ScalarMultiplication(Figure):
@@ -264,34 +277,38 @@ class VectorSubtraction(Figure):
 
 
 class SubtractionGeometric(Figure):
-    """The other reading: tails together, and the difference joins the heads.
+    """Both differences at once, which is the only way the direction sticks.
 
-    It runs from the head of the subtracted vector to the head of the other, so
-    swapping the two turns it around. That is subtraction failing to commute,
-    and it is the triangle $\\mathbf{y} + (\\mathbf{x} - \\mathbf{y}) =
-    \\mathbf{x}$ read forwards.
+    With the tails together the difference joins the two heads, and the two
+    panels differ in nothing but which way the arrow runs. The rule that
+    settles it is that the arrow points at whichever vector is written first,
+    because that is the one it arrives at: $\\mathbf{y} + (\\mathbf{x} -
+    \\mathbf{y}) = \\mathbf{x}$.
     """
 
     file = "vector-subtraction-geometric"
-    size = (480, 380)
-    frame_h = 4.8
+    size = (640, 340)
+    frame_h = 4.2
+
+    PANELS = ((X, Y, r"\mathbf{x} - \mathbf{y}"), (Y, X, r"\mathbf{y} - \mathbf{x}"))
+    UNIT = 0.62
 
     def construct(self):
-        plane = number_grid((-0.8, 4.6), (-0.8, 3.6), unit=0.72)
-        self.add(
-            fit(
-                VGroup(
-                    plane,
-                    vec(plane, X, colour=SERIES[1]),
-                    vec(plane, Y, colour=SERIES[2]),
-                    vec(plane, X, Y),
-                    label(plane, r"\mathbf{x}", between((0, 0), X, 0.55), SERIES[1], DOWN + RIGHT),
-                    label(plane, r"\mathbf{y}", between((0, 0), Y, 0.6), SERIES[2], UP + LEFT),
-                    label(plane, r"\mathbf{x} - \mathbf{y}", between(Y, X, 0.5), ACCENT, UP + RIGHT),
-                ),
-                self,
+        panels = VGroup()
+        for k, (to, away, tag) in enumerate(self.PANELS):
+            tip_x, tip_y = point(*scaled(X, self.UNIT)), point(*scaled(Y, self.UNIT))
+            drawn = VGroup(
+                arrow(point(0, 0), tip_x, color=SERIES[1], width=STROKE),
+                arrow(point(0, 0), tip_y, color=SERIES[2], width=STROKE),
+                # The arrow leaves the subtracted vector and arrives at the one
+                # written first, which is the whole of the direction rule.
+                arrow(point(*scaled(away, self.UNIT)), point(*scaled(to, self.UNIT)), color=ACCENT, width=STROKE),
+                math(r"\mathbf{x}", 24, SERIES[1]).next_to(tip_x, DOWN + RIGHT, buff=0.1),
+                math(r"\mathbf{y}", 24, SERIES[2]).next_to(tip_y, UP + LEFT, buff=0.1),
+                math(tag, 24, ACCENT).next_to(point(*scaled(between(X, Y, 0.5), self.UNIT)), UP + RIGHT, buff=0.14),
             )
-        )
+            panels.add(drawn.shift(point((k - 0.5) * 3.6, -0.35)))
+        self.add(fit(panels, self))
 
 
 class ColumnPicture(Figure):
