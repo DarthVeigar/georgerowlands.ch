@@ -46,8 +46,9 @@ class NestedSets(Figure):
 
         names = VGroup(
             math(r"\mathbb{C}", 30).move_to(point(0, 2.32)),
-            # The one ring the page gives a name of its own, named in it.
-            math(r"\mathbb{R} \setminus \mathbb{Q}", 26).move_to(point(2.15, 0.95)),
+            # The one ring the page gives a name of its own, named in it, and
+            # in words to match the rings on the algebraic figure.
+            text("irrational", 26).move_to(point(2.0, 0.95)),
         )
         for tag, _, half_h, middle in self.RINGS:
             # Just inside the top of its own ellipse, which is the one strip of
@@ -82,10 +83,12 @@ class AlgebraicAndTranscendental(Figure):
         rationals = Ellipse(width=2.7, height=1.6).move_to(point(-1.5, 0))
 
         members = VGroup()
+        # The polynomial is why the number above it is in this ring, so it is
+        # marked like the number rather than set apart from it.
         for tag, spot, size in (("3", (-1.95, -0.18), 26), (r"\tfrac{1}{2}", (-1.05, -0.18), 26),
-                                (r"\sqrt{2}", (0.75, 0.12), 26), ("x^2 - 2", (0.75, -0.5), 20),
+                                (r"\sqrt{2}", (0.75, 0.12), 26), ("x^2 - 2", (0.75, -0.52), 22),
                                 (r"\pi", (2.4, 0.35), 26), ("e", (2.4, -0.35), 26)):
-            members.add(math(tag, size, INK if size == 20 else ACCENT).move_to(point(*spot)))
+            members.add(math(tag, size, ACCENT).move_to(point(*spot)))
 
         self.add(
             fit(
