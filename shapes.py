@@ -19,6 +19,8 @@ belong here.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 from manim import (
     DOWN,
@@ -196,6 +198,30 @@ def complex_plane(across: Span = (-3.0, 3.0), up: Span | None = None, unit: floa
         math(r"\mathrm{Im}", 24).next_to(plane.y_axis.get_end(), UP + LEFT, buff=0.08),
     )
     return plane
+
+
+def at(value: float, unit: float = 1.0, y: float = 0.0) -> np.ndarray:
+    """Where a real number sits on a line drawn by `real_line`."""
+    return point(value * unit, y)
+
+
+def real_line(across: Span, unit: float = 1.0, y: float = 0.0, ticks: Sequence[float] = (),
+              size: float = 22, reach: float = 0.45) -> VGroup:
+    """The real line: one two-headed axis, with a labelled tick per value given.
+
+    Hand-rolled rather than built on manim's NumberLine, which draws its
+    arrowhead at one end only. Every figure reaching for this is about a line
+    that runs on in both directions, and the head at each end is what says so.
+    """
+    drawing = VGroup(
+        arrow(at(across[0], unit, y) - point(reach, 0), at(across[1], unit, y) + point(reach, 0),
+              width=STROKE_THIN, both=True)
+    )
+    for value in ticks:
+        spot = at(value, unit, y)
+        drawing.add(Line(spot + point(0, 0.09), spot - point(0, 0.09)).set_stroke(INK, width=STROKE_THIN))
+        drawing.add(math(f"{value:g}", size).next_to(spot, DOWN, buff=0.2))
+    return drawing
 
 
 # --- sets drawn as ovals of elements ------------------------------------------

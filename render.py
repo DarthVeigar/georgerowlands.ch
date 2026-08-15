@@ -22,7 +22,18 @@ from manim import tempconfig
 from PIL import Image
 
 from figure import Animated, Figure, figures_in
-from scenes import complex_numbers, countability, equivalence, functions, orders, relations, sets
+from scenes import (
+    absolute_value,
+    complex_numbers,
+    countability,
+    equivalence,
+    functions,
+    intervals,
+    number_sets,
+    orders,
+    relations,
+    sets,
+)
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
 OUT = Path(__file__).parent / "media" / "webp"
@@ -36,6 +47,9 @@ MODULES = {
     functions: "functions",
     complex_numbers: "complex-numbers",
     countability: "countability",
+    number_sets: "number-sets",
+    absolute_value: "absolute-value",
+    intervals: "intervals",
 }
 
 
