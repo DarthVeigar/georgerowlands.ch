@@ -9,7 +9,7 @@ rather than each drawing being read from scratch.
 
 from __future__ import annotations
 
-from itertools import combinations, permutations
+from itertools import permutations
 
 from manim import (
     DOWN,
@@ -170,12 +170,12 @@ class VectorAddition(Figure):
 
 
 class VectorAssociative(Animated):
-    """All six orders of three movements, every one arriving in the same place.
+    """All six orders of three movements, each in its own colour, all arriving
+    in the same place.
 
-    The faint scaffold is every route at once: its corners are the eight
-    running totals and its edges the single steps between them, so each route
-    is one way of walking the corner opposite the origin. Six is $3!$, the
-    number of orders, and the destination is the same for all of them.
+    Every route is left on the page as it is walked, so the finished figure is
+    six of them at once. Six is $3!$, the number of orders three vectors can be
+    taken in, and every one of them ends on the same point.
     """
 
     file = "vector-addition-associative"
@@ -184,41 +184,39 @@ class VectorAssociative(Animated):
     fps = 15
 
     LEGS = [(2.4, 0.3), (0.5, 2.0), (1.2, -1.0)]
+    #: How far apart the six routes are laid, across the line they all follow.
+    #: Without it the routes would share edges and each new colour would simply
+    #: bury the last, leaving one route visible instead of six.
+    SPREAD = 0.09
 
     def total(self, taken: tuple[int, ...]) -> Pair:
         return summed((0.0, 0.0), *(self.LEGS[i] for i in taken))
 
     def construct(self):
-        plane = number_grid((-0.8, 5.0), (-1.6, 2.8), unit=0.74)
+        plane = number_grid((-1.0, 5.2), (-1.8, 3.0), unit=0.72)
         end = self.total((0, 1, 2))
+        reach = (end[0] ** 2 + end[1] ** 2) ** 0.5
+        across = (-end[1] / reach, end[0] / reach)
 
-        # Every single step between two running totals, drawn once. The six
-        # routes are the six ways of walking this from corner to corner, so the
-        # scaffold is all of them at the same time.
-        parts = [taken for size in range(4) for taken in combinations(range(3), size)]
-        lattice = VGroup(
-            *(
-                vec(plane, self.total(tuple(sorted(taken + (step,)))), self.total(taken), INK, STROKE_MID)
-                .set_opacity(0.28)
-                for taken in parts
-                for step in range(3)
-                if step not in taken
-            )
+        self.add(
+            plane,
+            Dot(plane.c2p(0, 0), radius=DOT_R, color=INK),
+            Dot(plane.c2p(*end), radius=DOT_R, color=INK),
+            label(plane, r"\mathbf{a} + \mathbf{b} + \mathbf{c}", end, INK, UP + RIGHT, 22),
         )
+        self.wait(0.4)
 
-        self.add(plane, lattice, Dot(plane.c2p(0, 0), radius=DOT_R, color=INK))
-        self.add(Dot(plane.c2p(*end), radius=DOT_R, color=ACCENT))
-        self.add(label(plane, r"\mathbf{a} + \mathbf{b} + \mathbf{c}", end, ACCENT, UP + RIGHT, 22))
-        self.wait(0.5)
-
-        for run in permutations(range(3)):
-            walked = VGroup()
-            for step in range(3):
-                walked.add(vec(plane, self.total(run[: step + 1]), self.total(run[:step]), ACCENT, STROKE))
-            self.play(LaggedStart(*(Create(leg) for leg in walked), lag_ratio=0.5), run_time=0.62)
-            self.wait(0.16)
-            self.remove(walked)
-        self.wait(0.9)
+        for k, run in enumerate(permutations(range(3))):
+            nudge = scaled(across, (k - 2.5) * self.SPREAD)
+            walked = VGroup(
+                *(
+                    vec(plane, summed(self.total(run[: step + 1]), nudge), summed(self.total(run[:step]), nudge),
+                        SERIES[k], STROKE_MID)
+                    for step in range(3)
+                )
+            )
+            self.play(LaggedStart(*(Create(leg) for leg in walked), lag_ratio=0.5), run_time=0.5)
+        self.wait(1.1)
 
 
 class ScalarMultiplication(Figure):
