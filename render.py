@@ -29,12 +29,14 @@ from scenes import (
     equivalence,
     functions,
     intervals,
+    linear_equations,
     number_sets,
     orders,
     real_numbers,
     relations,
     sets,
     supremum_infimum,
+    vectors,
 )
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
@@ -54,6 +56,8 @@ MODULES = {
     absolute_value: "absolute-value",
     intervals: "intervals",
     supremum_infimum: "supremum-and-infimum",
+    vectors: "vectors",
+    linear_equations: "linear-equations",
 }
 
 
