@@ -2772,3 +2772,14 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 
 - reverted the six-colour associativity figure to the scaffold version on the user's preference. The scaffold shows every route at once in one grey and traces each of the six in accent over it, where the colour version competed with itself: six SERIES hues at full strength in one small figure read as six unrelated things rather than one destination reached six ways
 - the earlier entries for both versions stand as written, since this log is a record of what was done rather than of what survived
+
+## [2026-08-11] expand | Figures for the inner product
+
+- redrew all eight sourced figures on [[inner-product]] and added three, so the page's central operation is finally drawn rather than only computed
+- added the dot product as a projection, which the page had never pictured. $\lVert \mathbf{x} \rVert \cos\theta$ is the shadow $\mathbf{x}$ casts on the line through $\mathbf{y}$, and the product is that shadow times $\lVert \mathbf{y} \rVert$, which is the sentence every later section rearranges
+- added the sign of the dot product across three panels, acute, right and obtuse, since the orthogonality test $\mathbf{x} \cdot \mathbf{y} = 0$ reads as an accident of the formula until the crossover is visible
+- added the cross product, the one section on the page that had no figure at all, as the parallelogram its inputs close with the product leaving the plane at right angles
+- drew both three-dimensional figures through a fixed cabinet projection rather than manim's 3D scenes, so they keep the same strokes and arrowheads as every other figure on the track. The Euclidean norm now shows Pythagoras used twice, the base diagonal and then the space diagonal
+- dropped the right-angle square from the three-dimensional figures where it marked a right angle of space: in projection that angle is not a right angle on the page, so the square would be a lie
+- reused the triangle-inequality figure from [[absolute-value]] through `also`, and moved both pages onto $\mathbf{x}$ and $\mathbf{y}$, which vectors and inner-product already used, so one drawing serves both without a letter clash
+- verified 221 pages with clean wiki lint and a successful production build

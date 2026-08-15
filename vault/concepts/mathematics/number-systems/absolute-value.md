@@ -87,7 +87,7 @@ $$
 :::
 
 :::note Why the triangle inequality matters
-The name is geometric. For vectors it becomes $\lVert \mathbf{u} + \mathbf{v} \rVert \leq \lVert \mathbf{u} \rVert + \lVert \mathbf{v} \rVert$, which [[inner-product]] states as one of the defining properties of a norm and proves for the Euclidean one: the straight path from a point to a destination is never longer than a detour through a third point, the two sides of a triangle beat the third.
+The name is geometric. For vectors it becomes $\lVert \mathbf{x} + \mathbf{y} \rVert \leq \lVert \mathbf{x} \rVert + \lVert \mathbf{y} \rVert$, which [[inner-product]] states as one of the defining properties of a norm and proves for the Euclidean one: the straight path from a point to a destination is never longer than a detour through a third point, the two sides of a triangle beat the third.
 
 ![The two grey arrows are the detour and the accented one is the direct route, which is never the longer of the two. Cancellation on the line becomes a corner to cut here, and equality survives only when the two vectors point the same way and there is no corner.|440](../../../assets/absolute-value/triangle-inequality.webp)
 
