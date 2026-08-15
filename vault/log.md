@@ -2767,3 +2767,8 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - put the colours back on the associativity figure. The scaffold version drew all six routes but in one grey, so the many-routes reading was there and the many-colours one was not, which is what the sourced figure had been carrying
 - laid the six routes slightly apart across the line they all follow, since they share edges and each new colour drawn on top would otherwise bury the last, leaving one visible route out of six
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Back to the grey scaffold for associativity
+
+- reverted the six-colour associativity figure to the scaffold version on the user's preference. The scaffold shows every route at once in one grey and traces each of the six in accent over it, where the colour version competed with itself: six SERIES hues at full strength in one small figure read as six unrelated things rather than one destination reached six ways
+- the earlier entries for both versions stand as written, since this log is a record of what was done rather than of what survived

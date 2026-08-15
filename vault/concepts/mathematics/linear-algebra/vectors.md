@@ -70,7 +70,7 @@ $$
 
 Visually, every grouping and every order gives a different route to the same endpoint. The number of routes is the number of ways to order the vectors, which for $n$ vectors is $n!$.
 
-![Six routes, one destination. Each colour is one of the six orders three vectors can be taken in, laid slightly apart so that none of them hides another. Six is $3!$, and every one of them ends on the same point.|500](../../../assets/vectors/vector-addition-associative.webp)
+![Every route at once. The faint scaffold's corners are the eight running totals and its edges the single steps between them, so each of the six orders of $\mathbf{a}$, $\mathbf{b}$ and $\mathbf{c}$ is one way of walking from the origin to the opposite corner. Six is $3!$, and all six finish in the same place.|500](../../../assets/vectors/vector-addition-associative.webp)
 
 ## Scalar multiplication
 
