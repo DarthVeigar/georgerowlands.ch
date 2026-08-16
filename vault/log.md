@@ -2783,3 +2783,13 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - dropped the right-angle square from the three-dimensional figures where it marked a right angle of space: in projection that angle is not a right angle on the page, so the square would be a lie
 - reused the triangle-inequality figure from [[absolute-value]] through `also`, and moved both pages onto $\mathbf{x}$ and $\mathbf{y}$, which vectors and inner-product already used, so one drawing serves both without a letter clash
 - verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Four more figures for the inner product, and a bigger Pythagoras
+
+- split the Euclidean norm in two so each half gets the room it needs, and gave the three-dimensional one proper axes with arrowheads and labels at readable size. The prose between them now says what the second figure is for: a third component costs nothing new, only Pythagoras a second time
+- moved the three norm names into a row under the plane. Every interior placement collided with one outline or another at that size, and the colours already say which name belongs to which shape
+- said outright that the angle runs from $0^\circ$ to $180^\circ$ and no further, which the page had used without stating. The dot product is symmetric, so it carries no sense of turning from one vector to the other and a reflection casts the same shadow, which the new figure draws
+- animated Cauchy-Schwarz, since the inequality is a claim about every angle at once and a still can only show one. The bar reaches its ceiling exactly when the two vectors lie along one line
+- answered the two things about the cross product's length that are easy to assume wrongly: a cross product of unit vectors is not a unit vector, since its length is $\sin\theta$ and equals one only for perpendicular inputs, and the unit normal takes the usual division. The figure now marks $\hat{\mathbf{n}}$ shorter than the product it comes from
+- added the right-hand rule as two panels differing only in the order of the sweep, which is anticommutativity and is also why a hand has to be named at all: orthogonality fixes the line the product lies on, and only a convention picks which end of it
+- verified 221 pages with clean wiki lint and a successful production build

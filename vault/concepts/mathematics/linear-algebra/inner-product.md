@@ -134,7 +134,11 @@ $$
 \lVert\mathbf{x}\rVert_2 = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2} = \sqrt{\sum_{i=1}^n x_i^2}
 $$
 
-![Pythagoras once in the plane and twice in space. The three-dimensional length is not a new rule: the base diagonal is the plane's answer, and the space diagonal applies Pythagoras again to that diagonal and the remaining component.|640](../../../assets/inner-product/vector-euclidean-norm.webp)
+![In the plane the length is the hypotenuse of the two components, which is Pythagoras applied once.|440](../../../assets/inner-product/vector-euclidean-norm.webp)
+
+A third component costs nothing new. The first two give a diagonal across the base, and that diagonal together with the third component are themselves the legs of a right triangle, so Pythagoras applied a second time gives the length in space. Every further dimension adds one more term the same way.
+
+![The base diagonal is the plane's answer for the first two components, and the space diagonal is Pythagoras applied again to that diagonal and the third. Nothing new is needed, which is why the formula simply grows a term.|500](../../../assets/inner-product/euclidean-norm-in-space.webp)
 
 Comparing with the definition of the dot product shows that the Euclidean norm is the square root of the dot product of the vector with itself:
 
@@ -253,6 +257,10 @@ $$
 
 where $\cos^{-1}$ is the inverse cosine, also written $\arccos$. In machine learning the ratio $\frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}$ is used directly under the name cosine similarity, for example to compare embedding vectors as in [[word-embeddings]].
 
+The angle this returns always lies between $0^\circ$ and $180^\circ$, and nothing is lost by stopping there. The dot product is symmetric, so it carries no sense of turning *from* one vector *to* the other, and reflecting either one across the other leaves the product untouched. An angle past $180^\circ$ would only report a cosine that some smaller angle has already given.
+
+![Reflecting $\mathbf{y}$ across $\mathbf{x}$ casts the same shadow, so both give the same dot product. That is why the angle between vectors is unsigned and never taken past $180^\circ$: beyond that the cosine repeats itself.|520](../../../assets/inner-product/angle-is-unsigned.webp)
+
 :::example
 For
 
@@ -301,6 +309,8 @@ $$
 $$
 
 Dividing both sides by $\lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2$ shows what the inequality really says: the ratio in the angle formula above always lies between $-1$ and $1$. Geometrically it is the statement $|\cos(\theta)| \leq 1$, and it is exactly what guarantees the angle formula is well defined in any dimension. It is also one of the most useful tools in all of mathematics for bounding quantities.
+
+![Turning one vector changes the product but never lifts the bar past the product of the lengths, and the bar fills only when the two lie along one line. Divided through by both lengths, that ceiling is exactly $|\cos(\theta)| \leq 1$.|560](../../../assets/inner-product/cauchy-schwarz.webp)
 
 :::proof
 The proof proceeds in three cases.
@@ -446,7 +456,23 @@ $$
 \lVert\mathbf{x} \times \mathbf{y}\rVert = \lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert \sin(\theta)
 $$
 
-![The cross product leaves the plane its two inputs span, at right angles to both, and its length is the area of the parallelogram they close. That area is why it carries a $\sin(\theta)$ where the dot product carries a cosine: the two measure perpendicular and parallel agreement respectively.|460](../../../assets/inner-product/cross-product.webp)
+![The product leaves the plane its inputs span, at right angles to both, and its length is the area of the parallelogram they close. The curl from $\mathbf{x}$ round to $\mathbf{y}$ is the hand rule: sweep that way and the product comes out on that side. The dot marks the unit normal $\hat{\mathbf{n}}$, which is shorter here because the area exceeds one.|500](../../../assets/inner-product/cross-product.webp)
+
+Two things about that length are worth pinning down, because both are easy to assume wrongly.
+
+**A cross product of unit vectors is not a unit vector.** With $\lVert\mathbf{x}\rVert = \lVert\mathbf{y}\rVert = 1$ the formula collapses to $\lVert\mathbf{x} \times \mathbf{y}\rVert = \sin(\theta)$, which equals one only when the two are perpendicular. Two unit vectors $10^\circ$ apart produce a normal of length $0.17$, and two parallel ones produce the zero vector. To get a unit normal in general, normalize as usual:
+
+$$
+\hat{\mathbf{n}} = \frac{\mathbf{x} \times \mathbf{y}}{\lVert\mathbf{x} \times \mathbf{y}\rVert}
+$$
+
+which for unit inputs is simply division by $\sin(\theta)$. The direction was never in doubt; only the length needed fixing.
+
+**The direction is fixed by a convention, not by the geometry.** Being orthogonal to both inputs pins the product to a line, and that line has two ends. The **right-hand rule** picks one: point the fingers of the right hand along $\mathbf{x}$, curl them toward $\mathbf{y}$, and the thumb gives $\mathbf{x} \times \mathbf{y}$. Sweeping the other way reverses it, which is the same statement as $\mathbf{y} \times \mathbf{x} = -(\mathbf{x} \times \mathbf{y})$: the cross product is **anticommutative**, where the dot product was commutative.
+
+![Nothing about the pair changes except the order it is swept in, and the normal comes out on the other side. That is anticommutativity, and it is why a hand has to be named at all: the geometry fixes the line the product lies on, and only a convention picks which end.|620](../../../assets/inner-product/right-hand-rule.webp)
+
+Using the left hand instead would flip every cross product, which is why left-handed coordinate frames, common in computer graphics, reverse the sign of every cross product computed in them. The component formula below already has the right-hand convention baked into its signs.
 
 In components, for $\mathbf{x}, \mathbf{y} \in \mathbb{R}^3$:
 
