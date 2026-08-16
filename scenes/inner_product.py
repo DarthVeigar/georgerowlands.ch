@@ -13,10 +13,25 @@ with the same strokes and arrowheads as every other one here.
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, LEFT, RIGHT, UP, Arc, Circle, Dot, Line, Polygon, VGroup, VMobject
+from manim import (
+    DOWN,
+    LEFT,
+    RIGHT,
+    UP,
+    Arc,
+    Circle,
+    Dot,
+    Line,
+    Polygon,
+    Rectangle,
+    ValueTracker,
+    VGroup,
+    VMobject,
+    always_redraw,
+)
 
-from figure import Figure, fit, point
-from shapes import arrow, guide, number_grid
+from figure import Animated, Figure, fit, point
+from shapes import arrow, curved_arrow, guide, number_grid
 from theme import ACCENT, DOT_R, GUIDE, INK, SERIES, STROKE, STROKE_MID, STROKE_THIN, math, shade, text
 
 Pair = tuple[float, float]
@@ -83,52 +98,83 @@ class ManhattanNorm(Figure):
 
 
 class EuclideanNorm(Figure):
-    """Pythagoras once in the plane, and twice in space.
-
-    The three-dimensional length is not a new rule. The base diagonal is the
-    plane's answer, and the space diagonal is Pythagoras applied again to that
-    diagonal and the remaining component.
-    """
+    """Pythagoras in the plane: the length is the hypotenuse of the components."""
 
     file = "vector-euclidean-norm"
-    size = (640, 320)
-    frame_h = 4.0
+    size = (440, 380)
+    frame_h = 4.6
 
     FLAT = (3.0, 2.0)
-    SOLID = (2.2, 3.0, 2.2)
 
     def construct(self):
-        plane = number_grid((-0.5, 3.6), (-0.5, 2.8), unit=0.62, grid_opacity=0.3)
+        plane = number_grid((-0.5, 3.8), (-0.5, 2.9), unit=0.92, grid_opacity=0.3)
         tip = plane.c2p(*self.FLAT)
         foot = plane.c2p(self.FLAT[0], 0)
-        flat = VGroup(
-            plane,
-            guide(plane.c2p(0, 0), foot, opacity=0.8),
-            guide(foot, tip, opacity=0.8),
-            right_angle(foot, plane.c2p(0, 0), tip),
-            arrow(plane.c2p(0, 0), tip, color=ACCENT, width=STROKE),
-            math("x_1", 22).next_to(plane.c2p(self.FLAT[0] / 2, 0), DOWN, buff=0.14),
-            math("x_2", 22).next_to(plane.c2p(self.FLAT[0], self.FLAT[1] / 2), RIGHT, buff=0.14),
-            math(r"\sqrt{x_1^2 + x_2^2}", 22, ACCENT).next_to(tip, UP + LEFT, buff=0.05),
+        self.add(
+            fit(
+                VGroup(
+                    plane,
+                    guide(plane.c2p(0, 0), foot, opacity=0.8),
+                    guide(foot, tip, opacity=0.8),
+                    right_angle(foot, plane.c2p(0, 0), tip),
+                    arrow(plane.c2p(0, 0), tip, color=ACCENT, width=STROKE),
+                    math("x_1", 24).next_to(plane.c2p(self.FLAT[0] / 2, 0), DOWN, buff=0.16),
+                    math("x_2", 24).next_to(plane.c2p(self.FLAT[0], self.FLAT[1] / 2), RIGHT, buff=0.16),
+                    math(r"\sqrt{x_1^2 + x_2^2}", 24, ACCENT).next_to(tip, UP + LEFT, buff=0.06),
+                ),
+                self,
+            )
         )
 
+
+class EuclideanNormInSpace(Figure):
+    """Pythagoras used twice, which is all the third dimension costs.
+
+    The base diagonal is the plane's answer for the first two components, and
+    the space diagonal is Pythagoras applied again to that diagonal and the
+    third. Nothing new is needed, which is why the formula simply grows a term.
+    """
+
+    file = "euclidean-norm-in-space"
+    size = (500, 440)
+    frame_h = 5.6
+
+    SOLID = (2.4, 3.2, 2.4)
+    REACH = 4.3
+
+    def construct(self):
         a, b, c = self.SOLID
-        base, along, across = iso(0, 0, 0), iso(a, 0, 0), iso(0, b, 0)
-        corner, top = iso(a, b, 0), iso(a, b, c)
-        solid = VGroup(
-            *(guide(*pair, opacity=0.75) for pair in ((base, along), (base, across), (along, corner),
-                                                      (across, corner), (corner, top))),
-            guide(base, corner, color=SERIES[1], opacity=0.9),
-            arrow(base, top, color=ACCENT, width=STROKE),
-            math("x_1", 20).next_to((base + along) / 2, LEFT, buff=0.1),
-            math("x_2", 20).next_to((along + corner) / 2, DOWN, buff=0.1),
-            math("x_3", 20).next_to((corner + top) / 2, RIGHT, buff=0.1),
-            math(r"\sqrt{x_1^2 + x_2^2}", 20, SERIES[1]).next_to((base + corner) / 2, DOWN + LEFT, buff=0.12),
-            math(r"\sqrt{x_1^2 + x_2^2 + x_3^2}", 20, ACCENT).next_to(top, UP, buff=0.1),
-        )
+        base = iso(0, 0, 0)
+        along, across, corner, top = iso(a, 0, 0), iso(0, b, 0), iso(a, b, 0), iso(a, b, c)
 
-        solid.next_to(flat, RIGHT, buff=1.0)
-        self.add(fit(VGroup(flat, solid), self))
+        axes = VGroup(
+            *(
+                arrow(base, iso(*spot), color=INK, width=STROKE_THIN)
+                for spot in ((self.REACH, 0, 0), (0, self.REACH, 0), (0, 0, self.REACH))
+            )
+        )
+        names = VGroup(
+            math("x_1", 22).next_to(iso(self.REACH, 0, 0), DOWN + LEFT, buff=0.1),
+            math("x_2", 22).next_to(iso(0, self.REACH, 0), RIGHT, buff=0.1),
+            math("x_3", 22).next_to(iso(0, 0, self.REACH), UP, buff=0.1),
+        )
+        box = VGroup(
+            *(guide(*pair, opacity=0.8) for pair in ((along, corner), (across, corner), (corner, top)))
+        )
+        self.add(
+            fit(
+                VGroup(
+                    axes,
+                    box,
+                    guide(base, corner, color=SERIES[1], opacity=0.95),
+                    arrow(base, top, color=ACCENT, width=STROKE),
+                    names,
+                    math(r"\sqrt{x_1^2 + x_2^2}", 22, SERIES[1]).next_to((base + corner) / 2, DOWN, buff=0.3),
+                    math(r"\sqrt{x_1^2 + x_2^2 + x_3^2}", 22, ACCENT).next_to(top, UP + RIGHT, buff=0.08),
+                ),
+                self,
+            )
+        )
 
 
 class UnitBalls(Figure):
@@ -160,11 +206,15 @@ class UnitBalls(Figure):
                 VGroup(
                     plane,
                     shapes,
-                    math(r"\lVert \mathbf{x} \rVert_1 = 1", 22, ACCENT).next_to(plane.c2p(0.5, 0.5), RIGHT, buff=0.6),
-                    math(r"\lVert \mathbf{x} \rVert_2 = 1", 22, SERIES[1]).next_to(plane.c2p(-0.71, 0.71), LEFT,
-                                                                                  buff=0.12),
-                    math(r"\lVert \mathbf{x} \rVert_\infty = 1", 22, SERIES[2]).next_to(plane.c2p(0, -1), DOWN,
-                                                                                        buff=0.5),
+                    # All three sit in a row under the plane rather than beside
+                    # their own outline. At this size every interior placement
+                    # ran into one shape or another, and the colours already say
+                    # which name belongs to which.
+                    VGroup(
+                        math(r"\lVert \mathbf{x} \rVert_1 = 1", 22, ACCENT),
+                        math(r"\lVert \mathbf{x} \rVert_2 = 1", 22, SERIES[1]),
+                        math(r"\lVert \mathbf{x} \rVert_\infty = 1", 22, SERIES[2]),
+                    ).arrange(RIGHT, buff=0.5).next_to(plane, DOWN, buff=0.3),
                 ),
                 self,
             )
@@ -414,42 +464,205 @@ class StandardUnitVectors(Figure):
             )
         )
 
+class AngleIsUnsigned(Figure):
+    """Reflecting one vector across the other leaves the dot product alone.
+
+    The product is symmetric, so it carries no sense of turning from one vector
+    to the other, and both reflections cast the same shadow. That is why the
+    angle between vectors is only ever taken between $0$ and $180$ degrees:
+    past that the cosine repeats what a smaller angle has already given.
+    """
+
+    file = "angle-is-unsigned"
+    size = (520, 400)
+    frame_h = 4.8
+
+    TURN = 118.0
+    REACH = 1.9
+
+    def construct(self):
+        origin = point(0, 0)
+        along = point(2.5, 0)
+        turned = np.radians(self.TURN)
+        up = point(self.REACH * float(np.cos(turned)), self.REACH * float(np.sin(turned)))
+        down = point(up[0], -up[1])
+        shadow = point(up[0], 0)
+
+        self.add(
+            fit(
+                VGroup(
+                    guide(point(-2.2, 0), along, opacity=0.35),
+                    guide(up, shadow, color=ACCENT, opacity=0.6),
+                    guide(down, shadow, color=ACCENT, opacity=0.6),
+                    sweep(origin, along, up, 0.62, SERIES[2]),
+                    sweep(origin, along, down, 0.62, SERIES[2]),
+                    arrow(origin, along, color=SERIES[1], width=STROKE),
+                    arrow(origin, up, color=SERIES[2], width=STROKE),
+                    arrow(origin, down, color=SERIES[2], width=STROKE),
+                    Dot(shadow, radius=DOT_R, color=ACCENT),
+                    math(r"\mathbf{x}", 24, SERIES[1]).next_to(along, RIGHT, buff=0.1),
+                    math(r"\mathbf{y}", 24, SERIES[2]).next_to(up, UP + LEFT, buff=0.08),
+                    math(r"\mathbf{y}^{\,\prime}", 24, SERIES[2]).next_to(down, DOWN + LEFT, buff=0.08),
+                    math(r"\theta", 22, SERIES[2]).move_to(point(0.44, 0.66)),
+                    math(r"-\theta", 22, SERIES[2]).move_to(point(0.44, -0.66)),
+                    math(r"\mathbf{x} \cdot \mathbf{y} = \mathbf{x} \cdot \mathbf{y}^{\,\prime}", 24, ACCENT)
+                    .move_to(point(1.4, -2.05)),
+                ),
+                self,
+            )
+        )
+
+
+class CauchySchwarz(Animated):
+    """The shadow is never longer than the stick that casts it.
+
+    Turning one vector changes the product but never lifts it past the product
+    of the lengths, and the bar reaches its ceiling only when the two lie along
+    one line. Divided through by both lengths that ceiling is the statement
+    that a cosine is at most one, which is what lets the angle formula serve as
+    a definition in any dimension.
+    """
+
+    file = "cauchy-schwarz"
+    size = (560, 440)
+    frame_h = 5.6
+    fps = 15
+
+    LONG, SHORT = 2.4, 1.6
+    BAR_Y, BAR_H, ROOM = -2.1, 0.34, 3.4
+
+    def construct(self):
+        origin = point(0, 0.6)
+        fixed = origin + point(self.LONG, 0)
+        turn = ValueTracker(0.0)
+        scale = self.ROOM / (self.LONG * self.SHORT)
+
+        def swung() -> np.ndarray:
+            angle = turn.get_value()
+            return origin + point(self.SHORT * float(np.cos(angle)), self.SHORT * float(np.sin(angle)))
+
+        def product() -> float:
+            return abs(float(np.dot(fixed - origin, swung() - origin)))
+
+        ceiling = Rectangle(width=self.ROOM, height=self.BAR_H).move_to(point(0, self.BAR_Y))
+        ceiling.set_stroke(INK, width=STROKE_THIN).set_fill(opacity=0)
+        # A width of exactly zero leaves manim nothing to draw, so the bar keeps
+        # a hair of width through the perpendicular case.
+        filled = always_redraw(
+            lambda: Rectangle(width=max(product() * scale, 1e-3), height=self.BAR_H)
+            .set_stroke(width=0)
+            .set_fill(ACCENT, opacity=0.6)
+            .move_to(point(-self.ROOM / 2 + product() * scale / 2, self.BAR_Y))
+        )
+
+        self.add(
+            arrow(origin, fixed, color=SERIES[1], width=STROKE),
+            always_redraw(lambda: arrow(origin, swung(), color=SERIES[2], width=STROKE)),
+            always_redraw(lambda: sweep(origin, fixed, swung(), 0.5, INK)),
+            filled,
+            ceiling,
+            math(r"\mathbf{x}", 24, SERIES[1]).next_to(fixed, RIGHT, buff=0.12),
+            math(r"|\mathbf{x} \cdot \mathbf{y}|", 22, ACCENT).next_to(ceiling, DOWN, buff=0.22),
+            math(r"\lVert \mathbf{x} \rVert \lVert \mathbf{y} \rVert", 22).next_to(ceiling, RIGHT, buff=0.2),
+        )
+        self.wait(0.4)
+        self.play(turn.animate.set_value(float(np.pi)), run_time=3.0, rate_func=lambda t: t)
+        self.wait(0.8)
+
 
 class CrossProduct(Figure):
-    """The other product: a vector rather than a number, and only in space.
+    """A vector rather than a number, and only in space.
 
-    It leaves the plane the two inputs span, at right angles to both, and its
-    length is the area of the parallelogram they close, which is why it carries
-    a $\\sin\\theta$ where the dot product carries a cosine.
+    Its length is the area of the parallelogram the two inputs close, so even
+    two unit vectors give a unit normal only when they are perpendicular and
+    that area is one. Otherwise the length is $\\sin\\theta$ and the normal has
+    to be divided by it, which is what the hat marks.
     """
 
     file = "cross-product"
-    size = (460, 380)
-    frame_h = 4.6
+    size = (500, 460)
+    frame_h = 5.8
 
-    X, Y = (2.6, 0.6, 0.0), (0.4, 2.6, 0.0)
+    X, Y = (2.4, 0.5, 0.0), (0.5, 2.4, 0.0)
+    RAISED, HAT = 2.8, 1.5
 
     def construct(self):
         base = iso(0, 0, 0)
         tip_x, tip_y = iso(*self.X), iso(*self.Y)
         corner = iso(*(a + b for a, b in zip(self.X, self.Y, strict=True)))
+        normal, hat = iso(0, 0, self.RAISED), iso(0, 0, self.HAT)
 
-        patch = Polygon(base, tip_x, corner, tip_y)
+        # The sweep from x round to y is the hand rule drawn: curl this way and
+        # the product comes out on this side of the plane.
+        curl = curved_arrow(base + (tip_x - base) * 0.62, base + (tip_y - base) * 0.62,
+                            angle=-1.0, color=ACCENT, opacity=0.85)
+
         self.add(
             fit(
                 VGroup(
-                    shade(patch, 0.18),
+                    shade(Polygon(base, tip_x, corner, tip_y), 0.16),
                     guide(tip_x, corner, opacity=0.6),
                     guide(tip_y, corner, opacity=0.6),
                     arrow(base, tip_x, color=SERIES[1], width=STROKE),
                     arrow(base, tip_y, color=SERIES[2], width=STROKE),
-                    arrow(base, iso(0, 0, 2.8), color=ACCENT, width=STROKE),
-                    right_angle(base, tip_x, iso(0, 0, 2.8), 0.22),
+                    curl,
+                    arrow(base, normal, color=ACCENT, width=STROKE),
+                    Dot(hat, radius=DOT_R, color=ACCENT),
                     math(r"\mathbf{x}", 22, SERIES[1]).next_to(tip_x, DOWN + RIGHT, buff=0.1),
                     math(r"\mathbf{y}", 22, SERIES[2]).next_to(tip_y, RIGHT, buff=0.1),
-                    math(r"\mathbf{x} \times \mathbf{y}", 22, ACCENT).next_to(iso(0, 0, 2.8), UP, buff=0.1),
-                    text("area", 20).move_to((base + corner) / 2),
+                    math(r"\lVert \mathbf{x} \times \mathbf{y} \rVert = \lVert \mathbf{x} \rVert "
+                         r"\lVert \mathbf{y} \rVert \sin\theta", 20, ACCENT).next_to(normal, UP, buff=0.12),
+                    math(r"\hat{\mathbf{n}}", 22, ACCENT).next_to(hat, LEFT, buff=0.16),
+                    math(r"\theta", 20).move_to(base + point(0.3, 0.44)),
+                    text("area", 20).move_to((base + corner) / 2 + point(0.4, 0.0)),
                 ),
                 self,
             )
         )
+
+
+class HandRule(Figure):
+    """Swapping the two inputs sends the product through the plane.
+
+    Nothing about the pair changes except the order they are swept in, and the
+    normal comes out on the other side. That is anticommutativity, and it is
+    also why a hand has to be named at all: the geometry fixes the line the
+    product lies on, and only a convention picks which end of it.
+    """
+
+    file = "right-hand-rule"
+    size = (620, 400)
+    frame_h = 4.8
+
+    X, Y = (2.2, 0.5, 0.0), (0.5, 2.2, 0.0)
+    RAISED = 2.3
+
+    def panel(self, first, second, up: bool, tags: tuple[str, str, str]) -> VGroup:
+        # Colour follows the vector, not its place in the sweep, so the only
+        # thing that visibly changes between the panels is the order they are
+        # taken in and the side the product lands on.
+        base = iso(0, 0, 0)
+        tip_a, tip_b = iso(*first), iso(*second)
+        shade_a = SERIES[1] if first is self.X else SERIES[2]
+        shade_b = SERIES[1] if second is self.X else SERIES[2]
+        corner = iso(*(p + q for p, q in zip(first, second, strict=True)))
+        normal = iso(0, 0, self.RAISED if up else -self.RAISED)
+        curl = curved_arrow(base + (tip_a - base) * 0.55, base + (tip_b - base) * 0.55,
+                            angle=-1.0 if up else 1.0, color=ACCENT, opacity=0.85)
+        return VGroup(
+            shade(Polygon(base, tip_a, corner, tip_b), 0.14),
+            guide(tip_a, corner, opacity=0.5),
+            guide(tip_b, corner, opacity=0.5),
+            arrow(base, tip_a, color=shade_a, width=STROKE),
+            arrow(base, tip_b, color=shade_b, width=STROKE),
+            curl,
+            arrow(base, normal, color=ACCENT, width=STROKE),
+            math(tags[0], 20, shade_a).next_to(tip_a, DOWN + RIGHT, buff=0.08),
+            math(tags[1], 20, shade_b).next_to(tip_b, RIGHT, buff=0.08),
+            math(tags[2], 22, ACCENT).next_to(normal, UP if up else DOWN, buff=0.12),
+        )
+
+    def construct(self):
+        left = self.panel(self.X, self.Y, True, (r"\mathbf{x}", r"\mathbf{y}", r"\mathbf{x} \times \mathbf{y}"))
+        right = self.panel(self.Y, self.X, False, (r"\mathbf{y}", r"\mathbf{x}", r"\mathbf{y} \times \mathbf{x}"))
+        self.add(fit(VGroup(left.shift(point(-2.1, 0)), right.shift(point(2.1, 0))), self))
