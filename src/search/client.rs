@@ -68,7 +68,8 @@ pub fn send(vault_root: impl AsRef<Path>, request: &Request) -> Result<Response,
     // Surface a daemon-side failure as an error here, so callers only ever see
     // the shapes they asked for.
     if let Response::Error { message } = response {
-        return Err(WikiError::Search(message));
+        // Already formatted daemon-side; re-wrapping would prefix it twice.
+        return Err(WikiError::Daemon(message));
     }
     Ok(response)
 }

@@ -184,7 +184,7 @@ fn dispatch(
             // Only embed when the mode actually needs a vector; lexical search
             // should not pay for a forward pass.
             let vector = match mode {
-                super::store::Mode::Lexical => None,
+                super::store::Mode::Lexical | super::store::Mode::Regex => None,
                 _ => Some(embedder.embed_query(&query)?),
             };
             let hits = runtime.block_on(store.search(

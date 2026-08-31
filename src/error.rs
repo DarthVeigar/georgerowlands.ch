@@ -31,6 +31,10 @@ pub enum WikiError {
     /// Misuse of the search store (e.g. semantic search without a vector).
     #[cfg(feature = "search")]
     Search(String),
+    /// An error the daemon already formatted. Passed through verbatim so the
+    /// message does not collect a second prefix on its way to the user.
+    #[cfg(feature = "search")]
+    Daemon(String),
     /// Loading the embedding model's tokenizer failed.
     #[cfg(feature = "search")]
     Tokenizer(tokenizers::Error),
@@ -62,6 +66,8 @@ impl fmt::Display for WikiError {
             #[cfg(feature = "search")]
             WikiError::Search(msg) => write!(f, "search error: {msg}"),
             #[cfg(feature = "search")]
+            WikiError::Daemon(msg) => write!(f, "{msg}"),
+            #[cfg(feature = "search")]
             WikiError::Tokenizer(source) => write!(f, "tokenizer error: {source}"),
             #[cfg(feature = "search")]
             WikiError::Embed(msg) => write!(f, "embedding error: {msg}"),
@@ -81,7 +87,7 @@ impl std::error::Error for WikiError {
             #[cfg(feature = "search")]
             WikiError::Arrow(source) => Some(source),
             #[cfg(feature = "search")]
-            WikiError::Search(_) => None,
+            WikiError::Search(_) | WikiError::Daemon(_) => None,
             #[cfg(feature = "search")]
             WikiError::Tokenizer(source) => Some(&**source),
             #[cfg(feature = "search")]

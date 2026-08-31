@@ -68,7 +68,8 @@ enum Command {
         /// What to look for.
         query: String,
         /// hybrid fuses keyword and meaning; lexical is BM25 only (no model);
-        /// semantic is nearest-neighbour only.
+        /// semantic is nearest-neighbour only; regex matches the pattern
+        /// literally, like grep, with no ranking model at all.
         #[arg(long, value_enum, default_value_t = SearchMode::Hybrid)]
         mode: SearchMode,
         #[arg(long, default_value_t = 10)]
@@ -117,6 +118,7 @@ enum SearchMode {
     Hybrid,
     Lexical,
     Semantic,
+    Regex,
 }
 
 #[cfg(feature = "search")]
@@ -127,6 +129,7 @@ impl From<SearchMode> for wiki::search::protocol::WireMode {
             SearchMode::Hybrid => WireMode::Hybrid,
             SearchMode::Lexical => WireMode::Lexical,
             SearchMode::Semantic => WireMode::Semantic,
+            SearchMode::Regex => WireMode::Regex,
         }
     }
 }

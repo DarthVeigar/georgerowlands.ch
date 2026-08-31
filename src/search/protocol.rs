@@ -20,6 +20,7 @@ pub enum WireMode {
     Lexical,
     Semantic,
     Hybrid,
+    Regex,
 }
 
 impl From<WireMode> for Mode {
@@ -28,6 +29,7 @@ impl From<WireMode> for Mode {
             WireMode::Lexical => Mode::Lexical,
             WireMode::Semantic => Mode::Semantic,
             WireMode::Hybrid => Mode::Hybrid,
+            WireMode::Regex => Mode::Regex,
         }
     }
 }

@@ -91,6 +91,11 @@ pub enum Mode {
     Semantic,
     /// FTS + vector in parallel, fused with reciprocal-rank fusion.
     Hybrid,
+    /// Literal regular expression over the passage text. What `grep` gave you,
+    /// but scoped to indexed prose and filterable by metadata: no stemming, no
+    /// ranking model, no embedding — just the pattern. Case-insensitive
+    /// matching is `(?i)` in the pattern itself.
+    Regex,
 }
 
 /// One search result. `score` is whatever the backend reported (BM25 score,
@@ -262,6 +267,9 @@ impl Store {
         filter: Option<&str>,
         tuning: Tuning,
     ) -> Result<Vec<Hit>, WikiError> {
+        if let Mode::Regex = mode {
+            return self.regex_search(query_text, limit, filter).await;
+        }
         if matches!(mode, Mode::Semantic | Mode::Hybrid) {
             let v = query_vector.ok_or_else(|| {
                 WikiError::Search(format!("{mode:?} search requires a query vector"))
@@ -275,6 +283,8 @@ impl Store {
             }
         }
         let batches: Vec<RecordBatch> = match mode {
+            // Returned above; it needs neither a vector nor an index.
+            Mode::Regex => unreachable!("regex is handled before this match"),
             Mode::Lexical => {
                 let mut q = self
                     .table
@@ -319,6 +329,56 @@ impl Store {
         // Hybrid over-fetches per side so RRF has something to fuse; that depth
         // is an implementation detail, and the caller still asked for `limit`.
         let mut hits = batches_to_hits(&batches)?;
+        hits.truncate(limit);
+        Ok(hits)
+    }
+
+
+    /// Scan the indexed text for a regular expression.
+    ///
+    /// A full scan, deliberately: a vault is thousands of rows, the regex crate
+    /// is linear-time, and no index can answer an arbitrary pattern anyway.
+    /// Rows are ordered by how many times the pattern matched, so a passage
+    /// that mentions the thing repeatedly outranks a passing reference.
+    async fn regex_search(
+        &self,
+        pattern: &str,
+        limit: usize,
+        filter: Option<&str>,
+    ) -> Result<Vec<Hit>, WikiError> {
+        let re = regex::Regex::new(pattern)
+            .map_err(|e| WikiError::Search(format!("invalid regex {pattern:?}: {e}")))?;
+
+        let mut query = self.table.query();
+        if let Some(f) = filter {
+            query = query.only_if(f);
+        }
+        let batches: Vec<RecordBatch> = query.execute().await?.try_collect().await?;
+
+        let mut hits = Vec::new();
+        for batch in &batches {
+            let slugs = string_col(batch, "slug")?;
+            let rels = string_col(batch, "rel")?;
+            let headings = string_col(batch, "heading")?;
+            let texts = string_col(batch, "text")?;
+            let titles = string_col(batch, "title")?;
+            for row in 0..batch.num_rows() {
+                let text = texts.value(row);
+                let count = re.find_iter(text).count();
+                if count == 0 {
+                    continue;
+                }
+                hits.push(Hit {
+                    slug: slugs.value(row).to_string(),
+                    rel: rels.value(row).to_string(),
+                    title: (!titles.is_null(row)).then(|| titles.value(row).to_string()),
+                    heading: headings.value(row).to_string(),
+                    snippet: text.to_string(),
+                    score: count as f32,
+                });
+            }
+        }
+        hits.sort_by(|a, b| b.score.total_cmp(&a.score));
         hits.truncate(limit);
         Ok(hits)
     }
@@ -618,6 +678,49 @@ mod tests {
             .unwrap();
         assert!(!hits.is_empty());
         assert!(hits.iter().any(|h| h.slug == "alpha"), "{hits:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Regex is the "grep, but structured" mode: literal matching, ranked by
+    /// how often the pattern hits, and no model or index involved.
+    #[tokio::test]
+    async fn regex_matches_literally_and_ranks_by_count() {
+        let dir = temp_vault("regex");
+        let store = Store::open(&dir, "test-model", DIM).await.unwrap();
+        store
+            .upsert_chunks(vec![
+                row("many", 0, "LoRA and LoRA and LoRA again.", vec![1.0, 0.0, 0.0, 0.0]),
+                row("once", 0, "LoRA appears a single time.", vec![0.0, 1.0, 0.0, 0.0]),
+                row("none", 0, "Nothing relevant at all.", vec![0.0, 0.0, 1.0, 0.0]),
+            ])
+            .await
+            .unwrap();
+
+        let hits = store
+            .search(Mode::Regex, "LoRA", None, 10, None, Tuning::default())
+            .await
+            .unwrap();
+        assert_eq!(hits.len(), 2, "only matching rows: {hits:?}");
+        assert_eq!(hits[0].slug, "many", "more matches should rank first");
+        assert_eq!(hits[0].score, 3.0);
+
+        // Case sensitivity is the pattern's business, as in grep.
+        let none = store
+            .search(Mode::Regex, "lora", None, 10, None, Tuning::default())
+            .await
+            .unwrap();
+        assert!(none.is_empty(), "case-sensitive by default: {none:?}");
+        let insensitive = store
+            .search(Mode::Regex, "(?i)lora", None, 10, None, Tuning::default())
+            .await
+            .unwrap();
+        assert_eq!(insensitive.len(), 2);
+
+        // A bad pattern is an error, not a panic.
+        assert!(store
+            .search(Mode::Regex, "foo[", None, 10, None, Tuning::default())
+            .await
+            .is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
