@@ -48,7 +48,13 @@ enum Command {
     /// Run the search daemon in the foreground: loads the embedding model once
     /// and answers `index`/`search` over a socket in the vault's index dir.
     #[cfg(feature = "search")]
-    Serve,
+    Serve {
+        /// Device for the embedding model. `auto` follows burn's preference
+        /// (CUDA, then Metal, then CPU); force one to compare backends, or to
+        /// fall back when a GPU backend has a gap.
+        #[arg(long, value_enum, default_value_t = BackendChoice::Auto)]
+        backend: BackendChoice,
+    },
     /// (Re)index the vault through a running daemon.
     #[cfg(feature = "search")]
     Index {
@@ -70,10 +76,39 @@ enum Command {
         /// SQL-ish predicate over metadata, e.g. "kind = 'paper' AND year >= 2017".
         #[arg(long)]
         filter: Option<String>,
+        /// Hybrid fusion constant. Lower lets a single strong hit dominate;
+        /// higher weighs the keyword and meaning rankings more evenly.
+        #[arg(long, default_value_t = 60.0)]
+        rrf_k: f32,
+        /// How deep each side of a hybrid search looks, as a multiple of
+        /// --limit. Higher finds passages strong on one side only, and costs
+        /// a little more work per query.
+        #[arg(long, default_value_t = 4)]
+        candidates: usize,
     },
     /// Ask a running daemon to exit.
     #[cfg(feature = "search")]
     Stop,
+}
+
+#[cfg(feature = "search")]
+#[derive(Clone, Copy, ValueEnum)]
+enum BackendChoice {
+    Auto,
+    Cpu,
+    Metal,
+}
+
+#[cfg(feature = "search")]
+impl From<BackendChoice> for wiki::search::backend::Device {
+    fn from(c: BackendChoice) -> Self {
+        use wiki::search::backend::Device;
+        match c {
+            BackendChoice::Auto => Device::Auto,
+            BackendChoice::Cpu => Device::Cpu,
+            BackendChoice::Metal => Device::Metal,
+        }
+    }
 }
 
 #[cfg(feature = "search")]
@@ -129,8 +164,8 @@ fn run(cli: &Cli) -> Result<ExitCode, WikiError> {
             Ok(ExitCode::SUCCESS)
         }
         #[cfg(feature = "search")]
-        Command::Serve => {
-            wiki::search::serve::run(&vault.root)?;
+        Command::Serve { backend } => {
+            wiki::search::serve::run(&vault.root, (*backend).into())?;
             Ok(ExitCode::SUCCESS)
         }
         #[cfg(feature = "search")]
@@ -156,13 +191,14 @@ fn run(cli: &Cli) -> Result<ExitCode, WikiError> {
             }
         }
         #[cfg(feature = "search")]
-        Command::Search { query, mode, limit, filter } => {
-            use wiki::search::protocol::{Request, Response};
+        Command::Search { query, mode, limit, filter, rrf_k, candidates } => {
+            use wiki::search::protocol::{Request, Response, WireTuning};
             let request = Request::Search {
                 query: query.clone(),
                 mode: (*mode).into(),
                 limit: *limit,
                 filter: filter.clone(),
+                tuning: WireTuning { rrf_k: *rrf_k, candidate_factor: *candidates },
             };
             match wiki::search::client::send(&vault.root, &request)? {
                 Response::Results(hits) => {

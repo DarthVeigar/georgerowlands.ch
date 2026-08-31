@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::store::{Hit, Mode};
+use super::store::{Hit, Mode, Tuning};
 
 /// Filename of the socket inside the index directory.
 pub const SOCKET_NAME: &str = "serve.sock";
@@ -46,9 +46,32 @@ pub enum Request {
         limit: usize,
         /// SQL-ish predicate over the metadata columns, e.g. `kind = 'paper'`.
         filter: Option<String>,
+        /// Fusion knobs. Absent means the defaults, so older clients still work.
+        #[serde(default)]
+        tuning: WireTuning,
     },
     /// Ask the daemon to exit after replying.
     Shutdown,
+}
+
+/// Serializable twin of [`Tuning`], defaulted so the field can be omitted.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct WireTuning {
+    pub rrf_k: f32,
+    pub candidate_factor: usize,
+}
+
+impl Default for WireTuning {
+    fn default() -> WireTuning {
+        let t = Tuning::default();
+        WireTuning { rrf_k: t.rrf_k, candidate_factor: t.candidate_factor }
+    }
+}
+
+impl From<WireTuning> for Tuning {
+    fn from(w: WireTuning) -> Tuning {
+        Tuning { rrf_k: w.rrf_k, candidate_factor: w.candidate_factor }
+    }
 }
 
 /// A search result on the wire. Mirrors [`Hit`], which is not serde-aware.
@@ -122,6 +145,7 @@ mod tests {
                 mode: WireMode::Hybrid,
                 limit: 5,
                 filter: Some("kind = 'paper'".into()),
+                tuning: WireTuning::default(),
             },
             Request::Shutdown,
         ];

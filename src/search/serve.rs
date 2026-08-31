@@ -31,19 +31,19 @@ use super::{backend, chunk, embed};
 const MODEL_STACK_BYTES: usize = 64 * 1024 * 1024;
 
 /// Run the daemon in the foreground until a `Shutdown` request or Ctrl-C.
-pub fn run(vault_root: impl AsRef<Path>) -> Result<(), WikiError> {
+pub fn run(vault_root: impl AsRef<Path>, device: backend::Device) -> Result<(), WikiError> {
     let root = vault_root.as_ref().to_path_buf();
     let handle = std::thread::Builder::new()
         .name("wiki-serve".into())
         .stack_size(MODEL_STACK_BYTES)
-        .spawn(move || serve(root))
+        .spawn(move || serve(root, device))
         .map_err(|e| WikiError::Search(format!("cannot spawn daemon thread: {e}")))?;
     handle
         .join()
         .map_err(|_| WikiError::Search("search daemon panicked".into()))?
 }
 
-fn serve(root: PathBuf) -> Result<(), WikiError> {
+fn serve(root: PathBuf, device: backend::Device) -> Result<(), WikiError> {
     let hw = backend::detect();
     println!("memory: {:.1} GB", hw.total_memory_gb);
     if !hw.fits_model() {
@@ -65,7 +65,7 @@ fn serve(root: PathBuf) -> Result<(), WikiError> {
 
     println!("loading {} …", embed::MODEL_SLUG);
     let started = std::time::Instant::now();
-    let embedder = embed::Embedder::load()?;
+    let embedder = embed::Embedder::load_on(device)?;
     println!(
         "model ready on {} in {:.1}s",
         embedder.device_name(),
@@ -179,7 +179,7 @@ fn dispatch(
             let report = index(root, embedder, store, runtime, rebuild, emit)?;
             Ok(Response::Indexed(report))
         }
-        Request::Search { query, mode, limit, filter } => {
+        Request::Search { query, mode, limit, filter, tuning } => {
             let mode = mode.into();
             // Only embed when the mode actually needs a vector; lexical search
             // should not pay for a forward pass.
@@ -193,6 +193,7 @@ fn dispatch(
                 vector.as_deref(),
                 limit,
                 filter.as_deref(),
+                tuning.into(),
             ))?;
             Ok(Response::Results(hits.into_iter().map(WireHit::from).collect()))
         }

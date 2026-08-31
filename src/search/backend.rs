@@ -11,6 +11,8 @@
 
 use std::process::Command;
 
+use burn::DispatchDevice;
+
 /// Resident size of Qwen3-Embedding-0.6B in f32, plus room for activations.
 /// Below roughly this much RAM the load will thrash or be killed.
 const MODEL_FOOTPRINT_GB: f64 = 3.0;
@@ -18,6 +20,27 @@ const MODEL_FOOTPRINT_GB: f64 = 3.0;
 /// Assumed when the OS will not tell us; low enough to warn rather than to
 /// promise a machine is fine.
 const ASSUMED_MEMORY_GB: f64 = 8.0;
+
+/// Which device to run the model on. `Auto` follows burn's own preference
+/// order (CUDA, then Metal, then CPU); the rest force a choice, which is what
+/// you want to compare backends or to work around a GPU that misbehaves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Device {
+    Auto,
+    Cpu,
+    Metal,
+}
+
+impl Device {
+    /// Resolve to a concrete dispatch device.
+    pub fn resolve(self) -> DispatchDevice {
+        match self {
+            Device::Auto => DispatchDevice::default(),
+            Device::Cpu => DispatchDevice::NdArray(Default::default()),
+            Device::Metal => DispatchDevice::Metal(Default::default()),
+        }
+    }
+}
 
 /// The compute environment `serve` will run in.
 #[derive(Debug, Clone, PartialEq)]

@@ -60,8 +60,16 @@ impl Embedder {
 
     /// Load the weights compiled into `OUT_DIR` by build.rs and fetch
     /// `tokenizer.json` from the Qwen repo (cached by hf-hub after first use).
+    /// Load on whichever device burn prefers. See [`Embedder::load_on`] to force one.
     pub fn load() -> Result<Embedder, WikiError> {
-        let device = <B as BackendTypes>::Device::default();
+        Embedder::load_on(super::backend::Device::Auto)
+    }
+
+    /// Load on a specific device. Forcing CPU is the escape hatch when a GPU
+    /// backend has a gap — burn's accelerated backends are younger than its
+    /// ndarray one, and a model can load on one and fail on another.
+    pub fn load_on(choice: super::backend::Device) -> Result<Embedder, WikiError> {
+        let device = choice.resolve();
         let model = model::Model::from_file(
             concat!(env!("OUT_DIR"), "/model/qwen3-fp32mask.bpk"),
             &device,

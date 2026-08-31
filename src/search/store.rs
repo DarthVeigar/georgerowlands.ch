@@ -106,6 +106,25 @@ pub struct Hit {
     pub score: f32,
 }
 
+
+/// Knobs for how a search is run. Defaults match what the modes did when they
+/// were hardcoded, so leaving this alone changes nothing.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Tuning {
+    /// Reciprocal-rank-fusion constant. Small values let a top hit on one side
+    /// dominate; large ones flatten the two rankings toward equal weight.
+    pub rrf_k: f32,
+    /// How many candidates each side of a hybrid search fetches, as a multiple
+    /// of the requested limit.
+    pub candidate_factor: usize,
+}
+
+impl Default for Tuning {
+    fn default() -> Tuning {
+        Tuning { rrf_k: 60.0, candidate_factor: 4 }
+    }
+}
+
 /// A connection to the per-model chunk table under `<vault>/.wiki-index/`.
 pub struct Store {
     table: Table,
@@ -241,6 +260,7 @@ impl Store {
         query_vector: Option<&[f32]>,
         limit: usize,
         filter: Option<&str>,
+        tuning: Tuning,
     ) -> Result<Vec<Hit>, WikiError> {
         if matches!(mode, Mode::Semantic | Mode::Hybrid) {
             let v = query_vector.ok_or_else(|| {
@@ -276,24 +296,31 @@ impl Store {
             }
             Mode::Hybrid => {
                 let vector = query_vector.expect("checked above");
+                // Fetch deeper than the caller asked for on each side: RRF can
+                // only fuse what both rankings returned, and a passage strong in
+                // one but mid-table in the other is exactly what hybrid is for.
                 let mut q = self
                     .table
                     .query()
                     .full_text_search(FullTextSearchQuery::new(query_text.into()))
-                    .limit(limit);
+                    .limit((limit * tuning.candidate_factor).max(limit));
                 if let Some(f) = filter {
                     q = q.only_if(f);
                 }
                 let vq = q
                     .nearest_to(vector)?
-                    .rerank(Arc::new(RRFReranker::new(60.0)));
+                    .rerank(Arc::new(RRFReranker::new(tuning.rrf_k)));
                 vq.execute_hybrid(QueryExecutionOptions::default())
                     .await?
                     .try_collect()
                     .await?
             }
         };
-        batches_to_hits(&batches)
+        // Hybrid over-fetches per side so RRF has something to fuse; that depth
+        // is an implementation detail, and the caller still asked for `limit`.
+        let mut hits = batches_to_hits(&batches)?;
+        hits.truncate(limit);
+        Ok(hits)
     }
 
     async fn delete_ids(&self, ids: &[String]) -> Result<(), WikiError> {
@@ -533,7 +560,7 @@ mod tests {
         store.ensure_indexes().await.unwrap();
 
         let hits = store
-            .search(Mode::Lexical, "zyzzyva", None, 10, None)
+            .search(Mode::Lexical, "zyzzyva", None, 10, None, Tuning::default())
             .await
             .unwrap();
         assert!(!hits.is_empty());
@@ -557,7 +584,7 @@ mod tests {
 
         let query = [0.9, 0.1, 0.0, 0.0];
         let hits = store
-            .search(Mode::Semantic, "", Some(&query), 2, None)
+            .search(Mode::Semantic, "", Some(&query), 2, None, Tuning::default())
             .await
             .unwrap();
         assert_eq!(hits.len(), 2);
@@ -565,7 +592,7 @@ mod tests {
 
         // Semantic search without a vector is a caller bug, reported as such.
         assert!(matches!(
-            store.search(Mode::Semantic, "", None, 2, None).await,
+            store.search(Mode::Semantic, "", None, 2, None, Tuning::default()).await,
             Err(WikiError::Search(_))
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -586,11 +613,40 @@ mod tests {
 
         let query = [1.0, 0.0, 0.0, 0.0];
         let hits = store
-            .search(Mode::Hybrid, "quantization", Some(&query), 10, None)
+            .search(Mode::Hybrid, "quantization", Some(&query), 10, None, Tuning::default())
             .await
             .unwrap();
         assert!(!hits.is_empty());
         assert!(hits.iter().any(|h| h.slug == "alpha"), "{hits:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Hybrid fetches deeper than asked so RRF has candidates to fuse. That
+    /// depth is internal: asking for one result must return at most one, at any
+    /// candidate factor.
+    #[tokio::test]
+    async fn hybrid_respects_the_requested_limit() {
+        let dir = temp_vault("hybrid-limit");
+        let store = Store::open(&dir, "test-model", DIM).await.unwrap();
+        store
+            .upsert_chunks(vec![
+                row("alpha", 0, "Quantization shrinks model weights.", vec![1.0, 0.0, 0.0, 0.0]),
+                row("beta", 0, "Quantization also speeds up inference.", vec![0.9, 0.1, 0.0, 0.0]),
+                row("gamma", 0, "Quantization has tradeoffs.", vec![0.8, 0.2, 0.0, 0.0]),
+            ])
+            .await
+            .unwrap();
+        store.ensure_indexes().await.unwrap();
+
+        let query = [1.0, 0.0, 0.0, 0.0];
+        for candidate_factor in [1, 8] {
+            let tuning = Tuning { rrf_k: 60.0, candidate_factor };
+            let hits = store
+                .search(Mode::Hybrid, "quantization", Some(&query), 1, None, tuning)
+                .await
+                .unwrap();
+            assert!(hits.len() <= 1, "factor {candidate_factor} leaked {} hits", hits.len());
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
