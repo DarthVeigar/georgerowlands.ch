@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-  <rect width="820" height="390" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 364" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="820" height="364" fill="#ffffff"/>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#334155"/>
@@ -67,5 +67,4 @@
   <text x="615" y="344" text-anchor="middle" fill="#334155" font-size="13">A differentiable address blends every row.</text>
 
   <line x1="410" y1="58" x2="410" y2="353" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <text x="410" y="376" text-anchor="middle" fill="#64748b" font-size="12">one-hot is the limiting hard case of the same weighted-value operation</text>
 </svg>

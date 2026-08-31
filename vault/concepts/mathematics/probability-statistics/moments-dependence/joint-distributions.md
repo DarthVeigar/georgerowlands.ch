@@ -142,7 +142,7 @@ $$
 Everything above carries over with integrals in place of sums. **Marginal densities** integrate out the other variables, $f_X(x) = \int_{-\infty}^{\infty} f(x, y)\,dy$, and independence is again factorization, $f(x, y) = f_X(x) f_Y(y)$.
 
 :::example Uniform square vs uniform disk
-![The square has the same vertical slice length everywhere, while the disk has shorter vertical slices near the left and right edges.|620](../../../../assets/joint-distributions/square-vs-disk.svg)
+![The square has the same vertical slice length everywhere, while the disk has shorter vertical slices near the left and right edges. The marginal density of x is proportional to the vertical slice length.|620](../../../../assets/joint-distributions/square-vs-disk.svg)
 
 A point uniform on the unit **square** $[0,1]^2$ has density $f(x,y) = 1$. Its marginals are $f_X(x) = \int_0^1 1\,dy = 1$ and likewise for $Y$, and since $1 = f_X(x) f_Y(y)$, the coordinates are **independent**.
 

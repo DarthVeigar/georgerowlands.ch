@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-  <rect width="760" height="392" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="760" height="360" fill="#ffffff"/>
   <defs>
     <marker id="rr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#3b82f6"/>
@@ -41,5 +41,4 @@
   <path d="M583 148 A60 60 0 0 0 520 156" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/>
   <text x="560" y="128" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="700">(n &#8722; m)&#969;</text>
 
-  <text x="380" y="372" text-anchor="middle" fill="#475569" font-size="13.5">Shifting both tokens by s rotates each vector further, but the angle between them is the same &#8212; so q &#183; k is unchanged.</text>
 </svg>

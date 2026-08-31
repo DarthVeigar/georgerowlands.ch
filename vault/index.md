@@ -2,7 +2,7 @@
 title: Index
 type: index
 created: 2026-06-19
-updated: 2026-07-29
+updated: 2026-08-10
 tags: [reference]
 status: mature
 sources: []
@@ -18,6 +18,16 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[representation-learning]]: learned features as the source of generalization, transfer, aligned languages, and shared cross-modal spaces.
 - [[transfer-learning]]: reusing source knowledge in a related target setting, source and target risk, distribution shift and OOD data, what transfers, adaptation choices, and negative transfer.
+
+### Computer vision
+
+- [[vision-language-models]]: image-text, language-defined vision, and video-text tasks, visual and text encoders, dual versus merged versus co-attention fusion, multimodal pretraining objectives, and VisualBERT, ViLBERT, and Flamingo in full.
+- [[clip]]: dual image and text encoders, the symmetric contrastive loss, temperature scaling, in-batch alternatives, zero-shot classifier generation, prompting, retrieval, training scale, results, and limitations.
+
+### Information retrieval
+
+- [[sparse-retrieval]]: bag-of-words vectors, four TF choices, TF-IDF cosine scoring and its short-query simplification, inverted indexes, and the principal BM25 variants.
+- [[dense-retrieval]]: bi-encoders from mean-pooled word embeddings through Sentence Transformers, cross-encoder reranking, DPR's contrastive objective, and ANN search with Faiss, HNSW, and IVFFlat.
 
 ### Supervised learning
 
@@ -88,9 +98,19 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[adapter-tuning]]: parameter-efficient transfer through small trainable bottleneck modules inserted into a frozen Transformer, near-identity initialization, and MAD-X composition of language and task adapters.
 - [[prefix-tuning]]: freeze the Transformer and train prefix activations prepended at every layer; continuous prompting.
 - [[low-rank-adaptation]]: parameter-efficient finetuning; a frozen backbone plus a trainable low-rank update per weight matrix, merged for zero inference cost.
-- [[instruction-tuning]]: supervised instruction-response fine-tuning, task templates, held-out-task evaluation, the original FLAN scaling boundary, and the distinct roles of demonstrations and later preference learning.
+- [[instruction-tuning]]: supervised instruction-response fine-tuning; building the dataset by templating existing corpora, whether the instructions or the task mixture carry the gain, held-out-task evaluation and the scaling boundary that later dissolved, the gap between NLP tasks and user needs, what the human demonstrations cost, and the distinct roles of demonstrations and later preference learning.
 - [[preference-learning]]: pairwise and grouped response rankings, reward-guided best-of-N selection, the policy-gradient bridge, the InstructGPT PPO-ptx objective, the alignment tax, and the complete DPO derivation.
 - [[prompting]]: in-context learning as a change of scoring function, rephrasing a task as a cloze with a template plus label-word mapping, why demonstrations need scale, prompt engineering and its automation, and prompting for intermediate steps (chain of thought, least-to-most, program of thought).
+
+### Security and privacy
+
+- [[adversarial-examples]]: inputs built to make a model fail, the perturbation set as a stand-in for perceptual similarity, PGD as gradient ascent on the input with clipping and the sign step, transfer and query-based attacks without gradients, and why a continuous image channel reopens the attack surface on multimodal models.
+- [[jailbreaks]]: eliciting refused output from an aligned model, the affirmative-prefix loss that stands in for an undifferentiable goal, adversarial suffixes over discrete tokens, GCG splitting gradient proposal from exact evaluation, transfer from open to closed models, and why each defence becomes another optimization target.
+- [[prompt-injection]]: a third party injecting instructions into content a model must read, why an agent cannot read without obeying, why the SQL-injection analogy misleads since a parser enforces a boundary and a model only has a prior, and the move from delimiters and detectors through instruction hierarchy to dual-LLM isolation and CaMeL.
+- [[data-poisoning]]: training-time attacks, backdoor triggers as the easiest signal in a dataset, clean-label poisoning through adversarial examples, poisoning the reward model to backdoor RLHF, buying expired domains to own 0.01% of a web-scale dataset, timing an edit into a Wikipedia dump, and why integrity checks are hard.
+- [[watermarking]]: why perplexity-based detection fails and gets worse as models improve, planting a signal instead of searching for one, the red-green partition seeded by the previous token, the z-test that turns a green count into a false positive rate, why hard lists break on low-entropy text, the soft penalty, and brittleness under paraphrasing, edits, and watermark stealing.
+- [[privacy-in-models]]: what a deployed model discloses by answering questions, why cryptographic protocols and encoded data do not address it, gradient leakage and privacy backdoors, the aggregation and inference mechanisms that make public data a privacy problem, extractable memorization with its measurement and the divergence and finetuning attacks, membership inference from the security game through LiRA and canaries, and differential privacy from the definition and Laplace mechanism through DP-SGD and its utility cost.
+- [[model-extraction]]: recovering a deployed model through its query interface, test error versus functional equivalence, distillation as the cheap behavioral copy with Alpaca and the flat imitation curve, detecting distillation from traffic patterns, cryptanalysis from logistic regression through label-only search to ReLU networks, the low-rank attack on a production model's final layer, and stealing the system prompt.
 
 ### Word representations
 
@@ -110,7 +130,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[language-modeling]]: the whole chapter in one page. Sequence models versus language models, global and local normalization, the next-token simplex, tightness (the leak to infinite sequences and the divergent-series condition), the representation-based framework (represent-compare-project, the inner product as compatibility, the softmax as a choice of projection), training (maximum likelihood, the objective as a choice of divergence, why cross-entropy is mean-seeking, label smoothing and the confidence penalty, teacher forcing and exposure bias), perplexity, decoding, and self-supervised pretraining.
 - [[n-gram-models]]: the classical count-based language model; the Markov assumption and unigram/bigram/trigram, learning as counting, the sparsity wall and Laplace smoothing, and why storage, no cross-word generalization, and novel long contexts sent the field to neural models.
-- [[classical-language-models]]: turning a weighted machine into a distribution over strings; the two normalizations and where they differ on tightness, finite-state models with the final weight as the stop probability, n-grams as the strictly-local floor, context-free and pushdown models, why maximum likelihood cannot produce a leaky grammar, the Poisson distribution no grammar can express, and the table of what stops being checkable at each rung.
+- [[classical-language-models]]: turning a weighted machine into a distribution over strings; the two normalizations and where they differ on tightness, finite-state models with the final weight as the stop probability, n-grams as the strictly-local floor, context-free and pushdown models, why maximum likelihood cannot produce a leaky grammar, the Poisson distribution no grammar can express, and the table of what stops being checkable at each level.
 - [[logits]]: raw pre-softmax scores; log-odds, why the name, temperature/masking/stability.
 
 ### Tokenization
@@ -133,13 +153,47 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[vanishing-gradients]]: how realized Jacobian gains compound across depth and time; sigmoid saturation, diagnosis, initialization and normalization, residual paths, gated memory, and the limits of clipping and truncated BPTT.
 - [[optimizers]]: momentum and Nesterov, AdaGrad, RMSProp, Adam and AdamW's decoupled weight decay, and Muon's matrix-level orthogonalization.
 
-### Mathematics
+### Discrete mathematics
 
-- [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
-- [[absolute-value]]: sign-stripping and distance-from-zero; the triangle and reverse triangle inequalities with proofs.
+#### Logic and proofs
+
+- [[propositional-logic]]: statements and connectives, truth tables, the conditional and biconditional, tautologies and contradictions, the named laws with their derivations, and valid inference against its two lookalike fallacies.
+- [[predicate-logic]]: open sentences as predicates, the universal and existential quantifiers, negation as De Morgan across a set, and why the order of nested quantifiers changes the claim.
+- [[proofs]]: direct, case, contrapositive and contradiction proofs, biconditionals, constructive versus non-constructive existence, uniqueness, counterexamples and the asymmetry of disproof, element chasing, double counting, and resolution.
+- [[mathematical-induction]]: base case and inductive step, the well-ordering argument for why it works, strong induction, how many base cases a step needs, and the smallest-counterexample variant.
+- [[recurrence-relations]]: sequences defined from earlier terms, order and initial conditions, the Fibonacci call tree and its recomputation, and closed forms via the characteristic equation.
+
+#### Sets and relations
+
+- [[sets]]: elements and cardinality, subsets, set-builder notation, the five operations with their algebraic laws, De Morgan, power sets, partitions, indexed families, and multisets.
+- [[relations]]: relations as sets of pairs, matrix and digraph views, the six properties, heterogeneous relations, inverses, and composition as boolean matrix multiplication.
+- [[equivalence-relations]]: reflexive, symmetric and transitive as the abstraction of equality, equivalence classes and why they partition a set, quotient sets, and congruence modulo $n$.
+- [[order-relations]]: partial, strict and total orders, posets and incomparability, Hasse diagrams and cover relations, maximal versus greatest elements, and well-orders.
+- [[functions]]: functions as single-valued relations, image versus codomain and preimage, injective, surjective and bijective, composition, and inverses.
+- [[countability]]: infinity as a concept and its indeterminate forms, equinumerosity by bijection, countable sets including $\mathbb{Q}$, Cantor's diagonal argument, and Cantor's theorem.
+
+#### Counting
+
 - [[factorial]]: $n!$ as ordered arrangements; the recurrence, why $0!=1$, and Stirling's approximation guessed from a Riemann sum, the trapezoid correction that supplies the $\sqrt{n}$, and where $\sqrt{2\pi}$ comes from.
 - [[binomial-coefficient]]: "$n$ choose $k$"; subsets, the binomial theorem, Pascal's triangle and rule.
 - [[combinatorics]]: counting toolkit; permutations, combinations, stars and bars, inclusion-exclusion, pigeonhole, derangements, the urn model.
+
+### Number systems
+
+- [[scientific-notation]]: significand and exponent form, normalized notation, "E" notation.
+- [[absolute-value]]: sign-stripping and distance-from-zero; the triangle and reverse triangle inequalities with proofs.
+
+#### Numbers and order
+
+- [[number-sets]]: the chain $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R} \subset \mathbb{C}$ read as successive closure repairs, rationals and irrationals, and algebraic versus transcendental.
+- [[real-numbers]]: order compatible with arithmetic and its consequences, completeness against the gaps in $\mathbb{Q}$, the Archimedean property, existence of square roots, and Young's inequality.
+- [[intervals]]: the four interval forms, what closed actually means, and compactness as closed plus bounded.
+- [[supremum-and-infimum]]: upper and lower bounds, maximum and minimum, least upper bounds with the epsilon characterization, and the behaviour of sup and inf under unions, scaling and set addition.
+- [[complex-numbers]]: the imaginary unit, Cartesian and polar form, the complex plane, multiplication as rotation-scaling, de Moivre's theorem and roots, and Euler's formula with complex logarithms.
+
+#### Abstract algebra
+
+- [[algebraic-structures]]: operations as functions, closure and the five operation properties, the magma-to-field hierarchy with semirings and vector spaces, lattices and Boolean algebras, and homomorphisms.
 
 ### Linear algebra
 
@@ -249,7 +303,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[attention-2017]]: "Attention Is All You Need" (Vaswani et al., 2017), the Transformer.
 - [[gpt2-2019]]: "Language Models are Unsupervised Multitask Learners" (Radford et al., 2019), GPT-2.
 - [[gpt3-2020]]: "Language Models are Few-Shot Learners" (Brown et al., 2020), GPT-3; in-context learning and the zero/one/few-shot settings, and the aggregate plot showing larger models use their context better.
+- [[clip-2021]]: "Learning Transferable Visual Models From Natural Language Supervision" (Radford et al., 2021), CLIP's web-scale image-text pretraining, generated zero-shot classifiers, transfer results, and limitations.
+- [[visualbert-2019]]: "VisualBERT: A Simple and Performant Baseline for Vision and Language" (Li et al., 2019); regions as extra BERT tokens, the ablation isolating early fusion and paired pretraining, and attention heads that ground entities without supervision.
+- [[vilbert-2019]]: "ViLBERT: Pretraining Task-Agnostic Visiolinguistic Representations" (Lu et al., 2019); two streams joined by co-attentional layers that swap keys and values, masked regions supervised by KL over detector classes, and cacheable retrieval.
+- [[flamingo-2022]]: "Flamingo: a Visual Language Model for Few-Shot Learning" (Alayrac et al., 2022); a frozen vision encoder and frozen LM joined by a Perceiver Resampler and zero-initialized gated cross-attention, interleaved web data, and freezing beating fine-tuning.
+- [[flan-2021]]: "Finetuned Language Models Are Zero-Shot Learners" (Wei et al., 2021), FLAN; instruction tuning built from 62 existing datasets via ten hand-written templates each, held-out task clusters, and the ablations showing instructions carry the gain while extra phrasings mostly do not.
 - [[instructgpt-2022]]: "Training language models to follow instructions with human feedback" (Ouyang et al., 2022), the three-stage InstructGPT recipe, its user-preference results, alignment-tax ablation, limitations, and place between GPT-3 and ChatGPT.
+- [[flan-scaling-2022]]: "Scaling Instruction-Finetuned Language Models" (Chung et al., 2022), Flan-PaLM and Flan-T5; 1,836 tasks, diminishing returns past 282, and why leaving chain-of-thought out of the mixture destroys reasoning.
 - [[zero-shot-reasoners-2022]]: "Large Language Models are Zero-Shot Reasoners" (Kojima et al., 2022); "Let's think step by step" as a task-agnostic trigger, its two-prompt structure, and where reasoning aloud helps or hurts.
 - [[faithful-cot-2023]]: "Faithful Chain-of-Thought Reasoning" (Lyu et al., 2023); a symbolic chain executed by a deterministic solver, faithful by construction, plus the cleanest head-to-head of Standard, CoT, least-to-most, and Faithful CoT.
 - [[sample-consistency-2024]]: "Calibrating Large Language Models with Sample Consistency" (Lyu et al., 2024); confidence read off how much sampled generations agree, and, as a by-product, the broadest accuracy comparison of prompting strategies across eight models.

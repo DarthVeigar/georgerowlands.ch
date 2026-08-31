@@ -15,7 +15,7 @@ use crate::vault::{Page, Vault};
 const TAXONOMY: &[&str] = &[
     "architecture", "cnn", "transformer", "optimization", "training", "math",
     "linear-algebra", "probability", "generative", "diffusion", "attention",
-    "embeddings", "theory", "paper", "reference",
+    "embeddings", "theory", "paper", "reference", "security",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

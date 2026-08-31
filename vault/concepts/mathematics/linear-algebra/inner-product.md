@@ -2,7 +2,7 @@
 title: Inner product
 type: concept
 created: 2026-07-17
-updated: 2026-07-23
+updated: 2026-08-11
 tags: [linear-algebra, math]
 status: mature
 sources: ["src:3335e81c5c", "src:4f3b39dc41"]
@@ -116,7 +116,7 @@ $$
 
 The name comes from thinking of the vector as a journey between two points in a city with a grid layout: no matter which route you take along the streets, the distance travelled along the axes is always the same.
 
-![The Manhattan norm measures distance along a grid, so every monotone path between two points has the same length.|360](../../../assets/inner-product/vector-manhattan-norm.png)
+![Every staircase between the two corners costs the same, because only the axis-aligned distance is counted and a route that never doubles back spends four across and three up however it interleaves them.|440](../../../assets/inner-product/vector-manhattan-norm.webp)
 
 :::example
 For $\mathbf{x} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}$:
@@ -134,7 +134,11 @@ $$
 \lVert\mathbf{x}\rVert_2 = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2} = \sqrt{\sum_{i=1}^n x_i^2}
 $$
 
-![The Euclidean norm in 2D and 3D is the straight-line length of the vector.|520](../../../assets/inner-product/vector-euclidean-norm.png)
+![In the plane the length is the hypotenuse of the two components, which is Pythagoras applied once.|440](../../../assets/inner-product/vector-euclidean-norm.webp)
+
+A third component costs nothing new. The first two give a diagonal across the base, and that diagonal together with the third component are themselves the legs of a right triangle, so Pythagoras applied a second time gives the length in space. Every further dimension adds one more term the same way.
+
+![The base diagonal is the plane's answer for the first two components, and the space diagonal is Pythagoras applied again to that diagonal and the third. Nothing new is needed, which is why the formula simply grows a term.|500](../../../assets/inner-product/euclidean-norm-in-space.webp)
 
 Comparing with the definition of the dot product shows that the Euclidean norm is the square root of the dot product of the vector with itself:
 
@@ -162,7 +166,7 @@ $$
 
 The personality of each norm is visible in its unit circle, the set of vectors with norm one: a diamond for $L_1$, a circle for $L_2$, and a square for $L_\infty$.
 
-![The unit circles of the L1, L2, and L-infinity norms: a diamond, a circle, and a square.|600](../../../assets/inner-product/vector-norms.png)
+![The same length one, measured three ways. Each outline is the set of vectors its norm calls unit, and they nest. The corners of the diamond are where a single component carries everything, which is the geometry behind an $L_1$ penalty preferring sparse answers.|440](../../../assets/inner-product/vector-norms.webp)
 
 :::note Norms as regularization in machine learning
 In machine learning these norms are used for regularization, limiting the size of the weights to prevent overfitting. An $L_1$ penalty tends to push individual weights all the way to zero, which gives sparse models. In linear regression this produces the lasso. A squared $L_2$ penalty shrinks weights smoothly toward zero and gives ridge regression in the linear case. In deep learning the related practice is weight decay, and modern optimizers such as AdamW apply it decoupled from the gradient update rather than treating it as an ordinary $L_2$ gradient term.
@@ -192,7 +196,7 @@ $$
 
 The result points in the same direction as the original but has length one. Stripping away the length means a direction can be identified uniquely by a single vector, which makes it possible to compare vectors by direction alone, ignoring magnitude. All such normalized vectors are unit vectors, and placed at the origin in 2D their tips trace out the unit circle.
 
-![Normalization scales vectors onto the unit circle: same directions, equal lengths.|520](../../../assets/inner-product/vector-normalization.png)
+![Dividing by the length keeps the direction and throws the size away, so every normalized vector lands on the unit circle. What survives is exactly the part two vectors can be compared on when their magnitudes are beside the point.|460](../../../assets/inner-product/vector-normalization.webp)
 
 ## The angle between two vectors
 
@@ -223,7 +227,7 @@ $$
 \mathbf{v} \cdot \mathbf{w} = \cos(\theta)
 $$
 
-![The geometry behind the dot product: for unit vectors, the dot product is the cosine of the angle between them.|420](../../../assets/inner-product/vector-dot-product-angle.png)
+![The derivation itself. Two unit vectors, one taken along the axis, leave a right triangle with legs $\sin\theta$ and $1 - \cos\theta$, and Pythagoras on that triangle against the dot product expansion of the same length is the comparison that yields $\cos\theta$.|460](../../../assets/inner-product/vector-dot-product-angle.webp)
 
 Because the angle does not depend on lengths, the general case follows by normalizing both vectors. For any two nonzero vectors $\mathbf{x}$ and $\mathbf{y}$:
 
@@ -237,6 +241,14 @@ $$
 \mathbf{x} \cdot \mathbf{y} = \lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert \cos(\theta)
 $$
 
+Read from right to left, that formula is a picture. The factor $\lVert\mathbf{x}\rVert \cos(\theta)$ is the length of the shadow $\mathbf{x}$ casts on the line through $\mathbf{y}$, so the dot product is that shadow times the length of $\mathbf{y}$: a measure of how much of one vector lies along the other, scaled by how long the other is.
+
+![Dropping $\mathbf{x}$ onto the line through $\mathbf{y}$ leaves a shadow of length $\lVert\mathbf{x}\rVert \cos\theta$, and the dot product is that shadow times $\lVert\mathbf{y}\rVert$. Everything else on this page is this picture rearranged.|500](../../../assets/inner-product/dot-product-projection.webp)
+
+The sign alone already says something useful. A shadow falling along $\mathbf{y}$ makes the product positive, one falling against it makes the product negative, and the crossover is exactly perpendicularity.
+
+![Sharing a direction makes the product positive and opposing it makes it negative, so the sign says which side of a right angle the pair is on. The crossover is where the shadow has no length at all.|660](../../../assets/inner-product/dot-product-sign.webp)
+
 and solving for the angle itself:
 
 $$
@@ -244,6 +256,10 @@ $$
 $$
 
 where $\cos^{-1}$ is the inverse cosine, also written $\arccos$. In machine learning the ratio $\frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert}$ is used directly under the name cosine similarity, for example to compare embedding vectors as in [[word-embeddings]].
+
+The angle this returns always lies between $0^\circ$ and $180^\circ$, and nothing is lost by stopping there. The dot product is symmetric, so it carries no sense of turning *from* one vector *to* the other, and reflecting either one across the other leaves the product untouched. An angle past $180^\circ$ would only report a cosine that some smaller angle has already given.
+
+![Reflecting $\mathbf{y}$ across $\mathbf{x}$ casts the same shadow, so both give the same dot product. That is why the angle between vectors is unsigned and never taken past $180^\circ$: beyond that the cosine repeats itself.|520](../../../assets/inner-product/angle-is-unsigned.webp)
 
 :::example
 For
@@ -293,6 +309,8 @@ $$
 $$
 
 Dividing both sides by $\lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2$ shows what the inequality really says: the ratio in the angle formula above always lies between $-1$ and $1$. Geometrically it is the statement $|\cos(\theta)| \leq 1$, and it is exactly what guarantees the angle formula is well defined in any dimension. It is also one of the most useful tools in all of mathematics for bounding quantities.
+
+![Turning one vector changes the product but never lifts the bar past the product of the lengths, and the bar fills only when the two lie along one line. Divided through by both lengths, that ceiling is exactly $|\cos(\theta)| \leq 1$.|560](../../../assets/inner-product/cauchy-schwarz.webp)
 
 :::proof
 The proof proceeds in three cases.
@@ -344,7 +362,7 @@ $$
 
 In 2D this is the familiar fact that the direct path between two points is never longer than a detour through a third point: one side of a triangle is always shorter than the other two sides combined.
 
-![The triangle inequality in 2D: the direct side is never longer than the other two sides together.|420](../../../assets/inner-product/vector-triangle-inequality.png)
+![Going out along one vector and then the other is a detour, and the arrow straight across is never the longer of the two. Equality survives only when they point the same way and there is no corner to cut.|460](../../../assets/inner-product/triangle-inequality.webp)
 
 :::proof
 Both sides are non-negative, so it suffices to compare the squares. Expand the left side with the dot product:
@@ -373,7 +391,7 @@ Taking square roots on both sides gives the triangle inequality.
 
 Combining orthogonality with normalization gives **orthonormal** vectors: vectors that are pairwise orthogonal and each have length one.
 
-![Orthogonal versus orthonormal vectors: perpendicularity alone, and perpendicularity with unit length.|420](../../../assets/inner-product/vector-orthonormal.png)
+![Both panels are perpendicular pairs, and only the right one has been cut down to the unit circle. That single extra condition is everything the second word adds.|620](../../../assets/inner-product/vector-orthonormal.webp)
 
 ## Standard unit vectors
 
@@ -387,7 +405,7 @@ The ambient dimension is inferred from context: $\mathbf{e}_1$ means $\begin{bma
 
 That the standard unit vectors are orthonormal is immediate: distinct pairs have dot product zero and each has length one. It is equally direct that every vector is a linear combination of them, $\mathbf{x} = \sum_i x_i \mathbf{e}_i$, which is why they become central when discussing vector spaces and bases.
 
-![The standard unit vectors i, j, k in 3D: every vector is a linear combination of them.|420](../../../assets/inner-product/vector-standard-unit-vectors.png)
+![Each $\mathbf{e}_i$ is one step along one axis, so the components of a vector are just how far to walk along each before arriving. The dashed path is that walk for $\mathbf{x}$.|460](../../../assets/inner-product/vector-standard-unit-vectors.webp)
 
 ## Completeness and Hilbert spaces
 
@@ -437,6 +455,24 @@ There is a second way to multiply vectors, the familiar **cross product** $\math
 $$
 \lVert\mathbf{x} \times \mathbf{y}\rVert = \lVert\mathbf{x}\rVert \lVert\mathbf{y}\rVert \sin(\theta)
 $$
+
+![The product leaves the plane its inputs span, at right angles to both, and its length is the area of the parallelogram they close. The curl from $\mathbf{x}$ round to $\mathbf{y}$ is the hand rule: sweep that way and the product comes out on that side. The dot marks the unit normal $\hat{\mathbf{n}}$, which is shorter here because the area exceeds one.|500](../../../assets/inner-product/cross-product.webp)
+
+Two things about that length are worth pinning down, because both are easy to assume wrongly.
+
+**A cross product of unit vectors is not a unit vector.** With $\lVert\mathbf{x}\rVert = \lVert\mathbf{y}\rVert = 1$ the formula collapses to $\lVert\mathbf{x} \times \mathbf{y}\rVert = \sin(\theta)$, which equals one only when the two are perpendicular. Two unit vectors $10^\circ$ apart produce a normal of length $0.17$, and two parallel ones produce the zero vector. To get a unit normal in general, normalize as usual:
+
+$$
+\hat{\mathbf{n}} = \frac{\mathbf{x} \times \mathbf{y}}{\lVert\mathbf{x} \times \mathbf{y}\rVert}
+$$
+
+which for unit inputs is simply division by $\sin(\theta)$. The direction was never in doubt; only the length needed fixing.
+
+**The direction is fixed by a convention, not by the geometry.** Being orthogonal to both inputs pins the product to a line, and that line has two ends. The **right-hand rule** picks one: point the fingers of the right hand along $\mathbf{x}$, curl them toward $\mathbf{y}$, and the thumb gives $\mathbf{x} \times \mathbf{y}$. Sweeping the other way reverses it, which is the same statement as $\mathbf{y} \times \mathbf{x} = -(\mathbf{x} \times \mathbf{y})$: the cross product is **anticommutative**, where the dot product was commutative.
+
+![Nothing about the pair changes except the order it is swept in, and the normal comes out on the other side. That is anticommutativity, and it is why a hand has to be named at all: the geometry fixes the line the product lies on, and only a convention picks which end.|620](../../../assets/inner-product/right-hand-rule.webp)
+
+Using the left hand instead would flip every cross product, which is why left-handed coordinate frames, common in computer graphics, reverse the sign of every cross product computed in them. The component formula below already has the right-hand convention baked into its signs.
 
 In components, for $\mathbf{x}, \mathbf{y} \in \mathbb{R}^3$:
 

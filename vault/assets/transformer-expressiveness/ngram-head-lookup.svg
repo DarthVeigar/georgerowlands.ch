@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 374" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="title">How one attention head selects the position three symbols back</title>
   <desc id="desc">At time step 12, head 3 forms the query nine comma one. Every position j exposes the key minus one comma j, so the score is minus the absolute value of j minus nine. The scores form a V shape reading minus 8, minus 7, and so on up to 0 at position 9, then falling to minus 1 at position 10 and minus 2 at position 11. Hard attention therefore puts weight 1 on position 9 and 0 everywhere else, recovering the symbol three places back.</desc>
 
-  <rect x="0" y="0" width="880" height="430" rx="18" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="374" rx="18" fill="#ffffff"/>
 
   <!-- highlight the winning column -->
   <rect x="422" y="52" width="58" height="236" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-dasharray="4 3"/>
@@ -88,5 +88,4 @@
   <line x1="115" y1="290" x2="760" y2="290" stroke="#e2e8f0"/>
   <text x="440" y="322" text-anchor="middle" fill="#475569" font-size="14">score = &#8722;| &#10216;(t&#8722;h, 1), (&#8722;1, j)&#10217; | = &#8722;| j &#8722; (t&#8722;h) |,  maximal exactly at j = t &#8722; h</text>
   <text x="440" y="352" text-anchor="middle" fill="#475569" font-size="13">The key carries only the position, so the head finds a <tspan font-style="italic">slot</tspan>; the value carries the symbol, so it returns the <tspan font-style="italic">content</tspan>.</text>
-  <text x="440" y="386" text-anchor="middle" fill="#64748b" font-size="12">Heads 1 to n&#8722;1 run this in parallel with different h, between them naming the whole n-gram.</text>
 </svg>

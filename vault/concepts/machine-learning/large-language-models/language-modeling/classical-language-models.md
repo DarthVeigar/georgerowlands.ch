@@ -10,7 +10,7 @@ sources: ["src:10a7cebef7", "src:e18b6e6e37"]
 
 # Classical models
 
-A [[finite-automata#weighted-automata|weighted automaton]] and a [[context-free-languages#weighted-grammars|weighted grammar]] both assign a number to every string. A [[language-modeling|language model]] is a *distribution* over strings. Turning the first into the second is the whole content of this page, and it is a short step with a long shadow: which machine you start from decides which distributions you can reach, and past a certain rung it also decides what you can no longer check about the model you have.
+A [[finite-automata#weighted-automata|weighted automaton]] and a [[context-free-languages#weighted-grammars|weighted grammar]] both assign a number to every string. A [[language-modeling|language model]] is a *distribution* over strings. Turning the first into the second is the whole content of this page, and it is a short step with a long shadow: which machine you start from decides which distributions you can reach, and past a certain level it also decides what you can no longer check about the model you have.
 
 The machines themselves, their weights, stringsums, allsums, and termination criteria, belong to the theory of computation and are developed there. What follows uses them.
 
@@ -85,7 +85,7 @@ Finitely many histories means finitely many contexts, which is exactly the finit
 
 Every n-gram model is therefore a PFSA, substochastic after trimming, so every finite-state result applies to it unchanged: its normalizer is a matrix inverse, and it is tight exactly when it has no accessible dead ends.
 
-n-grams do not even need the full power of a finite-state machine. Their decisions depend only on which blocks of symbols occur consecutively, so they sit at the very bottom of the **subregular** hierarchy, in the **strictly local** languages, one rung above the finite languages.
+n-grams do not even need the full power of a finite-state machine. Their decisions depend only on which blocks of symbols occur consecutively, so they sit at the very bottom of the **subregular** hierarchy, in the **strictly local** languages, one level above the finite languages.
 
 ![Nested rounded rectangles showing containment: the regular languages, equal to those recognizable by a weighted finite-state automaton, contain the subregular languages, which contain the strictly local languages produced by the n-gram assumption, which contain the finite languages.|480](../../../../assets/classical-language-models/subregular-hierarchy.svg)
 
@@ -93,11 +93,11 @@ The neural n-gram of Bengio, which replaces the count table with a small network
 
 ## Context-free and pushdown language models
 
-Going up a rung, a language model is **context-free** when its weighted language is that of some weighted context-free grammar, and it is a **pushdown language model** when its weighted language is that of some weighted pushdown automaton. Since [[context-free-languages#weighted-pushdown-automata|WPDAs and WCFGs describe the same weighted languages]], and likewise their probabilistic versions, those two names pick out the same class of models. The grammar and the automaton are two parametrizations of one thing, and which to reach for is a question of convenience: the grammar carries the derivation structure, and the automaton is what another machine can simulate.
+Going up a level, a language model is **context-free** when its weighted language is that of some weighted context-free grammar, and it is a **pushdown language model** when its weighted language is that of some weighted pushdown automaton. Since [[context-free-languages#weighted-pushdown-automata|WPDAs and WCFGs describe the same weighted languages]], and likewise their probabilistic versions, those two names pick out the same class of models. The grammar and the automaton are two parametrizations of one thing, and which to reach for is a question of convenience: the grammar carries the derivation structure, and the automaton is what another machine can simulate.
 
-What the rung buys is context that is not bounded by a fixed window. An n-gram's state is the last $n-1$ symbols and nothing else. A pushdown model's state includes a stack of unbounded depth, so it can hold a dependency open across arbitrarily much intervening material, which is what the center-embedded sentences on [[context-free-languages]] require and what no n-gram can do at any order.
+What the extra level buys is context that is not bounded by a fixed window. An n-gram's state is the last $n-1$ symbols and nothing else. A pushdown model's state includes a stack of unbounded depth, so it can hold a dependency open across arbitrarily much intervening material, which is what the center-embedded sentences on [[context-free-languages]] require and what no n-gram can do at any order.
 
-Two things about training and checking a model at this rung are worth keeping.
+Two things about training and checking a model at this level are worth keeping.
 
 **Fitting cannot break tightness.** A PCFG whose rule weights are relative frequencies counted off a corpus of finite trees always terminates, because the counts inherit the finiteness of the trees they came from. Maximum-likelihood estimation therefore lands on a tight model by construction. This is a sharp contrast with neural models, where nothing in gradient training rules out a leaky one, and where the leak is not detectable by inspecting the parameters (see [[rnn-expressiveness]]).
 

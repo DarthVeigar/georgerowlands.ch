@@ -2016,3 +2016,780 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - used the table's total-parameter column, where serving every GLUE task costs 1.05x one model against 9.00x for full finetuning, which the per-task percentage alone does not convey
 - linked the table's last-layer row back to [[freezing-layers-2019]], since at a larger 3.8% budget it reaches only 68.2 and independently confirms the top-layer verdict
 - verified 187 pages with clean wiki lint, all six figures resolving on the built page, and a successful production build
+## [2026-07-29] ingest | CLIP garden note and paper
+
+- archived the exact garden note and all six supplied diagrams, verifying SHA256 equality with the originals
+- fetched the official 48-page CLIP paper, complete LaTeX source tree, bibliography, tables, and figure files before authoring the canonical pages
+- created [[clip]] under a new computer-vision area and the thin [[clip-2021]] paper view
+- preserved the note's full teaching arc through cross-modal alignment, dual encoders, the similarity matrix, symmetric contrastive loss, temperature, training, zero-shot classification, and retrieval
+- corrected the self-supervision label, removed the unrelated autoencoder framing, distinguished ranking alternatives from semantic negatives, qualified the InfoNCE mutual-information bound, and fixed the numerical temperature example
+- clarified that both original encoders were trained from scratch, why the causal text mask was retained, how the text encoder generates normalized classifier weights, and what zero-shot does and does not mean
+- added the paper's dataset construction, scale, prompt ensembling, headline results, task-dependent failures, validation co-adaptation, overlap caveat, distribution-shift boundary, and bias risks
+- visually audited every supplied diagram, retained all in the raw archive, and restored the original vector-space, contrastive-pretraining, similarity-matrix, zero-shot, and retrieval visuals to the concept page with contextual captions and official attribution
+## [2026-07-30] ingest | Vision-language model course material
+
+- archived the exact 23-slide multimodal-language-model lecture deck as `src:8c8befcc53` and verified the already archived course script against the supplied original by SHA256
+- read and visually audited every lecture slide and all of Chapter 5, pages 33-40, including the handwritten annotations, task taxonomy, model diagrams, objective formulas, and blank terminal page
+- created [[vision-language-models]] with the image-text, language-defined vision, and video-text task families, the visual and text encoder interfaces, and the dual-encoder, merged-attention, co-attention, and decoder choices
+- made multimodal MLM, autoregressive captioning, ITM, ITC, and continuous or discrete MIM explicit, including a concrete ITM classifier and the distinction between binary post-fusion matching and batchwise pre-fusion contrastive ranking
+- corrected the sources' boundaries around end-to-end training, prefix language modeling versus prefix tuning, ITC as a distinct rather than refined ITM objective, and MIM as a family of regression or classification losses rather than an expected probability to minimize
+- retained exact crops of the source task taxonomy, general architecture, fusion architectures, and VisualBERT example, while omitting the outdated progress plot and unstable “latest models” label
+- verified 187 pages with clean wiki lint, zero Svelte diagnostics, a warning-free production build, an HTTP 200 reader route, four HTTP 200 figure assets, and zero rendered KaTeX errors
+## [2026-07-30] revise | Diff pruning section on the concept page
+
+- rebuilt the diff pruning section of [[parameter-efficient-finetuning]] with subsections, since it was one dense block where top-layer tuning and BitFit each get a staged explanation
+- led with the failure of the obvious recipe, finetune fully then magnitude-prune the delta, and named it as the paper's non-adaptive baseline, so the five-point gap motivates the gate rather than arriving as a result
+- explained the gate as three separate moves, make it random for a differentiable expected count, reparameterize the noise so the task loss reaches the logits, stretch and clamp for exact zeros, instead of asserting the hard-concrete formula
+- added a worked callout with the paper's l=-1.5, r=1.5, where the clamp bites at s<=1/2 and s>=5/6, the log(-l/r) term vanishes, the expected L0 collapses to a sum of sigmoids, and the alpha=5, w=0 initialization means training starts as ordinary finetuning with every gate open
+- read lambda as a price per open gate and stated why joint training beats after-the-fact selection, that closing a gate reroutes work onto entries still free to adapt
+- gave structured diff pruning its own subsection with the two-gate product and the 28.1% against 6.3% fully-zero-group figure that shows the grouping does something
+- spelled out both table columns, that total params amortizes one shared model over nine GLUE columns so 9.00x is nine full copies and 1.05x is 1 + 9 x 0.5%
+- flagged that the sweep figure's "diff vector sparsity" axis is the fraction of entries kept, so 0.5% means 99.5% zero
+- fixed a broken clause in the top-layer freezing paragraph
+- verified 190 pages with clean wiki lint
+## [2026-07-30] revise | Norm definition and cost framing in diff pruning
+
+- defined the L0 counter where it first appears on [[parameter-efficient-finetuning]] and linked [[inner-product]] for the Lp norms, noting L0 is a pseudo-norm because absolute scalability fails, since doubling a vector leaves its nonzero count untouched
+- gathered the cost picture into one place next to the storage claim: inference is unchanged because the diff is summed in once at load time, so sparsity buys storage and not speed, while training pays both more memory and 1.5x to 2x slower steps
+- condensed the two table-column bullets into a paragraph now that the amortization is explained earlier
+- restored the reading of the sweep figure, which had lost its axis caveat and its non-adaptive comparison, leaving the "gain comes from learning the subset" claim without support
+- corrected 0.5% per task from "a hundredth" to the exact tie it is, 80.6 against 80.6 on the test average
+## [2026-07-30] revise | Rewrote the gate explanations in diff pruning
+
+- rebuilt "Gating the update" on [[parameter-efficient-finetuning]] as three named moves, each fixing a problem the previous one leaves behind, rather than an undifferentiated list before the formula
+- stated the real obstacle plainly, that gradient descent turns continuous dials while a gate is a switch, and that L1 is the wrong substitute because the goal is fewer nonzeros and not smaller ones
+- separated the two gradients that the relaxation has to produce, the penalty's (fixed by storing a probability instead of a decision) and the task loss's (fixed by reparameterizing), since conflating them is what makes the hard-concrete formula look arbitrary
+- linked [[variational-inference]], whose reparameterized-gradient section is the same trick applied to a latent variable
+- rendered assets/parameter-efficient-finetuning/hard-concrete-gate.png from a one-time matplotlib run: left panel the stretch-and-clamp map showing where exact zeros come from, right panel two million sampled gates bucketed as shut, partly open, or fully open at three logits, which shows the partly-open case is always thin
+- used a validated ordinal blue ramp for the three outcomes, since shut to open is ordered rather than categorical
+- rewrote "Grouping the gates" around the decision the per-entry gates cannot express, that abandoning one matrix takes 1024^2 independent logits, so the reachable outcome is uniform thinning rather than abandoned regions
+- read the group gate as a logical and, gave the two things it buys (a shortcut through the optimization and a regional prior the paper tests), and noted it is softer than classical group sparsity because each entry keeps its own gate
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] revise | Adapter tuning rebuilt on the paper's own figures
+
+- converted the adapters paper's figure PDFs, which wiki fetch had left unconverted, into assets/adapters-2019/ with PyMuPDF, and cropped Tables 1 and 2 from page 5 of the PDF
+- replaced the hand-drawn adapter-architecture.svg with the paper's Figure 2, recombined side by side from Adapter_insertion.pdf and Adapter_arch.pdf; deleted the superseded SVG
+- replaced the hand-written three-row markdown summary table on [[adapter-tuning]] with the paper's own GLUE table, matching how [[parameter-efficient-finetuning]] and [[bert]] present results
+- added Table 2 and read its variable-FT column, which beats full finetuning at 74.0 but needs 52.9% of the network per task and 9.9x total, so the real claim is compactness rather than accuracy
+- added the parameter/performance figure with its three methods, which substantiates two claims the page previously only asserted: top-layer finetuning at a matched budget loses 6 points on MNLI-m (77.8 against 83.7), and layer-norm-only tuning sits far below every adapter setting
+- added the ablation heatmaps under a new "Which adapters matter" heading, explaining how to read a span cell, the pale diagonal against the collapsed top-right corner, and the upper-layer asymmetry; linked it to [[freezing-layers-2019]], which reaches the same conclusion from the freezing side
+- added the initialization-scale figure under "How near is near-identity", showing the requirement is one-sided: flat across five orders of magnitude, collapsing past 1e-2, where the paper's chosen value sits at the edge
+- trimmed the two earlier paragraphs that had asserted the init-scale and layer-norm results, so each claim is now made once and evidenced once
+- left assets/adapter-tuning/mad-x-composition.svg alone, since MAD-X is Pfeiffer et al. 2020 and no source for it is archived under raw/
+- verified 190 pages with clean wiki lint, a successful production build, and all six figures present in site/build
+## [2026-07-30] revise | Adapter tuning TODOs and results rewrite
+
+- answered the "why a bottleneck" TODO on [[adapter-tuning]] with a new subsection, correcting the tempting information-bottleneck reading: the residual carries the full d-dimensional activation around the module, so nothing is discarded and m constrains the *correction* rather than the signal
+- read that as capacity control on the update, paired with near-identity initialization as the other mechanism keeping the adapted model near the pretrained one, one bounding where training starts and the other how far it can go
+- noted the low-dimensional-update premise is empirical rather than assumed, tested by the flat trade-off curve, and shared with [[low-rank-adaptation]]; added the paper's failed richer variants, so the plain bottleneck is a finding not a starting point
+- deleted the "Why it stays compact and extensible" section per its TODO, since the phi/chi/psi formalism restated the intro at the cost of three symbols; folded its one non-redundant claim, that freedom from forgetting is a guarantee by construction, into the intro
+- dropped the "What the results show" header per its TODO and retitled the run by its findings: "Matching full finetuning", "Which adapters matter", "How near is near-identity"
+- defined the two unexplained baselines: the no-BERT AutoML row is a sanity control, an architecture search over conventional networks on frozen public embeddings, roughly 10k models per task; variable FT is top-n-layer finetuning with n swept per task, which on BERT-base contains full finetuning at n=12 and so can only match or beat it
+- rewrote the results around claims rather than number recitation, leading each figure with what it settles: storage is the axis that separates these methods and accuracy is not, adaptation is distributed but concentrates upward on its own, the init requirement is one-sided
+- corrected the closing example, which put a hundred tasks at 1.9x the base model; 1.9% per task over 100 tasks is 1 + 1.9 = 2.9x
+- merged a duplicated paragraph and corrected the intro's claim that adapter tuning is unlike parameter-efficient finetuning, when it is a member of that family on the add-new-parameters side of its split
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] revise | Adapter tuning reading order and MAD-X removal
+
+- fixed the build-up on [[adapter-tuning]], which referenced near-identity initialization inside "Why a bottleneck" before introducing it; the skip-connection paragraph is now its own "Starting from the identity" subsection ahead of that argument
+- moved the BERT-large worked example up to sit directly under the 2md+d+m formula it instantiates, rather than stranded at the end of the page
+- rewrote the "Matching full finetuning" opener, which had called adapters "a few thousand parameters" when they are millions
+- recorded that the 17-task suite sweeps a different and smaller bottleneck range, {2,4,8,16,32,64} on BERT-base, against {8,64,256} on BERT-large for GLUE
+- defined MNLI and CoLA where the analysis figures start using them, with their sizes (393k against 8.5k examples), since the two were chosen to bracket the data range and that is what makes the paired panels informative
+- removed the MAD-X section and its hand-drawn SVG, replacing it with one sentence in the intro linking arxiv.org/abs/2005.00052, and noted in the LoRA section that merged updates give up exactly this composability
+- softened the module's opening line, which said the bottleneck "forces information through", since the later argument shows the residual carries the full activation past it
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] revise | LoRA page rebuilt on the paper's own figures and tables
+
+- converted the LoRA paper's five figure PDFs and cropped Tables 1, 2, 4, 5, 6 and 7 from the PDF into assets/lora-2021/, since wiki fetch had left them unconverted and the page had no source evidence at all
+- replaced the hand-drawn lora-reparametrization.svg with the paper's Figure 1 and deleted the SVG
+- replaced the editorial markdown comparison table with prose plus the paper's latency measurements, and read the adapter overhead correctly: it tracks serialization, not parameter count, so it is 2% at batch 32 x 512 and 30% at batch 1 x 128
+- added the encoder table, where the matched-budget rows are the point: at 0.8M on RoBERTa-large LoRA averages 88.6 against the Houlsby adapter's 86.4, and the adapter needs 3.0M to come within 0.2
+- added the GPT-3 table, noting LoRA beats a 175,255.8M full finetune on two of three tasks at 0.0027% of its trainable count
+- added the scaling figure, whose real content is a failure mode a single operating point hides: both prefix curves turn over and get worse with more capacity, because they buy capacity by spending sequence length
+- added the weight-type table at fixed 18M budget, where coverage beats resolution, and the rank table, where r=1 on Wq and Wv is inside noise of r=64 in a model with d_model 12,288
+- added the subspace-similarity figure and the amplification table, working the latter through in order: delta-W is not random (0.32 against 0.02), not a repeat of W's top directions (0.32 against 21.67), and amplifies what it selects by 6.91/0.32 = 21.5
+- reframed the low-rank result accordingly, that r is small not because a task needs little change but because it needs a few existing directions turned up loudly
+- corrected the trainable count from 2dr to r(d+k), exact for non-square matrices, and moved the worked example up under it
+- noted the parallel-branch structure as the structural difference from adapters, that B=0 gives near-identity initialization for free, and that the batching limitation is the flip side of merging
+- verified 190 pages with clean wiki lint, a successful production build, and all nine figures present in site/build
+## [2026-07-30] revise | LoRA initialization asymmetry and section merge
+
+- dissolved the "Practical benefits" section on [[low-rank-adaptation]], which sat at the end after the mechanistic analysis and split one topic in two: memory, checkpoint size and throughput are deployment economics, the same category as the latency argument
+- merged them into the former "No inference latency" section, retitled "What it costs to run", so everything following from the design sits together before the experimental sections, and the page now ends on the amplification analysis
+- moved the batching limitation there too, next to the merge it qualifies
+- expanded initialization into its own subsection with the argument for the asymmetry, since the page had asserted the scheme without saying why it is not arbitrary
+- derived why both factors cannot start at zero: each factor's gradient routes through the other, dL/dB = G A^T and dL/dA = B^T G, so zeroing both leaves a saddle with identically vanishing gradients
+- recorded that the choice is not cosmetic, citing arxiv.org/abs/2406.08447 (Hayou et al., NeurIPS 2024), which finds random A with B=0 beats the mirror scheme because it tolerates a larger learning rate without output instability
+- gave the reader/writer intuition for the asymmetry, that A random leaves a geometry-preserving sketch of the input with only the write magnitude to learn, while the reverse pushes growing signal through fixed random output directions nothing has vetted
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] ingest | Soft-prompt family: prefix tuning, prompt tuning, P-tuning
+
+- fetched three papers that the page had been relying on from memory: prefix-tuning-2021 (Li and Liang), prompt-tuning-2021 (Lester et al.) and p-tuning-2021 (Liu et al.), converting their figure PDFs into assets/<slug>/ and cropping the prefix-tuning table-to-text table
+- replaced the hand-drawn prefix-tuning.svg with the paper's own overview and annotated-example figures and deleted the SVG
+- rebuilt [[prefix-tuning]] around the axis that actually separates the three methods, where the learned vectors are injected: prefix tuning writes activations at every layer, prompt tuning writes embeddings at the input layer only, P-tuning writes at the input layer but interleaved through the template
+- added the prefix-length figure, which shows quality is non-monotone in the budget, peaking near 200 for summarization and 10 for table-to-text, unusual among PEFT methods
+- added the table-to-text table and read its WebNLG seen/unseen split, where finetuning drops from 64.2 to 27.7 while prefix tuning drops from 62.9 to 45.6, since a frozen backbone keeps its generality
+- added the parameter-usage figure, which makes prefix tuning's train-versus-inference gap visible as two separate curves, the cost of the MLP reparameterization
+- added the power-of-scale figure with the caveat the title implies, that prompt tuning is not competitive below about 10B parameters and only matches model tuning at T5-XXL
+- added the mixed-task batching figure, the one capability no weight-based method has: prompts are input, so one frozen model serves a batch of mixed tasks, which merged LoRA cannot
+- covered P-tuning's prompt encoder (LSTM or MLP, discarded after training, same stabilizing role as prefix tuning's reparameterization) and anchor tokens, and flagged that its strong SuperGLUE numbers come from jointly tuning the model rather than keeping it frozen
+- linked the PEFT p_tuning reference and the Google Research soft-prompts overview, including its +3.2 point domain-shift result on QQP to MRPC
+- verified 190 pages with clean wiki lint, a successful production build, and all figures present in site/build
+## [2026-07-30] lint | Style-guide pass over the PEFT track
+
+- semantic lint against [[style-guide]] across [[prefix-tuning]], [[low-rank-adaptation]], [[adapter-tuning]] and [[parameter-efficient-finetuning]], after the semicolon rule was found violated
+- removed four prose semicolons, splitting the sentences or using a colon; one was inside a figure's alt text, which the rule also covers
+- turned the three-way soft-prompt comparison into a bulleted list with trailing commas, the form the guide prescribes for enumerations rather than a run-on sentence
+- dropped a roadmap sentence, "the rest of this page takes them in that order"
+- audited every bold span and stripped roughly twenty that were emphasis rather than a defining mention, which the guide bans outright; what remains is terms at their definition plus bullet lead-in labels
+- moved the soft-prompt domain-shift result up into the prompt-tuning section, where the +3.2 QQP-to-MRPC number is exposition next to the mixed-task figure, so the page no longer ends on a further-reading paragraph that read as a link-dump footer
+- verified no em dashes, no vague "according to the paper" citations, and sentence-case headings throughout
+- verified 190 pages with clean wiki lint and a successful production build
+## [2026-07-30] lint | Semantic review of the four PEFT pages
+
+- notation: [[low-rank-adaptation]] wrote the attention projections as W_q, W_k, W_v, W_o while [[attention]] and [[parameter-efficient-finetuning]] use W_Q, W_K, W_V, W_O; translated to the vault convention and noted that the embedded tables keep the paper's lowercase, following the precedent set for BitFit's bias names
+- notation: [[adapter-tuning]] used sigma for the adapter's generic nonlinearity, which the style guide reserves for the sigmoid and which the gate derivation on [[parameter-efficient-finetuning]] uses that way; switched to f and defined it inline
+- notation: defined z_i on [[prefix-tuning]], which appeared in the prefix equation without ever being introduced
+- captions: rewrote six that stated the figure's conclusion, leaving the following prose to repeat it. Captions now say what is plotted and the prose draws the reading, on the frozen-layers plot, the diff pruning sparsity sweep, the adapter architecture, the prefix-length sweep, the mixed-task batching diagram and the P-tuning comparison
+- duplication: the adapter architecture caption had restated both preceding paragraphs, the prefix annotated-example caption restated the paragraph after it, and the LoRA weight-type paragraph made the coverage-beats-resolution point twice in consecutive sentences
+- flow: on [[adapter-tuning]] the sentence setting up the depth-based control was separated from its answer by the MNLI and CoLA definitions plus a figure, so "It does not" pointed two paragraphs back; merged the setup with the definitions and made the answer name its subject
+- flow: split the adapter intro and the LoRA subspace paragraph, both of which had grown past the point where they read
+- rewrote the LoRA amplification reading as one hypothesis ruled out per column, rather than "three readings" delivered two then one
+- rewrote the prefix-tuning closing section as a comparison along the injection-depth axis instead of a recap of each method's section
+- verified 190 pages with clean wiki lint, a successful production build, no semicolons or em dashes, and bold reserved for defining mentions
+
+## [2026-07-30] revise | Answer the open questions on the soft-prompt page
+
+- added "What is actually stored" to [[prefix-tuning]], since the page quoted 0.1% without saying what it counted: P_theta has one row per prefix position holding every layer's key-value pair stacked, so dim is 2Ld, nothing is shared between layers, and a ten-position prefix on GPT-2 medium is about 500k numbers against 345M
+- recorded that the 0.1% is the stored vectors and not the MLP that generates them, and gave the MLP's own size, 512 x 49,152 or roughly 25M, some fifty times the prefix it produces
+- connected that gap explicitly to the two prefix-tuning curves in the prompt-tuning parameter plot, which are the same train-versus-infer distinction seen from the other paper
+- explained how a soft prompt is actually trained, which the page had never said: P_e is p rows of model width stacked onto the embedded input, the concatenation runs through the frozen model unchanged, and gradients reach P_e alone. Framed against prompt design, where the same p slots must be rows of the embedding table, so cutting them loose turns a combinatorial search into gradient descent
+- rewrote the prompt encoder around the ablation that justifies it, where EMB without an encoder is unstable and trails LSTM and MLP on WiC and CB, rather than asserting that positions should depend on one another
+- dropped the anchor-token bullet, which described the earlier arXiv version; the published paper removed it, and it was cited only second-hand by Lester et al.
+- moved the discrete-prompt instability result into the intro, where a single word costing twenty points motivates the whole family rather than P-tuning alone
+- renamed the "Results" heading, dropped the "Where the family sits" recap whose content each section already carried, and kept the shared sequence-length cost as the close
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Ground the prompt-tuning and P-tuning sections
+
+- traced the gradient explicitly on [[prefix-tuning]], which had asserted that direct optimization is unstable without saying what flows where: trained directly, P_theta is a leaf parameter whose rows are each updated alone, so tens of thousands of coordinates drift independently
+- stated that freezing does not skip the backward pass, since gradients must cross every layer to reach the prefix at all and freezing only withholds the update, which is the same route P_e takes in prompt tuning
+- explained the reparameterized case as P_theta ceasing to be a parameter and becoming an intermediate value, with the trainable leaves being P' and the MLP weights, and the coupling coming from the MLP being shared across prefix positions
+- replaced the bare "+3.2 points" claim with the paper's SQuAD-to-MRQA domain-shift table, where the pattern carries the argument: the gain scales with the size of the shift, +12.5 F1 on TextbookQA, and turns slightly negative on DROP, which is Wikipedia like SQuAD itself
+- added prompt ensembling, which reuses the mixed-task batching mechanism to run N prompts in one forward pass
+- replaced the P-tuning encoder assertion with its ablation table, read honestly: the encoder is insurance, not a uniform gain, since EMB is nominally best on BoolQ and collapses to 67.3 F1 against MLP's 84.2 on CB
+- framed the encoder as prefix tuning's reparameterization under another name, doing the same job by the same mechanism
+- sharpened the frozen-versus-finetuned caveat into what each setting actually claims, and removed a semicolon
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | Full read of the three soft-prompt papers
+
+- read the prefix tuning, prompt tuning and P-tuning bodies in full rather than the targeted extracts used before, which corrected two claims and reframed one section
+- **corrected:** the prefix-length turnover is overfitting, evidenced by training loss falling while test scores drop, not the invented "positions the input cannot use". The paper also notes longer prefixes barely affect inference speed, since attention over them parallelizes, so the cost is context budget rather than compute; the closing section said otherwise
+- **corrected:** mixed-task batching was attributed to prompt tuning alone. Prefix tuning claims it too, for the same reason, and frames it as personalization with one prefix per user, no cross-contamination, and users addable or removable by adding or removing a prefix
+- **reframed:** P-tuning is not a replacement for a written prompt. It concatenates continuous vectors *with* a retained discrete prompt, and its goal is stability rather than raw quality. Added the LAMA table where four phrasings of one question span 19.8 to 51.1 alone and collapse to 57.8 to 58.1 with P-tuning, a 31-point spread becoming 0.3, which also explains why the vectors are interleaved rather than prepended
+- added the embedding-only ablation, which is essentially prompt tuning measured inside the prefix tuning paper and clearly worse (69.7 to 62.2 BLEU on E2E), together with the expressiveness chain discrete < embedding-only < prefix, and the long-range-dependency argument for writing at every layer
+- used that to reconcile the two papers: both agree dropping to the input layer costs accuracy, and prompt tuning's claim is that the cost reaches zero by 10^10 parameters
+- added prefix initialization with its figure, where real-word activations beat random on both mean and variance in low-data settings and task-relevant words barely beat arbitrary ones, and linked it to prompt tuning's interpretability finding that trained soft prompts have tight semantic vocabulary neighbourhoods
+- added the infix ablation to the P-tuning section, since prefix tuning already tested interleaved placement and found it slightly worse, with the reason that a prefix reshapes both input and output activations while an infix reaches only the output
+- added prompt tuning's span-corruption caveat, that it needs an LM-adapted checkpoint and only two of five model sizes work without one
+- noted that adapters extrapolate about as well as prefixes on WebNLG, so the credit belongs to freezing rather than to prefixes, and added the 2.9 BLEU low-data margin
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Qualify the embedding-only against prompt tuning comparison
+
+- sharpened the claim on [[prefix-tuning]] that embedding-only is "essentially" prompt tuning: it is the same construction, free vectors at the input with a frozen model above, not merely a relative
+- but qualified how much the ablation can carry, since three confounds all favour the later paper: scale (GPT-2 medium 345M against T5-XXL 11B, the very axis prompt tuning claims decides it), task family (generation against classification), and learning rate
+- the learning rate is the easiest to miss and the most methodological: prompt tuning trains at a constant 0.3 while prefix tuning's runs sit at 5e-5 to 8e-5, and its appendix lists no separate setting for the ablation, so the control was likely run at rates chosen for the method it was controlling for
+- reframed the chain as an ordering that held in one regime rather than a settled verdict, and rewrote the reconciliation so the two papers disagree about position on the scale curve rather than about the mechanism
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Remove unsourced analysis from the embedding-only comparison
+
+- removed the learning-rate argument added in the previous entry, that prefix tuning's 5e-5 against prompt tuning's 0.3 meant the ablation was probably under-tuned. Neither paper says this. It was my own inference presented as grounded analysis, which does not belong in a synthesized page
+- also dropped the framing of scale and task family as "three confounds all favouring the later paper", which was a constructed argument rather than a reported one
+- replaced it with the difference list prompt tuning states itself: a prefix is an activation fixed across examples at every layer while an input-layer prompt is re-contextualized per example, prefix tuning depends on the reparameterization while prompt tuning reports needing none, and the two are studied on different models with the scale sweep being the later paper's point
+- corrected "it is the same construction" to the accurate claim, that embedding-only puts the vectors in the same place. How the vectors are produced differs, since prefix tuning generates them through an MLP. Whether the ablation itself kept that machinery is not stated in the paper, so the page no longer implies either way
+- standing lesson: when two papers disagree, cite how they characterize each other rather than constructing the reconciliation
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | CLIP notation, temperature and structure
+
+- answered the standing question about the learned scale on [[clip]]: alpha = exp(a) = 1/tau made one number look like three. The trainable parameter is a single scalar, and tau is defined as the reciprocal rather than learned separately, so being a ratio costs nothing. Rewrote it as lambda for the log scale, beta for the scale, tau = 1/beta, and said outright that there is only one number
+- put the clamp in the equation, beta = exp(min(lambda, log 100)), rather than describing it in prose, and gave the reason log-space optimization is used: exp cannot return a negative, so positivity is free
+- linked the scale to [[sampling-adapters]] and [[logits]], since this is the decoding temperature knob written multiplicatively, and noted why CLIP cannot use T for temperature (T is the text variable)
+- replaced h^I and h^T, whose superscript T collided with the transpose used two equations later, with subscripted modality markers
+- merged the image-to-text and text-to-image loss sections, which had been the same derivation written twice
+- rewrote the InfoNCE section around what it is: at tau = 1 the loss is plain multi-class cross-entropy, and everything else is what the construction buys. Added the density-ratio argument for the bound, the log N ceiling and what CLIP's batch of 32,768 puts it at, and kept the sampling caveats
+- rewrote "why matching rather than captioning" around the shared commitment being discarded, that captioning and bag-of-words both demand the exact words while the mapping from image to text is one-to-many
+- answered the dataset TODO: 500k queries built from Wikipedia words, high-PMI bigrams, article names and WordNet synsets, then searched for pairs whose text contains a query, capped at 20,000 per query so no proxy class dominates
+- named the eight encoders, five ResNets and three ViTs, and noted ViT-L/14@336px is what the paper means by "CLIP"
+- restructured: the objective rationale now precedes the objective, results precede retrieval, and retrieval is framed as the application that follows once the text side is not restricted to class names
+- folded "what zero-shot means" into the zero-shot section's opening and cut two meta sentences about the diagrams
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | CLIP sections skipped on the first pass
+
+- read the CLIP paper's representation-learning, robustness and bias sections, which the previous revision had never opened. That revision worked from targeted greps for the dataset, encoders and objective only, so three substantial results were missing from [[clip]]
+- added the linear-probe result, which isolates the image encoder from prompts and candidate sets: against Noisy Student EfficientNet-L2, logistic regression on CLIP features wins on 21 of 27 datasets, by up to +23.6 on rendered-text SST2, and loses by at most 3.0, on ImageNet itself. Noted that small CLIP models do not dominate and that ViTs are about 3x more compute-efficient than the ResNets
+- added the robustness-gap figure, where every ImageNet-trained model lies on one curve below the diagonal and existing robustness methods move along it rather than off it, while zero-shot CLIP sits on a higher curve and closes up to 75% of the gap. Added the two results that explain it: adapting to ImageNet buys 9.2 points and costs average robustness, and few-shot CLIP is less robust than zero-shot
+- replaced the one-line bias bullet with a section. The accuracy probe and the denigration probe say different things: logistic regression on CLIP features beats both baselines on most FairFace tests and gender exceeds 95% for every race category, while adding non-human and crime-related labels sends 14% of Black faces to a non-human class against under 8% elsewhere, 16.5% of male images to crime-related against 9.8% female, and 18% of under-20s to crime-related
+- kept the paper's own caveat that benchmark parity is a weak proxy for fairness and that higher subgroup accuracy is the kind of number used to justify deploying face classification
+- carried the class-design finding, that adding a `child` label drastically reduced under-20 misclassification, since it turns the page's earlier point about the candidate set into a consequence: a softmax over supplied candidates must return one of them, so class design sits inside the model and any developer can set it
+- answered the InfoNCE question by deriving the softmax as a posterior. With one positive among N candidates and a uniform prior, [[bayesian-inference|Bayes' rule]] gives a softmax over likelihood ratios, so the loss is cross-entropy against the true posterior and the scores behave like logistic-regression logits rather than distances
+- added the arXiv and OpenAI overview links below the title
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] ingest | Remaining CLIP sections and the paper's own limitations
+
+- read the sections still unopened after the previous pass: zero-shot analysis, representation learning, human comparison and the limitations section
+- added the zero-shot against few-shot result, which is the paper's strangest: a linear probe on CLIP features given one example per class scores *below* zero-shot CLIP and needs about four to draw level. The cause is that the two share features but not weights, since zero-shot weights come from the text encoder and a one-shot probe re-estimates them from one image
+- paired it with the human comparison, where people go from 53.7% to 75.7% on Oxford Pets given a single example per breed while CLIP's probe loses ground over the same interval, and noted CLIP scores 93.5% zero-shot on that task and finds the same categories hard that people do
+- added the task-shift figure, where most models track the diagonal so their transfer score is predicted by their ImageNet score, while CLIP sits above it: being good at ImageNet and being generally useful are separable
+- rewrote the boundaries list as the paper's own limitations, which are sharper than the page had them. Zero-shot is competitive with a weak baseline rather than the state of the art, and closing that gap is estimated at 1000x the compute
+- carried the paper's framing of MNIST, that CLIP reaches only 88% where logistic regression on raw pixels wins and nearest-neighbour search found almost nothing resembling a handwritten digit in WIT, so breadth of training data circumvents brittle generalization rather than fixing it and the bet can be lost cheaply
+- added that the authors expect many further tasks near chance level, and the data-efficiency figure of 12.8 billion images over 32 epochs, 405 years at one per second
+- moved the arXiv and OpenAI links into the opening sentence, since the Paper header form is for type: paper pages rather than concept pages
+- verified 190 pages with clean wiki lint and a successful production build
+
+## [2026-07-31] ingest | ViLBERT, VisualBERT and Flamingo on the VLM page
+
+- answered the grounding question on [[vision-language-models]]: the page set up three ways to connect vision and language but named an exemplar for only two of them. Co-attention had equations and no system. Fetched and read all three papers in full, then wrote a case study for each
+- flagged that VL-BERT and ViLBERT are different papers on opposite sides of the page's own taxonomy. VL-BERT is single-stream and would have duplicated VisualBERT; [[vilbert-2019|ViLBERT]] is the two-stream co-attention paper and is the one the co-attention section was already describing
+- rewrote the VisualBERT section from the paper rather than the slide. Its position embedding is used only when the task supplies word-region alignments, so in the default setting the regions carry no coordinates at all, which the previous version did not say. Its sentence-image objective puts *two* captions in one segment and asks whether the second also belongs, rather than swapping in a mismatched image
+- added the NLVR2 ablation, which separates two claims that normally travel together: pretraining helps, and it has to be on paired data. Text-only COCO pretraining recovers one point of the four. Early fusion is the largest single drop at 5.3
+- added the entity-grounding figure, where attention heads align entity words to the right region at up to 0.51 against a 0.17 baseline, with accuracy rising through the layers, none of it supervised
+- wrote ViLBERT around the Co-TRM key-value swap, and tied its masked-region target back to the page's MIM section: it predicts a distribution over the detector's classes under KL rather than regressing the feature, because language cannot determine exact features and because a squared-error loss will not balance against a cross-entropy one
+- used ViLBERT's retrieval result to make the caching argument concrete. The single-stream baseline could not be evaluated on retrieval at all, while ViLBERT caches the linguistic stream up to the first Co-TRM
+- wrote Flamingo as the third mechanism rather than a fourth model: frozen encoder, frozen LM, and a trained connector. Covered the Perceiver Resampler's fixed 64 tokens, the zero-initialized tanh gate that makes each inserted block an exact identity at initialization, and the per-image causal mask that lets five training images generalize to 32 shots
+- carried Flamingo's ablation table because it settles the end-to-end question the last section had left open: fine-tuning the language model is worse than freezing it, by 8.0, so more end-to-end is not automatically better
+- corrected the region-geometry claim. The page presented UNITER's 7-number vector as though canonical; ViLBERT uses 5 and VisualBERT uses none, so the vector is a design choice
+- created thin paper pages [[visualbert-2019]], [[vilbert-2019]] and [[flamingo-2022]], converted 12 figures from the LaTeX sources with PyMuPDF, and dropped the slide screenshot the VisualBERT diagram had been using
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] ingest | Instruction dataset construction, FLAN and the Flan scaling paper
+
+- the dataset-construction half of the lecture deck (slides 9 to 14) had been compressed into one paragraph on [[instruction-tuning]] during the 2026-07-29 ingest. The InstructGPT paper and the deck were both read in full then, but the deck attributes those slides to "Instruct GPT (Chung et al. 2022)", which is two papers conflated, so the template material had no real source in the vault and was never developed
+- fetched both actual sources: `src:d4d6cd0321`, `src:7126b83c55` (Wei et al., 2109.01652) and `src:1de07eb8ba`, `src:771f758c1b` (Chung et al., 2210.11416, requested by the user), and rasterized eleven figures from their LaTeX trees with pymupdf, since poppler is not installed on this machine
+- created the thin [[flan-2021]] page: 62 datasets in twelve clusters, ten hand-written templates each with up to three inverted, the `OPTIONS` suffix, held-out clusters, and the three ablations
+- created the thin [[flan-scaling-2022]] page: 1,836 tasks from four mixtures, the four data formats, diminishing returns past 282 tasks, the chain-of-thought ablation, and the 79% human preference over PaLM
+- rewrote the middle of [[instruction-tuning]] around the missing material: instruction tuning as multi-task finetuning with the paradigm figure, templates over existing datasets with the NLI template figure and a worked summarization example including the inverted templates, and the gap between narrow NLP tasks and fluid user needs
+- added the ablation that makes the section worth having: instructions are load-bearing (no-template and dataset-name runs both collapse), but going from 1 to 4 to 10 templates per dataset was nearly negligible once a cluster had four datasets. Task diversity did the work, phrasing diversity was insurance
+- corrected the FLAN scaling boundary rather than deleting it. It still reads as one configuration's result, and Chung et al. now supplies the counter-evidence: gains at every size, the largest absolute one at 8B, and every Flan-T5 from 80M to 11B improving
+- added what the demonstrations cost: 40 contractors via Upwork and Scale AI, the screening test, the 19-respondent demographic survey, and the separate Sama Nairobi arrangement reported by TIME, marked explicitly as a toxicity-classifier pipeline rather than the SFT demonstrations, because the lecture annotation conflates them
+- stated which of the three InstructGPT datasets is instruction tuning, since the deck's "human-written demonstrations" slide does not say, and carried the paper's Figure 8 generalization examples (a French instruction answered in French, code explained rather than turned into exam options)
+- verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Address the CLIP page TODOs
+
+- explained in the intro what a classifier weight vector is and why a text embedding can serve as one, since the claim had been asserted without the mechanism: a linear classifier holds one weight vector per class and scores by dot product, and CLIP's encoders write into the same space, so a description is already the right shape
+- joined the "not a captioner" sentence to that with a however, and said why the expectation arises, that both encoders read text and training runs on captions
+- answered the image-encoder questions: attention pooling runs one multi-head QKV layer over the final spatial positions where the average-pooled vector is the query, so the image's own summary decides which positions matter, and the ViT layer norm is applied to the combined patch and position embeddings before the first block rather than inside the stack
+- reordered the objective section so the loss is derived before anything comments on it. The scaling now enters where it is needed, at the point a row must become a distribution, and the remark about off-diagonals not needing to be negative comes after the loss exists
+- corrected the efficiency framing, which had implied compute or latency. The plot is zero-shot ImageNet accuracy against training images processed, so it measures how fast each objective learns, and the measurement procedure is now stated
+- moved the 20,000 cap into the sentence that introduces the query search rather than referring back to it, and gave the batch size, 32,768, where batches are discussed
+- removed the limitations and bias sections per the TODOs, keeping the MNIST result as a qualifier inside the robustness section where it bounds that claim, and pointing at the paper's bias analysis from the dataset section
+- dropped the hypernetwork framing and the word prototype, merged the zero-shot definition into the section opening, and merged prompting into it as the choice hidden by "write each class as a prompt"
+- explained the linear-probe construction rather than assuming it, that the text encoder is discarded and logistic regression is fitted on frozen image features, and removed the duplicated sentence about language-described tasks
+- replaced "two details qualify the result" with what the figure does and does not show, and clarified that few-shot here means extra labeled training examples rather than in-context examples
+- defined what a natural distribution shift is and dropped the "most striking" framing
+- restored the fact that both encoders train from scratch, which the rewrite had dropped
+- verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-07-30] revise | Shorten the CLIP image-encoder section
+
+- corrected a misread of an earlier TODO: the note preferring the short model list was asking for the image-encoder section to be cut down to that form, not a compliment to leave alone, and the previous pass expanded the section instead
+- moved the RN50, RN101, RN50x4/x16/x64 and ViT-B/32, ViT-B/16, ViT-L/14 list up into the image-encoder section where it belongs, and removed it from the training section
+- cut the architecture prose to one sentence covering both modifications, keeping the two answers the TODOs asked for, that attention pooling uses the average-pooled vector as its query and that the ViT layer norm applies to the patch and position embeddings before the first block
+- dropped the ResNet-D stem and blur pooling details, which nothing else on the page depends on
+- referred to the largest models by name in the training section rather than as "the largest ResNet" and "the largest ViT"
+- verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-07-31] revise | VLM page TODOs and a methodology-first rewrite of the case studies
+
+- addressed the 16 TODOs left on [[vision-language-models]]. Turned the task table and the merged-attention interaction bullets into prose, since neither was a real table: one was six rows of one-sentence descriptions and the other was four labels
+- reordered so the page follows its own overview. The four parts are now introduced with what each is *responsible for*, then encoders, then fusion, then the decoder. Previously fusion came after the decoder and arrived with no setup, three sections after the overview that named it
+- gave the notation units. A row of H^I is a detected region, a grid cell or a patch, so M is a few dozen or a few hundred; a row of H^T is the contextual subword embedding BERT emits. Said outright that these are sequences of embeddings, not images or attention maps
+- said plainly that object-region features are ordinary object detection used as a tokenizer, naming R-CNN and Faster R-CNN, and why location has to be supplied explicitly: regions have no natural order, so without it a Transformer sees a set
+- folded the orphaned end-to-end paragraph into the visual encoders, where it earns its place. The three encoder families differ precisely in whether gradients reach the pixels, which is one reason patches displaced detectors
+- expanded the decoder section to say what "no decoder" looks like: a sigmoid for a match score, a linear layer over the 3,129 most frequent answers for VQA-as-classification, and nothing at all for retrieval. Then named the two ways a decoder gets its conditioning, which are co-attention and merged attention again
+- drew a new SVG for merged attention showing the score matrix split into four quadrants, since the four interaction types are literally blocks of one matrix and the bullet list was hiding that
+- motivated the objectives section around what each family withholds, and made the point it was missing: architecture permits cross-modal flow but does not force it, so the objective is what makes the visual channel load-bearing
+- framed multimodal MLM as BERT's objective with one term added to the conditioning, which is also why it was adopted so fast: any BERT-initialized stack can run it on day one
+- answered the ITM TODO with its two real limits, that the data contains only positives so negatives must be manufactured and random ones are trivial, and that a fused score needs one forward pass per candidate. That sets up ITC as the fix rather than as an unrelated objective
+- resolved the ITC naming split. It is CLIP's objective, so the page now says so and links; changed alpha to beta to match [[clip]]; noted L_ITC and L_CLIP are one expression. Added the ITC/ITM names to the CLIP page and introduced "dual encoder" in its opening, so the two pages agree. Kept the InfoNCE subsection there, since the mutual-information derivation needs that name
+- rewrote MIM's opening as MLM with the modalities swapped, then said why the symmetry breaks: a masked word has one correct token, a masked region has a real-valued vector and no vocabulary. Everything that follows is models choosing what a visual target is. Named who does what and that ViLT and METER found MIM unhelpful
+- reworked the three case studies on the standing request to cut tables and de-emphasize results. Dropped all three results tables and the Flamingo benchmark figure, converted the surviving numbers to prose, and kept only ablations that say something about the mechanism
+- added the connective tissue that was missing: the three now read as one line of development, each reacting to what the previous gave up. VisualBERT's grounding analysis is framed as a test of its own premise rather than as a result, ViLBERT's caching is framed against the single-stream baseline it could not run, and Flamingo's freezing result is framed against both predecessors training the whole stack from a BERT initialization
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] revise | VLM page duplications, flow and notation
+
+- did the continuous top-to-bottom read I had skipped, having previously edited [[vision-language-models]] section by section. Five real problems, four of them introduced by the previous pass
+- the conditional language model was written twice with different notation: p_LN/p_SM in the decoder section and L_caption in the objectives section, the same factorization with two names, and neither LN nor SM was ever defined. The decoder section now states the factorization once with plain p, and L_caption is defined as its expected negative log rather than re-displayed
+- ViLBERT's five-number spatial vector appeared verbatim in both the visual-encoder section and its own case study, as did VisualBERT's lack of geometry. The encoder section keeps the comparison, since naming three models is what makes the point that b_m is a design choice; the case studies now refer back instead of restating
+- rebalanced the visual-encoder bullets, which had grown to four paragraphs for object regions against one line each for grids and patches. Grid and patch entries now answer the same question the section opens with, what each is willing to assume a unit is, and the section closes on the arc: the three arrived in that order and assume progressively less
+- the text-encoder section was a stub that did not deliver on what the overview promised. It now says why the text side has less to decide, and that whether a standalone text stack exists at all is settled by the fusion choice rather than by the text
+- made the modality notation match [[clip]] on request: H^I and H^T became H_I and H_T with upright subscripts, along with h_{I,m}, h_{T,n}, d_I, d_T, W_I, W_T and M_I. The superscript T had been colliding with the transpose, which is the same problem already fixed on the CLIP page
+- rewrote ViLBERT's Co-TRM in those markers, which also removes a worse collision: the paper writes the streams V and W, so V_W meant "values from the word stream" while V alone meant the visual stream. Now Q_I/K_T/V_T against Q_T/K_I/V_I, with a note that the figure uses the paper's letters
+- dropped VisualBERT's third naming scheme for the same objects, f_o/f_s/f_p, in favour of the page's a_m plus a segment and position embedding, so its visual embedding reads as the general construction minus b_m
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] revise | revert unrequested case-study cuts
+
+- restored the merged-attention model list ("VisualBERT, VL-BERT, UNITER, OSCAR, ViLT, GIT ...") to deleted. I had removed it, the user deleted it, and then a later edit of mine put it back. The edit failed on a stale old_string, I re-read the file, saw the sentence was gone, and reinstated it anyway in the replacement text
+- reverted the case-study cuts made in the flow pass. The user had said they would review the three case studies themselves and mentioned in passing that they disliked the tables and the results emphasis; that was notice of what they would look for, not an instruction to act. Restored the VisualBERT NLVR2 ablation table and its analysis, the "Heads that ground without supervision" heading and its numbers, the ViLBERT architecture comparison table, the zero-shot retrieval and depth-ablation paragraphs, the Flamingo ablation table, the scaling figure and the benchmark paragraph, and the two gating numbers
+- kept only the case-study edits that came from the user's own questions: the ViLBERT and VisualBERT geometry deduplications (asked to find duplications) and the notation changes including the Co-TRM rewrite in I/T markers (asked to match the CLIP page)
+- one addition left in place and flagged for the user rather than removed silently: the paragraph opening the VisualBERT section that frames the three systems as successive reactions
+- verified clean wiki lint and a successful production build
+
+## [2026-08-01] ingest | Lilian Weng's generalized VLM post
+
+- saved src:aee07abc03 and took only the conceptual points from it, per the user's constraint that no further paper case studies go on [[vision-language-models]]
+- swapped the merged-attention figure. The user had asked for the image from that post rather than a custom SVG; it turns out to be the VisualBERT paper's Figure 1, which the case study already used, so the higher-quality render from the LaTeX source now sits in the merged-attention section and the case study refers back to it instead of repeating it. The hand-drawn four-quadrant SVG is left in assets/ unembedded rather than deleted
+- added the section the page did not have: connecting vision and language with *no* training. Score-guided decoding keeps the LM's distribution and adds a CLIP term to the selection rule, so the image reweights candidates the LM was already considering; language-as-interface converts the image to captions or tags and prompts a text-only LM, so models exchange natural language rather than vectors. Both trail trained VLMs because a caption is a narrow channel, and both cost nothing
+- named the prefix-versus-insertion fork in the decoder section. Once you decide not to retrain the language model, either the projected visual vectors become a learned visual prefix, which is [[prefix-tuning]] with the prefix computed from an image, or cross-attention layers go inside the frozen stack, which is Flamingo. The page had the second without ever naming the first
+- added the blind baseline to the objectives motivation, which is the empirical form of the claim that section already made. Blacking the image out entirely still answers visual questions at a respectable rate, because a language model knows bananas are yellow and that "how many" is usually "two", so a VLM has to beat that baseline rather than merely score well
+- introduced the standard benchmarks and corpora in the tasks section: VQAv2, OK-VQA, TextVQA, NLVR2, VCR, Flickr30k, RefCOCO+, and COCO, Conceptual Captions and ALIGN on the training side. The case studies had been citing these without the page ever saying what they are
+- verified clean wiki lint and a successful production build
+
+## [2026-07-31] revise | RLHF section: the policy framing, Bradley-Terry, and the ablation axes
+
+- answered the standing question about why a language model "is" a policy. It is not an analogy: a policy is a conditional distribution over actions given a state and a language model is a conditional distribution over tokens given the context, so the identification is a relabeling. Added the mapping table plus the three properties that make it exact, that the context is a sufficient state by construction rather than by assumption, that the environment is deterministic and known so all randomness is the policy's own sampling, and that generation is a trajectory whose probability factorizes. Closed on what the framing buys, which is a way to optimize a non-differentiable score of a sampled object
+- rewrote Bradley-Terry from the ratio it actually is, answering the user's TODO. Strengths $s>0$ with $\mathbb{P}=s_w/(s_w+s_l)$, then $s=\exp(r)$ to allow a real-valued reward, then dividing through by $\exp r_w$ to recover the sigmoid. Added the log-odds identity, that a reward difference is a log odds ratio, and used it to explain why only differences matter and why InstructGPT normalizes the reward bias to zero on demonstrations
+- answered the second TODO, where the log comes from. Each comparison is a Bernoulli observation, the dataset likelihood is a product, and the log turns underflow and the product rule into a sum while preserving the maximizer. Negating and dividing by N gives the expectation form already on the page
+- expanded the policy-gradient step into the quick-reminder derivation from the lecture: the objective, gradient ascent, why the parameters being inside the sampling distribution blocks it, the score-function identity, and the Monte Carlo update rule read as weighted maximum likelihood where the reward is the coefficient on "make this sample more likely". Noted that the reward is never differentiated, so it can be a unit test or a human
+- answered where the ptx suffix comes from: the paper names the models PPO-ptx without expanding the abbreviation, and it is shorthand for the pretraining mix, so PPO and PPO-ptx are one objective at gamma = 0 and gamma > 0
+- rewrote the two ablation captions, which described the conclusion without saying what the axes were. Both are 1.3B sweeps with two panels, F1 against the coefficient on a log axis with dashed GPT-3 baselines, and validation reward over the same sweep. Explained the dashed lines as the tax being paid, the gamma >= 20 recovery point and the chosen 27.8, and the reward drop as the price. For the KL sweep, that beta = 2.0 at 100x the default still leaves both datasets short while reward has already collapsed, because the KL term constrains the response distribution and not the abilities no prompt exercises
+- resolved the two "is this needed?" TODOs by cutting duplication I had introduced. The InstructGPT data-flow table repeated the paper page, so the one conceptual point survives as three sentences in the reward-model section: ranking is cheaper per prompt than demonstrating, and the dataset sizes show it
+- replaced "Whose preferences?" and "What improved and what did not" with one section on what the reward model represents. The hiring description now lives on [[instruction-tuning]] and the results list on [[instructgpt-2022]], so this keeps only what teaches preference learning: the weak held-out-labeler test, why a single scalar cannot represent disagreement under Bradley-Terry, and why judging visible outputs rewards what looks good
+- added the DPO framing from the lecture as three moves, closed-form optimum, invert for the reward, substitute into Bradley-Terry so the normalizer cancels
+- verified 195 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] ingest | Retrieval-augmented language models lecture and script chapter 6
+
+- captured `src:c5fead394e` and reused the byte-identical script already stored at `src:d44d17cb61`
+- read all 46 lecture slides visually, including the handwritten annotations, and read script chapter 6 on PDF pages 41 to 48
+- created [[sparse-retrieval]] and [[dense-retrieval]] with TF-IDF, BM25, inverted indexing, DPR, contrastive negatives, vector search, index staleness, recall at k, and MRR
+- created "retrieval-augmented-generation" around the lecture's early, intermediate, and late fusion taxonomy, with the latent-document objective, a three-stage failure decomposition, and stage-preserving evaluation
+- created "realm", "retro", and "knn-language-models" with the models' training signals and retrieval interfaces derived in the shared vault notation
+- extracted four source figures without redrawing them, added two explanatory SVG diagrams, and listed the new retrieval track in navigation and the index
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] ingest | Personal TF-IDF garden note
+
+- captured the unmodified source as `src:fe139cb491` and preserved its three original TF, IDF, and combined-score figures under `assets/sparse-retrieval/`
+- rebuilt [[sparse-retrieval]] around the authored sequence: why term importance matters, four TF variants, the "offside rule" examples, the four-document calculation, inverted indexing, and BM25
+- corrected three technical boundaries in place: augmented TF is 1 for a maximum-frequency term rather than 0.75, denominator-only IDF smoothing can make ubiquitous terms negative, and BM25 does not make a term occurring in every document discriminative
+- clarified that the final TF-IDF table is an elementwise broadcast product rather than an ordinary matrix multiplication
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] expand | BM25 from TF-IDF
+
+- expanded [[sparse-retrieval]] with a constraint-led derivation of BM25 from the additive TF-IDF score, separating term-frequency saturation from the document-length pivot
+- derived the monotonicity, concavity, limiting cases, and half-saturation interpretation of the local term weight, with a numerical example showing what $k_1$ and $b$ change
+- added the probabilistic Robertson-Spärck Jones IDF, its negative-weight boundary, the common nonnegative variant, and the omitted query-frequency factor
+- compared TF-IDF and BM25 directly and explained BM25's popularity through robust defaults, exact lexical evidence, inverted-index efficiency, update cost, and score interpretability
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Sparse retrieval TODOs and full-page flow
+
+- addressed all 20 review TODOs on [[sparse-retrieval]] and then completed two further continuous reads of the full page
+- defined the vocabulary coordinates, one-vector-per-document representation, document-term matrix, query support, and exact source of sparsity before introducing TF-IDF
+- moved the lexical limitation into the introduction and preserved the original TF-IDF teaching sequence, offside examples, four-document calculation, and three authored figures
+- made augmented TF explicitly piecewise so absent terms remain at zero, then explained its interpolation between maximum-normalized counts and binary presence
+- rebuilt the inverted-index section from the forward mapping to posting lists, the accumulator equation, a two-list query example, its relation to caching, and its query-time work
+- rewrote BM25 around named TF and IDF factors, deriving monotonicity, boundedness, concavity, saturation, the lowercase document-length pivot, and the count required to reach a fixed TF value
+- expanded the binary independence model, relevance odds ratio, half-count smoothing, Robertson-Spärck Jones IDF, and the precise connection between its corpus-level role and the TF factor
+- removed the standalone comparison and popularity summaries, integrating their useful points into the motivation, derivation, indexing discussion, and final scoring rule
+- verified 201 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] restructure | Root-level information retrieval
+
+- moved [[sparse-retrieval]] and [[dense-retrieval]] from the large-language-models retrieval subtree into the root machine-learning information-retrieval section
+- removed the "retrieval-augmented-generation", "realm", "retro", and "knn-language-models" concept pages from the vault while preserving their raw sources and extracted assets
+- updated navigation, the index, relative image paths, and the retained pages so no live page links to the removed concepts
+- introduced bag of words as the raw-count sparse representation before TF-IDF, including its loss of word order and its length and common-term failure modes
+- visually reread lecture slides 25 to 27 and added the exact cosine expansion, the short-query ranking approximation, and the efficient inverted-list interpretation
+- added the lecture BM25 form in the page's notation and related it to the scaled, smoothed standard form, including why the omitted $k_1+1$ changes score scale but not ranking
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Sparse retrieval follow-up feedback
+
+- removed source-facing labels from [[sparse-retrieval]] so the page presents one synthesized account rather than narrating where individual equations appeared
+- ended the bag-of-words section at its two raw-count limitations and moved the TF-IDF introduction into the term-frequency section where those limitations begin to be addressed
+- defined $\ell_{\mathbf{d}}$ once as the total number of term occurrences and reused it for relative TF, posting lists, document normalization, and average document length
+- made terminology consistently use terms and separated the TF-IDF vector norm from the document length explicitly
+- reframed the additional BM25 equation as an unscaled variant within a family that differs by numerator scaling, IDF smoothing, and query-frequency treatment
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Dense retrieval buildup
+
+- rebuilt [[dense-retrieval]] from mean-pooled pretrained word embeddings through contextual encoders to retrieval-trained bi-encoders
+- linked the progression to [[word-embeddings]], [[word2vec]], [[contextualized-word-embeddings]], and [[bert]], while keeping one query-document notation throughout
+- retained document precomputation only as the serving consequence of independent encoding, including the need to refresh stored vectors when the document encoder changes
+- preserved ANN as a corpus-scale teaser and removed the retrieval-metrics and dense-sparse complementarity sections
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-01] revise | Bi-encoders, cross-encoders, and DPR
+
+- reorganized [[dense-retrieval]] into a general bi-encoder section, a separate cross-encoder section, and a later DPR case study
+- nested the contrastive objective and negative selection under DPR, with question-passage terminology throughout the case study
+- replaced the embedded DPR-only figure with the requested bi-encoder versus cross-encoder comparison and clarified which details in the diagram are implementation choices
+- updated the index description and verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-02] revise | Dense retrieval follow-up TODOs
+
+- resolved all six review TODOs on [[dense-retrieval]] and completed a second continuous read for notation and flow
+- derived cosine scoring from the inner product and explicit unit normalization
+- placed CoVe, ELMo, BERT, and Sentence Transformers in one progression from position-level contextual states to retrieval-trained sequence vectors
+- wrote cross-encoder reranking as top-$m$ selection over a first-stage candidate set
+- derived DPR's contrastive objective from categorical negative log-likelihood through the candidate softmax, log-sum-exp form, and score gradients
+- distinguished the Faiss library from the HNSW and IVFFlat index families while keeping ANN implementation details brief
+- verified 197 pages with clean wiki lint and a successful production build
+
+## [2026-08-02] cleanup | Retired retrieval artifacts
+
+- removed the unused figures for the deleted RAG, REALM, RETRO, and kNN language-model pages
+- removed the superseded DPR-only diagram after [[dense-retrieval]] adopted the bi-encoder versus cross-encoder comparison
+- retained the lecture PDF and TF-IDF garden source because [[sparse-retrieval]] and [[dense-retrieval]] still cite them
+
+## [2026-08-03] ingest | LLM security and privacy, part 1 of 2
+
+- archived seven lecture sources under `raw/lectures/`: the model-stealing, adversarial-examples, prompt-injection and poisoning decks, the differential-privacy and membership-inference decks, and the course's prose script covering both chapters
+- created the `security-and-privacy` track with six pages: [[model-privacy]], [[model-extraction]], [[distillation]], [[memorization]], [[membership-inference]], and [[differential-privacy]]
+- added the `security` tag to the taxonomy in `CLAUDE.md` and to `TAXONOMY` in `src/lint.rs`, since no existing tag covered the area and the course treats security and privacy as one subject
+- corrected the stealing deck's citation of Canales-Martínez et al. from 2013 to 2023, the paper being Eurocrypt 2024
+- separated three papers the deck presents as one: Carlini et al. 2021 for GPT-2 extraction, Nasr et al. 2023 for the leak rates and the divergence attack, and Rando and Tramèr et al. 2024 for the finetuning attack reaching 17%
+- rewrote the production-model attack in the script's column convention, so the reply matrix is $\mathbf{Q} = \mathbf{W}_u\mathbf{H}$ and matches the existing [[logits]] page rather than the slides
+- used the script's prose form $\tilde{\mathbf{W}} = \mathbf{U}\boldsymbol{\Sigma}$ over its boxed algorithm, whose step 4 returns $\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ and is therefore just the input matrix
+- documented both duals of the logit_bias attack, the slides suppressing seen tokens and the script promoting one chosen token
+- extracted 15 source figures from the decks and authored 12 SVG diagrams
+
+## [2026-08-03] revise | Style rules on plain words, in-figure captions, and source tables
+
+- added a plain-words rule to `[[style-guide]]` after feedback that "rung" is obscure, then replaced all 14 occurrences across [[context-free-languages]], [[finite-automata]], [[classical-language-models]], [[probability-spaces]], and the index
+- added a rule that the markdown alt text is the only caption, since an SVG ending in its own summary line renders two stacked captions and the inner one cannot be restyled or read as caption text
+- stripped in-figure captions from 22 SVGs and tightened each viewBox, moving the removed content into alt text where it was not already covered
+- added a rule that results tables from a source are reproduced as images rather than retyped, and replaced the extraction-cost table on [[model-extraction]] accordingly
+- verified 203 pages with clean `wiki lint` and a successful production build
+
+## [2026-08-03] ingest | LLM security and privacy, part 2 of 2
+
+- completed the `security-and-privacy` track with six integrity pages: [[adversarial-examples]], [[jailbreaks]], [[prompt-injection]], [[data-poisoning]], [[model-watermarking]], and [[llm-misuse]]
+- corrected the part 1 assumption that watermarking had no deck; it is covered on pages 55 to 66 of the prompt-injection deck, so the page draws on both the deck and script section 1.4
+- split jailbreaks from adversarial examples because the LLM case changes both the objective and the perturbation set, and the combined material ran to roughly 80 slides
+- added [[llm-misuse]] for the deck-only misuse section, which has no counterpart in the script and did not fit the four originally planned pages
+- placed the LLM inference attacks from that section alongside the aggregation argument on [[model-privacy]], since deducing a private attribute from public writing is a different failure from repeating training data
+- recorded the split between gradient proposal and exact evaluation in GCG, the reason affirmative-prefix loss works, and why transfer remains unexplained
+- traced the prompt-injection defences from delimiters through instruction hierarchy to dual-LLM isolation and CaMeL, noting that the SQL analogy fails because a parser enforces a boundary while a model only has a prior
+- separated the 1% needed to poison a reward model from the 5% needed for the backdoor to survive PPO into the policy
+- verified 209 pages with clean wiki lint and a successful production build
+
+## [2026-08-03] lint | Consistency pass over the security-and-privacy track
+
+- ran the semantic pass that the twelve pages had not received, since only [[model-extraction]] was reviewed against its neighbours at the time of writing
+- removed 10 prose semicolons, 9 of them on [[model-extraction]], which the style guide forbids
+- converted 42 British spellings to the vault's dominant American convention (behavior 61 to 22, normalize 12 to 0 elsewhere in the vault), covering behaviour, defence, neighbour, labour, favour, and judgement
+- corrected the sequence cross-entropy on [[membership-inference]], which was missing its minus sign and therefore stated a log-likelihood while the surrounding prose argued about lower loss; the script has the same error and the page now says so
+- confirmed notation is consistent across the track: varepsilon throughout, f for the trained model, M reserved for the randomized training algorithm in the differential-privacy sense
+- added a pointer from the [[model-privacy]] framing to the four integrity pages, which the reader previously had no route to from the track's opening page
+- linked [[model-watermarking]] to [[llm-misuse]], its only genuine neighbour beyond memorization
+- reordered navigation and the index to the course sequence, integrity before privacy, rather than the order the pages were written
+- verified 209 pages with clean wiki lint and a successful production build
+
+## [2026-08-04] restructure | Consolidated the security-and-privacy track
+
+- merged [[distillation]] into [[model-extraction]] as the behavioral-copy approach, so the page runs from imitation through the system prompt to exact weights in one escalation
+- added the Alpaca reading in both directions, an open community gaining instruction tuning it could not afford against a vendor's model being used to build a competitor, and a section on detecting distillation from traffic patterns rather than individual requests
+- added a system-prompt section resolving which attack class it belongs to: mechanically a jailbreak, in goal an extraction, and not a prompt injection because the user is the attacker rather than a victim
+- merged model-privacy, memorization, membership-inference, and differential-privacy into [[privacy-in-models]], since the four interlock: membership inference is the filter step of extraction, an output filter is itself a membership oracle, and differential privacy bounds exactly what membership inference measures
+- replaced hand-authored SVGs with the original published figures wherever the source contained one, covering the extraction threat model, teacher-student, Alpaca, the cipher analogy, the label-only boundary, ReLU cells, the transformer pipeline, reverse image search, GPT-2 extraction, and the membership inference game
+- built an ink-removal step that locates the blue annotation paths by fill color and paints their bounding boxes white, so slide regions can be used without handwriting
+- corrected three figures whose soft masks had been dropped on extraction and were rendering on black, including the lead figure on [[jailbreaks]]
+- replaced a figure that was a decorative download button captioned as a dataset table on [[data-poisoning]], and added the cost-versus-control plot showing ten dollars buys the backdoor threshold
+- removed every body reference to lectures, slides, and decks across the track, keeping the corrections they carried but phrasing them source-neutrally
+- verified 204 pages with clean wiki lint and a successful production build
+
+## [2026-08-04] lint | Final consistency pass over the security-and-privacy track
+
+- resolved a symbol collision on [[data-poisoning]], where $\phi$ denoted both the backdoor trigger indicator and the reward model's parameters; the trigger is now $\tau$ and the reward model keeps the $r_\phi$ used by [[preference-learning]]
+- bolded the input vectors on that page so it no longer mixed $x$ and $\mathbf{x}$ for the same object, matching the convention used across the vault
+- removed a positional "the previous page" reference on [[prompt-injection]] that depended on navigation order
+- refreshed stale updated dates so all seven pages read 2026-08-04
+- confirmed zero em dashes, zero prose semicolons, zero British spellings, and no body references to lectures or slides across the track
+- confirmed all 26 figure paths resolve, every figure carries descriptive alt text and an explicit width, and none render on a black background
+- confirmed no sentence is duplicated across pages, so shared ideas are linked rather than restated
+- verified 204 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Model-extraction fidelity
+
+- clarified that behavioral extraction measures fidelity to the target model rather than accuracy against ground-truth labels
+- unpacked the disagreement rate, including why a faithful copy reproducing the target's mistakes scores better than a copy that corrects them
+
+## [2026-08-10] revise | Watermark partition and detection
+
+- made the seeded vocabulary shuffle explicit and separated the work required during generation from the membership check required during detection
+- traced detection position by position, clarified repeated-token seeds, and distinguished scored positions from total text length
+
+## [2026-08-10] ingest | Discrete mathematics garden notes
+
+- archived the twelve unmodified sources from `content/garden/maths/discrete` under 249 of my earlier notes and copied 45 of their figures into `assets/<page>/`, renamed to the vault's lowercase-hyphenated style
+- created 17 pages in `concepts/mathematics/foundations/`, grouped in navigation as `logic-and-proofs`, `sets-and-relations`, `numbers-and-order` and `abstract-algebra`
+- split the five long sources rather than transcribing them one to one: `logicTheory` became [[propositional-logic]] and [[predicate-logic]], `proofs` became [[proofs]] and [[mathematical-induction]], `setTheory` became [[sets]] and [[number-sets]], `intervals` became [[intervals]] and [[supremum-and-infimum]], and `orderRelations` became [[order-relations]] plus [[real-numbers]], which absorbed the completeness, Archimedean, square-root and Young's-inequality material that is about the reals rather than about orders
+- translated `complexNumbers` from German into [[complex-numbers]], resolving its own TODO, and answered the trailing question about a definition "derived from a circle" by deriving Euler's formula from the three power series and reading $e^{i\varphi}$ as the unit circle
+- wrote the sections the sources left as stubs or open questions: the laws of logic with derivations rather than a list, the generalized De Morgan laws over quantifiers, strong induction and why the number of base cases matches the order of the recurrence, the smallest-counterexample method, Cantor's diagonal argument and Cantor's theorem, arbitrary unions and intersections over indexed families, function composition, inverses, image and preimage, and the whole algebraic hierarchy from magma to module
+- answered the source's question about why $\pi$ not being a polynomial root implies irrationality: transcendence is the stronger property, and every rational $p/q$ is a root of $qx - p$, so having no rational-coefficient polynomial rules out being rational. Also corrected the claim that no polynomial with *real* coefficients has $\pi$ as a root, since $x - \pi$ does
+- corrected the contrapositive proof template, which assumed the negated hypothesis and derived the negated conclusion, the reverse of what contraposition does
+- corrected the claim that $a \leq b$ and $c \leq d$ imply $ac \leq bd$, which is false without non-negativity ($a = c = -5$, $b = d = 1$ gives $25 \leq 1$), and restated it for non-negative numbers
+- corrected the argument that the irrationals are uncountable because they are a subset of $\mathbb{R}$, which proves nothing since $\mathbb{Q}$ is also such a subset, replacing it with the union-of-two-countable-sets contradiction
+- separated density from completeness in two places, since the source offered "infinitely many reals between any two" as the reason $\mathbb{R}$ is uncountable and as the content of completeness, and $\mathbb{Q}$ has that property while being countable and incomplete
+- corrected Young's inequality's optimal scaling factor from $\varepsilon = |a|/|b|$ to $\varepsilon = |b|/|a|$, which is the value giving equality, confirmed by the source's own worked numbers
+- fixed the greatest-common-divisor proof, whose final step concluded $d \leq \gcd(a,b)$ from $d$ being the smallest positive element of $S$ rather than from $d$ being a common divisor
+- distinguished $\equiv$ from $\iff$ as a claim about two statements versus a statement built from them, where the source recorded no real difference, and stated the connection that $p \equiv q$ means $p \iff q$ is a tautology
+- rewrote "logic theory is commonly referred to as boolean algebra" as the accurate claim, that $\{0,1\}$ under the connectives is the smallest Boolean algebra, and closed the loop on [[algebraic-structures]] where a Boolean algebra is defined as a complemented distributive lattice
+- adopted the function-compatible composition order for relations, $S \circ R$ for "R then S", against the source's left-to-right convention, and flagged the clash in place rather than silently switching
+- standardized $\mathscr{P}$ to $\mathcal{P}$ for power sets, fixed the copy-paste in the integer and real membership examples that tested every line against $\mathbb{N}$, and repaired the garbled completing-the-square and de Moivre root examples
+- kept the $\sqrt{2}$ irrationality proof on [[proofs]] only, where it is the archetypal contradiction argument, since both source pages carried the same proof. [[number-sets]] states the result and links to it
+- added cross-track links the sources had no way to make: diagonalization to [[undecidability]], counting descriptions to [[kolmogorov-complexity]], the free monoid to [[formal-languages]], semirings to the weighted extensions on [[finite-automata]] and [[context-free-languages]], fields to [[vector-spaces]], Hilbert spaces to [[inner-product]] and [[kernel-methods]], homomorphisms to [[linear-transformations]], complex rotation to [[positional-encoding]], and bags to [[sparse-retrieval]]
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Redrew the sets figures in manim
+
+- created the sibling project `../manim-wiki`, a uv project that renders the vault's figures with manim and copies the PNGs into `assets/`
+- replaced all 13 sourced images on [[sets]] with one consistent set of renders, and added a fourteenth for disjoint sets, which previously had a section and no figure
+- rendered every figure on a transparent background so the site's matte and its per-figure flip control both work, which meant choosing mid-tone colours legible on `#f6f6f4` and `#0e0e10` alike
+- took the site's own rule for the palette, B and W with purple only as signal: structure is grey and the accent marks whatever the figure is about, usually the shaded region
+- set figure text in LaTeX rather than a system font, so the notation matches the pages, which needed TeX Live plus manim's package list
+- redrew the opening three-circle diagram as an abstract A, B, C with each of the seven regions shaded by how many sets it lies in, replacing the dogs-cats-birds figure whose region labels were not all defensible
+- rewrote the alt text for every changed figure and widened the operation diagrams from 200 to 420 pixels, since the originals were small stock images
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Animated two sets figures and moved the assets to WebP
+
+- animated the power-set tree: one path is walked in full, answering whether each element is in the subset while a readout assembles $X$ from the empty set to $\{1,3\}$, and the remaining seven leaves then appear
+- animated the Cartesian product, filling one cell per pairing as each element of $A$ is walked along $B$, so the multiplication principle happens in view rather than being asserted by the finished grid
+- wrote both as ordinary manim scenes with `self.play`, since manim exports the frames itself as a transparent PNG sequence, and packed those frames into animated WebP in `render.py`, which is the only animated format carrying a real alpha channel
+- moved all 14 figures from PNG to lossless WebP, which is pixel-identical with the same transparency at 32% of the size, taking the folder from 936 kB to 552 kB even with two animations added
+- colored the subset panel's formula so $A$ is purple and $B$ is grey, matching the two circles, since the drawing carries no other names
+- strengthened the Cartesian plane's grid and extended it past the axes, so the figure reads as a plane rather than a boxed region
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Figure legibility on the light matte
+
+- tried the shaded regions at a lighter 0.38 and put them back to 0.55 after review, so the operation figures are unchanged in weight
+- moved $U$ out of the complement's shaded box and above it, since a grey label on the fill was hard to read on the light matte, and did the same for the partition labels by lowering the block tints
+- recut the partition with three wandering lines from an off-centre junction instead of equal wedges, so the blocks come out unequal in size and irregular in shape. Equal slices quietly suggest a partition must be tidy, when it asks only that the blocks be disjoint and cover the set
+- gave the Cartesian plane's axes arrowheads at both ends, filled rather than hollow, which needed set_color instead of set_stroke
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-10] revise | Redrew the relations figures in manim
+
+- redrew all ten figures on [[relations]] in the manim project, so the page now matches [[sets]] rather than the mixed sourced images it carried
+- merged the relation matrix and the digraph into one side-by-side figure, replacing the markdown table and the separate digraph image. The old figure drew a different relation from the table, "differs by exactly two" rather than the parity relation, and needed a paragraph to explain the mismatch. Both halves now show the same relation and the paragraph is gone
+- accented in each property figure exactly the cells and arrows its definition constrains, so the matrix is something to look at rather than a table to decode: the diagonal for reflexive and irreflexive, the mirrored pairs for the symmetry family, and the two-step chain with its short cut for transitive
+- hung each self-loop on the far side of its node from the rest of the graph, since a loop drawn always upward collided with the arrows arriving there
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for equivalence relations
+
+- added three figures to [[equivalence-relations]], which had none, choosing the three ideas that prose states but cannot show
+- drew the block structure in the matrix-and-digraph pair from [[relations]], so an equivalence relation is visibly a special case rather than a new object: the digraph falls into separate complete clusters and the matrix is block diagonal. Added a paragraph making each property responsible for one feature of that picture, and noting that a single arrow across would drag two clusters into one
+- drew the quotient as $A$ with its classes outlined, an arrow, and $A/R$ holding one point per class, since "forgetting the distinctions" is exactly a five-to-two collapse
+- drew congruence modulo 3 as three positions cycled by adding one, which is what keeps the number of classes finite and why the arithmetic survives the quotient
+- fixed `render.py`, which assumed the vault asset folder already existed and so silently copied nothing for a new figure module
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for order relations
+
+- redrew the total-order chain in manim, which was the last sourced PNG on the track, and drew it vertically so the collapse to a single line reads at a glance
+- added a divisibility poset on $\{1,2,3,4,6,8,12\}$ as the untidy counterpart to the power set and the chain, since those two are unrepresentatively clean: it has levels of different widths, a pair of crossing edges, and two elements at the top
+- said what a crossing means, which is nothing. Only height carries order in a Hasse diagram, so a crossing is an artefact of the layout, removable here by drawing 6 on the right and not removable at all for some posets
+- added a two-panel figure for maximal against greatest, one top element beside two, which is the whole distinction and the one the prose had been carrying alone
+- trimmed each Hasse edge along its own direction rather than by a fixed vertical gap, so steep and shallow edges clear their labels equally
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for functions
+
+- redrew all nine sourced figures on [[functions]] in manim, reusing the mapping diagrams from [[relations]], since a function is a relation with one extra requirement and drawing it the same way makes that requirement visible rather than merely stated
+- merged the two "is this a function" images into one two-panel figure and highlighted both failures, the element with two arrows and the elements with none
+- gave each of injective, surjective and bijective a holds-and-fails pair rather than a single diagram, with the accent marking exactly what breaks: the shared target, the unreached element, or both
+- animated the value table becoming a graph, lighting each column in turn as its pair lands as a point and drawing the line once all five are placed, then noted what the animation cannot show, that a table lists finitely many pairs while the graph has one for every real number
+- added an image and preimage figure, one function drawn twice, so the two operations differ only in which way the arrows are read. The unreached element is in the chosen output set on the right, which is what makes a preimage smaller than expected
+- rebuilt the inverse graph around the page's own example, $f(x) = 2x+1$ against its inverse, rather than the unrelated exponential the sourced image used
+- namespaced the intermediate renders by folder in `render.py`, since two modules may legitimately use one figure name, as relations and functions both do for composition
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Function figure alignment and the four set names
+
+- split the image and preimage figure in two, since one panel could not carry four names. [[functions]] now shows domain, codomain and image together, and the preimage separately with the chosen set labelled $S$, which the earlier figure highlighted without ever saying what it was
+- chose the underlying map so each marked set is contiguous in its oval, because a rectangle drawn around non-adjacent elements silently encloses the one between them
+- kept an element in $S$ that nothing maps to, so the figure shows a preimage coming out smaller than the set it was taken from
+- fixed the panel captions, which were placed under each panel and so followed a bounding box that depends on how the arrows happen to run. They now sit on one baseline
+- added a `fit` step that measures a finished drawing and shrinks it only if it would leave the frame, so hand-written positions can no longer clip silently
+- moved the set labels off the ellipse outlines they were sitting on, keeping the vertical position of the hull each one names
+- made the highlighted table entries bold as well as accent-coloured, since colour alone was faint on the light matte, and added column separators with the plot's x axis lined up on the table's own rule
+- replaced the animated bold swap, which morphed one set of glyphs into another and passed through shapes that were neither
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for complex numbers
+
+- redrew all six sourced figures on [[complex-numbers]] in manim, the last page on the track still carrying sourced images, and added three the page never had
+- gave every figure one plane at one scale, since half of them are about angles and a stretched axis would misdraw each one. The plane now takes a span per axis at a shared unit, so a figure that lives in the first quadrant crops the empty stretch of axis instead of shrinking its own content to fit it
+- added the four powers of $i$ as quarter turns around the unit circle, placed where multiplication becomes a rotation-scaling rather than back where the cycle is first computed, so the figure arrives once the reader has the geometry to read it
+- added the $n$-th roots as a regular pentagon, with $\tfrac{\varphi}{n}$ measured from a drawn real axis and $\tfrac{2\pi}{n}$ between successive roots. The angle was previously measured from an axis that was not on the page
+- animated $e^{i\varphi}$ walking once around the unit circle with its two coordinates tracked, which is Euler's formula being read off rather than asserted
+- made the addition figure earn its name by drawing the difference as the parallelogram's other diagonal, and opened the angle between the two numbers so all four labels fit inside
+- split the three arrows in the conjugation figure across three colours, since the same purple for a number and both of its images said they were the same kind of thing
+- extracted `shapes.py` in manim-wiki for the primitives more than one page needs, which `scenes/relations.py` had become a de-facto library for
+- fixed a stale-frame bug in `render.py`: a shorter re-render overwrote frame 0 onward and left the old tail behind, so an animation kept frames from a longer previous version
+- renamed the four duplicated headings, since addition, multiplication, division and powers each appeared once under arithmetic and again under the geometry
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | One arrow style and manim's own coordinate systems
+
+- routed every arrowhead through one factory in manim-wiki's `shapes.py`, so straight arrows, curved steps, self-loops and axis tips all carry the same filled triangle at one size. Axis tips had been silently oversized all along, since `NumberLine` sizes its tip with `tip_width`/`tip_height` and ignores the `tip_length` the old code passed, and `add_tip` on a bare arc falls back to an oversized default width, which is what made the loop heads squat
+- named five stroke tiers in `theme.py`, subject over arrows over outlines over guides over hairlines, and swept the two dozen ad-hoc widths in the scenes onto them, with two shared dot radii doing the same for marked points
+- rebuilt the Cartesian plane on manim's `NumberPlane` and the complex plane on `ComplexPlane`, sharing one `AXIS_STYLE` with the plot axes, so a plane looks the same on every page and a complex position comes straight from the number via `n2p`. The complex figures gained the same faint unit grid the Cartesian plane already had
+- rebuilt the value table as manim's `MathTable`, replacing the hand-measured grid, with the plot's x axis still lined up on the table's own rule
+- redrew the power-set Hasse diagram through the shared `hasse_of`, whose edges now trim to each label's own extents, so a wide subset label and a bare digit get the same clearance. [[order-relations]] embeds the same figure, so `render.py` now copies a figure to every folder its `also` attribute names, replacing the hand-copied duplicate that had gone stale, and the leftover `total-order-hasse.png` is gone
+- extracted `chain_mapping` for the two composition figures, which had drawn the same three-oval chain independently on [[relations]] and [[functions]]
+- kept the digraphs and Hasse diagrams hand-rolled deliberately, since manim's `Graph` cannot draw self-loops, merge a symmetric pair into one two-headed arrow, or trim edges clear of bare labels, and said so in the docstrings
+- rewrote all 51 figure captions across the six pages to state what each figure means rather than what it looks like, since the site shows the alt text as the visible caption: the intersection caption now says an element must be in both sets to survive, not that a lens-shaped overlap is shaded
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for countability
+
+- drew six figures for [[countability]], which had one sourced PNG and nothing else, and made three of them animations, since every claim on the page is that some set can or cannot be put in a list and a list is a process rather than a picture
+- animated Cantor's diagonal: the list is granted first, row by row, and only then is $y$ built one digit at a time, so the argument reads as answering a list that already exists rather than racing it
+- drew Cantor's theorem as a membership table with the same boxed diagonal and the same row underneath, since it is the same argument with $\in$ where the digits were, and one shared `marked` helper draws the boxes in both
+- animated the walk through the grid of fractions, striking each value already listed in lower terms, and cut the strike to the fraction's own corners after a longer one read as one more arrow crossing the grid
+- animated the integers as hops alternating outward from 0, at a fixed turning angle so each arc is as tall as its jump is long, which makes the widening zigzag the walk reaching further out
+- replaced the zooming figure, which was the page's last sourced image, and made its points explicitly rational, so the figure now shows what the paragraph after it claims: the microscope cannot tell $\mathbb{Q}$ from $\mathbb{R}$
+- drew that zoom by taking the simplest fraction in each equal part of the window rather than every fraction below a denominator cap. The cap version left the hundredfold window bare except for a clump beside $\frac{1}{3}$, which is a fact about the cap and not about $\mathbb{Q}$
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Countability figures and the missing motivation
+
+- added a seventh figure for the finite case, so the three pairings on the page are one drawing three times: source on top, target under it, one arrow per column, and the map named beside it. The finite one is the one that stops, which is the only difference and now the visible one
+- extracted `paired_rows` in manim-wiki for that shape, and `Diagonalisation` for the other one the page uses twice. The two diagonal figures were laid out independently and came out at different scales, so the same font size rendered forty percent larger in one than the other. They now share a canvas, a column pitch, a row step and the whole animation, and [[countability]]'s power-set table animates like its digit table because it is the same class
+- named the even numbers $E$ rather than writing $2\mathbb{N}$ in the figure, and gave [[countability]] the definition on first mention
+- gave the integers animation the page's own piecewise $f$, since the other two pairings carry their formula and it did not
+- fixed "the even numbers and the odd numbers are countable, by halving", which was true of the evens and meaningless for the odds. They now get $2k \mapsto k$ and $2k - 1 \mapsto k$
+- said why the diagonal walk may skip a fraction, which the page had asserted and never justified: deleting entries from a list leaves a list, and separately the walk hands out positions by a formula, $N(\tfrac{p}{q}) = \tfrac{(p+q-2)(p+q-1)}{2} + p$, injective on lowest terms, so the skipped cells are unused positions rather than deletions
+- redrew the zoom on fixed denominators, $\tfrac{k}{20}$ then $\tfrac{k}{200}$ then $\tfrac{k}{2000}$, so the points are evenly spaced and the picture states something exact: three marked points become twenty-one for a denominator ten times larger. The previous sampling was uneven enough to read as an accident of the drawing
+- wrote the motivation the later sections never had. Uncountable sets now open on what makes the claim hard (it must defeat every list, not merely the ones tried), the diagonal argument on why an arbitrary list is enough and what the grid and its diagonal are, and Cantor's theorem on the fact that nothing in the first proof depended on digits
+- said outright that diagonalization is a recipe that survives changing the entries and the disagreement, with the power set theorem and [[undecidability]] as the two adaptations
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Pairing direction, powers of ten, and a wording rule
+
+- turned the evens figure around to run $E \to \mathbb{N}$, since it was the only pairing on the page starting from $\mathbb{N}$ while the other two counted a set with the naturals. All three now run counted-set down to positions, and accent means the counted set throughout, which lets the $\mathbb{N}$ row light up 2, 4 and 6 to show $E$ sitting inside the set it was just matched with
+- redrew the zoom on tenths, hundredths and thousandths, which is what the prose beside it names. The old $\tfrac{k}{20}$, $\tfrac{k}{200}$ families matched nothing in the text and, drawn as an even lattice, read as an inventory of what lies between 0 and 1. The figure now magnifies the gap between two *neighbouring* marks and shows nine more appearing inside it, which claims only what is true of the family drawn
+- carried the diagonal argument from $(0,1)$ to $\mathbb{R}$, which the proof had asserted in its first line and never done: a list of $\mathbb{R}$ becomes a list of $(0,1)$ by deletion, and $x \mapsto \tan(\pi(x - \tfrac{1}{2}))$ makes the two exactly equinumerous
+- added a style rule against the terse negating fragment ("It is not.", "They do not always arrive.") after the user flagged it, and removed all six instances across [[language-modeling]], [[privacy-in-models]], [[preference-learning]], [[probability-spaces]] and [[countability]]
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Split foundations into discrete mathematics and number systems
+
+- `mathematics/foundations/` had grown to 22 pages covering two unrelated subjects, and the name had stopped meaning anything more than "prerequisite". Split it in two, at the same nesting level, so no `../` in any image path changed
+- `discrete-mathematics/` takes the fourteen pages a discrete course would recognize: [[propositional-logic]], [[predicate-logic]], [[proofs]], [[mathematical-induction]] and [[recurrence-relations]]; [[sets]], [[relations]], [[equivalence-relations]], [[order-relations]], [[functions]] and [[countability]]; and [[factorial]], [[binomial-coefficient]] and [[combinatorics]], which now sit under their own `counting` group in navigation rather than loose at the top
+- `number-systems/` takes the other eight: [[scientific-notation]], [[absolute-value]], [[number-sets]], [[real-numbers]], [[intervals]], [[supremum-and-infimum]], [[complex-numbers]] and [[algebraic-structures]]. It is named for what it holds rather than left as whatever discrete mathematics did not take
+- [[algebraic-structures]] is the one page that could have gone either way, since lattices and Boolean algebras are discrete and the magma-to-field hierarchy is not. It sits with the number systems it classifies, keeping its own `abstract-algebra` group, which is where a future group or ring page joins it
+- the `foundations` label is gone from `navigation.json` and `index.md`. It was the vault's only track named for its position in the reading order rather than its subject
+- page URLs changed with the folders, `/notes/mathematics/foundations/...` becoming `/notes/mathematics/discrete-mathematics/...` and `/notes/mathematics/number-systems/...`. Wikilinks resolve by slug, so no link needed touching
+- verified 221 pages with clean wiki lint and a successful production build, with the figures on the moved pages resolving at the new routes
+
+## [2026-08-11] expand | Figures for absolute value, number sets and intervals
+
+- drew twelve figures across the three pages of [[number-systems]] still carrying sourced PNGs, and deleted all four of those images
+- [[absolute-value]] gets the distance read off the line twice, from zero and between two points, since the page claims those are one measurement; the graph with a coloured branch per case of the definition; and the triangle inequality twice, once on the line as the cancellation that makes it strict and once as the vector triangle the name comes from
+- added prose for the cancellation figure, which the page had never explained. It listed the inequality and proved it without ever saying why it is an inequality rather than an equation
+- [[number-sets]] gets the five sets as nested rings with a representative number in each, so the ring a number lands in says which extensions were needed to reach it; the chain of extensions animated, with the expression that fails above each arrow and the answer it gains below; and the real line with rationals and irrationals interleaved
+- added an algebraic-against-transcendental figure, since the page spends a paragraph on an implication running one way only and $\sqrt{2}$ sitting outside $\mathbb{Q}$ but inside the algebraic numbers is the whole content of it
+- [[intervals]] gets all seven forms sharing one pair of endpoints, so the bracket is the only variable; the same bounds attained and not attained, which the prose describes and the old table could not show; the sequence walking to a limit $(0,1)$ does not contain, animated, with the bracket then closing to catch it; and the two independent ways compactness fails
+- extracted `real_line` into manim-wiki's `shapes.py`, hand-rolled rather than built on manim's `NumberLine`, which draws an arrowhead at one end only. Three pages now draw a line that runs on in both directions
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | The derivative of the absolute value, and clearer figures for it
+
+- gave [[absolute-value]] the section it was missing. The page defined a function, proved two inequalities about it and never differentiated it, which leaves out the one property a reader coming from optimization actually needs
+- the derivative is the sign function away from the origin and undefined at it, with the failure proved from the two one-sided limits of $\tfrac{|h|}{h}$, which are $1$ and $-1$ and never approach each other
+- drew the derivative as a step with a hollow ring at each end of the jump, and hid that panel's vertical axis, since the jump sits exactly on $x = 0$ and an axis there runs straight through both rings. The panels are aligned instead, which locates the origin without drawing over it
+- drew the corner as a fan of candidate tangents, which is the subdifferential $[-1,1]$, and said what it is for: $0$ lies inside it, so the origin is a minimum with no derivative vanishing there, which is why $L_1$ penalties drive weights to exactly zero and why [[linear-regression|Lasso]] has no closed form
+- rebuilt the graph figure as the fold it actually is. It was two coloured branches asserting the piecewise definition, and it is now $y = x$ with its lower half reflected up, animated, so the mirror is visible and one colour does the work two were doing
+- linked [[inner-product]] from the triangle-inequality note, which had described the vector form and its proof without pointing at the page that gives them
+- dropped the shaded rings from both nested-set figures. At the opacity that keeps accent readable on two mattes the fill just reads as grey, so the irrationals are named $\mathbb{R} \setminus \mathbb{Q}$ in the ring instead
+- moved `endpoint` from the intervals module into `shapes.py`, since the derivative step needs the same hollow ring
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Two marks on the number-set rings
+
+- accented the polynomial $x^2 - 2$ on the algebraic figure. It was the one mark left in ink, on the grounds that a polynomial is not a number, but it is there to say why $\sqrt{2}$ sits in that ring and so belongs with the number rather than set apart from it
+- named the irrational ring in words rather than as $\mathbb{R} \setminus \mathbb{Q}$, which also matches the sibling figure, where the two rings are labelled "algebraic" and "transcendental"
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for the real numbers and for the supremum
+
+- drew seven figures for the last two pages of [[number-systems]] carrying sourced images, and deleted all three of those
+- [[real-numbers]] gets completeness as the same two sets drawn twice, once in $\mathbb{R}$ and once in $\mathbb{Q}$, differing by exactly one mark. That is the entire difference between the two number systems, and the figure spends nothing else saying it
+- animated the Archimedean property as the walk it describes, a short step laid end to end until it passes the point named in advance
+- drew the sign-reversal rule as two arrows that cross, which is the content of "multiplying by a negative reverses the inequality" and the part of the order axioms the page flags as the one to watch
+- plotted Young's inequality against $\varepsilon$ for the page's own $a = 3$ and $b = 4$, so the trade the parameter buys is visible: the bound touches $2|ab|$ at $\tfrac{4}{3}$ and lifts away either side, and the example's three values are marked on it
+- [[supremum-and-infimum]] gets the two sets of bounds drawn as rays, closed at exactly the end the set is open at, which is the sentence the page had been carrying alone
+- animated the epsilon characterization, stopping the shave well short of zero: taken all the way, the measured gap closes to nothing, its two arrowheads meet in a blob and every label piles onto one point, which shows less than the wider gap does
+- drew set addition on three aligned lines with the two sums written under the endpoints they come from
+- reused the intervals figure for attained and unattained bounds here through `also`, rather than drawing a near-copy that could drift, since the paragraph on this page already describes exactly that figure
+- moved `stretch` and the endpoint kinds into `shapes.py`, which three pages now draw
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] expand | Figures for vectors and linear equations
+
+- redrew all fifteen sourced figures on [[vectors]] and [[linear-equations]], the first two pages of the linear algebra track, and deleted the eleven PNGs and four SVGs they replace
+- put every vector figure on one plane through one `vec` helper, and carried the same $\mathbf{x}$ and $\mathbf{y}$ across addition, subtraction and both readings of a difference, so the operations can be read against each other rather than each drawing being read from scratch
+- animated associativity as two routes through the same three movements arriving at the same point, which is the one claim on that page that is about a process
+- built the four combination types by `shift` rather than `move_to`, after the first render put the panels on top of each other: each panel holds a different shape, so re-centring by bounding box lines up their extents instead of their origins
+- shortened the two vectors in that figure until the line through their tips had room to run past both before leaving the panel, since that overshoot is the only thing separating the affine panel from the convex one
+- retied the three-solution-cases figure to the page's own three systems, $x + y = 2$ against $x - y = 0$, $x + y = 3$ and $2x + 2y = 4$, and wrote each pair under its panel, so the figure and the example beside it are the same lines
+- started every line in that figure at the axis and stopped it short of the tip, since the first version ran two of them straight through an arrowhead
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | All six routes, and which way a difference points
+
+- redrew the associativity figure to show every route rather than two of them. Its faint scaffold is the eight running totals joined by the single steps between them, so all six orders are on the page at once and each animated route is one way of walking it from the origin to the opposite corner. The page already said the count is $n!$ and the figure now agrees with it
+- answered the question the subtraction figure had been dodging, which is which of the two heads the arrow points at. It is now two panels differing in nothing but the arrow's direction, and [[vectors]] states the rule outright: the difference points at whichever vector is written first, because $\mathbf{y} + (\mathbf{x} - \mathbf{y}) = \mathbf{x}$ leaves it nowhere else to end
+- tied that rule back to $\overrightarrow{AB} = B - A$ from the top of the same page, ends minus starts, which the page had defined and never once connected to subtraction
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Six routes in six colours
+
+- put the colours back on the associativity figure. The scaffold version drew all six routes but in one grey, so the many-routes reading was there and the many-colours one was not, which is what the sourced figure had been carrying
+- laid the six routes slightly apart across the line they all follow, since they share edges and each new colour drawn on top would otherwise bury the last, leaving one visible route out of six
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Back to the grey scaffold for associativity
+
+- reverted the six-colour associativity figure to the scaffold version on the user's preference. The scaffold shows every route at once in one grey and traces each of the six in accent over it, where the colour version competed with itself: six SERIES hues at full strength in one small figure read as six unrelated things rather than one destination reached six ways
+- the earlier entries for both versions stand as written, since this log is a record of what was done rather than of what survived
+
+## [2026-08-11] expand | Figures for the inner product
+
+- redrew all eight sourced figures on [[inner-product]] and added three, so the page's central operation is finally drawn rather than only computed
+- added the dot product as a projection, which the page had never pictured. $\lVert \mathbf{x} \rVert \cos\theta$ is the shadow $\mathbf{x}$ casts on the line through $\mathbf{y}$, and the product is that shadow times $\lVert \mathbf{y} \rVert$, which is the sentence every later section rearranges
+- added the sign of the dot product across three panels, acute, right and obtuse, since the orthogonality test $\mathbf{x} \cdot \mathbf{y} = 0$ reads as an accident of the formula until the crossover is visible
+- added the cross product, the one section on the page that had no figure at all, as the parallelogram its inputs close with the product leaving the plane at right angles
+- drew both three-dimensional figures through a fixed cabinet projection rather than manim's 3D scenes, so they keep the same strokes and arrowheads as every other figure on the track. The Euclidean norm now shows Pythagoras used twice, the base diagonal and then the space diagonal
+- dropped the right-angle square from the three-dimensional figures where it marked a right angle of space: in projection that angle is not a right angle on the page, so the square would be a lie
+- reused the triangle-inequality figure from [[absolute-value]] through `also`, and moved both pages onto $\mathbf{x}$ and $\mathbf{y}$, which vectors and inner-product already used, so one drawing serves both without a letter clash
+- verified 221 pages with clean wiki lint and a successful production build
+
+## [2026-08-11] revise | Four more figures for the inner product, and a bigger Pythagoras
+
+- split the Euclidean norm in two so each half gets the room it needs, and gave the three-dimensional one proper axes with arrowheads and labels at readable size. The prose between them now says what the second figure is for: a third component costs nothing new, only Pythagoras a second time
+- moved the three norm names into a row under the plane. Every interior placement collided with one outline or another at that size, and the colours already say which name belongs to which shape
+- said outright that the angle runs from $0^\circ$ to $180^\circ$ and no further, which the page had used without stating. The dot product is symmetric, so it carries no sense of turning from one vector to the other and a reflection casts the same shadow, which the new figure draws
+- animated Cauchy-Schwarz, since the inequality is a claim about every angle at once and a still can only show one. The bar reaches its ceiling exactly when the two vectors lie along one line
+- answered the two things about the cross product's length that are easy to assume wrongly: a cross product of unit vectors is not a unit vector, since its length is $\sin\theta$ and equals one only for perpendicular inputs, and the unit normal takes the usual division. The figure now marks $\hat{\mathbf{n}}$ shorter than the product it comes from
+- added the right-hand rule as two panels differing only in the order of the sweep, which is anticommutativity and is also why a hand has to be named at all: orthogonality fixes the line the product lies on, and only a convention picks which end of it
+- verified 221 pages with clean wiki lint and a successful production build

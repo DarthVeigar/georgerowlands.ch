@@ -11,6 +11,20 @@
           ],
           "children": [
             {
+              "label": "computer-vision",
+              "pages": [
+                "vision-language-models",
+                "clip"
+              ]
+            },
+            {
+              "label": "information-retrieval",
+              "pages": [
+                "sparse-retrieval",
+                "dense-retrieval"
+              ]
+            },
+            {
               "label": "supervised-learning",
               "pages": [
                 "bias-variance-tradeoff",
@@ -137,6 +151,18 @@
                     "preference-learning",
                     "prompting"
                   ]
+                },
+                {
+                  "label": "security-and-privacy",
+                  "pages": [
+                    "adversarial-examples",
+                    "jailbreaks",
+                    "prompt-injection",
+                    "data-poisoning",
+                    "watermarking",
+                    "privacy-in-models",
+                    "model-extraction"
+                  ]
                 }
               ]
             },
@@ -157,13 +183,62 @@
           "label": "mathematics",
           "children": [
             {
-              "label": "foundations",
+              "label": "discrete-mathematics",
+              "children": [
+                {
+                  "label": "logic-and-proofs",
+                  "pages": [
+                    "propositional-logic",
+                    "predicate-logic",
+                    "proofs",
+                    "mathematical-induction",
+                    "recurrence-relations"
+                  ]
+                },
+                {
+                  "label": "sets-and-relations",
+                  "pages": [
+                    "sets",
+                    "relations",
+                    "equivalence-relations",
+                    "order-relations",
+                    "functions",
+                    "countability"
+                  ]
+                },
+                {
+                  "label": "counting",
+                  "pages": [
+                    "factorial",
+                    "binomial-coefficient",
+                    "combinatorics"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "number-systems",
               "pages": [
                 "scientific-notation",
-                "absolute-value",
-                "factorial",
-                "binomial-coefficient",
-                "combinatorics"
+                "absolute-value"
+              ],
+              "children": [
+                {
+                  "label": "numbers-and-order",
+                  "pages": [
+                    "number-sets",
+                    "real-numbers",
+                    "intervals",
+                    "supremum-and-infimum",
+                    "complex-numbers"
+                  ]
+                },
+                {
+                  "label": "abstract-algebra",
+                  "pages": [
+                    "algebraic-structures"
+                  ]
+                }
               ]
             },
             {
@@ -311,7 +386,13 @@
       "pages": [
         "attention-2017",
         "gpt2-2019",
+        "clip-2021",
+        "visualbert-2019",
+        "vilbert-2019",
+        "flamingo-2022",
+        "flan-2021",
         "instructgpt-2022",
+        "flan-scaling-2022",
         "neural-text-degeneration-2020",
         "tokens-to-characters-2025",
         "cove-2017",

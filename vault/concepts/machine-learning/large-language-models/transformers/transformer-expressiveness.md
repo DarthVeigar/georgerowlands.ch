@@ -124,7 +124,7 @@ $$
 
 The score is minus the **distance from $j$ to the target position**, so it is maximal, and equal to $0$, exactly when $j = t-h$. Hard attention therefore puts all its weight on that one position and the head returns $\llbracket y_{t-h}\rrbracket$.
 
-![At step 12 with head 3, the query is (9, 1) and each position j exposes the key (minus 1, j). The scores form a V shape rising from minus 8 to 0 at position 9 and falling to minus 2 at position 11, so hard attention puts weight one on position 9 and zero everywhere else|700](../../../../assets/transformer-expressiveness/ngram-head-lookup.svg)
+![At step 12 with head 3, the query is (9, 1) and each position j exposes the key (minus 1, j). The scores form a V shape rising from minus 8 to 0 at position 9 and falling to minus 2 at position 11, so hard attention puts weight one on position 9 and zero everywhere else. Heads 1 to n minus 1 run this in parallel with different offsets, between them naming the whole n-gram.|700](../../../../assets/transformer-expressiveness/ngram-head-lookup.svg)
 
 Two mechanisms here are worth keeping.
 

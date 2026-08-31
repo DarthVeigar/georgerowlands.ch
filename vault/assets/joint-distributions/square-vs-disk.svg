@@ -42,5 +42,4 @@
     <text class="formula" x="113" y="282" text-anchor="middle">vertical length shrinks near |x| = 1</text>
   </g>
 
-  <text class="small" x="380" y="305" text-anchor="middle">The marginal density of X is proportional to the vertical slice length.</text>
 </svg>

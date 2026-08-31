@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="860" height="320" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="34" text-anchor="middle" fill="#0f172a" font-size="21" font-weight="700">An inverted index visits postings, not the whole corpus</text>
+
+  <g transform="translate(34 74)">
+    <text x="100" y="0" text-anchor="middle" fill="#64748b" font-size="13">query terms</text>
+    <rect x="22" y="18" width="156" height="44" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="100" y="46" text-anchor="middle" fill="#0f172a" font-size="15">neural retrieval</text>
+    <rect x="22" y="82" width="70" height="38" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="57" y="106" text-anchor="middle" fill="#0f172a" font-size="14">neural</text>
+    <rect x="108" y="82" width="70" height="38" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="143" y="106" text-anchor="middle" fill="#0f172a" font-size="14">retrieval</text>
+    <line x1="78" y1="62" x2="61" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="122" y1="62" x2="139" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  </g>
+
+  <g transform="translate(252 74)">
+    <text x="118" y="0" text-anchor="middle" fill="#64748b" font-size="13">dictionary and posting lists</text>
+    <rect x="0" y="18" width="236" height="196" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+    <text x="18" y="48" fill="#0f172a" font-size="14" font-weight="700">neural</text>
+    <rect x="88" y="31" width="42" height="26" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="109" y="49" text-anchor="middle" font-size="12">d1</text>
+    <rect x="140" y="31" width="42" height="26" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="161" y="49" text-anchor="middle" font-size="12">d4</text>
+    <rect x="192" y="31" width="30" height="26" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="207" y="49" text-anchor="middle" font-size="12">d8</text>
+
+    <text x="18" y="92" fill="#0f172a" font-size="14" font-weight="700">retrieval</text>
+    <rect x="88" y="75" width="42" height="26" rx="5" fill="#dcfce7" stroke="#10b981"/>
+    <text x="109" y="93" text-anchor="middle" font-size="12">d1</text>
+    <rect x="140" y="75" width="42" height="26" rx="5" fill="#dcfce7" stroke="#10b981"/>
+    <text x="161" y="93" text-anchor="middle" font-size="12">d3</text>
+
+    <text x="18" y="136" fill="#64748b" font-size="14">language</text>
+    <rect x="88" y="119" width="42" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+    <text x="109" y="137" text-anchor="middle" font-size="12">d2</text>
+    <rect x="140" y="119" width="42" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+    <text x="161" y="137" text-anchor="middle" font-size="12">d4</text>
+
+    <text x="18" y="180" fill="#64748b" font-size="14">index</text>
+    <rect x="88" y="163" width="42" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+    <text x="109" y="181" text-anchor="middle" font-size="12">d3</text>
+    <rect x="140" y="163" width="42" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+    <text x="161" y="181" text-anchor="middle" font-size="12">d8</text>
+  </g>
+
+  <line x1="212" y1="174" x2="246" y2="138" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g transform="translate(552 74)">
+    <text x="120" y="0" text-anchor="middle" fill="#64748b" font-size="13">score only the union</text>
+    <rect x="0" y="18" width="240" height="196" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="22" y="38" width="196" height="30" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="34" y="58" fill="#0f172a" font-size="13">d1</text>
+    <rect x="74" y="46" width="126" height="10" rx="5" fill="#10b981"/>
+
+    <rect x="22" y="80" width="196" height="30" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="34" y="100" fill="#0f172a" font-size="13">d4</text>
+    <rect x="74" y="88" width="82" height="10" rx="5" fill="#3b82f6"/>
+
+    <rect x="22" y="122" width="196" height="30" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="34" y="142" fill="#0f172a" font-size="13">d3</text>
+    <rect x="74" y="130" width="58" height="10" rx="5" fill="#3b82f6"/>
+
+    <rect x="22" y="164" width="196" height="30" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="34" y="184" fill="#0f172a" font-size="13">d8</text>
+    <rect x="74" y="172" width="34" height="10" rx="5" fill="#3b82f6"/>
+  </g>
+
+  <line x1="488" y1="172" x2="546" y2="172" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

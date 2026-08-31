@@ -330,7 +330,7 @@ $$
 \mathbf{DLOG} \subseteq \mathbf{NLOG} \subseteq \mathbf{P} \subseteq \mathbf{NP} \subseteq \mathbf{PSPACE} \subseteq \mathbf{EXPTIME} .
 $$
 
-![Nested regions from DLOG through NLOG, P, NP, PSPACE equals NPSPACE, out to EXPTIME|660](../../../assets/computational-complexity/class-hierarchy.svg)
+![Nested regions from DLOG through NLOG, P, NP, PSPACE equals NPSPACE, out to EXPTIME. Only the hierarchy theorems make an inclusion known strict, DLOG strictly inside PSPACE and P strictly inside EXPTIME, so somewhere in each chain an inclusion must be proper, though which one is open. P versus NP is the famous instance.|660](../../../assets/computational-complexity/class-hierarchy.svg)
 
 The state of knowledge is embarrassing and worth stating plainly. Every inclusion above is proved. **Not one of them is known to be strict.** The hierarchy theorems force strictness somewhere inside $\mathbf{DLOG} \subsetneq \mathbf{PSPACE}$ and $\mathbf{P} \subsetneq \mathbf{EXPTIME}$, so at least one link in each chain is proper, but no proof identifies which.
 

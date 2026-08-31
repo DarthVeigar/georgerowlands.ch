@@ -2,7 +2,7 @@
 title: Linear equations
 type: concept
 created: 2026-07-17
-updated: 2026-07-18
+updated: 2026-08-11
 tags: [linear-algebra, math]
 status: mature
 sources: ["src:e9c29c5375"]
@@ -42,7 +42,7 @@ A linear equation in one variable, $ax = b$, has a single number as its solution
 
 For example, $3x=6$ selects the single coordinate $x=2$. A number line visualizes the whole solution set at once: the filled point is the only real number that makes the equation true.
 
-![The equation 3x equals 6 has the single solution x equals 2, shown as one highlighted point at 2 on the real number line.|680](../../../assets/linear-equations/one-variable-solution.svg)
+![One equation in one unknown picks out a single point, and every other number on the line fails it. That is what a solution set of size one looks like.|620](../../../assets/linear-equations/one-variable-solution.webp)
 
 ### Two variables
 
@@ -63,7 +63,7 @@ The graph exposes each part of this formula:
 
 For example, $2x+y=4$ becomes $y=-2x+4$. Its graph crosses the $y$-axis at $(0,4)$ and the $x$-axis at $(2,0)$. Moving one unit right along the line moves two units down, so its slope is $-2/1=-2$.
 
-![The line 2x plus y equals 4 crosses the axes at zero comma four and two comma zero. A small slope triangle shows one unit right and two units down.|620](../../../assets/linear-equations/reading-slope-and-intercepts.svg)
+![Every number in $y = -2x + 4$ is somewhere in the picture. The two intercepts are where the line meets each axis, and the step triangle is the slope: one across and two down.|460](../../../assets/linear-equations/reading-slope-and-intercepts.webp)
 
 More generally, for $a_1x+a_2y=b$ with $a_2\ne0$,
 
@@ -114,7 +114,7 @@ A solution of the system is a single assignment of numbers to $x_1, \dots, x_n$ 
 
 For a two-variable system, draw one line per equation. The coordinates of a crossing can be read from the axes, but they count as a solution only because substituting them makes every equation true. In the system $x+y=4$ and $2x-y=2$, the lines cross at $(2,2)$. The dashed guides below read the two coordinates from the graph, and substitution checks them algebraically.
 
-![The lines x plus y equals 4 and 2x minus y equals 2 intersect at two comma two, with dashed guides carrying the two coordinates to the axes.|620](../../../assets/linear-equations/reading-system-solution.svg)
+![A crossing counts as a solution only because its coordinates satisfy both equations, and the guides are how those coordinates are read back off the axes.|460](../../../assets/linear-equations/reading-system-solution.webp)
 
 The system is a lot of notation for a simple idea, and it compresses beautifully. Stack the coefficients into the **coefficient matrix**
 
@@ -148,7 +148,7 @@ A system with at least one solution is called **consistent**. What never happens
 
 In the plane this is a fact about two lines, since each equation in two unknowns describes one. Two distinct lines either cross in a single point (one solution) or run parallel and never meet (no solution), and the only way to share more than one point is to be the same line twice (infinitely many).
 
-![The three possibilities for two lines in the plane: crossing in one point, running parallel without meeting, and coinciding as a single line.|680](../../../assets/linear-equations/three-solution-cases.svg)
+![The three systems from the example beside this, drawn. Two distinct lines either cross once or never meet, and the only way to share more than one point is to be the same line written twice.|740](../../../assets/linear-equations/three-solution-cases.webp)
 
 :::example One system per case
 Intersecting lines: $x + y = 2$ and $x - y = 0$ meet only at $(1, 1)$, the one solution of the system.

@@ -20,7 +20,7 @@ During **prefill**, all prompt positions are known. The model evaluates them tog
 
 During **decode**, only one new position is available. The model computes that token's query, key, and value at each layer. Its query reads all cached keys and values, then its new key and value are appended for the next step. The sampled token becomes the next step's input, which creates an unavoidable dependency between decode steps.
 
-![Prefill evaluates all known prompt positions together and initializes the cache. Decode evaluates one new token, appends its key and value, and repeats.|760](../../../../assets/kv-cache/prefill-decode.svg)
+![Prefill evaluates all known prompt positions together and initializes the cache. Decode evaluates one new token, appends its key and value, and repeats. Each decode step waits for the token sampled by the one before it.|760](../../../../assets/kv-cache/prefill-decode.svg)
 
 Prefill is often limited by arithmetic throughput because it performs large matrix multiplications. Decode is often limited by memory bandwidth because each step reads the model weights and a growing cache to produce one token. Serving systems therefore report them separately as **time to first token** for prompt processing and **time per output token** for steady decoding. `src:1153cfcdd0`, slides 55 through 59, provides the visual sequence behind this split.
 

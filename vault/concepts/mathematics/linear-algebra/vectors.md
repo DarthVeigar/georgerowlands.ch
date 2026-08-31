@@ -2,7 +2,7 @@
 title: Vectors
 type: concept
 created: 2026-07-17
-updated: 2026-07-18
+updated: 2026-08-11
 tags: [linear-algebra, math]
 status: mature
 sources: ["src:3335e81c5c"]
@@ -14,13 +14,13 @@ Linear algebra has to start somewhere, and the choice is genuinely awkward: vect
 
 What a vector *is* depends on who you ask. In computer science a vector is just a list of numbers, a 1D array or $n$-tuple such as `[1, 2, 4]`. The entries of that list are called the **components** of the vector. In mathematics a vector can be pictured as an arrow in space with a starting point and an ending point, the **tail** and the **head**. The vector defined by two coordinate points $A = (2,1)$ and $B = (4,5)$ is written $\overrightarrow{AB}$, the vector that says how to get from $A$ to $B$. Most often the tail sits at the origin, $(0,0)$ in 2D or $(0,0,0)$ in 3D, in which case the vector is in **standard position** and its components are exactly the coordinates of its head. Crucially, the vector does not care where it starts: only its direction and length matter, so the same vector can be placed anywhere in space.
 
-![Vectors with their tails at the origin are equivalent to the coordinates of their heads.|420](../../../assets/vectors/vector-position.png)
+![The accented vector is in standard position, where its head lands on the very coordinates that name it. The two grey copies are the same vector: a vector is a movement, and a movement does not remember where it was made.|520](../../../assets/vectors/vector-position.webp)
 
 Vectors are easy to visualize in 2D and 3D and extend to any number of dimensions. If all vectors share the same starting point, each is uniquely determined by its ending point, which is the same information as its direction and its length, also called its **magnitude**. Read as movement rather than position, a vector needs no fixed location at all.
 
 That reading matches physics, where vectors represent quantities with both magnitude and direction: velocity, force, acceleration. A force vector says how hard and in which direction something is pushed, and it can be applied at any point.
 
-![Vectors denoting the force and acceleration of a car: magnitude is the length, direction is the arrow's heading.|420](../../../assets/vectors/vector-physics.png)
+![Length is how much and heading is which way, which is the whole of what a vector carries. Velocity and acceleration point the same way here because the car is speeding up along its own direction.|480](../../../assets/vectors/vector-physics.webp)
 
 We write vectors as **column vectors**, their components stacked vertically, in bold lowercase. The vector with all components zero is the **zero vector** $\mathbf{0}$.
 
@@ -60,7 +60,7 @@ $$
 
 Geometrically, adding two vectors means chaining the two movements: first move along the first vector, then along the second, which means placing the tail of the second at the head of the first. The sum runs from the tail of the first to the head of the second. The order of the two legs can be swapped, and the two orders form a parallelogram with the same diagonal, which is the geometric proof that vector addition is **commutative**: $\mathbf{x} + \mathbf{y} = \mathbf{y} + \mathbf{x}$.
 
-![Vector addition in 2D: the two orders of chaining the movements form a parallelogram with the sum as its diagonal.|420](../../../assets/vectors/vector-addition.png)
+![Chaining the two movements in either order lands in the same place, so the two routes close a parallelogram and the sum is its diagonal. That is commutativity drawn rather than asserted.|440](../../../assets/vectors/vector-addition.webp)
 
 The same chaining works for many vectors, and addition is also **associative**:
 
@@ -70,7 +70,7 @@ $$
 
 Visually, every grouping and every order gives a different route to the same endpoint. The number of routes is the number of ways to order the vectors, which for $n$ vectors is $n!$.
 
-![The associative property of vector addition: many routes, one destination.|420](../../../assets/vectors/vector-addition-associative.png)
+![Every route at once. The faint scaffold's corners are the eight running totals and its edges the single steps between them, so each of the six orders of $\mathbf{a}$, $\mathbf{b}$ and $\mathbf{c}$ is one way of walking from the origin to the opposite corner. Six is $3!$, and all six finish in the same place.|500](../../../assets/vectors/vector-addition-associative.webp)
 
 ## Scalar multiplication
 
@@ -88,7 +88,7 @@ $$
 
 Geometrically, scalar multiplication stretches or shrinks the vector by the scalar, which is why the operation is also called **scaling** and the number a scalar. A negative scalar additionally flips the vector around, so it points in the opposite direction.
 
-![Scalar multiplication in 2D: stretching, shrinking, and flipping the direction.|420](../../../assets/vectors/vector-scalar-multiplication.png)
+![Scaling changes the length, and a negative scalar turns the vector around as well. Every multiple lands on one line through the origin, which is the line a single vector spans.|480](../../../assets/vectors/vector-scalar-multiplication.webp)
 
 Multiplying by the scalar $0$ shrinks the vector all the way to a point, the zero vector:
 
@@ -112,11 +112,19 @@ $$
 
 Geometrically there are two useful readings. The first follows the definition: flip the second vector and chain it onto the first.
 
-![Vector subtraction in 2D as adding the flipped second vector.|420](../../../assets/vectors/vector-subtraction.png)
+![Subtraction by its definition, with the second vector flipped and chained onto the first. This is $\mathbf{x} + (-\mathbf{y})$ drawn exactly as it is written.|440](../../../assets/vectors/vector-subtraction.webp)
 
-The second places both tails at the same point: then $\mathbf{x} - \mathbf{y}$ is the vector from the head of $\mathbf{y}$ to the head of $\mathbf{x}$. This reading shows that subtraction is **not commutative**: swapping the order flips the result, exactly as with numbers, where $1 - 2 = -1$ but $2 - 1 = 1$. And if $\mathbf{c} = \mathbf{b} - \mathbf{a}$, then $\mathbf{a} + \mathbf{c} = \mathbf{b}$, which is the same triangle read forwards.
+The second places both tails at the same point: then $\mathbf{x} - \mathbf{y}$ is the vector from the head of $\mathbf{y}$ to the head of $\mathbf{x}$. This reading shows that subtraction is **not commutative**: swapping the order flips the result, exactly as with numbers, where $1 - 2 = -1$ but $2 - 1 = 1$.
 
-![The geometric reading of subtraction: with aligned tails, the difference runs from the head of one vector to the head of the other.|460](../../../assets/vectors/vector-subtraction-geometric.png)
+Which of the two heads the arrow points at is the part that is easy to get backwards, and one rule settles it: **the difference points at whichever vector is written first**. The reason is that
+
+$$
+\mathbf{y} + (\mathbf{x} - \mathbf{y}) = \mathbf{x}
+$$
+
+so walking $\mathbf{y}$ and then the difference must arrive at $\mathbf{x}$, which leaves the difference no choice but to end there. It is the same rule as $\overrightarrow{AB} = B - A$ from the top of this page, ends minus starts: the vector from one point to another is the destination minus the origin, so the one being subtracted is the one you leave.
+
+![The same two vectors twice, and the only difference between the panels is which way the arrow runs. It points at whichever vector is written first, because that is the one it arrives at.|640](../../../assets/vectors/vector-subtraction-geometric.webp)
 
 ## Linear combinations
 
@@ -202,11 +210,11 @@ $$
 
 Geometrically, $\mathbf{v}$ and $\mathbf{w}$ act as the axes of a skewed coordinate system: any point in the plane is reached by walking some distance along $\mathbf{v}$ and then some distance along $\mathbf{w}$. Drawing shifted copies of both axes so that they cross at $\mathbf{u}$ shows exactly where the walk switches from one axis to the other. This is the **column picture** of the system, where the two vectors span the plane and the weights say how far to move along each.
 
-![Vectors v and w form a skewed coordinate system in which every point of the plane is reachable.|560](../../../assets/vectors/vector-column-picture.png)
+![The two vectors act as a skewed pair of axes, and reaching $\mathbf{u}$ means going twice along $\mathbf{v}$ and then once back along $\mathbf{w}$. The dashed copies of both directions are where the walk changes from one axis to the other.|520](../../../assets/vectors/vector-column-picture.webp)
 
 The **row picture** looks at the same system from the other side. Each equation defines a line in the $\mu$-$\lambda$ plane, and the solution is the point where the two lines intersect. The two pictures describe the same system in different coordinates: in the row picture the unknown weights themselves are the coordinates.
 
-![Each equation forms a line in the mu-lambda plane and the solution is the intersection of the two lines.|560](../../../assets/vectors/vector-row-picture.png)
+![The same system with the weights themselves as the coordinates. Each equation is a line in the $\mu$-$\lambda$ plane, and the pair of weights that solves both is where the two lines cross.|480](../../../assets/vectors/vector-row-picture.webp)
 :::
 
 :::example The general case
@@ -267,7 +275,7 @@ Restricting the weights produces a family of useful special cases:
 - **Conic combination**: the weights are non-negative, $s_1, s_2, \dots, s_n \geq 0$. These fill the cone generated by the vectors, the region reachable without ever reversing direction.
 - **Convex combination**: both restrictions at once, $s_i \geq 0$ and $\sum_{i=1}^n s_i = 1$. These fill the **convex hull** of the vectors, the smallest convex set containing them. For two vectors this is exactly the line segment between their tips.
 
-![The reachable sets of the four combination types: the whole plane, a line, a cone, and a line segment.|620](../../../assets/vectors/vector-combination-types.png)
+![Each restriction on the weights cuts the reachable set down. Free weights reach the whole plane, weights summing to one reach a line, weights kept non-negative reach the wedge between the two vectors, and both restrictions at once leave only the segment between their tips.|560](../../../assets/vectors/vector-combination-types.webp)
 
 ## Linear independence
 
@@ -285,7 +293,7 @@ $$
 
 If $\mathbf{b}=\mathbf{0}$, the pair is still dependent because $\mathbf{b}=0\mathbf{a}$. Geometrically, dependence says the two vectors are **collinear**: they lie on the same line through the origin. For two nonzero vectors, independence is equivalently $\mathbf{a}-c\mathbf{b}\ne\mathbf{0}$ for every $c\in\mathbb{R}$.
 
-![Linear dependence in 2D: the pair on the left is independent, while the collinear pair on the right is dependent.|420](../../../assets/vectors/vector-linear-dependence-2d.png)
+![Dependence is collinearity, and in two dimensions that is the whole of it. The independent pair opens an angle and between them reaches the plane, while the dependent pair lies along one line and every combination of the two stays on it.|560](../../../assets/vectors/vector-linear-dependence-2d.webp)
 
 :::example
 The vectors
