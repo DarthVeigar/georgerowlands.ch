@@ -11,8 +11,8 @@
 //! was trained that way, and mixing the two conventions in one index degrades
 //! retrieval more than using neither.
 
-use burn::backend::NdArray;
 use burn::tensor::backend::BackendTypes;
+use burn::{Dispatch, DispatchDevice};
 use burn::tensor::{Int, Tensor, TensorData};
 use hf_hub::HFClientSync;
 use tokenizers::Tokenizer;
@@ -25,12 +25,14 @@ mod model {
     // The generated code is no_std-flavoured and refers to `alloc::vec::Vec`;
     // without this binding the build fails with "unresolved module `alloc`".
     extern crate alloc;
-    include!(concat!(env!("OUT_DIR"), "/model/qwen3-embedding-0.rs"));
+    include!(concat!(env!("OUT_DIR"), "/model/qwen3-fp32mask.rs"));
 }
 
-/// NdArray is the portable CPU backend. wgpu/cuda exist but are a deliberate
-/// dependency decision, not a drive-by (see BURN-API-NOTES.md).
-type B = NdArray<f32>;
+/// `Dispatch` resolves its device at runtime rather than at compile time, so
+/// one binary uses the GPU where there is one and the CPU where there is not.
+/// `DispatchDevice::default()` prefers CUDA, then Metal, and falls back to a
+/// CPU backend; [`super::backend`] reports what it actually picked.
+type B = Dispatch;
 
 /// Embedding width of Qwen3-Embedding-0.6B; the index table is sized by it.
 pub const DIM: usize = 1024;
@@ -51,12 +53,17 @@ pub struct Embedder {
 }
 
 impl Embedder {
+    /// Which device this embedder actually resolved to, for reporting.
+    pub fn device_name(&self) -> &'static str {
+        device_name(&self.device)
+    }
+
     /// Load the weights compiled into `OUT_DIR` by build.rs and fetch
     /// `tokenizer.json` from the Qwen repo (cached by hf-hub after first use).
     pub fn load() -> Result<Embedder, WikiError> {
-        let device = Default::default();
+        let device = <B as BackendTypes>::Device::default();
         let model = model::Model::from_file(
-            concat!(env!("OUT_DIR"), "/model/qwen3-embedding-0.bpk"),
+            concat!(env!("OUT_DIR"), "/model/qwen3-fp32mask.bpk"),
             &device,
         );
         let client = HFClientSync::new()
@@ -75,14 +82,32 @@ impl Embedder {
         })
     }
 
-    /// Embed vault chunks, in `BATCH_SIZE` batches. Texts go in raw — the
-    /// instruction prefix is for queries only.
+    /// Embed vault chunks. Texts go in raw — the instruction prefix is for
+    /// queries only.
+    ///
+    /// Batches are formed from *length-sorted* sequences, not vault order. Every
+    /// sequence in a batch is padded to the longest one in it, so mixing a
+    /// 40-token chunk with a 450-token chunk makes the short one cost as much as
+    /// the long one. Grouping similar lengths together removes most of that
+    /// waste; the original order is restored before returning, so callers see no
+    /// difference.
     pub fn embed_documents(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, WikiError> {
-        let mut out = Vec::with_capacity(texts.len());
-        for batch in texts.chunks(BATCH_SIZE) {
-            out.extend(self.embed_batch(batch)?);
+        // Tokenize once, up front: the token count is what decides the batching,
+        // and re-tokenizing per batch would just repeat the work.
+        let mut seqs: Vec<(usize, Vec<i64>)> = Vec::with_capacity(texts.len());
+        for (i, text) in texts.iter().enumerate() {
+            seqs.push((i, self.tokenize(text)?));
         }
-        Ok(out)
+        seqs.sort_by_key(|(_, ids)| ids.len());
+
+        let mut out: Vec<Option<Vec<f32>>> = (0..texts.len()).map(|_| None).collect();
+        for batch in seqs.chunks(BATCH_SIZE) {
+            let ids: Vec<Vec<i64>> = batch.iter().map(|(_, ids)| ids.clone()).collect();
+            for ((original, _), vector) in batch.iter().zip(self.embed_ids(&ids)?) {
+                out[*original] = Some(vector);
+            }
+        }
+        Ok(out.into_iter().map(|v| v.expect("every input embedded")).collect())
     }
 
     /// Embed a search query, with the instruction prefix the model card
@@ -91,18 +116,29 @@ impl Embedder {
         Ok(self.embed_batch(&[query_text(query)])?.remove(0))
     }
 
+    fn tokenize(&self, text: &str) -> Result<Vec<i64>, WikiError> {
+        let encoding = self.tokenizer.encode(text, true)?;
+        Ok(encoding.get_ids().iter().map(|&id| i64::from(id)).collect())
+    }
+
     fn embed_batch(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, WikiError> {
         let mut seqs = Vec::with_capacity(texts.len());
         for text in texts {
-            let encoding = self.tokenizer.encode(text.as_str(), true)?;
-            seqs.push(encoding.get_ids().iter().map(|&id| i64::from(id)).collect());
+            seqs.push(self.tokenize(text)?);
         }
-        let (ids, mask, batch, seq) = pad_batch(&seqs);
-        let shape = [batch, seq];
+        self.embed_ids(&seqs)
+    }
+
+    /// Forward one already-tokenized batch.
+    fn embed_ids(&self, seqs: &[Vec<i64>]) -> Result<Vec<Vec<f32>>, WikiError> {
+        let (ids, mask, batch, seq) = pad_batch(seqs);
         let input_ids =
-            Tensor::<B, 2, Int>::from_data(TensorData::new(ids, shape), &self.device);
-        let attention_mask =
-            Tensor::<B, 2, Int>::from_data(TensorData::new(mask.clone(), shape), &self.device);
+            Tensor::<B, 2, Int>::from_data(TensorData::new(ids, [batch, seq]), &self.device);
+        let additive = additive_mask(&mask, batch, seq);
+        let attention_mask = Tensor::<B, 4>::from_data(
+            TensorData::new(additive, [batch, 1, seq, seq]),
+            &self.device,
+        );
         let hidden = self.model.forward(input_ids, attention_mask);
         Ok(pool_and_normalize(hidden, &mask))
     }
@@ -131,6 +167,36 @@ fn pad_batch(seqs: &[Vec<i64>]) -> (Vec<i64>, Vec<i64>, usize, usize) {
         mask[row * seq..row * seq + s.len()].fill(1);
     }
     (ids, mask, batch, seq)
+}
+
+
+/// Build the additive attention mask the model expects: `[batch, 1, seq, seq]`,
+/// 0.0 where a query position may attend to a key position and a large negative
+/// where it may not.
+///
+/// The model takes this ready-made rather than deriving it from an int mask.
+/// Deriving it in-graph is what forced boolean ops into the exported ONNX, and
+/// burn's accelerated backends cannot run those — so the decision moved here,
+/// where it costs a few lines and no tensor ops.
+///
+/// Two things are masked: future positions (this is a causal model) and padding.
+fn additive_mask(mask: &[i64], batch: usize, seq: usize) -> Vec<f32> {
+    // Not f32::NEG_INFINITY: softmax over an all-masked row would produce NaN,
+    // and a large finite penalty is what the reference implementations use.
+    const MASKED: f32 = -3.4e38;
+    let mut out = vec![0f32; batch * seq * seq];
+    for b in 0..batch {
+        for q in 0..seq {
+            for k in 0..seq {
+                let padded = mask[b * seq + k] == 0;
+                let future = k > q;
+                if padded || future {
+                    out[b * seq * seq + q * seq + k] = MASKED;
+                }
+            }
+        }
+    }
+    out
 }
 
 /// Last-token pooling + L2 normalisation, per the model card: each row's
@@ -221,5 +287,15 @@ mod tests {
             .unwrap();
         assert_eq!(docs.len(), 1);
         assert_eq!(docs[0].len(), DIM);
+    }
+}
+
+/// Name the device variant the dispatch backend chose. Written as a match so a
+/// newly enabled backend fails to compile here rather than silently reporting
+/// the wrong thing.
+fn device_name(device: &DispatchDevice) -> &'static str {
+    match device {
+        DispatchDevice::Metal(_) => "metal (gpu)",
+        DispatchDevice::NdArray(_) => "cpu (ndarray)",
     }
 }

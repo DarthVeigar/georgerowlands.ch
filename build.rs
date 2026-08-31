@@ -28,9 +28,13 @@ mod search {
 
     const OWNER: &str = "DarthVeigar";
     const MODEL: &str = "qwen3-embedding-0.6b-burn-onnx";
-    const GRAPH: &str = "qwen3-embedding-0.6b.onnx";
+    /// The float-mask export. The earlier int-mask one is still in the repo but
+    /// is CPU-only: it carries HF's boolean causal-mask logic, which burn 0.21
+    /// runs on `ndarray` alone. Keep the name dot-free — burn-import derives the
+    /// generated module name from the filename and truncates at the first dot.
+    const GRAPH: &str = "qwen3-fp32mask.onnx";
     /// External weights, which must sit beside the graph for burn-import to find them.
-    const WEIGHTS: &str = "qwen3-embedding-0.6b.onnx.data";
+    const WEIGHTS: &str = "qwen3-fp32mask.onnx.data";
 
     pub fn generate() {
         println!("cargo:rerun-if-env-changed=WIKI_SKIP_MODELGEN");
@@ -42,6 +46,20 @@ mod search {
             println!("cargo:warning=WIKI_SKIP_MODELGEN set; skipping Qwen3 ONNX codegen");
             return;
         }
+
+        // Local override, for iterating on a re-exported model before it is
+        // published. Points at the .onnx; its .onnx.data must sit beside it.
+        if let Some(local) = std::env::var_os("WIKI_ONNX_PATH") {
+            let graph = PathBuf::from(local);
+            println!("cargo:rerun-if-changed={}", graph.display());
+            println!("cargo:warning=using local ONNX at {}", graph.display());
+            ModelGen::new()
+                .input(graph.to_str().expect("utf-8 model path"))
+                .out_dir("model/")
+                .run_from_script();
+            return;
+        }
+        println!("cargo:rerun-if-env-changed=WIKI_ONNX_PATH");
 
         let client = HFClientSync::new().expect("hf-hub client");
         let repo = client.model(OWNER, MODEL);

@@ -20,7 +20,14 @@ walkdir = "2.5.0"
 # does nothing. arrow is pinned to 58.4 because lancedb 0.33 uses it internally
 # and a newer arrow yields two incompatible RecordBatch types.
 arrow = { version = "58.4", optional = true }
-burn = { version = "0.21", features = ["ndarray"], optional = true }
+# `dispatch` resolves the device at runtime, so one binary adapts to the machine
+# it runs on: `DispatchDevice::default()` prefers CUDA, then Metal, then CPU.
+# Metal works only because the model is exported with a float attention mask —
+# the earlier int-mask export traced HF's boolean causal-mask logic into the
+# graph, and burn 0.21 runs boolean tensors on `ndarray` alone (wgpu panics on
+# load, the SIMD `flex` backend panics mid-forward). ndarray stays enabled as
+# the fallback for machines with no usable GPU.
+burn = { version = "0.21", features = ["dispatch", "metal", "ndarray"], optional = true }
 burn-store = { version = "0.21", optional = true }
 futures = { version = "0.3.33", optional = true }
 hf-hub = { version = "1.0", features = ["blocking"], optional = true }
