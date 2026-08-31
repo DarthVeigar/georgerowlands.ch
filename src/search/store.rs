@@ -27,7 +27,14 @@ use super::chunk::Chunk;
 use crate::error::{io_at, WikiError};
 
 /// Index data lives next to the vault, gitignored, so it can be rebuilt.
-const INDEX_DIR: &str = ".wiki-index";
+/// Index directory inside the vault. Public because the daemon puts its socket
+/// here too, and both sides must agree on where that is.
+pub const INDEX_DIR: &str = ".wiki-index";
+
+/// Rows below which vector search brute-forces instead of building an ANN
+/// index. Scanning is O(rows x dim) and a vault is small; IVF-PQ only pays off
+/// once a scan stops being instant, and costs accuracy before then.
+const ANN_MIN_ROWS: usize = 50_000;
 
 /// Table name for a model+dim pair, e.g. `chunks_qwen3_0_6b_1024`. Slugs are
 /// sanitized to `[a-z0-9_]` because LanceDB table names reject punctuation.
@@ -197,11 +204,30 @@ impl Store {
             .create_index(&["text"], Index::FTS(Default::default()))
             .execute()
             .await?;
-        let _ = self
-            .table
-            .create_index(&["vector"], Index::Auto)
-            .execute()
-            .await;
+
+        // An ANN index is a pessimisation on a small table. LanceDB builds
+        // IVF-PQ, whose product quantisation stores lossy vectors and whose
+        // clustering needs far more rows than a vault has to train usefully;
+        // measured on 1698 chunks it reordered results badly enough to drop the
+        // right passage out of the top ten. Brute force over the same table is
+        // exact and takes microseconds, so only build the index once the table
+        // is genuinely too large to scan.
+        let rows = self.table.count_rows(None).await?;
+        if rows >= ANN_MIN_ROWS {
+            let _ = self
+                .table
+                .create_index(&["vector"], Index::Auto)
+                .execute()
+                .await;
+        } else {
+            // A table that shrank below the threshold (or was indexed by an
+            // older build) keeps serving approximate results otherwise.
+            for index in self.table.list_indices().await? {
+                if index.columns.iter().any(|c| c == "vector") {
+                    let _ = self.table.drop_index(&index.name).await;
+                }
+            }
+        }
         Ok(())
     }
 

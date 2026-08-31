@@ -45,6 +45,55 @@ enum Command {
         #[arg(long)]
         no_figures: bool,
     },
+    /// Run the search daemon in the foreground: loads the embedding model once
+    /// and answers `index`/`search` over a socket in the vault's index dir.
+    #[cfg(feature = "search")]
+    Serve,
+    /// (Re)index the vault through a running daemon.
+    #[cfg(feature = "search")]
+    Index {
+        /// Re-embed every chunk instead of only those whose text changed.
+        #[arg(long)]
+        rebuild: bool,
+    },
+    /// Search the vault through a running daemon.
+    #[cfg(feature = "search")]
+    Search {
+        /// What to look for.
+        query: String,
+        /// hybrid fuses keyword and meaning; lexical is BM25 only (no model);
+        /// semantic is nearest-neighbour only.
+        #[arg(long, value_enum, default_value_t = SearchMode::Hybrid)]
+        mode: SearchMode,
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+        /// SQL-ish predicate over metadata, e.g. "kind = 'paper' AND year >= 2017".
+        #[arg(long)]
+        filter: Option<String>,
+    },
+    /// Ask a running daemon to exit.
+    #[cfg(feature = "search")]
+    Stop,
+}
+
+#[cfg(feature = "search")]
+#[derive(Clone, Copy, ValueEnum)]
+enum SearchMode {
+    Hybrid,
+    Lexical,
+    Semantic,
+}
+
+#[cfg(feature = "search")]
+impl From<SearchMode> for wiki::search::protocol::WireMode {
+    fn from(m: SearchMode) -> Self {
+        use wiki::search::protocol::WireMode;
+        match m {
+            SearchMode::Hybrid => WireMode::Hybrid,
+            SearchMode::Lexical => WireMode::Lexical,
+            SearchMode::Semantic => WireMode::Semantic,
+        }
+    }
 }
 
 fn main() -> ExitCode {
@@ -78,6 +127,83 @@ fn run(cli: &Cli) -> Result<ExitCode, WikiError> {
                 Format::Human => print_fetch(&fetched),
             }
             Ok(ExitCode::SUCCESS)
+        }
+        #[cfg(feature = "search")]
+        Command::Serve => {
+            wiki::search::serve::run(&vault.root)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        #[cfg(feature = "search")]
+        Command::Index { rebuild } => {
+            use wiki::search::protocol::{Request, Response};
+            let reply = wiki::search::client::send(&vault.root, &Request::Index { rebuild: *rebuild })?;
+            match reply {
+                Response::Indexed(report) => {
+                    match cli.format {
+                        Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+                        Format::Human => println!(
+                            "{} pages, {} chunks: {} indexed, {} unchanged, {} removed",
+                            report.pages,
+                            report.chunks,
+                            report.indexed,
+                            report.skipped,
+                            report.deleted
+                        ),
+                    }
+                    Ok(ExitCode::SUCCESS)
+                }
+                other => Err(unexpected(other)),
+            }
+        }
+        #[cfg(feature = "search")]
+        Command::Search { query, mode, limit, filter } => {
+            use wiki::search::protocol::{Request, Response};
+            let request = Request::Search {
+                query: query.clone(),
+                mode: (*mode).into(),
+                limit: *limit,
+                filter: filter.clone(),
+            };
+            match wiki::search::client::send(&vault.root, &request)? {
+                Response::Results(hits) => {
+                    match cli.format {
+                        Format::Json => println!("{}", serde_json::to_string_pretty(&hits)?),
+                        Format::Human => print_hits(&hits),
+                    }
+                    Ok(ExitCode::SUCCESS)
+                }
+                other => Err(unexpected(other)),
+            }
+        }
+        #[cfg(feature = "search")]
+        Command::Stop => {
+            use wiki::search::protocol::Request;
+            wiki::search::client::send(&vault.root, &Request::Shutdown)?;
+            println!("daemon stopping");
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+/// The daemon answered with a shape this command did not ask for.
+#[cfg(feature = "search")]
+fn unexpected(response: wiki::search::protocol::Response) -> WikiError {
+    WikiError::Search(format!("unexpected response from daemon: {response:?}"))
+}
+
+#[cfg(feature = "search")]
+fn print_hits(hits: &[wiki::search::protocol::WireHit]) {
+    if hits.is_empty() {
+        println!("no matches");
+        return;
+    }
+    for hit in hits {
+        let title = hit.title.as_deref().unwrap_or(&hit.slug);
+        // Heading is empty for a page's lead section.
+        if hit.heading.is_empty() {
+            println!("{:>8.3}  {}  ({})", hit.score, title, hit.slug);
+        } else {
+            println!("{:>8.3}  {} › {}  ({})", hit.score, title, hit.heading, hit.slug);
         }
     }
 }
