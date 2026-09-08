@@ -298,6 +298,70 @@
               ]
             },
             {
+              "label": "calculus",
+              "children": [
+                {
+                  "label": "sequences-and-series",
+                  "pages": [
+                    "sequences",
+                    "summation",
+                    "convergent-sequences",
+                    "limit-laws",
+                    "monotone-convergence",
+                    "recursive-sequences",
+                    "limit-superior-and-inferior",
+                    "cauchy-sequences",
+                    "vector-sequences",
+                    "series",
+                    "convergent-series",
+                    "absolute-convergence",
+                    "convergence-tests",
+                    "power-series",
+                    "double-series"
+                  ]
+                },
+                {
+                  "label": "limits-and-continuity",
+                  "pages": [
+                    "real-functions",
+                    "limits-of-functions",
+                    "continuous-functions",
+                    "continuity-theorems",
+                    "inverse-function-theorem",
+                    "uniform-continuity",
+                    "sequences-of-functions",
+                    "series-of-functions"
+                  ]
+                },
+                {
+                  "label": "differentiation",
+                  "pages": [
+                    "differentiable-functions",
+                    "derivative-rules",
+                    "mean-value-theorem",
+                    "lhopitals-rule"
+                  ]
+                },
+                {
+                  "label": "convexity-and-optimization",
+                  "pages": [
+                    "convexity",
+                    "convex-optimization",
+                    "lagrangian-duality"
+                  ]
+                },
+                {
+                  "label": "integration",
+                  "pages": [
+                    "riemann-integral",
+                    "antiderivatives",
+                    "integration-techniques",
+                    "improper-integrals"
+                  ]
+                }
+              ]
+            },
+            {
               "label": "probability-statistics",
               "children": [
                 {

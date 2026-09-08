@@ -239,6 +239,61 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[moore-penrose-pseudoinverse]]: SVD construction, Moore-Penrose conditions, least-squares and minimum-norm solutions, and projection matrices.
 - [[principal-component-analysis]]: centered covariance, maximum-variance directions, SVD scores, explained variance, and optimal low-rank reconstruction.
 
+### Calculus
+
+- [[sequences]]: lists where order matters; indexing, enumeration, closed forms, recursion, equality, tuples, monotonicity, and boundedness.
+- [[summation]]: sigma notation as a loop, empty and single-element sums, nested sums, the linearity and index-manipulation rules, and closed forms.
+- [[series]]: partial sums, finite and infinite series, arithmetic series by pairing, and the Gaussian sum as its special case.
+- [[real-functions]]: functions on subsets of the reals, pointwise operations and the function vector space, boundedness, and monotonicity.
+
+#### Sequences and convergence
+
+- [[convergent-sequences]]: the epsilon-neighbourhood and entry index, both forms of the limit definition, uniqueness, boundedness, null sequences, and worked epsilon proofs.
+- [[limit-laws]]: sums, products, quotients, powers and roots of limits, the index shift, the failing converses, and the squeeze theorem.
+- [[monotone-convergence]]: existence without naming the limit; geometric sequences, the polynomial-versus-exponential race, Bernoulli's inequality, and Euler's number.
+- [[recursive-sequences]]: prove existence then solve for the value; Heron's method for square roots.
+- [[limit-superior-and-inferior]]: infima and suprema of tails, their monotonicity, the band a bounded sequence oscillates in, and the convergence test they give.
+- [[cauchy-sequences]]: convergence without a limit in hand, subsequences, Bolzano-Weierstrass, the subsequence criterion, and reordering.
+- [[vector-sequences]]: componentwise convergence in $\mathbb{R}^d$, norms in place of absolute values, boundedness, and complex sequences.
+
+#### Series and convergence
+
+- [[convergent-series]]: partial sums, the vanishing-terms condition, geometric, harmonic and telescoping series, the Cauchy criterion, and direct comparison.
+- [[absolute-convergence]]: absolute versus conditional convergence, the alternating series test, and the Riemann and Dirichlet rearrangement theorems.
+- [[convergence-tests]]: the ratio and root tests as self-generated geometric comparisons, the exponential series, and radius of convergence.
+- [[power-series]]: series as functions, the radius formula from the root test, and the Riemann zeta function's convergence threshold.
+- [[double-series]]: order-dependent summation, Fubini's theorem under absolute convergence, and the Cauchy product with the exponential functional equation.
+
+#### Limits and continuity
+
+- [[limits-of-functions]]: accumulation points, the epsilon-delta and sequential definitions, limit laws and indeterminate forms, one-sided and infinite limits, and removable discontinuities.
+- [[continuous-functions]]: the epsilon-delta definition, the sequential characterisation, the algebra of continuity, and the Dirichlet function.
+- [[continuity-theorems]]: the intermediate value theorem by bisection, the extreme value theorem, and why compactness is needed for each.
+- [[inverse-function-theorem]]: continuous strictly monotonic functions are invertible; roots, the exponential, and the logarithm laws that follow.
+- [[uniform-continuity]]: one delta for the whole interval, the Heine-Cantor theorem, and why continuity on a compact interval gives integrability.
+- [[sequences-of-functions]]: pointwise versus uniform convergence, the quantifier order that separates them, and the preservation of continuity.
+- [[series-of-functions]]: the Weierstrass M-test, uniform convergence of power series on closed subintervals, and the trigonometric identities from the series.
+
+#### Differentiation
+
+- [[differentiable-functions]]: secants to tangents, the difference quotient, the tangent as best linear approximation, Weierstrass' criterion, and differentiability implying continuity.
+- [[derivative-rules]]: constant, factor, sum, product, quotient, power, inverse and chain rules, and higher-order derivatives with the Leibniz rule.
+- [[mean-value-theorem]]: critical points and Fermat's theorem, Rolle's theorem, and the consequences that turn derivative signs into monotonicity and Lipschitz bounds.
+- [[lhopitals-rule]]: the extended mean value theorem, indeterminate forms and how to rewrite them, and repeated application.
+
+#### Convexity and optimization
+
+- [[convexity]]: chords and curvature, why local minima are global, the derivative tests, saddle points, and the higher-order derivative test.
+- [[convex-optimization]]: constrained problems and feasible regions, convex sets and functions, the KKT conditions, and ridge regression as a constrained problem.
+- [[lagrangian-duality]]: the dual function as a lower bound, weak duality and the duality gap, Slater's condition, and complementary slackness.
+
+#### Integration
+
+- [[riemann-integral]]: partitions, upper and lower sums, Riemann's criterion, linearity and additivity, the integral inequalities, and the mean value theorem for integrals.
+- [[antiderivatives]]: the main theorem of calculus, uniqueness up to a constant, indefinite integrals, and the fundamental theorem.
+- [[integration-techniques]]: integration by parts from the product rule, substitution from the chain rule, and partial fractions.
+- [[improper-integrals]]: unbounded intervals and unbounded integrands as limits, the power integrals, comparison, and the integral test.
+
 ### Probability
 
 - [[probability-spaces]]: the $(\Omega, \mathcal{F}, \mathbb{P})$ triple; sample space, sigma-algebras, Kolmogorov axioms, union bound, continuity, Laplace and Bernoulli experiments.

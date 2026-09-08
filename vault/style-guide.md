@@ -2,7 +2,7 @@
 title: Style Guide
 type: reference
 created: 2026-06-19
-updated: 2026-07-29
+updated: 2026-08-28
 tags: [reference, math]
 status: mature
 sources: []
@@ -156,6 +156,8 @@ These three collide constantly in the literature, because statistics and optimiz
 | Log-likelihood | $\ell$ | `\ell`, the "small mathcal". $\ell = \log\mathcal{L}$. |
 
 So a page that both maximizes a likelihood and minimizes a loss can say so without ambiguity: $L_{\mathrm{NLL}} = -\ell = -\log\mathcal{L}$. Never use $\mathcal{L}$ for a loss, however standard that is in deep-learning papers, and never use $\ell$ for a per-example loss (write $L_i$).
+
+One deliberate exception, added on 2026-08-28: `convex-optimization` and `lagrangian-duality` write the **Lagrangian** as $\mathcal{L}(\lambda, \alpha, \mathbf{w})$. It is neither a loss nor a likelihood, $\mathcal{L}$ is universal for it, and neither page mentions a likelihood, so there is nothing to collide with. Both pages state the convention in the text where the Lagrangian is defined. A page that needed the Lagrangian *and* a likelihood at once would have to rename one of them and say so.
 
 One consequence worth knowing, since it bites immediately: **the smoothness constant cannot also be $L$.** Convex-optimization texts write "$L$-smooth" precisely because they call the loss $f$. With the loss taking $L$, the vault uses $\beta$-smooth and $\mu$-strongly-convex, so the condition number is $\kappa = \beta/\mu$. That pairing is itself standard (Bubeck), and it keeps $\nabla^2 L \preceq \beta\mathbf{I}$ readable, where $\nabla^2 L \preceq L\mathbf{I}$ would not be.
 
