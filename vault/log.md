@@ -2886,3 +2886,38 @@ otebook` directive (notebook-embed.js) marks the cell + mounts a `.nb-live` slot
 - said where it stops being sufficient, so the condition is not stated more weakly than it holds: $\mathbb{Z}$ has the cardinality of $\mathbb{N}$ and no increasing bijection to it, since one has a first element and the other does not, so a bi-infinite list is not a re-indexing of an ordinary one
 - kept the function-equality statement as the strict reading and the position-by-position test as the working one, with the re-indexing discussion explaining when the two agree
 - verified 255 pages with clean wiki lint and a successful production build
+
+## [2026-09-08] ingest | Computer vision, the diffusion and autoencoder tracks from georgerowlands.ch
+
+- captured `src:99d4a91e45`, `src:1bdf5336f0`, `src:a57317c40c` from the Hugo garden, byte-identical to `content/garden/ml/computerVision/{diffusion,autoencoders,gan}.md` by SHA256, and left untouched afterwards
+- created 11 pages under `concepts/machine-learning/computer-vision/`, joining the existing [[vision-language-models]] and [[clip]]:
+- **autoencoder track.** [[autoencoders]] (the bottleneck, reconstruction error, the infomax principle), [[linear-autoencoders]] (affine versus linear maps, the rank constraint, orthogonal projections, and the PCA theorem in full), [[variational-autoencoders]] (both ELBO derivations, the reparameterization trick, posterior collapse, beta-VAE)
+- **adversarial track.** [[generative-adversarial-networks]] (the game written as one likelihood, the optimal discriminator, the Jensen-Shannon result, mode collapse) and [[wasserstein-gan]] (the disjoint-support failure, earth-mover distance, Kantorovich-Rubinstein duality, clipping versus gradient penalty)
+- **diffusion track.** [[diffusion-models]] (DDPM end to end), [[stochastic-differential-equations]] (Ito SDEs, Euler-Maruyama, Langevin, Fokker-Planck), [[score-matching]] (Hyvarinen, NCSM, annealed Langevin, Anderson's reversal, the VP-SDE equivalence), [[denoising-diffusion-implicit-models]], [[conditional-diffusion]], [[latent-diffusion]]
+- kept [[diffusion-models]] as one long page rather than splitting the forward process, the reverse process and the ELBO apart. Each part uses the others' notation continuously, the $\bar{\alpha}_t$ closed form is derived once and then used in all three, and a split would have forced the same unrolling to be re-derived on two pages. This is the deliberate exception in `CLAUDE.md`, the same test [[language-modeling]] failed
+- kept the author's curated **Sources used** table on [[diffusion-models]]. It records which write-up each section leans on, which is provenance the vault has no other place for
+
+### Corrections to the sources
+
+- **the sampling noise term.** The DDPM sampling step was written $x_{t-1} = \mu_\theta(x_t,t) + \beta_t z_t$. The standard deviation is $\sqrt{\beta_t}$, not $\beta_t$, so the sampler as written injects the wrong amount of noise at every step. Corrected to $\sqrt{\beta_t}\,z_t$ and the reason stated on the page, since a reader implementing from the formula would get a silently broken sampler
+- **the multi-level score-matching weight.** The combined NCSM objective used $\lambda(\sigma_k) = \frac{1}{\sigma_k^2}$. Under the page's own noise convention the score scales as $1/\sigma_k$, so the balancing weight is $\frac{1}{\sigma_k}$; the source's own justification, that $\lambda$ should make each term comparable in magnitude, is what gives it away. Corrected and explained inline
+- **the divergence in the Fokker-Planck derivation.** $\nabla_X \cdot J(X,t)$ was expanded as $\sum_i \frac{\partial v_i(X)}{\partial x_i}$, summing the components of a velocity field that had not been defined, where the divergence is of the probability current $J$ itself. Corrected to $\sum_i \frac{\partial J_i(X,t)}{\partial x_i}$
+- fixed the notation clash the vault's own conventions create: bold uppercase means a matrix here, so the SDE page writes the random process as plain $X_t$ and says so on the page rather than bolding it into a matrix
+
+### Held back, and why
+
+- five sections the source marks **skip for now** and leaves empty: Diffusion Transformers, LoRa, ControlNet, DreamBooth, and Super Resolution Diffusion Models. Empty placeholders, so nothing was lost by leaving them out
+- the U-Net notes trailing [[latent-diffusion]] are sketch-level in the source; the backbone section carries what is there and no more
+
+### Todo register
+
+Carried forward rather than filled or dropped, per the standing instruction to go through them together.
+
+*[[diffusion-models]].* Two "Actually show the calculations" markers, both on the reverse conditional: the closed form for the variance $\tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$, and the mean that follows it. The results are stated and used; the completion of the square that produces them is not written out.
+
+*[[autoencoders]] / [[variational-autoencoders]].* "Im not sure yet if this can be moved into the above section somewhere or if the VAE part should be a seperate page etc." Answered in one direction by splitting the VAE material onto its own page; whether the remaining part belongs where it sits is still open.
+
+*[[generative-adversarial-networks]].* Five markers. Why the discriminator wants the objective high and the generator low, wanted as an intuitive example. Whether the two sections should be restructured as "the optimal discriminator" and "the optimal generator" (the first half of this is done, the generator section is still framed as what the generator ends up minimizing). A summary restating both players' losses side by side in their rewritten KL and JS forms. That mode covering generates data in regions with no support. Evaluation: that log likelihood does not track sample quality, and Inception Score, FID, and cross-testing as the alternatives. Plus "deconvolutions?" against DCGAN and a one-line StyleGAN note, both unexpanded.
+
+- reused 35 source figures into `assets/{diffusion-models,stochastic-differential-equations,score-matching,denoising-diffusion-implicit-models,latent-diffusion,autoencoders,linear-autoencoders,variational-autoencoders,generative-adversarial-networks,wasserstein-gan}/`, renamed to lowercase-hyphenated, with every alt text rewritten to state the figure's point
+- verified fidelity on the two pages flagged as heavily worked: every source display equation on the diffusion and autoencoder pages has a match on the ingested pages, checked by fingerprint after normalizing the notation conversions. The residue is merged restatements, not lost steps; restored one dropped substitution in the projection-eigenvalue proof once the check surfaced it

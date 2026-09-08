@@ -23,6 +23,17 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 
 - [[vision-language-models]]: image-text, language-defined vision, and video-text tasks, visual and text encoders, dual versus merged versus co-attention fusion, multimodal pretraining objectives, and VisualBERT, ViLBERT, and Flamingo in full.
 - [[clip]]: dual image and text encoders, the symmetric contrastive loss, temperature scaling, in-batch alternatives, zero-shot classifier generation, prompting, retrieval, training scale, results, and limitations.
+- [[autoencoders]]: the encoder-decoder bottleneck, reconstruction error, why a non-linear autoencoder is not just PCA, and the infomax principle.
+- [[linear-autoencoders]]: affine versus linear maps, the rank constraint, orthogonal projections and the pseudoinverse, and the full proof that the optimum spans the top principal subspace.
+- [[variational-autoencoders]]: the generative and inference models, both ELBO derivations, the reparameterization trick, posterior collapse, and beta-VAE.
+- [[generative-adversarial-networks]]: the adversarial game as one likelihood, the optimal discriminator, why the generator minimizes Jensen-Shannon, and mode collapse.
+- [[wasserstein-gan]]: why Jensen-Shannon saturates on disjoint supports, the earth-mover distance, Kantorovich-Rubinstein duality, critics, weight clipping, and gradient penalty.
+- [[diffusion-models]]: the DDPM forward and reverse chains, the closed form for $q(x_t \mid x_0)$, both ELBO derivations, the noise parameterization, and the training and sampling algorithms.
+- [[stochastic-differential-equations]]: Ito SDEs and Brownian motion, the Euler-Maruyama scheme, Langevin dynamics, the Fokker-Planck equation, and the unadjusted Langevin algorithm.
+- [[score-matching]]: Hyvarinen's objective, noise conditional score networks, annealed Langevin sampling, Anderson's reverse-time SDE, and the VP-SDE equivalence with DDPM.
+- [[denoising-diffusion-implicit-models]]: the non-Markovian family sharing DDPM's marginals, the stochasticity parameter, and strided sampling.
+- [[conditional-diffusion]]: classifier guidance, conditional training, cross-attention and concatenation conditioning, and classifier-free guidance.
+- [[latent-diffusion]]: the U-Net and transformer backbones, and moving diffusion into a pretrained autoencoder's latent space.
 
 ### Information retrieval
 
