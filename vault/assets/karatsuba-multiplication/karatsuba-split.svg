@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 420" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="780" height="420" fill="#ffffff"/>
+
+  <text x="24" y="30" fill="#6366f1" font-size="16" font-weight="600">One Karatsuba step</text>
+  <text x="24" y="52" fill="#64748b" font-size="13">split each number in half, then buy the whole middle term with a single extra product instead of two</text>
+
+  <!-- the two split operands -->
+  <text x="24" y="98" fill="#334155" font-size="14" font-weight="600">x</text>
+  <rect x="52"  y="80" width="120" height="34" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <rect x="172" y="80" width="120" height="34" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="112" y="103" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="600">a</text>
+  <text x="232" y="103" text-anchor="middle" fill="#15803d" font-size="15" font-weight="600">b</text>
+
+  <text x="24" y="148" fill="#334155" font-size="14" font-weight="600">y</text>
+  <rect x="52"  y="130" width="120" height="34" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <rect x="172" y="130" width="120" height="34" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="112" y="153" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="600">c</text>
+  <text x="232" y="153" text-anchor="middle" fill="#15803d" font-size="15" font-weight="600">d</text>
+
+  <text x="52"  y="188" fill="#94a3b8" font-size="12">top half, n/2 digits</text>
+  <text x="185" y="188" fill="#94a3b8" font-size="12">bottom half, n/2 digits</text>
+
+  <!-- arrow into the three recursive calls -->
+  <path d="M 340 122 L 392 122" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <text x="412" y="70" fill="#334155" font-size="13" font-weight="600">three recursive products, not four</text>
+
+  <rect x="412" y="82" width="150" height="36" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="487" y="106" text-anchor="middle" fill="#4338ca" font-size="15" font-weight="600">a &#183; c</text>
+
+  <rect x="412" y="128" width="150" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="487" y="152" text-anchor="middle" fill="#15803d" font-size="15" font-weight="600">b &#183; d</text>
+
+  <rect x="412" y="174" width="230" height="36" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="527" y="198" text-anchor="middle" fill="#b45309" font-size="15" font-weight="600">(a &#8722; b) &#183; (d &#8722; c)</text>
+
+  <!-- the recombination -->
+  <line x1="40" y1="238" x2="740" y2="238" stroke="#e2e8f0" stroke-width="1.6"/>
+  <text x="24" y="268" fill="#334155" font-size="13" font-weight="600">recombined, using only shifts and additions</text>
+
+  <g font-size="15">
+    <text x="24" y="304" fill="#334155">x &#183; y  =  10</text>
+    <text x="100" y="296" fill="#334155" font-size="11">n</text>
+    <text x="110" y="304" fill="#4338ca" font-weight="600">a&#183;c</text>
+    <text x="156" y="304" fill="#334155">+</text>
+    <text x="176" y="304" fill="#334155">10</text>
+    <text x="196" y="296" fill="#334155" font-size="11">n/2</text>
+    <text x="218" y="304" fill="#334155">(</text>
+    <text x="228" y="304" fill="#4338ca" font-weight="600">a&#183;c</text>
+    <text x="270" y="304" fill="#334155">+</text>
+    <text x="290" y="304" fill="#15803d" font-weight="600">b&#183;d</text>
+    <text x="332" y="304" fill="#334155">+</text>
+    <text x="352" y="304" fill="#b45309" font-weight="600">(a&#8722;b)(d&#8722;c)</text>
+    <text x="440" y="304" fill="#334155">)</text>
+    <text x="460" y="304" fill="#334155">+</text>
+    <text x="480" y="304" fill="#15803d" font-weight="600">b&#183;d</text>
+  </g>
+
+  <text x="24" y="344" fill="#64748b" font-size="12.5">The middle coefficient is ad + bc, which the identity ad + bc = a&#183;c + b&#183;d + (a&#8722;b)(d&#8722;c) supplies from products already computed.</text>
+  <text x="24" y="366" fill="#64748b" font-size="12.5">So the step costs three half-size multiplications rather than four, giving T(n) = 3T(n/2) instead of T(n) = 4T(n/2).</text>
+
+  <rect x="24" y="382" width="716" height="26" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="40" y="400" fill="#334155" font-size="12.5">Four halvings would rebuild n&#178;. Three give n<tspan dy="-5" font-size="10">log&#8322;3</tspan><tspan dy="5"> &#8776; n</tspan><tspan dy="-5" font-size="10">1.58</tspan><tspan dy="5">, and the saving compounds at every level of the recursion.</tspan></text>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect x="0" y="0" width="1000" height="400" fill="#ffffff"/>
+
+  <text x="24" y="28" fill="#6366f1" font-size="16" font-weight="600">Why the master theorem has exactly three cases</text>
+  <text x="24" y="50" fill="#64748b" font-size="13">the total is decided by whether the work piles up at the root, at the leaves, or evenly in between</text>
+
+  <!-- ============ left: the recursion tree ============ -->
+  <text x="24" y="86" fill="#334155" font-size="13" font-weight="600">the recursion tree for T(n) = a T(n/b) + f(n)</text>
+
+  <g stroke="#cbd5e1" stroke-width="1.6" fill="none">
+    <path d="M 150 124 L 74 154"/>
+    <path d="M 150 124 L 150 154"/>
+    <path d="M 150 124 L 226 154"/>
+    <path d="M 74 182 L 46 212"/>   <path d="M 74 182 L 102 212"/>
+    <path d="M 150 182 L 122 212"/> <path d="M 150 182 L 178 212"/>
+    <path d="M 226 182 L 198 212"/> <path d="M 226 182 L 254 212"/>
+  </g>
+
+  <rect x="110" y="98" width="80" height="26" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="150" y="116" text-anchor="middle" fill="#4338ca" font-size="13" font-weight="600">f(n)</text>
+
+  <g>
+    <rect x="34" y="156" width="80" height="26" rx="7" fill="#eef2ff" stroke="#818cf8" stroke-width="1.8"/>
+    <text x="74" y="174" text-anchor="middle" fill="#4338ca" font-size="12">f(n/b)</text>
+    <rect x="110" y="156" width="80" height="26" rx="7" fill="#eef2ff" stroke="#818cf8" stroke-width="1.8"/>
+    <text x="150" y="174" text-anchor="middle" fill="#4338ca" font-size="12">f(n/b)</text>
+    <rect x="186" y="156" width="80" height="26" rx="7" fill="#eef2ff" stroke="#818cf8" stroke-width="1.8"/>
+    <text x="226" y="174" text-anchor="middle" fill="#4338ca" font-size="12">f(n/b)</text>
+  </g>
+
+  <g fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4">
+    <rect x="20" y="214" width="52" height="22" rx="6"/>
+    <rect x="76" y="214" width="52" height="22" rx="6"/>
+    <rect x="132" y="214" width="52" height="22" rx="6"/>
+    <rect x="188" y="214" width="52" height="22" rx="6"/>
+  </g>
+  <text x="250" y="230" fill="#94a3b8" font-size="13">&#8230;</text>
+
+  <text x="150" y="262" text-anchor="middle" fill="#94a3b8" font-size="16">&#8942;</text>
+
+  <g fill="#dcfce7" stroke="#16a34a" stroke-width="1.4">
+    <rect x="20"  y="280" width="20" height="18" rx="4"/>
+    <rect x="46"  y="280" width="20" height="18" rx="4"/>
+    <rect x="72"  y="280" width="20" height="18" rx="4"/>
+    <rect x="98"  y="280" width="20" height="18" rx="4"/>
+    <rect x="124" y="280" width="20" height="18" rx="4"/>
+    <rect x="150" y="280" width="20" height="18" rx="4"/>
+    <rect x="176" y="280" width="20" height="18" rx="4"/>
+    <rect x="202" y="280" width="20" height="18" rx="4"/>
+    <rect x="228" y="280" width="20" height="18" rx="4"/>
+  </g>
+
+  <text x="300" y="116" fill="#64748b" font-size="12">level 0: one problem, cost f(n)</text>
+  <text x="300" y="176" fill="#64748b" font-size="12">level 1: a problems of size n/b</text>
+  <text x="300" y="232" fill="#64748b" font-size="12">level i: a<tspan dy="-4" font-size="9">i</tspan><tspan dy="4"> problems of size n/b</tspan><tspan dy="-4" font-size="9">i</tspan></text>
+  <text x="300" y="294" fill="#15803d" font-size="12">leaves: about n<tspan dy="-4" font-size="9">log</tspan><tspan dy="2" font-size="8">b</tspan><tspan dy="2" font-size="9">a</tspan><tspan dy="0"> of them,</tspan></text>
+  <text x="300" y="314" fill="#15803d" font-size="12">which is where c<tspan dy="3" font-size="9">crit</tspan><tspan dy="-3"> comes from</tspan></text>
+
+  <line x1="500" y1="76" x2="500" y2="380" stroke="#e2e8f0" stroke-width="1.6"/>
+
+  <!-- ============ right: work per level, three profiles ============ -->
+  <text x="524" y="86" fill="#334155" font-size="13" font-weight="600">work per level, root on the left, leaves on the right</text>
+
+  <!-- case 1 -->
+  <text x="524" y="120" fill="#4338ca" font-size="12.5" font-weight="600">case 1: f(n) grows more slowly than n<tspan dy="-4" font-size="9">c</tspan><tspan dy="3" font-size="8">crit</tspan><tspan dy="1"></tspan></text>
+  <g fill="#a5b4fc">
+    <rect x="524" y="164" width="22" height="14"/>
+    <rect x="552" y="152" width="22" height="26"/>
+    <rect x="580" y="138" width="22" height="40"/>
+    <rect x="608" y="128" width="22" height="50"/>
+  </g>
+  <rect x="636" y="128" width="22" height="50" fill="#16a34a"/>
+  <line x1="520" y1="178" x2="666" y2="178" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="684" y="152" fill="#64748b" font-size="12">the leaves win</text>
+  <text x="684" y="172" fill="#334155" font-size="12.5" font-weight="600">&#920;(n<tspan dy="-4" font-size="9">c</tspan><tspan dy="3" font-size="8">crit</tspan><tspan dy="1">)</tspan></text>
+
+  <!-- case 2 -->
+  <text x="524" y="222" fill="#4338ca" font-size="12.5" font-weight="600">case 2: f(n) matches n<tspan dy="-4" font-size="9">c</tspan><tspan dy="3" font-size="8">crit</tspan><tspan dy="1"></tspan></text>
+  <g fill="#a5b4fc">
+    <rect x="524" y="248" width="22" height="32"/>
+    <rect x="552" y="248" width="22" height="32"/>
+    <rect x="580" y="248" width="22" height="32"/>
+    <rect x="608" y="248" width="22" height="32"/>
+  </g>
+  <rect x="636" y="248" width="22" height="32" fill="#16a34a"/>
+  <line x1="520" y1="280" x2="666" y2="280" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="684" y="254" fill="#64748b" font-size="12">every level ties, so</text>
+  <text x="684" y="274" fill="#334155" font-size="12.5" font-weight="600">multiply by log n levels</text>
+
+  <!-- case 3 -->
+  <text x="524" y="322" fill="#4338ca" font-size="12.5" font-weight="600">case 3: f(n) grows faster than n<tspan dy="-4" font-size="9">c</tspan><tspan dy="3" font-size="8">crit</tspan><tspan dy="1"></tspan></text>
+  <g fill="#a5b4fc">
+    <rect x="524" y="332" width="22" height="42"/>
+    <rect x="552" y="346" width="22" height="28"/>
+    <rect x="580" y="356" width="22" height="18"/>
+    <rect x="608" y="364" width="22" height="10"/>
+  </g>
+  <rect x="636" y="367" width="22" height="7" fill="#16a34a"/>
+  <line x1="520" y1="374" x2="666" y2="374" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="684" y="352" fill="#64748b" font-size="12">the root wins</text>
+  <text x="684" y="372" fill="#334155" font-size="12.5" font-weight="600">&#920;(f(n))</text>
+</svg>
