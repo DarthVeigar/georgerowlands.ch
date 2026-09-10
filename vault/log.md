@@ -2921,3 +2921,62 @@ Carried forward rather than filled or dropped, per the standing instruction to g
 
 - reused 35 source figures into `assets/{diffusion-models,stochastic-differential-equations,score-matching,denoising-diffusion-implicit-models,latent-diffusion,autoencoders,linear-autoencoders,variational-autoencoders,generative-adversarial-networks,wasserstein-gan}/`, renamed to lowercase-hyphenated, with every alt text rewritten to state the figure's point
 - verified fidelity on the two pages flagged as heavily worked: every source display equation on the diffusion and autoencoder pages has a match on the ingested pages, checked by fingerprint after normalizing the notation conversions. The residue is merged restatements, not lost steps; restored one dropped substitution in the projection-eigenvalue proof once the check surfaced it
+
+## [2026-09-10] ingest | Computer science, the algorithms and git notes from georgerowlands.ch
+
+- captured `src:f1309d818c`, `src:98c2fc66e4`, byte-identical to `content/garden/cs/algd/analysisOfAlgorithms.md` and `content/garden/cs/git.md` by SHA256, and left untouched afterwards
+- created a `computer-science/algorithms/` track with [[analysis-of-algorithms]] (why benchmarking answers the wrong question, which operations get counted, the growth hierarchy), [[solving-recurrences]] (telescoping, induction verification, the master theorem), and [[karatsuba-multiplication]] (the schoolbook $n^2$, then the 1960 divide-and-conquer result)
+- created a `computer-science/tooling/` track holding [[git]]. It sits in its own track rather than at the domain root because the site renders a folder's own pages **above** its subfolders, which would have put a command reference above the two substantive tracks in the sidebar
+
+### The asymptotic-notation material was already here
+
+The source devotes three sections to $O$, $\Omega$ and $\Theta$. [[computational-complexity]] already carries all of it, and carries it more rigorously: the symbols are defined as sets with explicit quantifiers, little-o is included, and the linear-speedup and space-compression theorems *prove* that constant factors cannot matter rather than asserting it. Re-deriving that on a new page would have produced two competing definitions of the same three symbols.
+
+So the source's sections were split by what each actually contributes:
+
+- the framing (benchmarking is hardware-dependent, time versus space, which operations to count, the Sandy Bridge cycle counts and the SIMD caveat) went to [[analysis-of-algorithms]], which is the practitioner's view the theory page deliberately does not give
+- the named growth hierarchy went to [[analysis-of-algorithms]] as a table, with the formal definitions linked rather than repeated
+- the exponential-base question, why $3^n \in O(2^n)$ but $n^3 \notin O(n^2)$, went to [[analysis-of-algorithms]]. It is the one piece of the source's asymptotic material the theory page does not already answer
+- the Big O worked example went to [[analysis-of-algorithms]] as a warning about thresholds, since correcting it is the whole of its remaining value
+- telescoping, the master theorem, standard multiplication and Karatsuba went to the two new pages, and are new to the vault
+- Big Omega and Big Theta were dropped as superseded, being weaker statements of definitions already on [[computational-complexity]]
+
+### Corrections to the sources
+
+- **the Big O example does not satisfy its own inequality.** The source claims $5n^2 + 3n + 7 \leq 6n^2$ for all $n \geq 1$. That reduces to $3n + 7 \leq n^2$, which is false at $n = 1$, $2$, $3$ and $4$, and first holds at $n = 5$. Its second pair, $c = 7$ with $n_0 = 1$, fails likewise and first holds at $n = 3$. Both thresholds corrected on the page, and the point the example was making (that $c$ and $n_0$ trade against each other) is kept and stated explicitly, since the correction strengthens rather than replaces it. The source's other example, $n^3 - n \leq 2n^3$, is correct from $n = 1$ because its lower-order term is subtracted
+- **Big Omega is not the best case.** The source introduces $\Omega$ with "Big Omega is used to describe the best-case scenario of an algorithm". These are two independent axes: $O$, $\Omega$ and $\Theta$ bound a function from above, below, or both, while best, worst and average case pick *which input* of size $n$ the function measures. A worst-case running time has a lower bound as readily as a best-case one does, and lower bounds on worst-case time are exactly what complexity theory spends its effort on. The section was dropped as superseded, so the claim does not reach a page; [[computational-complexity]] already keeps the two axes apart
+- **the general telescoping expansion has the wrong left-hand side.** Written as $T(n-k) = T(n-k) + k(2n) - 2\sum_{i=1}^{k-1} i$, which would force the added terms to be zero. It should be $T(n)$ on the left, as the substitution $k = n$ two lines later already assumes
+- **the Karatsuba worked example describes a different calculation than it performs.** The prose sets up $23 \cdot 56$ with $n = 1$ and $a=2$, $b=3$, $c=5$, $d=6$; the derivation below it computes $62 \cdot 37$ with $a=6$, $b=2$, $c=3$, $d=7$. The arithmetic is right and the intro is stale, so the intro was corrected to match ($n = 2$, since the numbers have two digits)
+- **telescoping does not solve Fibonacci.** The source's note reads "Doesnt work for all cases, like fibonacci. Solve using telescoping." The first half is right, the second is not: telescoping handles the subtract-and-conquer shape $T(n) = T(n-1) + f(n)$, and Fibonacci recurses twice on two different sizes. The page now says why the master theorem fails on it and points to the characteristic equation on [[recurrence-relations]]
+- **`git add .` is described with its pre-2.0 behaviour.** The source says it stages new files and modifications but not deletions. Git 2.0 redefined `git add <path>` as `git add -A <path>`, so it has staged deletions for years, and the only remaining difference from `-A` is the path restriction
+- **`git commit -a` is not `git add -A` followed by a commit.** The `-a` flag stages modifications and deletions of tracked files only, making it equivalent to `git add -u`. Untracked new files are silently left out. Both corrections are on the page in one warning callout, since the two together are how a file goes missing from a commit
+
+### Written here, not in the source
+
+Flagged because these are mine and have not been reviewed by the author.
+
+- **the three master theorem cases.** The source builds the whole setup, the required form $T(n) = aT(n/b) + f(n)$ and the critical exponent $c_{\text{crit}} = \log_b a$, then says "the master theorem then determines the time complexity based on the following three cases:" and stops. The section promised three cases and gave none, so shipping it as written would have left a broken page. The three cases, the regularity condition on case 3, and three worked applications (binary search, merge sort, Karatsuba) are written here
+- **why there are exactly three cases**, argued from the recursion tree: level $i$ holds $a^i$ subproblems of size $n/b^i$, so the leaf work grows as $n^{c_{\text{crit}}}$ against a root cost of $f(n)$, and the three cases are the three ways that comparison resolves
+- **the `git switch` and `git restore` note.** `git checkout` does two unrelated jobs and one of them silently discards uncommitted work; Git 2.23 split them
+- **the honest Karatsuba recurrence.** The source counts only multiplications, giving $T(2^k) = 3T(2^{k-1})$. Including the $\Theta(n)$ of additions and shifts gives $T(n) = 3T(n/2) + \Theta(n)$, which lands in master-theorem case 1 and returns the same $\Theta(n^{\log_2 3})$, so the additions are genuinely free
+
+### Held back, and why
+
+- **Average Case Analysis**, two sentences in the source ("Using probability to find the average case time complexity of an algorithm. Seems annoying." and the claim that quicksort averages $O(n \log n)$). No argument, no derivation, and quicksort has no page here yet
+- **Amortized Analysis** and its **Accounting Method** subsection, both headings with no body at all
+
+### Todo register
+
+- *[[solving-recurrences]].* The three master theorem cases and their examples are written by me, not by the author, and are the first thing to check when we go through these together.
+- *Average case analysis.* Wants the quicksort argument that the source names and does not give, which in turn wants a quicksort page.
+- *Amortized analysis.* Empty in the source. The accounting method, the potential method, and the dynamic-array doubling example are the standard content.
+
+### Figures
+
+- **the five figures the source references do not exist.** `algdGrowthFunctions.png`, `algdBigO.png`, `algdMultiplication.png`, `algdKaratsuba.png` and `algdAsymptoticNotations.png` are referenced from `analysisOfAlgorithms.md` but are absent from the garden's `assets/`, `static/` and `public/` trees, so they are broken on the live site too
+- authored three replacements rather than dropping the illustrations. `karatsuba-multiplication/long-multiplication.svg` and `karatsuba-multiplication/karatsuba-split.svg` are schematics, so they are hand-authored SVG. `computational-complexity/asymptotic-bounds.png` plots real functions, so it is rendered by a one-time matplotlib script with every $n_0$ solved for rather than placed by eye, per the no-hand-drawn-plots rule
+- `solving-recurrences/master-theorem-cases.svg` is new, showing the recursion tree beside the three work-per-level profiles
+- the growth-function comparison the source wanted already exists as `computational-complexity/growth-rates.png`, so [[analysis-of-algorithms]] links to that page rather than duplicating the plot
+- reused the 8 git figures into `assets/git/`, renamed to lowercase-hyphenated, with every alt text rewritten to state the figure's point
+- also embedded `asymptotic-bounds.png` into [[computational-complexity]], which had definitions of $O$, $\Omega$ and $\Theta$ but no picture of them
+- verified 270 pages with clean wiki lint and a successful production build

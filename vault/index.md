@@ -350,6 +350,16 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[estimators]]: inferring model parameters from data; bias, mean squared error, the sample-variance $n-1$ correction.
 - [[maximum-likelihood-estimation]]: the parameter that makes the data most probable; likelihood vs probability, worked Bernoulli and normal derivations.
 
+### Algorithms
+
+- [[analysis-of-algorithms]]: why benchmarking answers the wrong question, which operations get counted, the standard growth functions, and why exponentials ignore their base while polynomials cannot.
+- [[solving-recurrences]]: turning a recursive algorithm's running time into a closed form by telescoping, verifying it by induction, and reading divide-and-conquer costs straight off the master theorem.
+- [[karatsuba-multiplication]]: the schoolbook method's $n^2$ digit products, and the 1960 divide-and-conquer trick that buys the middle coefficient with one extra product for $O(n^{\log_2 3})$.
+
+### Tooling
+
+- [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.
+
 ### Theory of computation
 
 - [[formal-languages]]: alphabets, words, and languages; operations, the canonical order, homomorphisms.

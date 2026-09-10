@@ -438,6 +438,14 @@
           "label": "computer-science",
           "children": [
             {
+              "label": "algorithms",
+              "pages": [
+                "analysis-of-algorithms",
+                "solving-recurrences",
+                "karatsuba-multiplication"
+              ]
+            },
+            {
               "label": "theory-of-computation",
               "pages": [
                 "formal-languages",
@@ -450,6 +458,12 @@
                 "undecidability",
                 "computational-complexity",
                 "np-completeness"
+              ]
+            },
+            {
+              "label": "tooling",
+              "pages": [
+                "git"
               ]
             }
           ]
