@@ -427,16 +427,29 @@ def digraph_of(
     return graph
 
 
+def _trim(start: np.ndarray, end: np.ndarray, buff: float) -> tuple[np.ndarray, np.ndarray]:
+    """Both endpoints pulled in by `buff`, so a curve clears its node circles."""
+    along = end - start
+    length = np.linalg.norm(along)
+    if length <= 2 * buff:
+        return start, end
+    step = along / length * buff
+    return start + step, end - step
+
+
 def graph_of(
     positions: Sequence[np.ndarray],
     edges: Sequence[Pair],
     *,
     labels: Sequence[str] | None = None,
     directed: bool = False,
-    weights: dict[Pair, str] | None = None,
+    weights: Sequence[str] | None = None,
     accents: Sequence[Pair] = (),
     lit: Sequence[int] = (),
     outside: bool = False,
+    bends: Sequence[float] | None = None,
+    colours: Sequence[str] | None = None,
+    node_colours: Sequence[str] | None = None,
 ) -> VGroup:
     """A graph of the kind the graph-theory pages draw, rather than a relation.
 
@@ -447,6 +460,11 @@ def graph_of(
     component, a tree or a visited set. `outside` puts the name beside a small
     dot instead of inside a circle, which is what a vertex called `Michael`
     rather than `3` needs.
+
+    `edges` is a sequence rather than a set, so the same pair may appear more
+    than once: a multigraph needs parallel edges, and `bends` then curves them
+    apart. `weights` and `colours` are indexed the same way, one entry per edge,
+    which a set could not support.
     """
     accented = set(accents)
     highlighted = set(lit)
@@ -454,30 +472,49 @@ def graph_of(
     graph = VGroup()
 
     drawn = set(edges)
-    for start, end in edges:
+    for index, (start, end) in enumerate(edges):
         on = (start, end) in accented or (end, start) in accented
         colour, width = (ACCENT, STROKE) if on else (INK, STROKE_MID)
+        if colours is not None:
+            colour = colours[index]
         buff = radius + 0.06
-        mutual = directed and (end, start) in drawn
+        bend = bends[index] if bends is not None else 0.0
+        mutual = directed and (end, start) in drawn and not bend
         if mutual and start > end:
             continue  # drawn once, from the lower index, with a head at each end
-        if directed:
-            graph.add(arrow(positions[start], positions[end], color=colour, width=width,
-                            buff=buff, both=mutual))
-        else:
-            graph.add(Line(positions[start], positions[end], buff=buff).set_stroke(colour, width=width))
 
-        if weights and (start, end) in weights:
-            middle = (positions[start] + positions[end]) / 2
-            along = positions[end] - positions[start]
-            sideways = np.array([-along[1], along[0], 0.0])
-            sideways /= np.linalg.norm(sideways)
-            graph.add(math(weights[(start, end)], 26, colour).move_to(middle + 0.3 * sideways))
+        head, tail = positions[start], positions[end]
+        along = tail - head
+        sideways = np.array([-along[1], along[0], 0.0])
+        sideways /= np.linalg.norm(sideways)
+
+        if bend:
+            # Parallel edges are pulled off the straight line so they read as
+            # separate roads rather than one thick one.
+            first, last = _trim(head, tail, buff)
+            drawing = ArcBetweenPoints(first, last, angle=bend)
+            drawing.set_stroke(colour, width=width)
+            if directed:
+                drawing.add_tip(tip_length=TIP, tip_width=TIP)
+        elif directed:
+            drawing = arrow(head, tail, color=colour, width=width, buff=buff, both=mutual)
+        else:
+            drawing = Line(head, tail, buff=buff).set_stroke(colour, width=width)
+        graph.add(drawing)
+
+        if weights is not None and weights[index]:
+            # Taking the midpoint off the drawn edge rather than off the straight
+            # line is what puts a curved edge's label on the side it bulges to.
+            spot = drawing.point_from_proportion(0.5) if bend else (head + tail) / 2
+            nudge = np.sign(bend) if bend else 1.0
+            graph.add(math(weights[index], 24, colour).move_to(spot + nudge * 0.26 * sideways))
 
     names = labels or tuple(str(k + 1) for k in range(len(positions)))
     middle = np.mean(positions, axis=0)
     for index, spot in enumerate(positions):
         colour = ACCENT if index in highlighted else INK
+        if node_colours is not None:
+            colour = node_colours[index]
         if outside:
             # The label sits on the side of the vertex facing away from the rest
             # of the drawing, which is the one side no edge can leave along.

@@ -24,7 +24,11 @@ from PIL import Image
 from figure import Animated, Figure, figures_in
 from scenes import (
     absolute_value,
+    bipartite,
+    centrality,
+    communities,
     complex_numbers,
+    connectivity,
     countability,
     equivalence,
     functions,
@@ -32,6 +36,8 @@ from scenes import (
     inner_product,
     intervals,
     linear_equations,
+    multirelational,
+    network_reduction,
     number_sets,
     orders,
     real_numbers,
@@ -64,6 +70,12 @@ MODULES = {
     linear_equations: "linear-equations",
     graphs: "graphs",
     walks_paths_cycles: "walks-paths-cycles",
+    multirelational: "multirelational-graphs",
+    bipartite: "bipartite-graphs",
+    network_reduction: "network-reduction",
+    centrality: "centrality",
+    communities: "communities",
+    connectivity: "connectivity",
 }
 
 

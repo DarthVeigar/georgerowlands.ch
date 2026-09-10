@@ -85,7 +85,7 @@ class WeightedCities(Figure):
             [(0, 1), (0, 2), (1, 2)],
             labels=("London", "Paris", "Berlin"),
             outside=True,
-            weights={(0, 1): "343", (0, 2): "933", (1, 2): "878"},
+            weights=("343", "933", "878"),
         ), self))
 
 
