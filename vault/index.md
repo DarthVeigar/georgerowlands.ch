@@ -355,6 +355,30 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[analysis-of-algorithms]]: why benchmarking answers the wrong question, which operations get counted, the standard growth functions, and why exponentials ignore their base while polynomials cannot.
 - [[solving-recurrences]]: turning a recursive algorithm's running time into a closed form by telescoping, verifying it by induction, and reading divide-and-conquer costs straight off the master theorem.
 - [[karatsuba-multiplication]]: the schoolbook method's $n^2$ digit products, and the 1960 divide-and-conquer trick that buys the middle coefficient with one extra product for $O(n^{\log_2 3})$.
+- [[searching]]: linear and binary search, the recurrences for each, and the decision-tree lower bounds showing both are optimal for their setting.
+- [[elementary-sorts]]: bubble, selection and insertion sort as three readings of two loop invariants, their comparison and swap counts, and what stability means.
+- [[merge-sort]]: divide and conquer sorting, the linear merge, and the decision-tree proof that no comparison sort beats n log n.
+- [[quicksort]]: partitioning around a pivot, why the pivot choice decides everything, randomization, and median of medians.
+- [[counting-sort]]: sorting without comparisons by tallying values, the prefix-sum scatter that makes it stable, and why neither version is in place.
+- [[memoization-and-tabulation]]: overlapping subproblems and optimal substructure, memoization against tabulation, the six questions for a bottom-up solution, and collapsing the table to save space.
+- [[knapsack]]: the 0/1 problem, why every greedy rule fails, both table orientations, pseudo-polynomial time, and the rounding scheme that gives a fully polynomial approximation.
+- [[subset-sum]]: canSum through bestSum as variations on one recurrence, memoizing on the remainder, and pseudo-polynomial time explained through input length.
+- [[sequence-alignment]]: longest common subsequence and Levenshtein edit distance on the same table, their differing base cases, and the two-row space collapse.
+- [[maximum-segment-sum]]: the same problem at four complexities, from cubic brute force through divide and conquer to Kadane's linear scan.
+- [[jump-game]]: minimum jumps by dynamic programming, inverting the table to store reach rather than cost, and the frontier that makes it linear.
+- [[coins-in-a-line]]: a two-player game where greedy loses, and the parity strategy that guarantees a win without guaranteeing the maximum.
+
+### Data structures
+
+- [[abstract-data-types]]: bags, sets, stacks and queues as contracts rather than implementations, with the cost of each on sorted and unsorted arrays.
+- [[linked-lists]]: nodes and references against contiguous arrays, the singly, doubly and circular forms, and which operations the pointers actually make cheaper.
+- [[trees]]: rooted trees and their vocabulary, the full, complete and perfect distinction, binary trees, and the three depth-first traversal orders.
+- [[binary-search-trees]]: the search-tree property, the three removal cases, and why insertion order alone can degrade every operation to linear.
+- [[avl-trees]]: the balance factor, the Fibonacci bound proving logarithmic height, and the four rotations that restore it.
+- [[b-trees]]: high fan-out for data on disk, splitting upward on insertion, borrowing and combining on removal, and why the height is the only cost that matters.
+- [[heaps]]: the completeness and heap properties, the array layout, sinking and swimming, Floyd's linear construction, and heap sort.
+- [[hash-tables]]: hash codes and index functions, separate chaining against open addressing, double hashing, sentinels for deletion, and the load factor.
+- [[union-find]]: disjoint sets as representative trees, path compression, union by rank, and the inverse Ackermann bound the two give together.
 
 ### Graphs
 

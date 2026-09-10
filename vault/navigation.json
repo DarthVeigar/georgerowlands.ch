@@ -442,7 +442,33 @@
               "pages": [
                 "analysis-of-algorithms",
                 "solving-recurrences",
-                "karatsuba-multiplication"
+                "karatsuba-multiplication",
+                "searching",
+                "elementary-sorts",
+                "merge-sort",
+                "quicksort",
+                "counting-sort",
+                "memoization-and-tabulation",
+                "knapsack",
+                "subset-sum",
+                "sequence-alignment",
+                "maximum-segment-sum",
+                "jump-game",
+                "coins-in-a-line"
+              ]
+            },
+            {
+              "label": "data-structures",
+              "pages": [
+                "abstract-data-types",
+                "linked-lists",
+                "trees",
+                "binary-search-trees",
+                "avl-trees",
+                "b-trees",
+                "heaps",
+                "hash-tables",
+                "union-find"
               ]
             },
             {

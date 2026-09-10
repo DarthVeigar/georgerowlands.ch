@@ -3150,3 +3150,89 @@ Carried forward rather than filled, each marked on the page it belongs to.
 - `graph_of` in `manim-wiki/shapes.py` grew three capabilities for these: parallel edges curved apart by a per-edge bend, per-edge colours so one drawing can carry two relations, and per-vertex colours so a network can be shaded by department
 - **not every widget became a figure.** Several were near-duplicates differing only in edge labels, and the three bipartite projections are better served by one drawing plus a table comparing the simple, weighted and Newman weights on the same pairs, which is what [[bipartite-graphs]] does
 - verified 293 pages with clean wiki lint and a successful production build
+
+## [2026-09-10] ingest | The algorithms and data structures siblings
+
+The remaining `cs/algd/` clusters from the Nextra archive: searching and sorting, trees, the root-level data structures, and dynamic programming. On the user's instruction `cs/theoretical/` was skipped, being a thinner duplicate of the vault's existing theory-of-computation track. Captured 58 sources as 58 of my earlier notes, byte-identical by SHA256, and ingested 34 of them into 21 pages.
+
+- extended `computer-science/algorithms/` with [[searching]], [[elementary-sorts]], [[merge-sort]], [[quicksort]], [[counting-sort]], [[memoization-and-tabulation]], [[knapsack]], [[subset-sum]], [[sequence-alignment]], [[maximum-segment-sum]], [[jump-game]] and [[coins-in-a-line]]
+- created `computer-science/data-structures/` with [[abstract-data-types]], [[linked-lists]], [[trees]], [[binary-search-trees]], [[avl-trees]], [[b-trees]], [[heaps]], [[hash-tables]] and [[union-find]]
+
+### Structural decisions
+
+- **`heapSort.mdx` folded into [[heaps]]** rather than given its own page. At 1.2 KB it is entirely about applying a heap, and separating it would have forced the sink operation to be described twice
+- **`traversal.mdx` folded into [[trees]]**, for the same reason: the three orders are one paragraph each and belong beside the binary tree they traverse
+- **`bubbleSort`, `selectionSort` and `insertionSort` merged into [[elementary-sorts]]**. The source builds each from the previous one's loop invariant, and that thread is the reason to read them at all; three pages would have severed it
+- **`longestCommonSubsequence` and `editDistance` merged into [[sequence-alignment]]**. Same table, same traversal, different base cases, and the source itself introduces each in terms of the other
+- **`linkedLists.mdx` opens with a note that the material should be split into abstract data types, data structures and implementations.** That split is done: the contracts and their cost tables are on [[abstract-data-types]], the structure on [[linked-lists]]
+- **a slug collision forced a rename.** `dynamic-programming` was already taken by the mature reinforcement-learning page on planning in an MDP, so the algorithmic-paradigm page is [[memoization-and-tabulation]], named for its actual subject. The two are cross-linked, since RL planning is the same paradigm applied to the Bellman equations
+
+### Corrections to the sources
+
+Java that does not compile or does not work:
+
+- **`compareTo` used as a boolean** in the binary search tree, `if (key.compareTo(node.key))`. It returns an int, and the near-miss `< 0` form silently searches the wrong subtree
+- **binary search tree removal reassigns its parameter.** Writing `node = null` or `node = node.right` rebinds a local reference; the parent's field still points at the removed node, so the tree is never modified. Rewritten to return the new subtree root
+- **`Integer[]` memo passed to an `int[]` parameter** in the memoized Fibonacci. The `null` test requires the boxed array, so the signature is what has to change
+- **`canSumMemo` indexes the memo before the sign check**, throwing on the first negative remainder. Its `boolean[]` memo also cannot distinguish uncomputed from computed-false, so failures are never memoized and the claimed $O(nm)$ is not achieved
+- **the jump game's window starts at `dp[j-2]`**, which reads `dp[-1]` on the first round. The source's own comment says it needs initializing to $-1$ and the code does not
+- **`merge` declares `int[] A` and uses `arr`** throughout its body
+- **`edgeMax = new int[n]`** in Kadane's algorithm, with no type
+- **an en-dash inside Java**, `(m – 2)`, in the double-hashing step size
+- **`Integer.MAX_VALUE` as infinity** overflows in the knapsack minimum-weight table, as it did in Floyd-Warshall and Bellman-Ford. Knapsack's third parameter is also named `value` while being used as the weight limit
+
+Statements that are wrong rather than mistyped:
+
+- **B-tree complexities are given as $O(\log(n) \cdot N)$**, which reads as $O(N\log n)$ and grows linearly in the data. The intended quantity is $\log_n N$, the height, which **shrinks** as the order grows. The difference between a base and a factor is the whole argument for using a B-tree
+- **the source's "complete" tree is what is normally called perfect**, and its own [[heaps]] page then uses complete in the standard sense, allowing a partly filled last level. The heap depends on the looser reading: requiring perfection would restrict a heap to sizes $2^k - 1$. Split three ways into full, complete and perfect, with the clash recorded
+- **"there are $|V|-|E|$ connected components in a graph"** holds only for a **forest**. A general graph can pack any number of edges into one component, and the count can go negative
+- **"the number of levels is the height"** is off by one; a tree of height $h$ has $h+1$ levels
+- **union is not $O(1)$** in union-find: it calls `find` twice first, so it costs exactly what a find costs. Only the linking is constant
+- **path compression alone does not make find constant.** It gives amortized $O(\log n)$; the near-constant $O(\alpha(n))$ needs union by rank as well, and even then is not a constant
+- **the collision product is the probability of *no* collision**, not of one. It falls as keys are added, which is the wrong direction for a collision probability, and the source's next line takes its complement
+- **counting sort is called stable and in-place**; the scatter writes into a separate output array of size $n$. The naive version is not in-place either, needing $O(k)$, and worse, it discards the original items and rebuilds them from their values, which destroys any data the key ignores
+- **the bubble sort closed form is given as $n^2 - n$**; it is $\frac{n(n-1)}{2}$, and the stated base case $T(1) = 1$ should be $0$ for a comparison count
+- **"can we do better than $O(n)$ comparisons? The answer is yes"**, immediately before a proof that you cannot. The question being answered is whether linear search is optimal
+- **$k \leq 0$ for $n = 2^k$** twice in the binary search induction, where $k \geq 0$ is meant
+- **the AVL node bound $\mathrm{Fib}(h+1)-1$ is loose.** The exact minimum is $\mathrm{Fib}(h+3)-1$, giving $h \leq 1.44\log_2 n$. The weaker bound still proves the height logarithmic, so the source's argument stands; the constant is sharpened
+- **the maximum segment sum prose says an all-negative array scores zero** while every implementation returns the largest single element. Whether the empty segment counts has to be chosen explicitly
+- **O, Omega and Theta used as best, worst and tight markers** throughout the sorting tables, which is the same conflation corrected earlier on [[analysis-of-algorithms]]: those symbols bound a function, while best and worst case choose which input it measures
+- editorial: "4 possible cases" after listing three in edit distance, a missing `\\` breaking an align block in maximum segment sum, `ggt` for `gcd`, and several bare YouTube URLs left inline
+
+### Written here, not in the source
+
+- **why the bridge and articulation-point conditions differ by an equality** was recorded earlier; here, **why binary insertion sort still cannot beat $O(n^2)$**: the movement, not the comparing, is the bottleneck
+- **Hirschberg's algorithm** as the way to recover an alignment in linear space, since the source notes the two-row trick without saying what it costs you
+- **why `mid = low + (high - low) / 2`** rather than `(low + high) / 2`, and the JDK bug that made it famous
+- **why merging with `<=` rather than `<`** is what makes merge sort stable
+- **why Floyd's construction is linear**, sketched from the level sum, since the source states the bound and links a video
+- **the birthday-problem reading** of hash collisions, and that they become likelier than not at about $\sqrt{m}$ keys
+- **the cache argument** for arrays over linked lists and for quicksort over heap sort, which the source raises only for heaps
+- **that the subset sum page is really the unbounded variant**, since it permits repeats, which is coin change rather than classic subset sum
+
+### Held back
+
+- **six empty stubs**: `bloomFilters`, `greedyAlgorithms`, `primalityTesting`, `randomizedAlgorithms`, `radixSort` and `longestIncreasingSubsequence`, none longer than a line
+- **`recursion.mdx`**, which is an SRTBOT outline from MIT plus four open questions and no prose. Worth returning to: the framework is a good one and belongs beside [[memoization-and-tabulation]]
+- **`np.mdx`**, superseded. [[np-completeness]] and [[computational-complexity]] already cover verification, polynomial reduction, Cook's theorem and the reduction chain more carefully, and `np.mdx` marks most of its own claims with question marks. One correction is worth recording even though the page is not ingested: it describes a **non-deterministic algorithm as one with randomness in it**, which is a randomized algorithm. NP's non-determinism is guessing a certificate and verifying it, and that distinction is the definition of the class
+
+### Todo register
+
+- *[[searching]]*: interpolation search, exponential search and whether it is jump search.
+- *[[merge-sort]]*: bottom-up and natural merge sort.
+- *[[quicksort]]*: the expected $O(n\log n)$ proof, which the source says outright it does not know, and median of medians.
+- *[[counting-sort]]*: whether counting sort is bucket sort.
+- *[[trees]]*: Monte Carlo tree search.
+- *[[avl-trees]]*: the $k$-th smallest search on an order statistic tree.
+- *[[heaps]]*: a concrete demonstration of priority-queue instability, and the derivation of Floyd's linear bound.
+- *[[abstract-data-types]]*: every implementation, and what a bag of words is in NLP.
+- *[[union-find]]*: cycle detection.
+- *[[memoization-and-tabulation]]*: the exercise showing Fibonacci's growth constant.
+- *[[knapsack]]*: the reduction chain to SAT.
+- *[[subset-sum]]*: `allSum`, and the tabulation versions of `howSum`, `bestSum` and `countSum`.
+- *[[sequence-alignment]]*: the $O((n+r)\log n)$ LCS algorithm and the fixed-alphabet space bound.
+- *[[jump-game]]*: the reachability version.
+- *[[coins-in-a-line]]*: the dynamic program itself, which the source sets up and does not give.
+
+- reused 82 supplied figures into per-page asset folders, renamed lowercase-hyphenated with alt text rewritten from the authors' captions
+- verified 314 pages with clean wiki lint and a successful production build
