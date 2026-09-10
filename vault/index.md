@@ -356,6 +356,16 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[solving-recurrences]]: turning a recursive algorithm's running time into a closed form by telescoping, verifying it by induction, and reading divide-and-conquer costs straight off the master theorem.
 - [[karatsuba-multiplication]]: the schoolbook method's $n^2$ digit products, and the 1960 divide-and-conquer trick that buys the middle coefficient with one extra product for $O(n^{\log_2 3})$.
 
+### Graphs
+
+- [[graphs]]: vertices, edges, order and degree, the handshaking lemma and its parity corollaries, directed and weighted graphs, complete graphs and density, and why adjacency is not an equivalence relation.
+- [[walks-paths-cycles]]: subgraphs and induced subgraphs, the walk/trail/circuit/path/cycle taxonomy, acyclic graphs, and trees as the connected acyclic case with unique paths.
+- [[connected-components]]: reachability as an equivalence relation, counting components with a traversal, weak versus strong connectivity in directed graphs, condensation, and giant components.
+- [[storing-graphs]]: adjacency matrices, edge lists and adjacency lists, their space and per-operation costs, and why sparsity decides between them.
+- [[breadth-first-search]]: the queue-driven level order, why it costs $O(n^2)$ on a matrix and $O(n+m)$ on lists, and shortest paths in unweighted graphs.
+- [[depth-first-search]]: recursive and iterative forms, the DFS tree, pre and post numbering, and classifying tree, back, forward and cross edges by interval nesting.
+- [[topological-ordering]]: dependency order on a DAG, reverse post-order of a depth first search with three-state cycle detection, and Kahn's in-degree peeling.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.

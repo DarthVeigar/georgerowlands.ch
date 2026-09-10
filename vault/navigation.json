@@ -446,6 +446,18 @@
               ]
             },
             {
+              "label": "graphs",
+              "pages": [
+                "graphs",
+                "walks-paths-cycles",
+                "connected-components",
+                "storing-graphs",
+                "breadth-first-search",
+                "depth-first-search",
+                "topological-ordering"
+              ]
+            },
+            {
               "label": "theory-of-computation",
               "pages": [
                 "formal-languages",
