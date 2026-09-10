@@ -3040,3 +3040,44 @@ Carried forward rather than filled.
 - did not embed `graphsWalkTypes.png`. It is a screenshot of a third-party lecture slide, chrome and page number included, whose content is a six-row table of walk types against repeated vertices, repeated edges, and open or closed. Reproduced as a real markdown table on [[walks-paths-cycles]] instead, which is searchable, theme-aware and legible
 - the 33 interactive `<Graph>` components in this track carry their node and edge data inline as JavaScript objects and render through a vis-network widget the vault has no equivalent of. None of the six pages ingested here depended on one for an argument, so their content was written into the prose instead. The later pages in this track use them more heavily and will need those graphs rendered from their own data
 - verified 277 pages with clean wiki lint and a successful production build
+
+## [2026-09-10] revise | Storing graphs folded into the graphs page, and the widgets drawn with manim
+
+- **[[storing-graphs]] is gone as a page**, its content now the **storing a graph** section of [[graphs]], on the user's instruction that it is worth knowing early and not big enough to stand alone. The three representations, the indexing convention, the sentinel choices, the per-operation cost table and the sparsity argument all survive; the two long Java class listings do not. Both were the ones the author had already flagged, one calling `super` with no superclass and an undefined `isDirected`, the other marked "Implement this", so nothing working was lost. Recorded here as a documented scope decision rather than an omission. The two figures moved to `assets/graphs/`, and the three inbound links now point at the section anchor
+- **the interactive `<Graph>` widgets are now manim figures.** The source notes render graphs through a vis-network component with the node and edge data written inline in the MDX, which the vault has no equivalent of. They are now drawn in `manim-wiki`, whose figures already ship as transparent WebP sized for this site and whose palette survives both the light and dark mattes
+- added `graph_of` to `manim-wiki/shapes.py`, beside the existing `digraph_of`. The two draw different things: `digraph_of` renders a **relation**, so every pair is an arrow and a symmetric pair merges into a two-headed one, while a graph page needs undirected edges as plain segments with no head at all, edge weights, lit vertices for marking a component or a tree, and names beside a dot rather than crammed inside a circle
+- labels on named vertices sit on the side of the dot facing away from the drawing's centre, which is the one direction no edge can leave along. Placing them all below, as a first attempt did, ran three of the six labels straight through an edge
+- five figures replace the five widgets: `friendship-graph` and `directed-likes` share one vertex layout so the undirected and directed readings of the same six people can be compared, with John accented as the isolated vertex; `weighted-cities`; `complete-graph`; and `acyclic-graph` on [[walks-paths-cycles]], laid out in levels so that every arc pointing downwards is what makes acyclicity visible
+- the `<Image>` figures are unaffected and still come from the archive, since only the widgets needed replacing
+
+## [2026-09-10] ingest | Shortest paths and minimum spanning trees
+
+- created [[shortest-path]] and [[minimum-spanning-trees]] from `shortestPath.mdx` and `mst.mdx`, and reused their 17 figures into `assets/{shortest-path,minimum-spanning-trees}/`
+
+### Corrections to the sources
+
+- **the triangle inequality is misstated.** The source says it "states that the shortest path between two vertices is the direct path between the two vertices", which is usually false and is not what the displayed inequality says. $d(u,v) \leq d(u,w) + d(w,v)$ says that detouring through $w$ can never beat the best route, which is a claim about two options rather than about the direct edge
+- **the optimal-substructure equation does not hold as written.** Given as $d(u,v) = d(u,v_i) + d(v_i,v_j) + d(v_j,v)$ for unquantified $v_i, v_j$, which is false unless both lie on a shortest path in that order. Replaced with the statement that every stretch of a shortest path is itself shortest, plus the relaxation equation the algorithms actually solve, $d(u,v) = \min_{(x,v) \in E}(d(u,x) + w(x,v))$
+- **the Dijkstra listing does not compile and could not work.** `PriorityQueue<Pair>> pq` carries a stray angle bracket, and `pq.decreaseKey(...)` is called twice although `java.util.PriorityQueue` has no such method, there being no way to reach into its heap. Rewritten as the lazy variant, which pushes a fresh entry and discards stale ones on extraction, with a `:::warning` explaining why that is the usual Java workaround rather than a shortcut
+- **Bellman-Ford overflows on unreachable vertices.** Adding an edge weight to the `Integer.MAX_VALUE` sentinel wraps to a large negative number and invents shortest paths to vertices that cannot be reached at all. Guarded, and the reason stated
+- **the cycle property needs the heaviest edge to be unique.** Stated without that condition it is false: in a triangle whose three edges all weigh the same, every edge is a heaviest edge of the cycle and every spanning tree uses two of them. The exchange proof breaks exactly where it needs a *strictly* lighter replacement. Corrected, proved properly through the cut the removed edge leaves behind, and the tie case given as a `:::warning`
+- **the cut property likewise.** "The minimum weight edge crossing the cut is part of the minimum spanning tree" holds for *every* MST only when that edge is unique; otherwise it is in *some* MST. Both readings now stated
+- **the cycle-property proof was circular.** Given as "because $e$ can be replaced by any other edge in the cycle, the total weight would decrease", which assumes the replacement is lighter and that any replacement reconnects the tree. Replaced with the exchange argument
+- **Kruskal's naive complexity is understated.** Given as $O(nm)$, but testing connectivity with a traversal costs $O(n+m)$ per edge across $m$ edges. With union-find the sort dominates at $O(m \log m) = O(m \log n)$
+- removed a stray `graphsBellmanFordFirstRelax.png` left as literal text above the image it names, and the scratch outline at the top of `shortestPath.mdx` whose "the above example" referred to a graph on a different page. The diameter it defines is kept, with the reference repointed at the friendship graph on [[graphs]] where Michael to Karen really is the longest shortest path
+
+### Written here, not in the source
+
+- **Boruvka needs a tie-breaking rule.** With equal weights two components can each pick an edge in a way that closes a cycle, so the result is not a tree. Any consistent rule fixes it, such as breaking ties on the input edge order; having none is what breaks the algorithm. The source does not mention this
+- **what separates Prim from Dijkstra**, since the two are structurally almost identical: Dijkstra keys a vertex by $d[v] + w(v,u)$ because it builds cheapest routes, Prim by $w(v,u)$ alone because it builds a cheapest tree and does not care how far the vertex is from the start
+- **the `parent` array in Prim**, which is the bookkeeping the source's own note says is missing. The keys alone give the tree's weight; recovering the edges needs to remember which edge set each key
+- **why Kruskal's skip rule is the cycle property**, since at the moment an edge is rejected every other edge on the cycle it would close has already been taken and is therefore no heavier
+- **the exchange proof of the cut property**, which the source states and does not prove
+- **why negative weights are harmless here** but fatal for shortest paths: a spanning tree has a fixed edge count and cannot go round a cycle to accumulate savings
+
+### Todo register
+
+- *[[shortest-path]].* A\*, listed in the source's outline and never written. The depth-first and DAG variants of unweighted shortest paths, which the source asks whether it is worth working through. How a Fibonacci heap achieves its bound, which the source says outright it does not know.
+- *[[minimum-spanning-trees]].* The uniqueness proof, sketched in the source as "show that there are two edges that must have the same weight because of the cycle property". Boruvka's implementation, left open with the note that every implementation found uses union-find, which is correct and waits on a union-find page.
+
+- verified 278 pages with clean wiki lint and a successful production build

@@ -364,6 +364,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[breadth-first-search]]: the queue-driven level order, why it costs $O(n^2)$ on a matrix and $O(n+m)$ on lists, and shortest paths in unweighted graphs.
 - [[depth-first-search]]: recursive and iterative forms, the DFS tree, pre and post numbering, and classifying tree, back, forward and cross edges by interval nesting.
 - [[topological-ordering]]: dependency order on a DAG, reverse post-order of a depth first search with three-state cycle detection, and Kahn's in-degree peeling.
+- [[shortest-path]]: the diameter, breadth first search on unweighted graphs and the shortest path tree, the triangle inequality and optimal substructure, Dijkstra with a priority queue, and Bellman-Ford with negative weights and negative-cycle detection.
+- [[minimum-spanning-trees]]: spanning trees and total weight, the cut and cycle properties with their tie-breaking caveats, uniqueness under distinct weights, and Boruvka, Prim and Kruskal as three orders of applying the same cut property.
 
 ### Tooling
 

@@ -453,7 +453,9 @@
                 "connected-components",
                 "breadth-first-search",
                 "depth-first-search",
-                "topological-ordering"
+                "topological-ordering",
+                "shortest-path",
+                "minimum-spanning-trees"
               ]
             },
             {
