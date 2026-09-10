@@ -19,6 +19,8 @@ Take a social network in which the vertices are people and an edge means the two
 - $V = \{\text{Bob}, \text{Alice}, \text{Michael}, \text{Urs}, \text{Karen}, \text{John}\}$
 - $E = \{\{\text{Bob}, \text{Alice}\}, \{\text{Bob}, \text{Michael}\}, \{\text{Alice}, \text{Urs}\}, \{\text{Alice}, \text{Karen}\}\}$
 
+![Six people as dots joined by four edges: Bob to Alice and to Michael, Alice to Urs and to Karen, with John standing apart, joined to nobody.](../../../assets/graphs/friendship-graph.webp)
+
 Three quantities describe such a graph immediately.
 
 - The **order** of a graph is its number of vertices, $|V|$. This one has order $6$.
@@ -69,6 +71,8 @@ Reusing the same six people, but with an edge meaning "liked the other's post":
 
 - $E = \{(\text{Bob},\text{Alice}), (\text{Bob},\text{Michael}), (\text{Alice},\text{Urs}), (\text{Alice},\text{Karen}), (\text{Karen},\text{Alice})\}$
 
+![The same six people with directed arcs: Bob to Alice and to Michael, Alice to Urs, and a two-headed arc between Alice and Karen where each has liked the other.](../../../assets/graphs/directed-likes.webp)
+
 Degree splits in two:
 
 - the **in-degree** $\deg_{\text{in}}(v)$ counts arcs pointing at $v$, so $\deg_{\text{in}}(\text{Alice}) = 2$,
@@ -85,7 +89,11 @@ The handshaking lemma still holds in the form $\sum_v \deg_{\text{in}}(v) = \sum
 
 Often the edge carries a number: a distance, a cost, a capacity, a similarity. A **weighted graph** is a triple $G = (V, E, w)$ with a weight function $w: E \to \mathbb{R}$ assigning a number to each edge.
 
-A road network is the standard picture, with cities as vertices and the distance in kilometres as the weight, so London to Paris carries $343$, London to Berlin $933$, and Paris to Berlin $878$. Every unweighted graph is the special case $w \equiv 1$, which is worth remembering because it lets one algorithm cover both, and it is why breadth-first search finds shortest paths on unweighted graphs.
+A road network is the standard picture, with cities as vertices and the distance in kilometres as the weight.
+
+![A triangle of three cities, London, Paris and Berlin, with each edge labelled by the distance between its endpoints: 343, 933 and 878 kilometres.](../../../assets/graphs/weighted-cities.webp)
+
+Every unweighted graph is the special case $w \equiv 1$, which is worth remembering because it lets one algorithm cover both, and it is why breadth-first search finds shortest paths on unweighted graphs.
 
 ## Complete graphs and density
 
@@ -96,6 +104,8 @@ $$
 $$
 
 which is also just the number of ways to choose an unordered pair, $\binom{n}{2}$; see [[binomial-coefficient]].
+
+![The complete graph on five vertices, with all ten possible edges drawn, labelled K five.](../../../assets/graphs/complete-graph.webp)
 
 With the maximum known, the **density** of a graph is the fraction of possible edges it actually has, a number between $0$ and $1$ measuring how close the graph is to complete:
 
@@ -111,7 +121,59 @@ $$
 
 ![Three versions of the same vertex set with progressively more edges drawn, showing the density rising from a sparse graph towards a fully connected one.](../../../assets/graphs/density.png)
 
-Density is what decides how a graph should be stored. Real graphs are overwhelmingly **sparse**, with $|E|$ closer to $|V|$ than to $|V|^2$, and that single fact is why an adjacency matrix is usually the wrong representation. [[storing-graphs]] works through the consequences.
+Density is also what decides how a graph should be stored, which is the next section.
+
+## Storing a graph
+
+Three representations are in common use. The choice is not cosmetic: it changes both the memory an algorithm needs and the cost of its inner loop, often by a factor of $|V|$. Writing $n = |V|$ and $m = |E|$ throughout, the deciding property is density, because real graphs are overwhelmingly **sparse**, with $m$ closer to $n$ than to $n^2$.
+
+### Adjacency matrix
+
+An $n \times n$ matrix whose entries say which pairs are adjacent, holding $0$ and $1$ for an unweighted graph and the weights for a weighted one.
+
+![A four-vertex undirected graph beside its four by four adjacency matrix, with a one in every cell whose row and column are joined by an edge, symmetric about the diagonal.](../../../assets/graphs/adjacency-matrix.png)
+
+The convention here is that `G[x][y]` holds the edge **from** `x` **to** `y`, so the row is the source and the column the destination.
+
+```java
+int[][] G = new int[n][n];
+```
+
+For an undirected graph both `G[x][y]` and `G[y][x]` are set, so the matrix is symmetric, $G = G^\top$, and only one triangle is strictly needed. For a directed graph only `G[x][y]` is set and $G \neq G^\top$ in general.
+
+A missing edge in a weighted graph needs a sentinel, and the choice interacts with the algorithm consuming it. Zero is free, being what the array already holds, and wrong whenever $0$ is a legal weight. `Integer.MAX_VALUE` stands in for infinity and suits shortest-path relaxation, but overflows when two such entries are added. `null` is unambiguous and forces the boxed `Integer[][]`, at a real cost in memory and indirection.
+
+The problem is the $O(n^2)$ space, nearly all of it wasted. A graph with a million vertices and five million edges would need a trillion cells to hold five million facts. Only a graph close to complete earns the matrix.
+
+![A weighted directed graph on five vertices beside its adjacency matrix, where each cell holds the weight of the arc from its row vertex to its column vertex and zero where no arc exists.](../../../assets/graphs/adjacency-matrix-weighted.png)
+
+### Edge list
+
+The most literal representation stores only the edges, mirroring $G = (V, E)$:
+
+```java
+class Edge {
+    int from, to, weight;
+}
+```
+
+This uses $O(m)$ memory, optimal for the edges themselves, but leaves the vertices implicit: isolated vertices vanish, and counting vertices means scanning every edge. Adding an explicit vertex list brings it to $O(n + m)$. An edge list is the natural input wherever an algorithm sweeps over edges without looking up neighbours, Kruskal's minimum spanning tree being the standard case.
+
+### Adjacency lists
+
+The representation that usually wins keeps, for each vertex, a list of its neighbours: an array indexed by vertex, holding a list whose length varies per vertex.
+
+Space is $O(n + m)$, which for a sparse graph is the difference between linear and quadratic memory. The larger gain is that iterating the neighbours of $v$ costs $O(\deg(v))$ rather than $O(n)$, and that is exactly why [[breadth-first-search|BFS]] and [[depth-first-search|DFS]] run in $O(n+m)$ on lists and $O(n^2)$ on a matrix. The one thing the matrix does better is answering "is there an edge between $x$ and $y$" in $O(1)$, where a list needs $O(\deg(x))$.
+
+| | Adjacency matrix | Edge list | Adjacency list |
+| --- | --- | --- | --- |
+| Space | $O(n^2)$ | $O(n + m)$ | $O(n + m)$ |
+| Is $\{x,y\}$ an edge? | $O(1)$ | $O(m)$ | $O(\deg(x))$ |
+| Iterate neighbours of $x$ | $O(n)$ | $O(m)$ | $O(\deg(x))$ |
+| Iterate all edges | $O(n^2)$ | $O(m)$ | $O(n + m)$ |
+| Add an edge | $O(1)$ | $O(1)$ | $O(1)$ |
+
+One implementation detail is a genuine trap rather than a slip. Guarding against duplicate edges with a linear `contains` scan over the neighbour list costs $O(\deg(v))$ per insertion, so building a graph edge by edge becomes $O(m \cdot \deg)$ rather than $O(m)$. That is the kind of hidden quadratic that only surfaces on large inputs. A set per vertex, or allowing duplicates and cleaning up afterwards, avoids it.
 
 ## Graphs versus networks
 

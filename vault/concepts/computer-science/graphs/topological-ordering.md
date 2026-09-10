@@ -31,7 +31,7 @@ Because independent garments can be interleaved freely, one dependency graph adm
 ![The full set of valid topological orders for the getting-dressed graph, showing how independent garments may be interleaved in any relative order.](../../../assets/topological-ordering/getting-dressed-orders.png)
 :::
 
-Two algorithms are standard, and both exploit acyclicity. Both run in $O(|V| + |E|)$ on [[storing-graphs|adjacency lists]], and both report failure exactly when the graph has a cycle.
+Two algorithms are standard, and both exploit acyclicity. Both run in $O(|V| + |E|)$ on [[graphs#adjacency-lists|adjacency lists]], and both report failure exactly when the graph has a cycle.
 
 ## Reverse post-order of a depth first search
 

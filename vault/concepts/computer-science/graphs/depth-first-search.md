@@ -35,7 +35,7 @@ private void dfs(boolean[][] graph, int node, boolean[] visited) {
 }
 ```
 
-The cost analysis matches BFS exactly, and for the same reason. The recursive routine runs once per vertex, and with an [[storing-graphs|adjacency matrix]] each call scans all $n$ possible neighbours, giving $O(n^2)$. With adjacency lists a call on $v$ costs $1 + \deg(v)$, and summing over all vertices gives $O(n + m)$.
+The cost analysis matches BFS exactly, and for the same reason. The recursive routine runs once per vertex, and with an [[graphs#storing-a-graph|adjacency matrix]] each call scans all $n$ possible neighbours, giving $O(n^2)$. With adjacency lists a call on $v$ costs $1 + \deg(v)$, and summing over all vertices gives $O(n + m)$.
 
 ```java
 public void dfs(List<List<Integer>> graph, int start) {

@@ -41,7 +41,7 @@ public void bfs(boolean[][] graph, int start) {
 }
 ```
 
-Each vertex enters the queue at most once, so the outer loop runs at most $n$ times. With an [[storing-graphs|adjacency matrix]], finding the neighbours of a vertex means testing all $n$ candidates, so the inner loop always runs $n$ times regardless of how few neighbours there are. That gives $O(n^2)$.
+Each vertex enters the queue at most once, so the outer loop runs at most $n$ times. With an [[graphs#storing-a-graph|adjacency matrix]], finding the neighbours of a vertex means testing all $n$ candidates, so the inner loop always runs $n$ times regardless of how few neighbours there are. That gives $O(n^2)$.
 
 The wasted work is entirely in the representation, not the algorithm. With adjacency lists, the inner loop for vertex $v$ costs $1 + \deg(v)$ instead of $n$, and summing over every vertex uses the [[graphs|handshaking lemma]]: $\sum_v \deg(v) = 2m$. So the total is $O(n + m)$.
 

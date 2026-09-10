@@ -67,6 +67,8 @@ Every definition carries over to directed graphs unchanged, except that consecut
 
 A graph is **acyclic** if it contains no cycle. Stating it in terms of cycles matters: the tempting phrasing "there is no path from $v$ back to $v$" is vacuous, since a path may not repeat a vertex and so can never return anywhere.
 
+![A directed acyclic graph drawn in four levels, with vertex five as the only source at the top and every arc pointing downwards, so no route returns to where it started.](../../../assets/walks-paths-cycles/acyclic-graph.webp)
+
 Acyclicity is a strong structural promise, and a surprising number of algorithms are built on it. A [[topological-ordering|topological ordering]] exists exactly when a directed graph is acyclic, which is why the abbreviation **DAG**, for directed acyclic graph, is so common. Dependency graphs, build systems, task schedules and probabilistic graphical models are all DAGs by construction, and detecting an accidental cycle in one is a standard use of [[depth-first-search]].
 
 ## Trees and forests
