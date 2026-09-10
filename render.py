@@ -28,6 +28,7 @@ from scenes import (
     countability,
     equivalence,
     functions,
+    graphs,
     inner_product,
     intervals,
     linear_equations,
@@ -38,6 +39,7 @@ from scenes import (
     sets,
     supremum_infimum,
     vectors,
+    walks_paths_cycles,
 )
 
 VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
@@ -60,6 +62,8 @@ MODULES = {
     vectors: "vectors",
     inner_product: "inner-product",
     linear_equations: "linear-equations",
+    graphs: "graphs",
+    walks_paths_cycles: "walks-paths-cycles",
 }
 
 

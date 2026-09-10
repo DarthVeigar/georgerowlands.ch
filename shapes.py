@@ -427,6 +427,71 @@ def digraph_of(
     return graph
 
 
+def graph_of(
+    positions: Sequence[np.ndarray],
+    edges: Sequence[Pair],
+    *,
+    labels: Sequence[str] | None = None,
+    directed: bool = False,
+    weights: dict[Pair, str] | None = None,
+    accents: Sequence[Pair] = (),
+    lit: Sequence[int] = (),
+    outside: bool = False,
+) -> VGroup:
+    """A graph of the kind the graph-theory pages draw, rather than a relation.
+
+    `digraph_of` renders a relation, so every pair becomes an arrow and a
+    symmetric pair merges into a two-headed one. Graph pages need the other
+    reading: an undirected edge is a plain segment with no head at all, edges
+    carry weights, and a subset of the vertices is often lit to mark a
+    component, a tree or a visited set. `outside` puts the name beside a small
+    dot instead of inside a circle, which is what a vertex called `Michael`
+    rather than `3` needs.
+    """
+    accented = set(accents)
+    highlighted = set(lit)
+    radius = DOT_R if outside else NODE_R
+    graph = VGroup()
+
+    drawn = set(edges)
+    for start, end in edges:
+        on = (start, end) in accented or (end, start) in accented
+        colour, width = (ACCENT, STROKE) if on else (INK, STROKE_MID)
+        buff = radius + 0.06
+        mutual = directed and (end, start) in drawn
+        if mutual and start > end:
+            continue  # drawn once, from the lower index, with a head at each end
+        if directed:
+            graph.add(arrow(positions[start], positions[end], color=colour, width=width,
+                            buff=buff, both=mutual))
+        else:
+            graph.add(Line(positions[start], positions[end], buff=buff).set_stroke(colour, width=width))
+
+        if weights and (start, end) in weights:
+            middle = (positions[start] + positions[end]) / 2
+            along = positions[end] - positions[start]
+            sideways = np.array([-along[1], along[0], 0.0])
+            sideways /= np.linalg.norm(sideways)
+            graph.add(math(weights[(start, end)], 26, colour).move_to(middle + 0.3 * sideways))
+
+    names = labels or tuple(str(k + 1) for k in range(len(positions)))
+    middle = np.mean(positions, axis=0)
+    for index, spot in enumerate(positions):
+        colour = ACCENT if index in highlighted else INK
+        if outside:
+            # The label sits on the side of the vertex facing away from the rest
+            # of the drawing, which is the one side no edge can leave along.
+            away = spot - middle
+            length = np.linalg.norm(away)
+            bearing = away / length if length > 1e-6 else DOWN
+            graph.add(Dot(spot, radius=DOT_R).set_color(colour))
+            graph.add(math(rf"\text{{{names[index]}}}", 26, colour).next_to(spot, bearing, buff=0.14))
+        else:
+            graph.add(outline(Circle(radius=NODE_R).move_to(spot), STROKE_THIN, colour))
+            graph.add(math(names[index], 30, colour).move_to(spot))
+    return graph
+
+
 def hasse_of(
     places: dict[str, np.ndarray],
     covers: list[tuple[str, str]],
