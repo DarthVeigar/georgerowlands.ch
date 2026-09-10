@@ -455,7 +455,22 @@
                 "depth-first-search",
                 "topological-ordering",
                 "shortest-path",
-                "minimum-spanning-trees"
+                "minimum-spanning-trees",
+                "all-pairs-shortest-paths",
+                "eulerian-graphs",
+                "hamiltonian-graphs",
+                "traveling-salesman",
+                "matchings",
+                "graph-coloring",
+                "multirelational-graphs",
+                "bipartite-graphs",
+                "connectivity",
+                "network-reduction",
+                "centrality",
+                "communities",
+                "diffusion",
+                "link-prediction",
+                "network-statistics"
               ]
             },
             {

@@ -366,6 +366,21 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[topological-ordering]]: dependency order on a DAG, reverse post-order of a depth first search with three-state cycle detection, and Kahn's in-degree peeling.
 - [[shortest-path]]: the diameter, breadth first search on unweighted graphs and the shortest path tree, the triangle inequality and optimal substructure, Dijkstra with a priority queue, and Bellman-Ford with negative weights and negative-cycle detection.
 - [[minimum-spanning-trees]]: spanning trees and total weight, the cut and cycle properties with their tie-breaking caveats, uniqueness under distinct weights, and Boruvka, Prim and Kruskal as three orders of applying the same cut property.
+- [[all-pairs-shortest-paths]]: the cost table for repeating a single-source algorithm, Floyd-Warshall as a dynamic program over permitted intermediate vertices, Johnson's potential reweighting so Dijkstra can handle negative weights, and counting triangles from the trace of the cubed adjacency matrix.
+- [[eulerian-graphs]]: walks and tours that use every edge once, the degree conditions for each on directed and undirected graphs, and Hierholzer's algorithm splicing cycles together in linear time.
+- [[hamiltonian-graphs]]: visiting every vertex once, why that is NP-complete where the Eulerian question is linear, Held-Karp over subsets, the inclusion-exclusion count, and the grid, hypercube and Dirac cases that are easy.
+- [[traveling-salesman]]: the cheapest Hamiltonian cycle, the reduction showing no constant-factor approximation exists in general, and the metric case where the triangle inequality gives the double-tree and Christofides guarantees.
+- [[matchings]]: independent edge sets, maximal versus maximum and the factor-of-two greedy guarantee, Hall's theorem and Frobenius on regular bipartite graphs, and augmenting paths through Hopcroft-Karp and Edmonds' blossoms.
+- [[graph-coloring]]: the chromatic number, why two colours are easy and three are NP-complete, greedy colouring and the degeneracy ordering, the degenerate bounds for trees and planar graphs, and Brooks' theorem.
+- [[multirelational-graphs]]: multigraphs and edge types, multiplex layers, signed graphs, and structural balance as a parity condition on triads.
+- [[bipartite-graphs]]: two-mode networks, odd cycles as the only obstruction, and the simple, weighted, Newman and overlap projections onto one vertex kind.
+- [[connectivity]]: vertex and edge connectivity as removals-to-disconnection, separators and Menger's theorem, bridges and articulation points via Tarjan's low-values, and blocks with the block-cut tree.
+- [[centrality]]: degree, closeness and betweenness, eigenvector centrality through power iteration, prestige on directed graphs, group measures, and Freeman's centralization between the star and the ring.
+- [[communities]]: cliques and their k-core, p-clique and n-clique relaxations, the clustering coefficient, and clustering by Girvan-Newman, label propagation and Louvain modularity.
+- [[diffusion]]: Rogers' adopter segments, the independent cascade and linear threshold models, the voter model, and greedy spread maximization with its submodularity guarantee.
+- [[link-prediction]]: scoring non-adjacent pairs by common neighbours, Jaccard, resource allocation, Adamic-Adar, Soundarajan-Hopcroft and preferential attachment, and how they were evaluated on co-authorship data.
+- [[network-reduction]]: local, global, context and ego views of a large network, filtering by edge weight, and the inter- versus intra-edge split.
+- [[network-statistics]]: why network data breaks the independence assumption, permutation tests, monadic and dyadic hypotheses, and the quadratic assignment procedure.
 
 ### Tooling
 

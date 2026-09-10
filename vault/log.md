@@ -3081,3 +3081,72 @@ Carried forward rather than filled.
 - *[[minimum-spanning-trees]].* The uniqueness proof, sketched in the source as "show that there are two edges that must have the same weight because of the cycle property". Boruvka's implementation, left open with the note that every implementation found uses union-find, which is correct and waits on a union-find page.
 
 - verified 278 pages with clean wiki lint and a successful production build
+
+## [2026-09-10] ingest | The rest of the graphsNetworks track
+
+Completes the 19-file track begun earlier today. The remaining 12 sources became 15 pages, bringing `computer-science/graphs/` to 23.
+
+- **weighted and structural**: [[all-pairs-shortest-paths]], [[eulerian-graphs]], [[hamiltonian-graphs]], [[traveling-salesman]], [[matchings]], [[graph-coloring]]
+- **generalizations**: [[multirelational-graphs]], [[bipartite-graphs]]
+- **network analysis**: [[connectivity]], [[centrality]], [[communities]], [[diffusion]], [[link-prediction]], [[network-reduction]], [[network-statistics]]
+- `eulerHamilton.mdx` was split three ways at 32 KB, since Euler's degree criterion, the NP-complete Hamiltonian question and the TSP approximation results share almost no machinery. `multirelational.mdx` split in two, so that bipartite graphs and their projections stand where [[matchings]] and [[graph-coloring]] can point at them
+
+### Corrections to the sources
+
+- **$O(n^2!)$ is not $O(n!)$.** The Eulerian brute-force estimate claims the two are the same "as the factorial grows much faster than the polynomial". Permuting $n^2/2$ edges is vastly worse than permuting $n$ vertices, not equal to it
+- **the Eulerian walk condition was restated as the tour condition.** After correctly giving zero-or-two odd-degree vertices for a walk, the source concludes "in general a pre-condition for a graph to have a Eulerian walk is that all vertices must have an even degree", which is the condition for a tour and excludes the interesting case
+- **Floyd-Warshall's loop bound is off by one.** Running $k$ to $n-1$ and reading the answer off layer $n-1$ leaves one vertex permanently barred from being an intermediate, and the three-index array needs its last dimension sized $n+1$. The $O(n^2)$ two-index form is used instead, with the trap recorded
+- **`Integer.MAX_VALUE` overflows in Floyd-Warshall**, as it did in Bellman-Ford: two absent edges sum to a large negative number that beats every real route. `Integer.MAX_VALUE / 2` leaves headroom
+- **the triangle count divides by six, not three.** $\mathrm{tr}(A^3)/3$ counts the starting vertex but forgets that each triangle can be walked in two directions. On $K_3$ the source's formula reports two triangles where there is one, which is how it was caught
+- **`\Bigunion` is not a LaTeX command** and would have failed the KaTeX build. The inclusion-exclusion statement around it also subtracted a set union from a number and carried a sign error; collapsed into the single alternating sum $\frac12\sum_S (-1)^{|S|}|W_S|$, which is what the source's own pseudocode already computes
+- **the grid-graph parity argument only mentions one coordinate.** Adjacency flips the parity of $x+y$, not of $x$; as written the claim is false. Also restricted to $m,n \geq 2$, since a single row has no Hamiltonian cycle whatever its length
+- **the hypercube induction skips a step.** Building a Hamiltonian cycle of $Q_{K+1}$ from one of $Q_K$ requires first deleting an edge to get a Hamiltonian **path**, then joining two copies of it. Taking the cycle directly, as the source does, does not close
+- **Dirac's proof was circular in its ordering**, asserting $k < n$ from the absence of a Hamiltonian cycle and then concluding from $k = n$. Reordered into longest path, rotation, then connectivity forcing $k = n$
+- **`$C_{max} = \argmax_v C(v)$`** gives the vertex, not the value. It is $\max_v C(v)$
+- **eigenvector centrality "in an undirected graph most commonly the in-degree"** — undirected graphs have no in-degree; the sentence is about directed ones
+- **$N[c] = \{a,b,d\}$** in the communities source, two lines after correctly defining $N[\cdot]$ as the closed neighbourhood. The closed neighbourhood of $c$ contains $c$
+- **the average of local clustering coefficients is not the global clustering coefficient.** It is the Watts-Strogatz average clustering; the global coefficient is transitivity, $3 \times \text{triangles} / \text{paths of length two}$, and the two can disagree badly
+- **link prediction uses open neighbourhoods.** The source writes $N[u]$ throughout while defining it as the set of neighbours. For an adjacent pair, $N[u] \cap N[v]$ contains $u$ and $v$ themselves, inflating every score by two and rewarding a pair for the edge being predicted
+- **Soundarajan-Hopcroft's community indicator is a function of the summed-over neighbour**, not of the pair. As written, $f(w)$ returning 1 "if $u$ and $v$ are in the same community" makes the sum a constant multiple of the common-neighbour count
+- **Menger's edge form asks for the maximum, not the minimum**, number of edge-disjoint paths
+- **$K_n$ is $(n-1)$-connected**, not "$(k-1)$-connected" with $k$ undefined at that point
+- **a bridge is a block that is not 2-connected**, so "blocks are always 2-connected" is not quite right; a block is a maximal 2-connected subgraph **or** a single bridge
+- **the p-value is not the probability of a false positive.** It is $P(\text{data this extreme} \mid H_0)$, and turning it around needs a prior the test never supplies. Relatedly, $p > \alpha$ licenses "do not reject", never "accept $H_0$", which the source says in one place and contradicts in another
+- **the monadic permutation test counts the wrong tail.** It counts shuffles with $r \leq r_{\text{observed}}$, which for a strong positive result is nearly all of them; the p-value counts $r \geq r_{\text{observed}}$. The source's own general description has it right
+- **`0.0.4`** for $400/10000$
+- **the timestamp counter is passed by value again**, this time in Tarjan's bridge-finding, with the same consequence as on [[depth-first-search]]. Also `boolean[] visited = new int[n]` and two unclosed methods in the same listing
+- **Dijkstra, Kruskal and the Java listings generally**: three more listings would not compile, `List<List<Integer> graph` missing an angle bracket twice, and `graph.get(z)` indexing a vertex Johnson's algorithm never actually appended
+- editorial: two bare YouTube URLs left inline, a stray `graphsBellmanFordFirstRelax.png` as literal text, an unclosed `**edge separator*`, an unclosed `- **Source:` marker, `Mengar` for Menger, and a broken markdown image `![balancedTriads](/cs/balancedTriads.png)` beside the correct one
+
+### Written here, not in the source
+
+- **that the source's closeness centrality is harmonic centrality.** The source notices its formula differs from Wikipedia's and networkx's and leaves the discrepancy unresolved. Summing reciprocals rather than inverting the sum is a named measure with a reason: it survives disconnection, where standard closeness collapses to zero for any vertex that cannot reach everything
+- **why Prim and Dijkstra differ**, recorded earlier, and here **why the bridge and articulation-point conditions differ by an equality**: a back edge landing exactly on $v$ saves the edge but not the vertex, because the vertex is the thing being removed
+- **the submodularity guarantee** for greedy spread maximization, $1 - 1/e$, which the source's greedy algorithm has but does not mention
+- **Boruvka's tie-breaking requirement**, recorded earlier
+- **the condensation of strong components**, the four-colour theorem's relation to the $6$-colourable degeneracy bound, and Whitney's $\kappa \leq \lambda \leq \delta$ chain stated as a chain
+- **the Gray code reading** of the hypercube Hamiltonian cycle
+
+### Todo register
+
+Carried forward rather than filled, each marked on the page it belongs to.
+
+- *[[shortest-path]]*: A\*, the DFS and DAG variants, how a Fibonacci heap achieves its bound.
+- *[[minimum-spanning-trees]]*: the uniqueness proof, Boruvka's implementation.
+- *[[all-pairs-shortest-paths]]*: why $h(v) \leq h(u) + w(u,v)$ holds, counting squares.
+- *[[hamiltonian-graphs]]*: bitmask space savings, the Petersen graph.
+- *[[centrality]]*: Katz centrality, PageRank, Brandes' algorithm, whether the star is maximally centralized for every measure.
+- *[[communities]]*: clique-finding algorithms, redrawing the LPA figures, more than two clusters, LPA as semi-supervised labelling.
+- *[[graph-coloring]]*: the relation of girth to chromatic number, Wigderson's algorithm and its name, Brooks' fourth case.
+- *[[matchings]]*: whether a maximal matching is an edge dominating set, the $k$-regular construction for non-powers of two, graphs as unions of perfect matchings, the $(k,\ell)$-regular result.
+- *[[link-prediction]]*: why Adamic-Adar takes a logarithm, worked visual examples.
+- *[[diffusion]]*: why spread maximization is NP-hard.
+- *[[network-reduction]]*: sampling, an inter/intra-edge example.
+
+### Figures
+
+- reused 38 supplied figures across the twelve sources, into per-page asset folders, renamed lowercase-hyphenated with alt text rewritten from the authors' captions
+- **drew 14 more in `manim-wiki`**, replacing the interactive vis-network widgets: the multigraph and multirelational city pairs, the signed graph, the two-mode and event bipartite graphs with the projection, the department network with its local, global and ego views, the star and ring of Freeman centralization, the clustering-coefficient extremes, and the bridge-and-cut-vertices pair beside internally disjoint paths
+- `graph_of` in `manim-wiki/shapes.py` grew three capabilities for these: parallel edges curved apart by a per-edge bend, per-edge colours so one drawing can carry two relations, and per-vertex colours so a network can be shaded by department
+- **not every widget became a figure.** Several were near-duplicates differing only in edge labels, and the three bipartite projections are better served by one drawing plus a table comparing the simple, weighted and Newman weights on the same pairs, which is what [[bipartite-graphs]] does
+- verified 293 pages with clean wiki lint and a successful production build
