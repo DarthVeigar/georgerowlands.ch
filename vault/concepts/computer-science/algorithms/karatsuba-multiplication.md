@@ -62,7 +62,11 @@ $$
 x \cdot y = 10^{n} \, ac + 10^{n/2}(ad + bc) + bd
 $$
 
-Computed directly this needs four half-size multiplications: $ac$, $ad$, $bc$, $bd$. But the middle coefficient does not have to be computed as two separate products, because
+Computed directly this needs four half-size multiplications: $ac$, $ad$, $bc$, $bd$. Working $62 \cdot 37$ by hand shows them directly, one per row of the schoolbook layout, which is where the naming of $a$, $b$, $c$ and $d$ comes from:
+
+![The product 62 times 37 worked out by hand, with the digits labelled a and b above 62 and c and d above 37, and each of the four partial-product rows annotated with the pair of digits that produced it: b times d, a times d, b times c, and a times c.|420](../../../assets/karatsuba-multiplication/four-digit-products.png)
+
+But the middle coefficient does not have to be computed as two separate products, because
 
 $$
 ad + bc = ac + bd + (a-b)(d-c)

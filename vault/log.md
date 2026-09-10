@@ -2980,3 +2980,14 @@ Flagged because these are mine and have not been reviewed by the author.
 - reused the 8 git figures into `assets/git/`, renamed to lowercase-hyphenated, with every alt text rewritten to state the figure's point
 - also embedded `asymptotic-bounds.png` into [[computational-complexity]], which had definitions of $O$, $\Omega$ and $\Theta$ but no picture of them
 - verified 270 pages with clean wiki lint and a successful production build
+
+## [2026-09-10] revise | The missing algorithm figures, recovered from the Nextra archive
+
+- the five `algd*` figures reported missing earlier today are present in `georgerowlands.ch-main`, the older Next.js/Nextra version of the garden, under `public/cs/`. The Hugo copy in the workspace is a partial migration of that archive and did not carry them across, which is why they resolve to nothing on the live site
+- imported `algdMultiplication.png` as `assets/karatsuba-multiplication/four-digit-products.png` and embedded it in [[karatsuba-multiplication]]. It is the author's own hand-worked $62 \cdot 37$, with $a$ and $b$ written above $62$, $c$ and $d$ above $37$, and each partial-product row labelled $b \cdot d$, $a \cdot d$, $b \cdot c$, $a \cdot c$. It is placed where the four products of the naive split are counted, since that is exactly what it shows
+- it also settles this morning's correction independently: the figure's own labelling is $a=6$, $b=2$, $c=3$, $d=7$ on $62 \cdot 37$, which is what the derivation computes and not what the stale prose intro claimed
+- **did not import the other four.** Each was checked rather than assumed:
+- `algdKaratsuba.png` diagrams the $(a+b)(c+d)$ variant of the trick, while the page's text and derivation use the author's $(a-b)(d-c)$ variant. Embedding it beside a formula it does not match would mislead; the `:::info` callout on the page already records that both groupings work
+- `algdBigO.png` and `algdAsymptoticNotations.png` are schematic sketches with label errors: the bound is written `0(g(n))` with a zero rather than $O$, one panel reads $\Omega(g(n))^n$ with a stray exponent, and the threshold is marked $n^1$ rather than $n_0$. The computed `asymptotic-bounds.png` added earlier today covers the same ground with every threshold solved for
+- `algdGrowthFunctions.png` is a schematic growth-rate sketch. `computational-complexity/growth-rates.png` already plots the same hierarchy from real computation on a log scale, with wall-clock reference lines
+- verified 270 pages with clean wiki lint and a successful production build
