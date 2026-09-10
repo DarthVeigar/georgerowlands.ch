@@ -2,7 +2,7 @@
 title: Computational complexity
 type: concept
 created: 2026-07-26
-updated: 2026-07-27
+updated: 2026-09-10
 tags: [theory, math]
 status: draft
 sources: ["src:affa8c9017"]
@@ -98,6 +98,10 @@ $$
 $$
 
 The two quantifiers carry all the meaning, and they are the two the speedup theorems just showed to be necessary. "There exists $c$" is what discards constant factors, so $3n^2$ and $10^6 n^2$ are the same object. "For all $n \geq n_0$" is what discards the small cases, so a method that is slow until $n = 1000$ and fast afterwards counts as fast.
+
+![Three panels showing f of n equal to one and a half n squared minus six n plus eight against g of n equal to n squared. The upper bound with c equals two holds from n around one point two, the lower bound with c equals one only from n around ten and a half, and the tight bound needs the later of the two thresholds.|720](../../../assets/computational-complexity/asymptotic-bounds.png)
+
+The thresholds are worth taking seriously rather than assuming they are $1$. Here the same pair of functions needs $n_0 \approx 1.2$ for the upper bound and $n_0 \approx 10.5$ for the lower one, because the $-6n$ term holds $f$ below $g$ for a long stretch before the quadratic term takes over. $\Theta$ requires both, so its threshold is the later of the two.
 
 **Strict growth.** A fourth symbol says one function is genuinely outgrown, with no constant able to rescue it:
 
