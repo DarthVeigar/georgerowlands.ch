@@ -384,6 +384,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[heaps]]: the completeness and heap properties, the array layout, sinking and swimming, Floyd's linear construction, and heap sort.
 - [[hash-tables]]: hash codes and index functions, separate chaining against open addressing, double hashing, sentinels for deletion, and the load factor.
 - [[union-find]]: disjoint sets as representative trees, path compression, union by rank, and the inverse Ackermann bound the two give together.
+- [[consistent-hashing]]: hashing keys and nodes into one circular ID space so a joining node disturbs only its successor's arc, the routing-table versus lookup-cost spectrum from complete graph to successor ring, and Chord's exponential finger tables reaching both in log n.
 
 ### Graphs
 

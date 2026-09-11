@@ -3470,3 +3470,36 @@ Verified rather than corrected: the interleaving count $\frac{(nm)!}{(m!)^n}$, w
 
 - reused 37 supplied figures into seven asset folders. Two were renamed against their filenames: the source's `CountDownLatch1` is the starting-gun scenario and `CountDownLatch2` is the wait-for-completion one, which is the reverse of the order the prose introduces them, so they are stored under `countdown-latch-gate` and `countdown-latch-wait` respectively
 - verified 338 pages with clean wiki lint and a successful production build
+
+## [2026-09-11] ingest | Consistent hashing
+
+The distributed-hash-table half of `cs/distributedSystems/distributedAlgorithms.mdx`, captured whole as `src:6948a178ab` and hash-verified. One page, the last item of the queue agreed on 2026-09-11.
+
+- **[[consistent-hashing]] went to `computer-science/data-structures/`** beside [[hash-tables]], not to a distributed-systems track. It is the same abstraction with machines as buckets, and it is read here for sharded caches and replica placement rather than for peer-to-peer lookup. [[hash-tables]] now closes with a pointer to it
+- **Chord kept on the same page** rather than split out. It is defined entirely as a refinement of the ring, its finger table only makes sense against the two extremes the source sets up first, and separating them would have left a page on routing with no ring to route over
+- the source's first three sections, the distributed Euclidean, echo and election algorithms, are **not ingested**, by agreement
+
+### Corrections to the sources
+
+- **the second and third Java listings do not compile.** Both `createReceive()` chains end mid-builder with no `.matchAny`, no `.build()` and no closing brace. Terminators added
+- **`between(hash, from, to)` is used three times and never defined.** It is the circular interval test, and the wrapped case where `from > to` is the entire reason it cannot be two comparisons. Written out in a note
+- **the Chord lookup example does not belong to the network it is introduced with.** The text says "16 node Chord network (m = 4)", so IDs $0 \ldots 15$, and the walk then visits node $43$, which needs $m \geq 6$. The figure it refers to is not in the archive
+- **"Key is between 2 and 10"** contradicts the same sentence's own parenthetical $1 < 5 \leq 10$. The step before it ends at node $1$, so $1$ is the consistent value
+- **`$2^160$` and `$2^32$`** render as $2^1 60$ and $2^3 2$. Set as a table with the exponents braced
+- editorial: "$\frac{n}{m}$keys" with no space, "Meaning the The i-th entry", "distrbibute", "initate"
+
+### Written here, not in the source
+
+- **why modular hashing fails**, which the source assumes. $h(k) \bmod m$ makes every key's destination a function of $m$, so a single node joining moves almost the whole dataset. Without that, the $\frac{n}{m}$ bound reads as an arbitrary target rather than as the thing being bought
+- **`hashCode()` returns a signed int**, so about half of all keys hash below the $0 \ldots 2^{32}-1$ ID space the ring is defined over. The source's own first listing calls `msg.key().hashCode()` straight into `ceiling`
+- **why Chord is logarithmic**: each hop at least halves the remaining distance, which is binary search performed by message passing, and the downward loop in `closest_preceding_node` is what takes the largest safe jump
+- **what the three join invariants are each for.** The source lists them with "=> ensures correctness" and "=> keeps query operation fast" and does not draw the conclusion: correctness rests on one pointer per node, and everything expensive to maintain is an optimization that may lag without breaking anything
+- **virtual nodes**, absent from the source and universal in practice. A uniform hash does not produce a uniform partition for small $m$, so each physical node is hashed to many points; this also makes heterogeneous capacity expressible
+- **where this is used outside peer-to-peer**: sharded caches, session affinity, replica placement
+
+### Todo register
+
+- the source carries no open markers in this section
+
+- no figures in the source, and the Chord lookup section refers to one that was never in the archive
+- verified 339 pages with clean wiki lint and a successful production build

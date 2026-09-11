@@ -481,7 +481,8 @@
                 "b-trees",
                 "heaps",
                 "hash-tables",
-                "union-find"
+                "union-find",
+                "consistent-hashing"
               ]
             },
             {

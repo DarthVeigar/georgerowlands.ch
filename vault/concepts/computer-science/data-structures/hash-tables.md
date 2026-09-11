@@ -215,3 +215,5 @@ i = i - step; if (i < 0) i += size;       // probe backwards; comparing against 
 :::note An unverified figure from the source
 The source also gives the probability of needing at least three probe steps, on a cluster of size $k$ in a table of size $n$, as $\frac{k-2}{n}$. That expression is negative for $k < 2$, so it cannot be a probability as written, and no derivation is given. It is recorded here as stated and has not been checked.
 :::
+
+When the buckets are machines rather than array slots, the modular mapping stops working, because the divisor changes whenever a machine joins or leaves. [[consistent-hashing]] is the replacement.
