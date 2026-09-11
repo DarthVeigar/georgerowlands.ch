@@ -38,6 +38,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 ### Information retrieval
 
 - [[sparse-retrieval]]: bag-of-words vectors, four TF choices, TF-IDF cosine scoring and its short-query simplification, inverted indexes, and the principal BM25 variants.
+- [[minhash-and-lsh]]: near-duplicate detection at scale: shingling documents into sets, min-hashing them into signatures whose collision probability is the Jaccard similarity, and banded locality-sensitive hashing to avoid all-pairs comparison.
 - [[dense-retrieval]]: bi-encoders from mean-pooled word embeddings through Sentence Transformers, cross-encoder reranking, DPR's contrastive objective, and ANN search with Faiss, HNSW, and IVFFlat.
 
 ### Supervised learning
@@ -367,6 +368,10 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[maximum-segment-sum]]: the same problem at four complexities, from cubic brute force through divide and conquer to Kadane's linear scan.
 - [[jump-game]]: minimum jumps by dynamic programming, inverting the table to store reach rather than cost, and the frontier that makes it linear.
 - [[coins-in-a-line]]: a two-player game where greedy loses, and the parity strategy that guarantees a win without guaranteeing the maximum.
+- [[data-streams]]: one-pass sublinear computation, why sampling records answers questions about entities wrongly, and reservoir sampling with its uniformity proof.
+- [[sliding-window-counting]]: counting ones in the last N elements, why two counters assume uniformity, and DGIM's exponentially sized blocks in log-squared space.
+- [[bloom-filters]]: membership testing against a set too large to store, why the structure has no false negatives, and how to size it.
+- [[counting-distinct-elements]]: Flajolet-Martin cardinality estimation, why averaging the exponents is biased, and the moments of a stream with the second as a surprise number.
 
 ### Data structures
 

@@ -3236,3 +3236,47 @@ Statements that are wrong rather than mistyped:
 
 - reused 82 supplied figures into per-page asset folders, renamed lowercase-hyphenated with alt text rewritten from the authors' captions
 - verified 314 pages with clean wiki lint and a successful production build
+
+## [2026-09-11] ingest | Streaming algorithms and near-duplicate detection
+
+Two files from the archive's `ml/` folder, captured as `src:80c3c9be36`, `src:5cebff1261`, byte-identical by SHA256. Both were split, as the user expected.
+
+- **`miningDataStreams.mdx` split four ways.** It is six unrelated algorithms sharing only a setting, not one topic: [[data-streams]] takes the stream model and the sampling material, [[sliding-window-counting]] takes DGIM, [[bloom-filters]] takes the filtering section, and [[counting-distinct-elements]] takes Flajolet-Martin together with the moments
+- **`findingSimilarItems.mdx` kept whole** as [[minhash-and-lsh]]. Shingling, min-hashing and LSH are three stages of one argument, approximate the similarity cheaply and then avoid comparing most pairs, and splitting would have left three pages each explaining the other two
+- the Bloom filter section resolves `algd/bloomFilters.mdx`, the 15-byte stub held back on 2026-09-10. Its actual content was in this file all along
+- [[minhash-and-lsh]] went to `machine-learning/information-retrieval/` rather than the algorithms track, since it sits directly beside [[dense-retrieval]]'s approximate nearest-neighbour material and is the tool used for training-corpus deduplication. The four streaming pages are algorithms and went to `computer-science/algorithms/`
+
+### Superseded, not ingested
+
+- **`tfidf.mdx`**, checked at the user's request. The archive file is 117 lines whose final heading, `## BM25`, is the last line with nothing under it. [[sparse-retrieval]] is 29 KB and covers the same ground plus four term-frequency variants, cosine scoring, the short-query approximation, the inverted index, and roughly 270 lines on BM25 including saturating term frequency, document-length normalization, the variants and the BM25 IDF, with five worked examples. Its figures are already named `tfidf-term-frequency.png` and `tfidf-scores.png`, so even the archive's images were carried across in an earlier ingest. Nothing was left to salvage
+
+### Corrections to the sources
+
+- **a Bloom filter has no false negatives.** The source says the filter "aims to minimize the false negative rate" and marks both of its open questions as asking for the probability of a false negative. That probability is zero by construction, and the source's own next sentence says so. The quantity the extra hash functions reduce is the **false positive** rate, and the distinction is the only reason the structure is usable: a Bloom filter is deployed as a pre-filter whose negatives are trusted outright and whose positives are passed to an exact check
+- **the Bloom filter's bit array is initialized to 1** in the source, having been correctly initialized to 0 two paragraphs earlier in the single-hash version
+- **$s^{32}-1$ for the value range of four bytes**, in the shingle-hashing note, where $2^{32}$ is meant. The same key-slip appears in the stream page as **"$s^k$ distinct elements"** where $2^k$ is meant
+- **averaging the exponents in Flajolet-Martin is biased.** The source computes the mean of the positions and exponentiates. The estimator is exponential in the averaged quantity, so the mean chases outliers; the standard remedy is median of means, which is what HyperLogLog refines
+- **"just as we saw below"** pointing at the distinct-elements section that precedes it
+- **DGIM's drop rule** is written as a block disappearing when "their end time is larger than $N$", where what is meant is older than $N$ positions behind the current time. The source's own todo flags the same confusion
+- editorial: "whihc", "Instea", "beggining", "Confussed", and one worked example left as the literal text `......TODODODODODODODO`
+
+Verified rather than corrected, since both looked worth checking: the reservoir sampling induction, whose step $(1 - \tfrac{s}{t+1}) + \tfrac{s}{t+1}\cdot\tfrac{s-1}{s} = \tfrac{t}{t+1}$ and conclusion $\tfrac{s}{t}\cdot\tfrac{t}{t+1} = \tfrac{s}{t+1}$ are both right; the naive-sampling flaw, whose estimate $\tfrac{d}{10s+20d}$ really is the true $\tfrac{d}{s+2d}$ divided by ten; the DGIM error bound $\tfrac{2^{r-1}}{2^r-1}$; and both surprise-number examples, $910$ and $8110$.
+
+### Written here, not in the source
+
+- **the min-hash collision property**, $\Pr[h_{\min}(A) = h_{\min}(B)] = \mathrm{sim}(A,B)$, with its one-line proof. The source marks min-hashing with "can explain a lot of things for min hashing I think, as seems very popular" and never states the property. Without it the section describes a procedure with no reason to work, which is the same call made for the master theorem's three cases on [[solving-recurrences]]
+- **the Bloom filter false positive rate** $(1 - e^{-km/n})^k$ and the optimal $k = \tfrac{n}{m}\ln 2$, since the source poses sizing as an open question and the structure cannot be deployed without it. Both of the source's own questions are still worth working through together
+- **that a Bloom filter cannot support deletion**, and why a counting Bloom filter is needed for it
+- **the LSH S-curve** $1 - (1-s^r)^b$ and its threshold $(1/b)^{1/r}$, which the source leaves as "the s curve"
+- **the trailing-zeros presentation** of Flajolet-Martin, noted as equivalent to the source's exponential-hash framing
+- **the general lesson from the sampling flaw**: sample the entity the query groups by, not the records. The source demonstrates the trap on one example without drawing it out
+
+### Todo register
+
+- *[[data-streams]]*: the bucket-sampling probabilities the source wants worked out, and finding frequent items in a sliding window.
+- *[[sliding-window-counting]]*: a worked worst case exhibiting the 50% error, and the source's confusion about the end timestamp.
+- *[[counting-distinct-elements]]*: the AMS method, which the source replaces with "confused by the algorithm".
+- *[[minhash-and-lsh]]*: six markers, including a shingling example showing two documents a bag of words cannot separate, worked bit-vector and min-hashing examples with code, and whether Jaccard similarity and shingling deserve pages of their own.
+
+- reused 8 supplied figures into `assets/{data-streams,sliding-window-counting,minhash-and-lsh}/`, renamed lowercase-hyphenated with alt text stating each figure's point. The Bloom filter and distinct-counting sections carry no figures in the source
+- verified 319 pages with clean wiki lint and a successful production build

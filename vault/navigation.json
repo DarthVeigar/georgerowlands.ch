@@ -32,7 +32,8 @@
               "label": "information-retrieval",
               "pages": [
                 "sparse-retrieval",
-                "dense-retrieval"
+                "dense-retrieval",
+                "minhash-and-lsh"
               ]
             },
             {
@@ -454,7 +455,11 @@
                 "sequence-alignment",
                 "maximum-segment-sum",
                 "jump-game",
-                "coins-in-a-line"
+                "coins-in-a-line",
+                "data-streams",
+                "sliding-window-counting",
+                "bloom-filters",
+                "counting-distinct-elements"
               ]
             },
             {
