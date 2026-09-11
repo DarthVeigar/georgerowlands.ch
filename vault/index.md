@@ -324,6 +324,8 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[exponential-distribution]]: waiting time until the next Poisson event; the memoryless continuous distribution.
 - [[normal-distribution]]: the Gaussian bell curve; central limit theorem, standard normal, three-sigma rule.
 - [[constructing-random-variables]]: Kolmogorov existence and inverse-transform sampling; building any distribution from a uniform.
+- [[chi-squared-and-gamma-distributions]]: the Gamma function as the factorial extended off the integers, chi-squared as a sum of squared standard normals, where the lost degree of freedom goes when the mean is estimated, and the Gamma distribution that contains both it and the exponential.
+- [[t-distribution]]: what the standardized sample mean follows once the variance is estimated too: heavier tails than the normal, Cauchy at one degree of freedom, normal in the limit, and the normal-over-root-chi-squared construction it comes from.
 
 ### Summary statistics
 
@@ -350,6 +352,10 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[central-limit-theorem]]: normalized sums are asymptotically normal; the $1/\sqrt{n}$ rate, de Moivre-Laplace and its Stirling-based derivation, continuity correction.
 - [[estimators]]: inferring model parameters from data; bias, mean squared error, the sample-variance $n-1$ correction.
 - [[maximum-likelihood-estimation]]: the parameter that makes the data most probable; likelihood vs probability, worked Bernoulli and normal derivations.
+- [[hypothesis-testing]]: null and alternative hypotheses, test statistics and critical regions, the asymmetry of type 1 and type 2 errors, significance level against the power function, the p-value and its uniformity under the null, and randomized tests for discrete statistics.
+- [[likelihood-ratio-test]]: comparing how well two hypotheses explain the data, the log-likelihood ratio, the Neyman-Pearson lemma certifying it as the most powerful test at its level, the generalized version for composite hypotheses, and why the intuitive statistic is often the optimal one.
+- [[z-and-t-tests]]: testing a normal mean with the variance known and unknown, one- and two-sided critical regions, the composite null the t-test really has, and the paired and unpaired two-sample versions with pooled variance.
+- [[confidence-intervals]]: what the coverage statement is actually about and the three standard misreadings, pivots and inversion, intervals for a mean and for a variance, CLT-based approximate intervals with the Wilson, conservative and Wald versions for a proportion, and the duality with hypothesis tests.
 
 ### Algorithms
 

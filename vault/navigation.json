@@ -405,7 +405,9 @@
                     "uniform-distribution",
                     "exponential-distribution",
                     "normal-distribution",
-                    "multivariate-gaussian"
+                    "multivariate-gaussian",
+                    "chi-squared-and-gamma-distributions",
+                    "t-distribution"
                   ]
                 },
                 {
@@ -436,7 +438,11 @@
                     "concentration-inequalities",
                     "estimators",
                     "maximum-likelihood-estimation",
-                    "markov-chains"
+                    "markov-chains",
+                    "hypothesis-testing",
+                    "likelihood-ratio-test",
+                    "z-and-t-tests",
+                    "confidence-intervals"
                   ]
                 }
               ]

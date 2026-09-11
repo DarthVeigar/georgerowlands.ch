@@ -3503,3 +3503,49 @@ The distributed-hash-table half of `cs/distributedSystems/distributedAlgorithms.
 
 - no figures in the source, and the Chord lookup section refers to one that was never in the archive
 - verified 339 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | Hypothesis testing and confidence intervals
+
+`maths/probabilityStatistics/{hypothesisTests,confidenceIntervals}.mdx` from the archive, captured as `src:131df51ea1`, `src:8750add608` and hash-verified. The two largest un-ingested files in the garden, 59 KB and 33 KB, and the largest genuine hole in the vault: every evaluation claim in the machine-learning tracks leans on this material and there was nothing to link to.
+
+- **six pages, not two.** `hypothesisTests` split three ways into [[hypothesis-testing]] (hypotheses, decisions, errors, level and power, the p-value, randomized tests), [[likelihood-ratio-test]] (the ratio statistic, Neyman-Pearson, the generalized version) and [[z-and-t-tests]] (one- and two-sample tests for a normal mean). The split is by argument, not by length: the first page motivates a test, the second says which test is optimal and why, the third applies it
+- **the distribution material moved out of `confidenceIntervals`.** That file spends a third of its length defining the Gamma function, the chi-squared and Gamma distributions and the t-distribution before using them. Those became [[chi-squared-and-gamma-distributions]] and [[t-distribution]] in `distributions/`, beside the nine that were already there, leaving [[confidence-intervals]] to be about intervals
+- both `asymptotics-inference` pages sit beside [[estimators]] and [[maximum-likelihood-estimation]], which the sources link to and which had been ingested earlier from the same garden
+
+### Corrections to the sources
+
+- **the source's Wilson-interval quadratic has no real roots.** Its discriminant is $(2S_n + \Phi^2)^2 - 4nS_n^2(1 + \frac{\Phi^2}{n})$, which expands to $(2S_n+\Phi^2)^2 - 4S_n^2(n+\Phi^2)$, a factor of $n$ too large in the subtracted term; at $s=6$, $n=10$ it evaluates to $-1742$. The correct term is $4(n+\Phi^2)\frac{S_n^2}{n}$, giving $51.64$ and the roots $[0.3127, 0.8317]$, which is exactly the interval the source itself quotes. Only the printed formula is wrong, and the interval is named here as the Wilson score interval, which the source does not
+- **the paired t-statistic is reported as $8.3674$ and is $3.84$.** $S_Z/\sqrt{n} = \sqrt{13.0667/6} = 1.4757$ and $5.6667/1.4757 = 3.84$. Its formula is also garbled as $\frac{\bar{Z}}{S_Z - 0/\sqrt{n}}$, with the null value inside the denominator
+- **the unpaired t-statistic is reported as $2.85$ and is $3.15$.** Every preceding quantity is right; $3/0.9524 = 3.15$
+- **a sign error in the lower critical value.** The source gives $c_{(<)} = n\mu_0 - \sqrt{n\sigma^2}\,\Phi^{-1}(\alpha)$, which since $\Phi^{-1}(\alpha) < 0$ puts the threshold *above* the null mean and makes the level $1-\alpha$. The minus sign goes with $1-\alpha$, not with $\alpha$
+- **$\beta$ denotes two complementary things.** It is defined as $\mathbb{P}_\theta(T \notin K)$ for the type 2 error and, a paragraph later, as $\mathbb{P}_\theta(T \in K)$ for the power. The power reading is adopted, since the worked example uses it, and the clash is flagged because the opposite convention is at least as common
+- **the randomized test's decision rule contradicts its own formula.** The source says "if $T > c$, reject with probability $\gamma$", which gives level $0.893 \times 0.0547 = 0.0489$. Collecting the terms of its own equation shows the randomization applies to the boundary value alone, giving exactly $0.05$
+- **the two-sided critical region is missing a minus sign**, written as $(-\infty, c) \cup (c, \infty)$, which covers the line. Its own p-value section later writes the two-tailed family correctly
+- **the sample variance switches convention mid-page** between $\frac1n$ and $\frac{1}{n-1}$, with the same symbol $S^2$, and the t-test's computational form prints $\frac1n$ while its own number uses $\frac{1}{n-1}$
+- **the CLT is stated without its $\sigma$**, and invoked where it is not needed: for a normal sample the standardized mean is exactly normal for every $n$
+- **within-pair independence is assumed for paired data**, which is the assumption pairing exists to avoid. It gives $\mathrm{Var}[Z_i] = 2\sigma^2$; in general the covariance term subtracts, and that reduction is the whole benefit of the design
+- **"the sample mean follows a t-distribution"**: the standardized sample mean does
+- structural: the `\P`, `\L`, `\E` and `\V` macros the site defines but the vault does not; four empty markdown links; two derivations opening with $\mathbb{P}(c \leq \mu \leq c)$; a quantile definition truncated mid-expression at `\chi^2_{n-1, 1-\alpha/`; an unclosed `align*`; escaped underscores and brackets left over from MDX
+
+Verified rather than corrected: the whole binomial power table for $n=10$, exactly; the likelihood ratio values $0.077$, $0.418$, $2.277$; both ostrich z-statistics and both t-statistics; the pooled variance $4.03125$; the sample variance $2798.21$; $\gamma \approx 0.893$ and that it yields level exactly $0.05$; the mean and variance intervals $[1090.81, 1221.69]$ and $[1223.45, 11590.23]$; and all six proportion intervals at $n=10$ and $n=100$.
+
+### Written here, not in the source
+
+- **why the alternative is one-sided**, which the source leaves as an open question. Excluding $\theta < \tfrac12$ puts all of $\alpha$ in one tail and buys power against the claim actually being made, at the cost of being blind in the other direction, which is why the direction must be fixed before seeing the data
+- **what it means that the p-value ignores the alternative**, also left open. It measures incompatibility with $H_0$ only, is equally consistent with a real effect and a trivial one on a large sample, and cannot rank alternatives, which is why power, effect size and intervals are reported next to it
+- **why the p-value is uniform under the null**, which is applying a variable's own CDF to itself, and why that is what makes "reject when $p < \alpha$" have the intended error rate
+- **what the randomized-test condition actually says.** Collecting terms turns it into "always reject above $c+1$, reject at $c+1$ with probability $\gamma$", and $\gamma$ into the fraction of the way from the conservative level to the next one. The source records that it "seems very random and specific" and that it is unclear how it generalizes
+- **the duality between intervals and tests**: the interval is the set of null values a two-sided test would not reject, which is why running two separate tests is not a substitute for one interval, as the source's ostrich conclusion does
+- **why one degree of freedom is lost**, both probabilistically (the residuals sum to zero) and geometrically (projection onto the subspace orthogonal to the all-ones vector)
+- **why $\bar{X}_n$ and $S^2$ must be independent** for the exact t-distribution, and that this is special to the normal
+- **the three proportion intervals named and tabulated together** at both sample sizes, so that Wilson, conservative and Wald can be compared. The source computes all three and does not name any of them
+- **Welch's t-test**, absent from the source and the software default, for when the two groups' variances differ
+- **where the $\chi^2_2 = \mathrm{Exp}(1/2)$ coincidence stops**, since the source's phrasing suggests a general containment that does not hold
+- the high-dimensional concentration of $\lVert \mathbf{Z} \rVert$ tied to weight initialization
+
+### Todo register
+
+- neither source carries an unresolved marker after this. The two open questions the source poses, about the one-sided alternative and about the p-value ignoring $H_A$, are answered on the pages rather than left in the register
+
+- no figures in either source
+- verified 345 pages with clean wiki lint and a successful production build
