@@ -520,6 +520,13 @@
               ]
             },
             {
+              "label": "computer-architecture",
+              "pages": [
+                "integer-representation",
+                "floating-point"
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

@@ -3280,3 +3280,48 @@ Verified rather than corrected, since both looked worth checking: the reservoir 
 
 - reused 8 supplied figures into `assets/{data-streams,sliding-window-counting,minhash-and-lsh}/`, renamed lowercase-hyphenated with alt text stating each figure's point. The Bloom filter and distinct-counting sections carry no figures in the source
 - verified 319 pages with clean wiki lint and a successful production build
+
+## [2026-09-11] ingest | Integer and floating-point representation
+
+`computerArchitecture/workingWithNumbers.mdx` from the archive, captured as `src:b529c5c618` alongside the other eight files of that folder, all nine byte-identical by SHA256. It opens a new track, `computer-science/computer-architecture/`.
+
+- **split in two.** [[integer-representation]] takes unsigned, sign magnitude, one's complement, two's complement and sign extension; [[floating-point]] takes binary fractions, fixed point and all of IEEE 754. The two halves share only the observation that a finite set of patterns has to stand in for an infinite set of values, and the floating-point half is three times the length of the other
+- this is the file that was argued for first out of the remaining architecture material because it is what `float16`, `bfloat16`, the FP8 minifloats, quantization and mixed-precision training are all built on. The format table is extended with bfloat16 and the two minifloats for that reason, which is also the one place the source already reached forward into machine learning
+
+### Corrections to the sources
+
+- **quad precision is 128 bits**, not the "total of 32 bits" the source gives, which is what $1 + 15 + 112$ comes to and what the name says
+- **double precision has a far wider range than single**, against the source's "doesn't offer much of a wider range then the single precision". Eleven exponent bits against eight move the largest finite value from about $3.4 \times 10^{38}$ to about $1.8 \times 10^{308}$. The claim matters because overflowing in `float32` and not in `float64` is the common case it denies
+- **the guard/round/sticky cases use the opposite convention to the definitions above them.** The source defines the guard bit as the LSB of the result, matching its figure, and then lists cases ($0xx$ rounds down, $100$ is the tie, $101/110/111$ round up) that are correct only when the guard bit is the *first bit removed*, which is the other convention in circulation and the one its phrase "the bit before the guard bit" belongs to. Under its own definition $GRS = 011$ discards more than half and must round up while $101$ discards less than half and must round down. Restated in the figure's convention, with the rule $R \wedge (G \vee S)$
+- **rounding up $1.1111\,1111_2$ gives $10.0000\,0000_2$**, not the $11.0000\,0000$ written in the renormalization warning. The conclusion drawn from it is right
+- **truncation runs from float to integer**, not "from integer to floating point" as the source has it on round-toward-zero. Integer to float rounds to nearest
+- **$p$ excludes the sign bit** in the $p.q$ fixed-point format, against the source's "(including the sign) bit". Its own formula puts the sign at index $p$ and its own figure labels the sign separately from a 17-bit integer part; $17.14$ only reaches 32 bits on the excluding reading
+- **$\frac{x}{2^k}$**, not $\frac{x}{s^k}$, for the exactly representable binary fractions. Same key-slip as the two found in the data-streams file on 2026-09-11
+- the source marks its round-to-even example "This part is not correct". It **is** correct: the four ties give $0 + 2 + 2 + 4 = 8$ against a true total of $8$, and always-rounding-up gives $10$. What needed qualifying was the implication, since ties-to-even does not preserve a sum in general, it removes the systematic upward bias, so that is what the note says instead of deleting the example
+- editorial: the C snippet's smart quotes, which would not compile, and `$2^32$` for $2^{32}$. The printed output $2.00000000000000088818$ was reproduced before being kept
+
+### Written here, not in the source
+
+- **byte ordering**, whose heading in the source is empty. Little- and big-endian, and the boundaries where the choice becomes visible. Filled in rather than dropped so the page does not end on a dangling heading
+- **two's complement as arithmetic modulo $2^n$** with the cut between $0111\ldots$ and $1000\ldots$, which is the reading that explains both why one adder serves signed and unsigned addition and why overflow wraps to the most negative value
+- **why the exponent is biased**: so that positive floats compare correctly as unsigned integers. The source gives the ordering requirement but not the consequence
+- **precision is relative**, each exponent step doubling the gap between neighbours, and the overflow/underflow/denormal reading of the range figure, which the source includes without saying what it shows
+- **what the sticky bit is for**, that it records only whether anything was dropped below the round bit
+- the bfloat16 and E4M3/E5M2 paragraphs beyond the source's one-line mentions: that bfloat16 is a truncation of `float32` so conversion is free, and that E4M3 is used for weights and activations where E5M2 is used for gradients
+
+### Held back
+
+- **`computerSystems.mdx`**. Four of its five sections are notes to self rather than prose: "blbabla silicon and moores law", "blabla amhdals law", "blabla high level, compiler assembler instruciton sets", and a todo listing CPU/Memory/IO. Only "Types of Computer Systems" is written, and a page on PC/server/supercomputer/embedded is not what this vault is for. The one thread worth having, the power wall forcing the shift to multicore and hence to Amdahl's law, arrives properly with the concurrency cluster
+- **`memoryHierarchy.mdx`**, a 150-byte todo, skipped by agreement on 2026-09-10
+
+### Todo register
+
+- *[[floating-point]]*: the source opens `#### Addition/Subtraction` and `#### Multiplication` and leaves both empty. Exponent alignment and the catastrophic cancellation it can cause are the content, left open rather than invented
+- neither page carries a source marker beyond those two empty headings
+
+### Missing figures
+
+`cs/archFramePointer.png`, referenced from `riscV/procedureCalls.mdx`, does not exist. The archive holds `cs/archFramePointer.jpeg` instead, so this one is a wrong extension rather than a lost file, unlike the five `algd*` figures and the two graph figures found earlier.
+
+- reused 10 supplied figures into `assets/{integer-representation,floating-point}/`, renamed lowercase-hyphenated with alt text stating each figure's point
+- verified 321 pages with clean wiki lint and a successful production build

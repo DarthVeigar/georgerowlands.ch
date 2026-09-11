@@ -411,6 +411,11 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[network-reduction]]: local, global, context and ego views of a large network, filtering by edge weight, and the inter- versus intra-edge split.
 - [[network-statistics]]: why network data breaks the independence assumption, permutation tests, monadic and dyadic hypotheses, and the quadratic assignment procedure.
 
+### Computer architecture
+
+- [[integer-representation]]: unsigned integers, sign magnitude and one's complement and their two zeros, two's complement as arithmetic modulo $2^n$, sign extension, and byte ordering.
+- [[floating-point]]: binary fractions and fixed point, IEEE 754's sign/exponent/mantissa split, the implicit leading bit and the biased exponent, denormals and special values, why precision is relative, guard/round/sticky and round-to-even, and where bfloat16 and the FP8 minifloats sit on the range-versus-precision axis.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.
