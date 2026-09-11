@@ -188,6 +188,14 @@
                 "vanishing-gradients",
                 "optimizers"
               ]
+            },
+            {
+              "label": "graph-learning",
+              "pages": [
+                "node-embeddings",
+                "collective-classification",
+                "graph-neural-networks"
+              ]
             }
           ]
         },
@@ -501,7 +509,8 @@
                 "communities",
                 "diffusion",
                 "link-prediction",
-                "network-statistics"
+                "network-statistics",
+                "pagerank"
               ]
             },
             {

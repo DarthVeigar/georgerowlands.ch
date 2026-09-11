@@ -120,8 +120,10 @@ Each multiplication replaces every score with the sum of its neighbours' scores,
 
 Starting from the degrees is natural, since degree is a first guess at importance, but the starting point does not matter: any non-zero vector converges to the same eigenvector. That independence is what justifies calling the result the network's underlying importance rather than an artefact of the seed.
 
+Two variants of this same eigenvector idea carry the measure onto directed graphs. **Katz centrality** adds a damping factor over path lengths; **PageRank** normalizes each vertex's contribution by its out-degree, so that a vertex splits its importance among the vertices it points at rather than handing each a full copy.
+
 :::note Not yet written up
-The source leaves **Katz centrality** as an empty heading and marks **PageRank** with "do this". Both are left open here. Both are variants of the same eigenvector idea, Katz adding a damping factor over path lengths and PageRank normalizing by out-degree.
+The source leaves **Katz centrality** as an empty heading and marks **PageRank** with "do this". Katz is still left open. PageRank is now written up on [[pagerank]], from a different source.
 :::
 
 ## Prestige

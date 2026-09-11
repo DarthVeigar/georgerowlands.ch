@@ -411,6 +411,12 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[network-reduction]]: local, global, context and ego views of a large network, filtering by edge weight, and the inter- versus intra-edge split.
 - [[network-statistics]]: why network data breaks the independence assumption, permutation tests, monadic and dyadic hypotheses, and the quadratic assignment procedure.
 
+### Graph learning
+
+- [[node-embeddings]]: encoder-decoder framing, random walks as sentences and DeepWalk's skip-gram objective, where the efficiency actually comes from, node2vec's biased second-order walk, whole-graph embeddings by aggregation, virtual node or anonymous walks, and the matrix-factorization view of the same idea.
+- [[collective-classification]]: predicting all unknown labels together: homophily versus influence, the local/relational/collective-inference shape shared by all three classical methods, relational and iterative classification, and belief propagation with its loopy variant.
+- [[graph-neural-networks]]: why shallow embeddings are transductive and feature-blind, permutation invariance as the design constraint, graph convolution as a learned neighbourhood aggregation, the self-transformation term, and what parameter sharing buys.
+
 ### Computer architecture
 
 - [[integer-representation]]: unsigned integers, sign magnitude and one's complement and their two zeros, two's complement as arithmetic modulo $2^n$, sign extension, and byte ordering.
@@ -420,6 +426,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[risc-v-data-transfer]]: a load-store architecture: byte addressing and little-endian order, the word/halfword/byte loads and their signed and unsigned forms, one addressing mode, pointers as addresses in registers, and why array subscripts scale by four.
 - [[risc-v-control-flow]]: branches as compare-and-add-to-PC, why there is no branch-greater-than, basic blocks and why compilers want fewer and larger ones, and jal/jalr for reaching further and for linking a return address.
 - [[risc-v-procedure-calls]]: the six steps of a call, argument and return registers, the stack growing downward, caller-saved versus callee-saved and why both classes exist, the frame pointer, and what recursion pushes.
+- [[pagerank]]: importance as a recursive vote, the column-stochastic flow equation and its stationary-distribution reading, dead ends and spider traps, teleportation and the Google matrix, how it is computed on a web-sized graph, topic-specific and personalized variants, hubs and authorities, and link spam with TrustRank.
 
 ### Tooling
 

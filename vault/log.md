@@ -3374,3 +3374,48 @@ Verified rather than corrected: the `swap` and `A[9]` listings, the `logical` an
 - reused 2 supplied schematics into `assets/{risc-v-arithmetic-and-logic,risc-v-procedure-calls}/`; 3 further screenshots became tables
 - markdown tables cannot carry a `|` inside a code span: `\|` survives into the output as a literal backslash, and `&#124;` is what renders. Used in the logical-operation and pseudo-instruction tables
 - verified 326 pages with clean wiki lint and a successful production build
+
+## [2026-09-11] ingest | Link analysis and learning on graphs
+
+Four files from the archive's `ml/` folder, captured as `src:7cc55d1338`, `src:3e3b3e152e`, `src:adf2e3f20a`, `src:4fec85112d`, byte-identical by SHA256. These are the roughest sources ingested so far: none is prose, all four are lecture notes in fragments, and three of them contain sentences like "makes no sense", "whyyy wtf" and "The above is very weird. I don't understand it."
+
+- **`pageRank.mdx` and `linkAnalysis.mdx` merged** into [[pagerank]]. They are the same lecture taken twice: the same flow formulation, the same column-stochastic matrix, the same dead ends and spider traps and teleports. `linkAnalysis` goes further, adding the block-stripe update, topic-specific PageRank, web spam and HITS; `pageRank` adds the personalized/recommender framing and the closing matrix-factorization line. Two pages would each have had to explain the other
+- the merged page absorbs HITS and TrustRank as sections rather than becoming three pages. HITS is four sentences in the source and TrustRank two paragraphs, and both are defined *against* PageRank, so they read as its limitations answered
+- **[[pagerank]] went to `computer-science/graphs/`** beside [[centrality]], which had marked PageRank as an open todo since 2026-09-10. That todo is now closed and the note on [[centrality]] rewritten to point at the new page, keeping Katz open
+- **`gnn.mdx` split in two.** Its first half is classical label propagation, which predates neural networks entirely and became [[collective-classification]]; its second half is deep graph encoders and became [[graph-neural-networks]]. The file itself calls the first half "intermediate topic before moving to GNNs"
+- **[[node-embeddings]] absorbs the matrix-factorization section** that sits at the end of `pageRank.mdx`, which is about embeddings and not about ranking
+- opens a `machine-learning/graph-learning/` track for the three learning pages
+
+### Corrections to the sources
+
+- **the relational classifier averages the node with itself.** The source writes $P(y_v = c)$ on both sides of its update, inside the sum as well as outside. The summand must be $P(y_u = c)$, the neighbour's probability, or nothing propagates
+- **the GCN self term is inside the sum.** The source writes $\sum_{u \in N(v)}\{h_u^{(k)}/|N(v)| + B_k h_v^{(k)}\}$, which adds the node's own contribution once per neighbour and so scales it by the degree. It belongs outside the sum, added once
+- **$B_k$ is not a bias matrix**, as the source calls it, but a second weight matrix applied to the node's own previous embedding. A bias has no input attached
+- **$N_R(u)$ is not a ball.** The source reads it as "the set of nodes that are within 10 hops", which for a length-10 walk is most of the graph and is exactly the enumeration the walks exist to avoid. It is the multiset of nodes the sampled walks actually stepped on
+- **$\beta$ is the damping factor**, the probability of following a link. The source calls it "a teleporting factor" and then, in the same sentence, defines it as the probability of following a link
+- **the label-label potential is not a probability.** The source calls $\phi_{uv}(y_u, y_v)$ "the probability of node $u$ having label $y_u$ and node $v$ having label $y_v$". It is a non-negative compatibility score that need not normalize; the joint is proportional to the product of potentials and priors, and it is that normalizer being expensive that makes message passing worth doing
+- editorial throughout: "$/\psi(Y_i)$", "infetly", "absorob", "quieries", "spasity", "unfirom", and a trailing "q" on the file's last word
+
+### Written here, not in the source
+
+- **why the eigenvalue is 1**, which the source asks twice, once as "Perron-Frobenius????" and once as "largest eigenvalue which is 1 here, why?". A column-stochastic matrix has $\mathbf{1}^\top\mathbf{M} = \mathbf{1}^\top$ and cannot amplify the $\ell_1$ norm; Perron-Frobenius makes the eigenvalue simple and the eigenvector positive on an irreducible graph. Without this PageRank has no reason to be well posed
+- **that the Google matrix is never formed.** The source presents $\mathbf{G}$ as the thing to solve and does not note that it is dense. The teleport term is rank one, so the iteration is $\beta\mathbf{M}\mathbf{r} + \frac{1-\beta}{n}\mathbf{1}$ with $\mathbf{M}$ kept sparse
+- **why a restarting random walk is a good proximity measure**, against the source's "Random Walk with Restart. makes no sense". Co-visitation frequency folds in path count, path length, hub degree and link direction at once, where shortest path uses one route and undiscounted path counting lets long chains dominate
+- **where the efficiency of random-walk embeddings actually comes from**, which the source asks and abandons: not the parameter count, which is unchanged, but that the $|V|^2$ similarity matrix is never formed and that the softmax normalizer is replaced by [[negative-sampling]]
+- **why the dot product rather than cosine similarity**, also asked and unanswered: magnitude carries information the softmax uses, and cosine is the retrieval-time choice
+- **skip-gram rather than CBOW**, asked directly
+- **why the GCN self term exists**, asked as "Residual connection, self-transformation?". Self-transformation, and without it nothing of a node survives $K$ layers
+- **where GraphSAGE fits**, asked twice. Not the classical message passing, but a generalization of the GCN layer: a choice of aggregator, concatenation instead of addition, neighbour sampling, and the inductive framing
+- **synchronous versus asynchronous label updates**, which the source raises as "Not better to do them all at the same time???"
+- **homophily and influence point in opposite causal directions**, which matters for anything beyond prediction. The source lists both as reasons the graph helps without separating them
+- **permutation invariance as the design constraint** that rules out feeding adjacency rows to a dense layer, stated as the reason rather than as one drawback among three
+- the anonymous-walk count for length 3 was verified by enumeration: $1212$, $1213$, $1231$, $1232$, $1234$
+
+### Todo register
+
+- *[[pagerank]]*: network flow as an alternative proximity measure, which the source raises as "dont know netowork flow lol"
+- *[[node-embeddings]]*: the `## LINE` heading, empty in the source; and the $\varepsilon$/$\delta$ sample-complexity bound for how many anonymous walks to draw
+- *[[collective-classification]]*: the belief propagation message update equation and its derivation, the part the source marks "I don't understand it"
+
+- no figures in any of the four sources
+- verified 330 pages with clean wiki lint and a successful production build
