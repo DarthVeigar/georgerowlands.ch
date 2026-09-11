@@ -3455,7 +3455,7 @@ Verified rather than corrected: the interleaving count $\frac{(nm)!}{(m!)^n}$, w
 - **the `ThreadLocal` leak on pooled threads**, and why `remove()` exists
 - **why `java.util.Random` being thread-safe is the problem** rather than the reassurance it sounds like
 - **the third deadlock party.** The source's global-ordering figure shows three threads in an x-y-z cycle, not two, which is worth pointing out since no two of them are in direct conflict
-- **the branch offset, the `while` loop, spurious wakeups, priority inversion's medium-priority twist**, and the two happens-before guarantees restated as the actor model's version of the memory model
+- **why the condition check must be a `while` loop**, spurious wakeups included, and priority inversion's medium-priority twist; and the actor model's two ordering guarantees restated as its version of happens-before
 - **an interruption caught and not restored is swallowed**, since throwing clears the flag, which the source's own worked example shows without drawing the conclusion
 
 ### Held back
