@@ -3603,3 +3603,54 @@ Verified rather than corrected: the polynomial division $x^3-7x^2-10x+16 = (x-1)
 
 - reused 4 supplied figures into `assets/{numerical-integration,trigonometry}/`; 4 further images were transcribed or dropped as mismatched or German-labelled
 - verified 353 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | C systems programming
+
+The eight files of `cs/c/systemProgramming/`, captured as 8 of my earlier notes and hash-verified, into a new `computer-science/systems-programming/` track. The cluster the user picked out as the one worth having from the language notes, and it earns the place: sockets, pipes, signals, pthreads and POSIX file I/O are the machinery under data loaders, distributed training and anything that talks to a device.
+
+- **seven pages from eight sources.** `ipcWithPipes` and `posixIPC` merged into [[interprocess-communication]], because they are one subject: the source's own opening paragraph classifies pipes, FIFOs, semaphores and shared memory against each other, and its semaphore file is three pages long and defined entirely against the pipe material
+- the other six are one-to-one: [[system-programming]], [[posix-file-io]], [[processes-and-signals]], [[sockets]], [[pthreads]], [[measuring-time]]
+- the track sits beside [[concurrency|concurrent-programming]], which it deliberately leans on: [[pthreads]] defers to [[locking]] for why a mutex is needed and to [[coordination-primitives]] for condition variables, rather than re-deriving either in C
+
+### Corrections to the sources
+
+Eight of these are bugs in code the source presents as working.
+
+- **the shared-memory example shares nothing**, and the source knows, marking it "TODOOOOOO an example that actually works". Three defects: `ftruncate(data, sizeof(int))` passes the integer $10$ where the descriptor belongs; the child assigns to the **local** variable rather than through the mapping, so `fork` gives it a private copy and the parent never sees it, which is precisely the mistake shared memory exists to prevent; and the mode grants read only while the object is opened `O_RDWR` and mapped `PROT_WRITE`. Rewritten and working, with the missing `munmap` and `close` added
+- **the condition-variable example never wakes anybody.** It increments an `unsigned` count and *then* tests `count == 0`, which is false except on wraparound, so the broadcast is dead code and the waiter sleeps forever. The test belongs before the increment. It is the manual page's example with two statements transposed
+- **`client_len` is used uninitialized** in both socket servers, declared `int` and passed straight into `recvfrom` and `accept`. That argument is value-result and must be set to the buffer size first; it should also be `socklen_t`
+- **three listings print a buffer that was never terminated.** `read` and `recvfrom` return a byte count and do not null-terminate; passing the buffer to `%s` is undefined behaviour that appears to work when the stack happens to be zero
+- **no socket listing unlinks its socket file**, so a second run fails with `EADDRINUSE`, which the source states in prose two paragraphs earlier
+- **`wait(&status)` printed raw.** The status word packs exit-or-signal, the code and the signal number together; it needs `WEXITSTATUS`. It prints correctly for `EXIT_SUCCESS` by coincidence and would print $256$ for an exit code of $1$
+- **Unix domain sockets do not use TCP or UDP.** The source says they "support both stream-oriented sockets with the TCP protocol and datagram sockets with the UDP protocol" and labels its examples accordingly. No protocol is involved; the kernel copies bytes locally, and `SOCK_DGRAM` over a Unix socket is reliable and ordered where UDP is neither
+- **`ITIMER_PROF` counts user plus system CPU time**, not "system CPU time". The distinction is what makes it useful next to `ITIMER_VIRTUAL`
+- **an orphan's parent PID becomes 1, not its own PID.** The source says "if a process dies it gets adopted by init so has the PID=1"; it is the process whose *parent* died that is adopted, and it is `getppid` that changes
+- **Pthreads does not set `errno`.** It returns the error number. The source's "return 0 on success and add the errno on failure" garbles the one thing about the API that differs from the rest of libc
+- **`fsync` is not `O_SYNC`.** Same durability, different timing: `O_SYNC` makes every write synchronous, `fsync` flushes on demand, and the gap between them is the whole design space of log durability
+- `STDERR` for `STDERR_FILENO`; `%y` twice where `%Y` is meant; `ADDRINUSE` for `EADDRINUSE`; `pthrad_mutex_t`; a missing closing parenthesis in the `open` prototype; a missing semicolon after `struct tm`; "To find out urs you can type:" with no command; and the usual run of typos, "comminucation", "kategorie", "pseduoterminals", "indefinetly", "reffered"
+
+### Written here, not in the source
+
+- **zombie processes**, whose heading in the source is empty. What the stub is, why `wait` reaps it, why an unreaping parent eventually cannot fork, and why killing the parent clears them
+- **why the three-level descriptor indirection matters**: the offset lives in the shared middle table, which is why two `open` calls have independent offsets while a `dup2`'d or inherited descriptor shares one, and that is what makes shell redirection work
+- **why a pipe needs every write end closed** before `read` sees EOF, stated as the reason the closes are mandatory rather than tidy, and the `SIGPIPE`/`EPIPE` behaviour in the other direction
+- **the pipe's bound as backpressure**, the same mechanism as a bounded blocking queue on [[coordination-primitives]]
+- **why the parent must close both ends** in the `|` reimplementation, which the listing does and does not explain
+- **signal handlers must be async-signal-safe**, why the flag idiom exists, and that the source's own timer example violates it with `printf`
+- **`kill` with `sig = 0`** as the standard existence test for a PID
+- **why `fork` and `exec` are separate calls**: the window between them is where a child rearranges its descriptors, and that window is what redirection and pipes are built from
+- **the lifetime rules for pthread arguments and return values**, in both directions, and why the return value must be heap-allocated
+- **a joinable thread nobody joins is a zombie**, tying `pthread_detach` to the process-level idea
+- **`getaddrinfo` returns a list and the client must walk it**, which is what makes a program work on a dual-stack host
+- **why user and system CPU time are reported separately**, as a diagnostic: computing, syscalling, or waiting
+- **the datagram client never binds**, so the server cannot reply, which is the difference between the two example pairs and is not remarked on
+- **`mktime` normalizes**, so day $32$ becomes the first of the next month
+- **`ctime` and `asctime` return a static buffer** and are not thread-safe
+
+### Todo register
+
+- *[[interprocess-communication]]*: the source leaves "flock and fcntl system calls???" against file locks and has nothing on either
+- *[[sockets]]*: the source opens by pointing at its own distributed-systems networking page for a deeper treatment. That file is outside the agreed scope, so the reference has nowhere to go
+
+- reused 11 supplied figures into `assets/{system-programming,posix-file-io,processes-and-signals,sockets}/`
+- verified 360 pages with clean wiki lint and a successful production build

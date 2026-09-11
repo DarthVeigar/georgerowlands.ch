@@ -569,6 +569,18 @@
               ]
             },
             {
+              "label": "systems-programming",
+              "pages": [
+                "system-programming",
+                "posix-file-io",
+                "processes-and-signals",
+                "interprocess-communication",
+                "sockets",
+                "pthreads",
+                "measuring-time"
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

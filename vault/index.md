@@ -454,6 +454,16 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[risc-v-procedure-calls]]: the six steps of a call, argument and return registers, the stack growing downward, caller-saved versus callee-saved and why both classes exist, the frame pointer, and what recursion pushes.
 - [[pagerank]]: importance as a recursive vote, the column-stochastic flow equation and its stationary-distribution reading, dead ends and spider traps, teleportation and the Google matrix, how it is computed on a web-sized graph, topic-specific and personalized variants, hubs and authorities, and link spam with TrustRank.
 
+### Systems programming
+
+- [[system-programming]]: the kernel as the thing between a program and the hardware, user against kernel mode, system calls as the controlled door between them and what that costs, and what POSIX standardizes.
+- [[posix-file-io]]: file descriptors and the three-level indirection behind them, open/close and their flags and modes, read and write and why their return values are not optional, lseek, ftruncate and fsync.
+- [[processes-and-signals]]: processes and the process tree, the segments of an address space and what a segfault really is, signals and handlers and masks, fork with copy-on-write, exec, wait, and zombies.
+- [[interprocess-communication]]: the split between data transfer and shared memory, pipes as a bounded kernel buffer with backpressure, why unused ends must be closed, reimplementing the shell's pipe operator with dup2, FIFOs, POSIX semaphores and shared memory.
+- [[sockets]]: domains and types, the call sequence for stream and datagram sockets, Unix domain sockets and why they are not TCP or UDP, socket pairs, network byte order, address structures and getaddrinfo.
+- [[pthreads]]: what threads share and what they do not, creating and joining, passing values in and out and the lifetime problems in each direction, detached threads, mutexes and condition variables, and why errno is per-thread.
+- [[measuring-time]]: calendar time against process time and why benchmarking needs the second, the epoch and broken-down time, formatting and parsing, user against system CPU time, interval timers and the three clocks they count against, and sleeping.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.
