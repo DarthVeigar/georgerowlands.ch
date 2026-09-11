@@ -523,7 +523,12 @@
               "label": "computer-architecture",
               "pages": [
                 "integer-representation",
-                "floating-point"
+                "floating-point",
+                "risc-v",
+                "risc-v-arithmetic-and-logic",
+                "risc-v-data-transfer",
+                "risc-v-control-flow",
+                "risc-v-procedure-calls"
               ]
             },
             {

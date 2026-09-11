@@ -3325,3 +3325,52 @@ Verified rather than corrected, since both looked worth checking: the reservoir 
 
 - reused 10 supplied figures into `assets/{integer-representation,floating-point}/`, renamed lowercase-hyphenated with alt text stating each figure's point
 - verified 321 pages with clean wiki lint and a successful production build
+
+## [2026-09-11] ingest | RISC-V
+
+The six `computerArchitecture/riscV/` files, captured with the rest of that folder on 2026-09-11. Five pages in the `computer-architecture` track opened by the previous entry.
+
+- **five pages, not six.** [[risc-v]] takes the overview, `pseudoInstructions.mdx` folded into it as a `## Pseudo-instructions` section. That file is 345 bytes, one paragraph and one screenshot, and a page of its own would have been a table with no argument around it. Same call as storing-graphs into [[graphs]] on 2026-09-10
+- the other four are [[risc-v-arithmetic-and-logic]], [[risc-v-data-transfer]], [[risc-v-control-flow]] and [[risc-v-procedure-calls]], one per source file, since each carries its own worked examples and its own instruction table
+- **three screenshots transcribed into markdown tables** rather than reused as images: the extension list, the register file, and the pseudo-instruction list. All three are pictures of text, so as images they were unsearchable, unselectable, and fixed to one theme. The two genuine schematics, `archLoadUpperImmediate` and `archFramePointer`, are reused as images
+- `cs/archFramePointer.png` as referenced does not exist; the archive holds `archFramePointer.jpeg`. Copied from the `.jpeg`, so the figure is not lost after all
+
+### Corrections to the sources
+
+- **the two right shifts are swapped.** The source says "the arithmetic version fills the left with zeros where as the logical version fills it with the sign bit". It is the other way round, and the names say which: the arithmetic shift preserves arithmetic meaning, which is what needs the sign bit
+- **`lwu` is not an `RV32` instruction.** The data-transfer table lists a load-word-unsigned beside `lhu` and `lbu`. A word already fills a 32-bit register, so there is nothing to zero-extend into; `lwu` exists only in `RV64I`. Dropped from the table
+- **`sw x9, 46(x22)`** for `A[9]`, where the offset is $9 \times 4 = 36$. $46$ is not even word-aligned
+- **constant folding happens at compile time**, not "at runtime" as the source says of the mask `(1 << 8) - 7`. The whole point of the optimization is that the running program never does the arithmetic
+- **`RV32IG` is redundant and is not `RV32IMAFD`.** `G` already contains `I`, and `G` expands to `IMAFDZicsr_Zifencei`, so it also carries the control and status registers and the instruction-fetch fence. The source's own screenshot says so two paragraphs above
+- **RISC-V dates from 2010, not 1981.** Berkeley's RISC project began in 1981 and produced RISC-I and RISC-II; RISC-V is the fifth generation of that line and where the numeral comes from
+- **"the value that only consists of positive bits"**, for the all-ones mask that XOR uses to build a NOT. Bits are set or clear, not positive or negative
+- **fewer and larger basic blocks**, not "as many big basic blocks as it can". The source's own example then reduces the block count, so the sentence contradicts the demonstration that follows it
+- the pseudo-instruction screenshot glosses `ble{u}` as "branch if $\geq$", which describes the `bge` it expands to rather than the alias itself. Relabelled as less-than-or-equal
+- **"we store the caller address in `x1`"**: it is the *return* address, the caller's next instruction, which is what `jal` writes there
+- editorial: "registry" for register throughout, "makes us of", a `srli` cell missing its closing parenthesis, en-dashes for minus in the C listings, and a `printf` with smart quotes
+
+Verified rather than corrected: the `swap` and `A[9]` listings, the `logical` and `arith` compiler outputs including $y \cdot 48 \to (3y) \ll 4$ and the mask folding to $249$, both `fact_while` shapes, and the whole recursive `fact` listing, whose base case does correctly pop the frame it pushed.
+
+### Written here, not in the source
+
+- **why the `lui`/`addi` pair is not simply additive.** `addi` sign-extends its 12-bit immediate, so a target constant whose low 12 bits have bit 11 set lands $4096$ low unless the upper immediate is incremented to compensate. This is the reason `%hi` and `%lo` come as a pair and the reason the source's own `la` pseudo-instruction carries a `+ D[11]`, which it reproduces without comment. The source's example happens to be safe because `0x500` has bit 11 clear
+- **why the caller-saved/callee-saved split exists at all**, rather than one rule: saving everything is wasteful when most values are dead, saving nothing forces the caller to assume the worst, and two classes let the compiler pay only for what crosses a call
+- **the branch offset's shift by one**, which buys a bit of reach because instructions are at least halfword-aligned
+- **that conditionals compile to the inverted test**, since the branch is what skips the then-block
+- **the 16-byte stack alignment** the calling convention requires, which both of the source's frames (`-12` and `-8`) violate for readability
+- **that saved `old_fp` links the frames**, which is what a debugger walks to print a stack trace
+- **that `RV32` uses only the low 5 bits of `rs2`** as a shift amount
+- **load-store architecture** named as such, and one addressing mode noted as the same regularity argument the arithmetic page makes
+- that `ble` in the basic-blocks listing is itself a pseudo-instruction, two paragraphs after the source says no such instruction exists, and that `mul` needs the `M` extension
+
+### Held back
+
+- the extension screenshot's **version and status columns**. They were a snapshot of a moving target and several are already stale; names, descriptions and instruction counts are transcribed
+
+### Todo register
+
+- neither the sources nor these pages carry open markers. `computerArchitecture` is now fully ingested apart from the two files held back in the previous entry
+
+- reused 2 supplied schematics into `assets/{risc-v-arithmetic-and-logic,risc-v-procedure-calls}/`; 3 further screenshots became tables
+- markdown tables cannot carry a `|` inside a code span: `\|` survives into the output as a literal backslash, and `&#124;` is what renders. Used in the logical-operation and pseudo-instruction tables
+- verified 326 pages with clean wiki lint and a successful production build
