@@ -541,6 +541,19 @@
               ]
             },
             {
+              "label": "concurrency",
+              "pages": [
+                "concurrent-programming",
+                "threads",
+                "locking",
+                "java-memory-model",
+                "lock-free-programming",
+                "safe-object-sharing",
+                "coordination-primitives",
+                "actor-model"
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

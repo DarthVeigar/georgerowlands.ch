@@ -417,6 +417,17 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[collective-classification]]: predicting all unknown labels together: homophily versus influence, the local/relational/collective-inference shape shared by all three classical methods, relational and iterative classification, and belief propagation with its loopy variant.
 - [[graph-neural-networks]]: why shallow embeddings are transductive and feature-blind, permutation invariance as the design constraint, graph convolution as a learned neighbourhood aggregation, the self-transformation term, and what parameter sharing buys.
 
+### Concurrency
+
+- [[concurrent-programming]]: why multicore made this unavoidable, Amdahl's law and the ceiling the serial fraction imposes, and the difference between concurrency as structure and parallelism as execution.
+- [[threads]]: processes against threads and what sharing an address space buys and costs, the 1:1, N:1 and M:N threading models, cooperative versus preemptive scheduling, and the Java thread API down to daemons, priorities and why exceptions do not cross threads.
+- [[locking]]: interleavings and why i++ loses updates, counting the interleavings, race conditions, mutual exclusion with synchronized, deadlock's four conditions and global lock ordering, reentrancy, and the explicit Lock interface with fairness.
+- [[java-memory-model]]: why caches and compiler reordering make writes invisible, the six happens-before rules, what volatile actually guarantees, and double-checked locking as the case where it all comes together.
+- [[lock-free-programming]]: contention and priority inversion as the cost of locks, compare-and-swap and the read-compute-attempt-retry loop, atomics and atomic references, the ABA problem and stamped references, and non-blocking stacks and queues.
+- [[safe-object-sharing]]: removing the shared or the mutable instead of synchronizing: safe publication, what final fields guarantee and how this can escape a constructor, and thread confinement with ThreadLocal.
+- [[coordination-primitives]]: condition variables with wait and notify and why the check must be a while loop, notify versus notifyAll, semaphores, read-write locks, latches, barriers, exchangers and blocking queues, and cooperative interruption with the lost-wakeup problem.
+- [[actor-model]]: isolated state reached only by message, mailboxes and behaviour, Akka's actor systems and hierarchies, at-most-once delivery, the two happens-before guarantees that make an actor's own mutable state safe, and hot-swapped behaviour as a state machine.
+
 ### Computer architecture
 
 - [[integer-representation]]: unsigned integers, sign magnitude and one's complement and their two zeros, two's complement as arithmetic modulo $2^n$, sign extension, and byte ordering.

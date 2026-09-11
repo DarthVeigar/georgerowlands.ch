@@ -3419,3 +3419,54 @@ Four files from the archive's `ml/` folder, captured as `src:7cc55d1338`, `src:3
 
 - no figures in any of the four sources
 - verified 330 pages with clean wiki lint and a successful production build
+
+## [2026-09-11] ingest | Concurrency
+
+Ten of the fourteen `cs/concurrentParallel/` files, captured as 10 of my earlier notes, all hash-verified. Eight pages in a new `computer-science/concurrency/` track. This is the cluster the user singled out as the one that clearly belonged here.
+
+- **one page per source** for [[concurrent-programming]], [[threads]], [[locking]], [[java-memory-model]], [[lock-free-programming]] and [[safe-object-sharing]]
+- **[[coordination-primitives]] merges three files**, `conditionVariables`, `synchronizers` and `interrupts`, as agreed. They are one subject read three ways: how a thread waits for a condition, the library objects that package that waiting, and how to stop waiting. Splitting them would have left each explaining the other two, and the interrupt page's lost-wakeup problem is only statable in terms of the condition-variable page's `notify`
+- **[[actor-model]] keeps its Akka examples** although the Scala files were skipped. The Scala concurrency and STM pages are about Scala; this one is about the actor model and uses Akka to make it concrete, which is the only concretization the source has
+- the material is Java-centric and stays that way. The three ideas that are not, interleaving and its combinatorics, happens-before, and compare-and-swap, are stated independently of the language before the API is shown
+
+### Corrections to the sources
+
+- **the three-lock blocking queue deadlocks.** `conditionVariables` offers it as one of two ways to build one. `wait()` releases only the monitor of the object it is called on, so a consumer that calls `notEmpty.wait()` inside a `synchronized` method keeps the `this` monitor and every producer blocks at the method entry. It is dead from the first empty `dequeue`. The failure is structural, since a monitor has one lock and one wait set, and it is the reason `Condition` exists, which the source's *second* implementation then uses without connecting the two
+- **the lock-free queue's `pop` returns the dummy node's item**, which is `null` by construction, and tests `oldHead == null` for emptiness when the head is never null. The dequeue must return the item of the node *after* the head, which then becomes the new dummy. Its `put` is also missing two closing braces
+- **`Thread.stop()` is an instance method**, not "the static function" the source calls it. Being callable on another thread is the whole point
+- **the `AtomicStampedReference` deposit example does not compile**, having a stray semicolon inside the `if` condition and no body, so the retry loop never terminates
+- **the `Lock` usage pattern declares the lock inside the method**, and inside a `synchronized` method at that. A lock constructed per invocation guards nothing
+- **the synchronizers page pastes the `KeyValueStore` example twice**, once under read-write locks where it belongs and again under countdown latches where it is unrelated. The second copy is dropped as accidental repetition
+- **an unmatched Akka message does not produce a `MatchError`.** Akka checks `isDefinedAt` before applying `receive` precisely so it does not throw; the message goes to `unhandled` and is published to the EventStream, which the source also says
+- **Moore's original interval was revised.** The source's "about every year" is the 1965 figure; 1975 revised it to two years
+- **`unsafe.compareAndSwap`** should be `compareAndSwapInt`
+- editorial: "demon threads", "ReeentrantLock", "CoundDownLatch", "happend", "most lightly" for most likely, "when the timeout is excited", "guaranty", "double-edged" missing its sword, and a trailing stray `p` and an unclosed brace in the Akka listings
+
+Verified rather than corrected: the interleaving count $\frac{(nm)!}{(m!)^n}$, which gives $20$ for two threads of three instructions and $369600$ for four; the six interleavings of the reordering example and the three $(a,b)$ pairs they permit; the `AtomicReference<Integer>` caching trap, which really can print $2$; and both `NumberRange` implementations.
+
+### Written here, not in the source
+
+- **why the two-`AtomicInteger` range is broken**, which the source calls "a bit tricky" without saying. From $(0,10)$, a concurrent `setLower(5)` and `setUpper(4)` both pass their checks against the old state and both succeed, leaving $(5,4)$
+- **lock-free is not wait-free.** The source uses "lock-free" loosely; the guarantee is that *some* thread progresses, not every thread
+- **why `notify()` is unsafe outside its two preconditions**, and what goes wrong when it is used anyway: a woken thread that cannot proceed while the one that could stays asleep, with no visible bug
+- **what the bound on a blocking queue is for**: backpressure, so a fast producer is throttled rather than exhausting memory
+- **why a `CyclicBarrier` is not a `CountDownLatch`**: it resets, and the waiting threads are the ones that trip it
+- **why an unfair lock usually outperforms a fair one**, which the source presents as a neutral flag
+- **the `ThreadLocal` leak on pooled threads**, and why `remove()` exists
+- **why `java.util.Random` being thread-safe is the problem** rather than the reassurance it sounds like
+- **the third deadlock party.** The source's global-ordering figure shows three threads in an x-y-z cycle, not two, which is worth pointing out since no two of them are in direct conflict
+- **the branch offset, the `while` loop, spurious wakeups, priority inversion's medium-priority twist**, and the two happens-before guarantees restated as the actor model's version of the memory model
+- **an interruption caught and not restored is swallowed**, since throwing clears the flag, which the source's own worked example shows without drawing the conclusion
+
+### Held back
+
+- **`executorFramework.mdx`** (12 KB), thread pools and the Java executor API. Not in the agreed scope, and it is API documentation more than concept. Its figure `concurrentExecutorFramework.png` is left in the archive with it
+- **`scalaConcurrency.mdx`** and **`scalaSTM.mdx`**, skipped by agreement: they are about Scala, not about concurrency
+- **`csharp/concurrency.mdx`**, same reason
+
+### Todo register
+
+- none of the ten sources carries an open marker. The Akka finite-state-machine section uses a `plantuml` fence, which is preserved verbatim and does not render here
+
+- reused 37 supplied figures into seven asset folders. Two were renamed against their filenames: the source's `CountDownLatch1` is the starting-gun scenario and `CountDownLatch2` is the wait-for-completion one, which is the reverse of the order the prose introduces them, so they are stored under `countdown-latch-gate` and `countdown-latch-wait` respectively
+- verified 338 pages with clean wiki lint and a successful production build
