@@ -305,6 +305,12 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[antiderivatives]]: the main theorem of calculus, uniqueness up to a constant, indefinite integrals, and the fundamental theorem.
 - [[integration-techniques]]: integration by parts from the product rule, substitution from the chain rule, and partial fractions.
 - [[improper-integrals]]: unbounded intervals and unbounded integrands as limits, the power integrals, comparison, and the integral test.
+- [[taylor-series]]: approximating a function by the polynomial matching its derivatives at a point, the Lagrange remainder and the error bounds it gives, worked expansions of exp and sine, and the smooth function whose Taylor series is identically zero.
+- [[fourier-series]]: building a periodic function from sines and cosines, the coefficient integrals as projections onto an orthogonal basis, the simplification for even and odd functions, the square wave worked out, and the complex-exponential form.
+- [[rational-functions]]: polynomials and their linear factorization by long division, then zeros, poles and their order, removable gaps and why cancelling decides which is which, and the three cases of behaviour at infinity.
+- [[numerical-integration]]: the trapezoid rule, its derivation from the trapezoid area and why interior nodes carry double weight, and where Simpson's rule improves on it.
+- [[trigonometry]]: the unit circle, degrees against radians and why calculus insists on radians, the six ratios in a right triangle, and the identification of the triangle with a point on the circle that makes sine and cosine periodic.
+- [[exponentials-and-logarithms]]: a reference sheet of the exponent and logarithm identities, with the product-to-sum rules that make log-likelihoods and cross-entropy work and the change-of-base identity that makes the base a convention.
 
 ### Probability
 
@@ -312,6 +318,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[conditional-probability]]: updating on information; product and chain rules, multi-stage experiments, law of total probability, Bayes' theorem.
 - [[independence]]: when information does not change a probability; pairwise vs mutual, physical vs stochastic, conditional independence, Simpson's paradox.
 - [[random-variables]]: functions from outcomes to numbers; measurability, PMF/CDF/PDF, almost-sure events, conditioning, transforms, independence and i.i.d.
+- [[pseudorandom-number-generation]]: linear congruential generators, seeds and periods, Knuth's conditions for a full period, rescaling to an interval, and why none of this is fit for cryptography.
 
 ### Distributions
 
@@ -356,6 +363,7 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[likelihood-ratio-test]]: comparing how well two hypotheses explain the data, the log-likelihood ratio, the Neyman-Pearson lemma certifying it as the most powerful test at its level, the generalized version for composite hypotheses, and why the intuitive statistic is often the optimal one.
 - [[z-and-t-tests]]: testing a normal mean with the variance known and unknown, one- and two-sided critical regions, the composite null the t-test really has, and the paired and unpaired two-sample versions with pooled variance.
 - [[confidence-intervals]]: what the coverage statement is actually about and the three standard misreadings, pivots and inversion, intervals for a mean and for a variance, CLT-based approximate intervals with the Wilson, conservative and Wald versions for a proportion, and the duality with hypothesis tests.
+- [[queueing-theory]]: Kendall notation for service systems, the M|M|1|0 chain and its blocking probability, the general M|M|s|c limiting distribution and its performance measures, Little's law, and why waiting time blows up hyperbolically as load approaches capacity.
 
 ### Algorithms
 

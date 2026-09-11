@@ -3549,3 +3549,57 @@ Verified rather than corrected: the whole binomial power table for $n=10$, exact
 
 - no figures in either source
 - verified 345 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | The remaining maths gaps
+
+The ten smaller files left in `maths/` after the hypothesis-testing entry, captured as 10 of my earlier notes and hash-verified. Eight pages, two existing pages extended, three files held back.
+
+- **[[taylor-series]] and [[fourier-series]] close an open todo.** [[series]] carried the line "Taylor and Fourier series are both special power-series-style expansions ... and neither has a page here yet". Both now exist and that sentence is rewritten as two links
+- **the power-series half of `taylor.mdx` went to [[power-series]], not to the Taylor page.** Its "Differentiation of Power Series" section is about power series in general: term-by-term differentiation, the same radius of convergence, uniform convergence on closed subintervals, and the proof that $c_k = f^{(k)}(x_0)/k!$. That belonged on the existing page, which had none of it, and it is what makes a power series its own Taylor series
+- **[[rational-functions]] takes the one new sixth of `functionAnalysis.mdx`.** That file is a broad German survey of school calculus and almost all of it is already here: real functions, derivatives, monotonicity, curvature, extrema, inflection points, exponentials and logarithms, the fundamental theorem of algebra. Only polynomials-and-rational-functions, poles and their order, removable gaps, and behaviour at infinity had no page
+- **[[queueing-theory]], [[trigonometry]], [[exponentials-and-logarithms]], [[numerical-integration]] and [[pseudorandom-number-generation]]** take the rest. Four of these sources are in German and are translated
+- **three sources carried formula images.** The two M|M|s|c results and the two-state transition diagram, and the trapezoid-area formula, are transcribed into LaTeX rather than reused, on the same reasoning as the RISC-V screenshots on 2026-09-11: pictures of text are unsearchable and single-theme. Three genuine diagrams are kept
+
+### Corrections to the sources
+
+- **the Euler identity for sine is wrong.** `fourier.mdx` gives $\sin(nx) = \frac{1}{2}i(e^{inx} + e^{-inx})$, which is $i\cos(nx)$. It is $\frac{1}{2i}(e^{inx} - e^{-inx})$: the difference, not the sum, and $\frac{1}{2i}$, not $\frac{i}{2}$
+- **the trapezoid rule's outer values are mislabelled.** $\Sigma_1$ is given as "the two outer values $(y_1, y_n)$"; they are $y_0$ and $y_n$, and $y_1$ is the first interior value carrying full weight. The source's own expanded sum $y_0 + 2y_1 + \cdots$ groups it correctly
+- **$(ab)^c = a^b \cdot b^c$** in `expLog.mdx`, where both exponents are $c$
+- **the LCG rescaling uses $b-1$ for the interval width $b-a$**, and reuses $a$ and $b$ for the interval endpoints when they already name the multiplier and increment. Renamed to $\alpha, \beta$ on the page to keep the two pairs apart
+- **the limit of a rational function at infinity** is written with $\lim_{n\to\infty}$ for a function of $x$, gives the middle case as $\frac{a_n}{b_n}$ where the numerator's leading coefficient is $a_m$, and writes the divergent case as "$\frac{a_n}{b_n}\cdot\infty$" where the sign depends on the coefficients and on the parity of $m-n$
+- **$c_{-n} = \frac{1}{2} = (a_n + i b_n)$** in the Fourier conversion table, with a stray equals sign
+- **the square-wave figure is not the square wave.** `fourier.mdx` defines $f = \pm 1$ on the two halves of the period and supplies a figure of a rectangular pulse train, amplitude $A$ over width $\tau$ and zero in between. Different function, different coefficients; the figure is not reused
+- editorial: "geeinigt" for "geeignet", "die wird approximieren", and the German sources' `\omega_0` left outside its math delimiters
+
+Verified rather than corrected: the polynomial division $x^3-7x^2-10x+16 = (x-1)(x+2)(x-8)$, step by step; the LCG example's period of $3$ and that it fails two of Knuth's three conditions; the $\frac{e}{6!} < \frac{1}{240}$ bound; the M|M|1|0 stationary distribution, solved from the transition matrix the source's figure gives; and all of the M|M|s|c and Erlang-C formulas against their standard forms.
+
+### Written here, not in the source
+
+- **the square wave's coefficients, worked out.** The source sets up the split integral and stops. Evaluating gives $b_n = \frac{4}{n\pi}$ for odd $n$ and $0$ for even, so $\hat f = \frac{4}{\pi}(\sin x + \frac{\sin 3x}{3} + \cdots)$, and the $1/n$ decay is named as the signature of a jump discontinuity, along with the Gibbs overshoot
+- **why the Fourier coefficient formulas are what they are**: the trigonometric family is orthogonal over a period, so each coefficient is a projection, the same argument as least squares with functions in place of vectors
+- **why radians rather than degrees**, which the source presents as two equivalent conventions. $\frac{d}{dx}\sin x = \cos x$ is false in degrees, which is why every numerical library takes radians
+- **why Pythagoras becomes $\sin^2 + \cos^2 = 1$** once the triangle is read as a point on the unit circle, and why that is what extends the definitions past $90°$ and makes them periodic
+- **what the logarithm rules are for in this vault**: turning the product over observations in a likelihood into a sum, which is where log-likelihood and cross-entropy come from
+- **the Lagrange remainder as the next term with the derivative moved**, which is what makes it usable, and that $n=0$ is the mean value theorem
+- **Simpson's rule as fitting a parabola through three nodes**, $h^4$ against the trapezoid rule's $h^2$, where the source leaves two video links
+- **Newton's iteration $x_{k+1} = x_k - f(x_k)/f'(x_k)$**, which the source motivates and then does not state
+- **why $\mathbb{E}[W_Q]$ blows up hyperbolically** as load approaches capacity, since $\mu s - \lambda \to 0$, and what that means for provisioning. This is the one result from queueing theory worth carrying around
+- **that maximal period is necessary and not sufficient** for an LCG, with the hyperplane structure of its outputs, and why the cryptographic warning generalizes to a weaker caution for simulation
+- **where Taylor expansions are used downstream**: Newton's method as minimizing the second-order polynomial, gradient descent as the first-order one
+
+### Held back
+
+- **`probabilityStatistics/algorithms.mdx`** (9 KB). It is a **pure outline**, a bullet list of section titles and reminders with no written content: "Some sort of motivation why do it?", "Example of the die and coin flip", "Chernoff bound only works for binomial distributions and seems complicated". Every substantive item it lists is already a page here: probability spaces, the union bound, inclusion-exclusion, conditional probability, Bayes, independence, random variables, expectation, variance, and Markov, Chebyshev, Chernoff and Jensen on [[concentration-inequalities]]. Two items on its list have no page: **Wald's identity** and the **coupon collector** problem, and the outline has no content for either
+- **`calculus/power.mdx`** (497 bytes), three sentences defining a power series, superseded entirely by [[power-series]]
+- **`calculus/productOperator.mdx`** (18 bytes) and the empty headings throughout `trigonometry.mdx`, `numericalIntegration.mdx` and `functionAnalysis.mdx`
+- **the inversion-method half of `simulating.mdx`**, superseded by [[constructing-random-variables]], which proves it in the more general form with the generalized inverse rather than requiring $F$ strictly increasing
+
+### Todo register
+
+- *[[trigonometry]]*: eight empty headings in the source, the laws of sines and cosines and one per function
+- *[[numerical-integration]]*: Simpson's rule, two video links in the source
+- *[[rational-functions]]*: Newton's method, stated in a note and worth a page of its own
+- *unassigned*: Wald's identity and the coupon collector problem, listed in the held-back outline and covered nowhere here
+
+- reused 4 supplied figures into `assets/{numerical-integration,trigonometry}/`; 4 further images were transcribed or dropped as mismatched or German-labelled
+- verified 353 pages with clean wiki lint and a successful production build

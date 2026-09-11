@@ -84,6 +84,74 @@ $$
 so the series converges for $|z| < 3$ and diverges for $|z| > 3$. Evaluated at $z = 1$, which is what the series above literally is, the point sits well inside the disc, so it converges.
 :::
 
+## Differentiating term by term
+
+Convergence of a sequence of functions does not by itself preserve much. As [[sequences-of-functions]] shows, a pointwise limit of differentiable functions need not be differentiable at all, and uniform convergence buys continuity but still not differentiability: for that the **derivatives** have to converge uniformly too.
+
+Power series are the happy exception, and this is the main reason they are worth singling out. If
+
+$$
+f(x) = \sum_{n=0}^{\infty} c_n (x - x_0)^n
+$$
+
+has radius of convergence $r > 0$, then on the open interval $(x_0 - r,\, x_0 + r)$:
+
+- $f$ is continuous and **infinitely differentiable**, so $f \in C^\infty$;
+- the series may be differentiated **term by term**, and the result has the same radius of convergence;
+- convergence is uniform on every closed interval strictly inside $(x_0 - r,\, x_0 + r)$, which is what licenses term-by-term integration as well.
+
+The $k$th derivative is
+
+$$
+f^{(k)}(x) = \sum_{n=k}^{\infty} c_n \frac{n!}{(n-k)!}(x - x_0)^{n-k}
+$$
+
+:::proof The coefficients are the derivatives
+Differentiating term by term once and twice,
+
+$$
+f'(x) = \sum_{n=1}^{\infty} n\, c_n (x-x_0)^{n-1}, \qquad f''(x) = \sum_{n=2}^{\infty} n(n-1)\, c_n (x-x_0)^{n-2}
+$$
+
+and in general each differentiation drops the lowest surviving term and multiplies by the falling factorial, giving the $k$th derivative above.
+
+Now set $x = x_0$. Every factor $(x - x_0)^{n-k}$ vanishes except when $n = k$, where it is $(x-x_0)^0 = 1$, so exactly one term survives:
+
+$$
+f^{(k)}(x_0) = c_k \cdot k! \quad \implies \quad c_k = \frac{f^{(k)}(x_0)}{k!}
+$$
+:::
+
+So a power series is **its own** [[taylor-series|Taylor series]] about its centre: the coefficients are forced, and two power series about the same point that agree as functions agree coefficient by coefficient.
+
+:::example The exponential series differentiates to itself
+For $f(x) = e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!}$,
+
+$$
+f'(x) = \sum_{n=1}^{\infty} \frac{n x^{n-1}}{n!} = \sum_{n=1}^{\infty} \frac{x^{n-1}}{(n-1)!}
+$$
+
+and re-indexing with $m = n - 1$,
+
+$$
+f'(x) = \sum_{m=0}^{\infty} \frac{x^m}{m!} = f(x)
+$$
+
+The defining property of the exponential falls out of the series with no work, which is one argument for taking the series as the definition.
+:::
+
+:::example The geometric series
+For $|x| < 1$, $f(x) = \sum_{n=0}^{\infty} x^n = \frac{1}{1-x}$, whose derivative is $\frac{1}{(1-x)^2}$.
+
+Differentiating term by term instead,
+
+$$
+f'(x) = \sum_{n=1}^{\infty} n x^{n-1} = \sum_{k=0}^{\infty} (k+1)x^{k}
+$$
+
+and the two agree throughout the radius of convergence, which is the expansion of $\frac{1}{(1-x)^2}$.
+:::
+
 ## The Riemann zeta function
 
 The **Riemann zeta function** is defined for $s > 0$ by

@@ -337,7 +337,9 @@
                     "absolute-convergence",
                     "convergence-tests",
                     "power-series",
-                    "double-series"
+                    "double-series",
+                    "taylor-series",
+                    "fourier-series"
                   ]
                 },
                 {
@@ -350,7 +352,10 @@
                     "inverse-function-theorem",
                     "uniform-continuity",
                     "sequences-of-functions",
-                    "series-of-functions"
+                    "series-of-functions",
+                    "trigonometry",
+                    "exponentials-and-logarithms",
+                    "rational-functions"
                   ]
                 },
                 {
@@ -376,7 +381,8 @@
                     "riemann-integral",
                     "antiderivatives",
                     "integration-techniques",
-                    "improper-integrals"
+                    "improper-integrals",
+                    "numerical-integration"
                   ]
                 }
               ]
@@ -391,7 +397,8 @@
                     "conditional-probability",
                     "independence",
                     "random-variables",
-                    "constructing-random-variables"
+                    "constructing-random-variables",
+                    "pseudorandom-number-generation"
                   ]
                 },
                 {
@@ -442,7 +449,8 @@
                     "hypothesis-testing",
                     "likelihood-ratio-test",
                     "z-and-t-tests",
-                    "confidence-intervals"
+                    "confidence-intervals",
+                    "queueing-theory"
                   ]
                 }
               ]
