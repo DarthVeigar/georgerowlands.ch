@@ -591,6 +591,23 @@
               ]
             },
             {
+              "label": "programming-languages",
+              "children": [
+                {
+                  "label": "c",
+                  "pages": [
+                    "c-language",
+                    "c-types-and-variables",
+                    "c-pointers-and-memory",
+                    "c-arrays-and-strings",
+                    "c-functions",
+                    "c-structs",
+                    "c-file-io"
+                  ]
+                }
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

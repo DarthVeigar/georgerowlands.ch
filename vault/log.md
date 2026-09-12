@@ -3705,3 +3705,65 @@ The thirteen files of `cs/patterns/`, captured as 13 of my earlier notes and has
 
 - reused 10 supplied figures into `assets/{oop-design-principles,creational-patterns,iterator}/`. The five SOLID images are demotivational-poster memes rather than diagrams and are kept for the same reason the one-CPU-digging meme was kept on [[concurrent-programming]] on 2026-09-11: the caption *is* the argument
 - verified 365 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | The C language
+
+The nine files of `cs/c/`, captured as 17 of my earlier notes and hash-verified. Seven pages, and the first of the language clusters the user asked for in full on 2026-09-12.
+
+- **opens `computer-science/programming-languages/` as an area**, with `c` as its first track, so the remaining language clusters have somewhere to go that is not the concept tracks
+- **seven pages from nine sources**, regrouped rather than mapped one to one. `controlFlow.mdx` is 1.6 KB opening "these work just as in many other languages so will not go into further detail" and became a section of [[c-language]]; the dynamic-memory half of `variablesDataTypes.mdx` moved to [[c-pointers-and-memory]] where it belongs; `arrays.mdx` and `strings.mdx` merged into [[c-arrays-and-strings]], since a C string *is* an array and the second file's whole subject is what happens when the terminator is missing
+- the pages lean on the [[systems-programming|systems-programming]] track next door: [[c-file-io]] is explicitly the buffered layer over [[posix-file-io]], and [[c-language]] notes that POSIX is specified in C
+
+### Corrections to the sources
+
+Ten of these are in code the source presents as working.
+
+- **`foo` returns a pointer to a dead local, and `main` then frees the stack.** The double-pointer example writes `int a = 5; *ptr = &a;` in a function, so the caller's pointer ends up at a stack address that ceases to exist on return, and `free` is then called on it. `ptr` is also undefined; the parameter is `p`. And the `malloc` in `main` leaks, since the pointer is overwritten. Rewritten to allocate inside the function, which is the pattern double pointers actually exist for
+- **the prose says stack where it means heap.** Introducing dynamic memory: "we can create the object on the stack and then just return the address of the object". That is the bug above, stated as the technique
+- **`free` is called on a string literal**, `free(word)` where `word = "foo"`
+- **`fgetc`'s result is stored in a `char`.** The best-known bug in C file handling: `fgetc` returns `int` so it can distinguish all 256 byte values from `EOF`, and narrowing it makes the loop either never terminate or stop on a legitimate `0xFF`. The loop also prints the `EOF` value before exiting
+- **`scanf("%s", str)` into a `char[100]`** with no width, which is an unbounded write and the classic remote exploit. `%99s`
+- **local arrays are not zero-initialized.** The source states they are, and its own printed output shows `-410826608` for an uninitialized one two lines later. Only static storage and partially-initialized arrays are zeroed
+- **the `qsort` comparator subtracts**, `*(int*)a - *(int*)b`, which overflows for extreme values and makes the sort produce garbage. `(x > y) - (x < y)` gives the same answer and cannot overflow
+- **the pass-by-reference `swap` prints the pointers**, `printf(..., a, b)` with `%d` where `*a, *b` was meant, and explains the failure of the previous version as "due to functions in **java** being pass by value"
+- **the `MAX` macro is missing its outer parentheses**, so `2 * MAX(x, y)` reparses into something that is not a multiplication. The source parenthesizes the arguments and not the body, which is half the discipline
+- **the `const` pointer example comments out the wrong line** and misreports its own output: it marks `*pointer = &otherVal;` as the line `const` rejects, where the rejected line is `pointer = &otherVal;`, and annotates the result as `4` after setting it to `5`
+- **the scope example is missing four semicolons** and says identifiers in a block "must be **ambiguous**", where it means unambiguous
+- **`wchar_t` is not 16 bits and ASCII is not 256 values.** The source says a `char` holds 256 values "which corresponds to entries in the ascii table", which defines 128, and that `wchar_t` holds 65536 "which corresponds to unicode values", which has exceeded a million since 1996. Its wide-character listing also omits `<wchar.h>` and prints wide data through narrow `printf` with `%c` and `%S`
+- **`short short` is not valid C**, offered alongside `long long` as a curiosity
+- **double to float is not lossless.** "double to float is implicit as no data is lost": 52 mantissa bits into 23. The rule is about what the language makes you acknowledge, not about loss
+- **`const int PI = 3.14;`** truncates to 3, and `const` is not "better for performance" than `#define`, which is substituted before compilation
+- **`sizeof` returns `size_t`**, printed throughout with `%ld` rather than `%zu`
+- structural: `#include "stdio.h"` with quotes for a standard header on a page that later explains the difference; `helloWorld.exe` run at a `foo@bar:~$` prompt; `struct DateTime` missing its semicolon; `strcpy` used without `<string.h>`; `case constant-expression-t2`
+
+Verified rather than corrected: the enum arithmetic, `earth + 1 = 3` and `sunday = 11`; the `%c` with `65` printing `A`; the `MAX(++a, b)` double-increment reaching 7, which is well-defined because `?:` sequences; `strcmp` returning $-18$ as `'E' - 'W'`; the `strtol`/`strtod` remainders; and the `hellohello` output, which really is what a missing terminator produces given that stack layout.
+
+### Written here, not in the source
+
+- **why the last string prints `hellohello`**, which the source shows and does not explain: `char f[5] = "hello"` has no room for a terminator, so the string functions run into the neighbouring array. Flagged as undefined behaviour rather than as a result
+- **the three storage durations named and contrasted**, which is the frame the source's scattered remarks about stack, static and heap were reaching for
+- **how to read a pointer declaration**, right to left from the name, which settles the three `const` placements
+- **why `calloc` takes two arguments**: it checks the multiplication for overflow, where `malloc(n * size)` wraps silently
+- **why casting `malloc` is unnecessary in C** and can hide a missing `<stdlib.h>`, and why the habit comes from C++
+- **`%n` as the mechanism behind format string attacks**
+- **the bitwise-below-comparison precedence trap**, `a & b == c`, which is the row of the table worth memorizing
+- **the two unrelated meanings of `static`**, file-local visibility on a global and persistence-between-calls on a local
+- **`arr[i]` means `*(arr + i)`**, and therefore why `i[arr]` compiles
+- **why `argv[argc]` is `NULL`** and the sentinel convention it shares with the string example
+- **the one legitimate use of `goto`** in C, unwinding to a single cleanup label, since C has no destructors or `finally`
+- **the `strto*` family over `ato*`**, because only the former can distinguish a parse failure from a legitimate zero
+- **only the sign of `strcmp` and only the truthiness of `isalpha` are specified**; the $-18$ and the $2$ the source prints are glibc details, and testing for them is a portability bug
+- **`isalpha((unsigned char)c)`**, since a negative plain `char` is undefined input
+- **why standard error is unbuffered and standard output is not**, and why redirecting a program's output changes the order of its lines
+- **what `remove` actually removes**: a name, not the data, which is why a program can delete a file it still has open
+- **designated initializers and compound literals explained** rather than listed, and why the first makes adding a member safe
+- **why C APIs take `struct thing *`**: structs are passed by value and copying a large one is real work
+- **`fopen` with `w` truncates at open time**, before anything is written
+
+### Todo register
+
+- *[[c-arrays-and-strings]]*: four empty headings in the source, Searching, Copying, Concatenating and Tokenizing. A note names the functions each would cover and flags `strcpy` and `strcat` as the unbounded ones
+
+- reused 1 supplied figure into `assets/c-pointers-and-memory/`. The format-specifier and operator-precedence images are tables of text and were transcribed into markdown instead, as with the RISC-V screenshots on 2026-09-11
+- markdown tables again needed `&#124;` rather than `\|` for a literal pipe inside a code span, this time for the bitwise and logical OR rows of the precedence table
+- verified 372 pages with clean wiki lint and a successful production build

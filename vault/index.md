@@ -472,6 +472,16 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[behavioural-patterns]]: strategy and state and why the same diagram means different things, observer with push against pull and the four ways it goes wrong, command and what turning a request into an object buys, and template method as inheritance's answer to strategy.
 - [[iterator]]: traversal without exposing the representation, several iterators at once, ListIterator's between-elements position, removal and the fail-fast modification counter, and a linked-list implementation with its two trailing pointers.
 
+### C
+
+- [[c-language]]: C's Unix lineage and standards, the four phases from source to executable and which errors come from which, the two forms of #include, control flow and switch fall-through, and command-line arguments.
+- [[c-types-and-variables]]: implementation-defined type sizes, enums and the three ways to get a boolean, format specifiers and why %n is a security hole, the operator precedence table and the bitwise trap in it, scope and the two unrelated meanings of static, and #define against const.
+- [[c-pointers-and-memory]]: addresses and dereferencing, void and const pointers and how to read their declarations, why pointers-to-pointers exist, and the three storage durations with malloc, calloc and free.
+- [[c-arrays-and-strings]]: arrays as addresses with no bounds checking, what is and is not zero-initialized, pointer arithmetic and why arr[i] means *(arr+i), null-terminated strings and what a missing terminator does, wide characters, and the conversion, comparison and classification functions.
+- [[c-functions]]: prototypes, why everything is pass by value and what that forces, function pointers as C's behaviour parameter, qsort and the comparator that must not subtract, and macros with the two ways they bite.
+- [[c-structs]]: grouping values, designated initializers and compound literals, anonymous, nested and arrays of structs, the arrow operator and why APIs take pointers to structs, and typedef.
+- [[c-file-io]]: streams over file descriptors, the modes and which one destroys your file, the three buffering strategies and when a flush happens, reading and writing at three granularities, and why fgetc returns an int.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.
