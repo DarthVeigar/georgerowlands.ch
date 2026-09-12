@@ -521,6 +521,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[sql-joins]]: a join as a cross product with a condition, the five kinds and which unmatched rows each keeps, NATURAL JOIN and why a schema change silently breaks it, ON against WHERE and how a filter turns an outer join into an inner one, self-joins, and window functions.
 - [[sql-subqueries-and-views]]: subqueries in FROM, SELECT and WHERE, correlated subqueries, why a semi-join needs no DISTINCT, NOT IN against NOT EXISTS, common table expressions, views as a stored query against CREATE TABLE AS as a stored result, materialized views, and bulk loading.
 
+### Cloud computing
+
+- [[aws-fundamentals]]: the five NIST criteria and the capex-for-opex trade, IaaS against PaaS against SaaS as a responsibility table, regions, availability zones and what an edge location actually is, the shared responsibility model, IAM with policies, groups, roles and the three policy kinds, MFA and access keys, and budgets.
+- [[aws-ec2-and-storage]]: launching an instance and what user data is named after, key pairs and Instance Connect, elastic IPs, reading an instance type, security groups with their defaults and the timeout-against-refused diagnostic, the seven purchasing options, EBS and what block storage means, snapshots, AMIs and Image Builder, the ephemeral instance store, EFS and FSx.
+- [[aws-load-balancing-and-scaling]]: vertical against horizontal scaling and how elasticity, agility and high availability differ from both, load balancers and the four types with what the layer buys, target groups, auto scaling groups and launch templates, and the five scaling policies split by whether the trigger is a measurement, a clock or a forecast.
+- [[aws-s3]]: buckets with a global namespace and regional data, keys and why there are no directories, the 5 TB and 5 GB limits, metadata, tags and versions, user- against resource-based policies, what a Principal adds, and Block Public Access.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.

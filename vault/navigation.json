@@ -655,6 +655,15 @@
               ]
             },
             {
+              "label": "cloud-computing",
+              "pages": [
+                "aws-fundamentals",
+                "aws-ec2-and-storage",
+                "aws-load-balancing-and-scaling",
+                "aws-s3"
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

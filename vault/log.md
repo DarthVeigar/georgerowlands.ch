@@ -3977,3 +3977,61 @@ Verified rather than corrected: the `UNION` and `UNION ALL` counts of $5$ and $6
 - *`cs/databases/`* has three further files that are a heading and nothing else: `dataModeling`, `engines` and `nosql`. Not captured
 
 - verified 399 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | AWS Cloud Practitioner
+
+`cs/aws/practitioner.mdx`, captured as `src:b174fc6692` and hash-verified. One file, 21 KB, notes taken while working through the Cloud Practitioner syllabus. Four pages in a new `computer-science/cloud-computing/` track.
+
+This source is different in kind from the rest of the garden. The IAM section is written in prose; everything after it is a bullet dump, unpunctuated and in places unspellchecked — "if u configure shit security ur fault", "Aws console is where you actually do stuff". It also **stops mid-sentence**, part-way through the S3 security section, with most of the syllabus — RDS, Lambda, CloudFront, VPC, Route 53 — never reached.
+
+- **[[aws-fundamentals]]**: what a cloud is, the service models, global infrastructure, shared responsibility, IAM, billing
+- **[[aws-ec2-and-storage]]**: EC2 and the four different things AWS calls a disk
+- **[[aws-load-balancing-and-scaling]]**: ELB, ASG, and the four words for growth that are not synonyms
+- **[[aws-s3]]**: buckets, objects, and the access model, ending where the source does
+
+The teaching order is the source's throughout. The notes' shorthand is expanded into sentences, which is most of the work here — the content is sound, and it is the form that made it unusable.
+
+### Corrections to the sources
+
+- **"EBS = managed load balancer"** — that is the **ELB**. EBS is the Elastic Block Store, which the same file covers two sections earlier. The section heading also reads "ELS and ASG", and its first line "ELS is an elastic load balancer", so three of the four mentions are wrong in two different ways
+- **inline policies are not customer managed policies.** The source says they "are basically customer managed policies that are embedded directly into a single identity". The distinction between the two categories is precisely that a managed policy is a **standalone object with its own ARN** and an inline policy is not — it cannot be reused or versioned and dies with its identity. Written as a table, which also answers the source's own question at the top of the section, "Directly vs inline? Is it the same?"
+- **EFS is not "a network USB stick like the AD".** The source uses the same phrase for EBS and for EFS, which loses the only distinction that matters between them: EBS is one volume, one instance, one availability zone; EFS is a file system many instances mount at once across zones
+- **`AdminstratorcAccess`** for `AdministratorAccess`
+- **the Classic Load Balancer is previous-generation, not "retired 2023"** — it still runs, AWS simply does not want new deployments on it
+- smaller ones: "EC2 user data ... only runs once when instance is launched (restart?)" is answered below rather than left open, and "10 per hour" for a savings plan is a dollar commitment, not an instance count
+
+### Written here, not in the source
+
+The source carries six explicit questions to itself and three notes reading "show a table" or "show an example". Answering them is most of what was added.
+
+- **what an edge location is** — "A bit unclear of meaning of edge locations?" They hold no general compute: they are CloudFront's caches and the entry points for Route 53 and Global Accelerator, which is where the latency saving comes from
+- **block storage against object storage** — asked twice, "Block storage vs object storage?" and "what is block storage?". Numbered fixed-size blocks with the file system left to the client, against whole objects by key over HTTP with no file system at all
+- **why it is called user data** — "Why is it called user data?" It is one half of the instance metadata service at `169.254.169.254`: **instance** metadata is what AWS supplies, **user** data is what you supply, named from the service's point of view
+- **whether user data runs again on restart** — "(restart?)". It does not; `cloud-init` records that it has run
+- **directly against inline policies**, above
+- **the IaaS/PaaS/SaaS responsibility table** — "Show different levels the 3 + on premise of what has to be managed"
+- **the dedicated host against dedicated instance table** — "there is a table for between dedicated host vs dedicated instance"
+- **the shared responsibility model as a table**, and that the line **moves with the service**: you patch EC2, AWS patches RDS, and Lambda has no OS in the picture
+- **IAM's evaluation rule**: deny by default, any `Allow` grants, an explicit `Deny` anywhere wins. Without it the policy examples are just syntax
+- **why a role has no credentials**, and that they arrive through the metadata service and rotate — which is what makes "never put credentials on an instance" actionable rather than a slogan
+- **security groups are stateful and allow-only**, with network ACLs as the stateless, deny-capable counterpart. The source has the timeout-against-connection-refused diagnostic, which is the good part, and not the property it follows from
+- **why an elastic IP is billed when idle** — the scarce resource is the IPv4 address
+- **spot instances get two minutes' notice**, which is what decides whether a workload can use them
+- **capacity reservations are not a discount**, they are an availability guarantee
+- **ALB against NLB stated as the decision**: the ALB reads HTTP so it can route on path and host; the NLB does not, which is why it is faster and why it can offer a static IP
+- **scalability, elasticity, agility and high availability separated**, since the source lists them together. Scalability is the ability, elasticity is doing it unasked, agility is about provisioning time and not capacity at all, and high availability is a different goal reached with the same two tools
+- **the five scaling policies split by trigger** — a measurement, a clock, or a forecast — and why reactive scaling always lags by the alarm period plus the boot time
+- **there are no directories in S3**, and that a key's slashes are just characters
+- **what `Principal` adds** to a bucket policy, and that `bucket` and `bucket/*` are different resources
+- **Block Public Access overrides a permissive bucket policy**, and why it exists
+
+### Todo register
+
+Carried over from the source:
+
+- "There are sample questions somewhere"
+- "Can list services by region (link todo)"
+- "show example of ec2 instances"
+- the syllabus past S3: RDS, Lambda, CloudFront, VPC, Route 53, and S3's own storage classes and lifecycle policies
+
+- verified 403 pages with clean wiki lint and a successful production build
