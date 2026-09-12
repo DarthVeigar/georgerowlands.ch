@@ -514,6 +514,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[javascript-arrays-and-collections]]: arrays as objects and what makes one sparse, the mutating against non-mutating split, sorting by string unless given a comparator, the search, slice, splice, map and reduce catalogue, Set and Map with SameValueZero and reference equality, and the weak collections.
 - [[javascript-async]]: the single thread and the event loop, tasks against microtasks, callback hell and which half of it promises actually fix, the three states and the chaining rules, the combinators, and async/await with what it buys over a chain.
 
+### Databases
+
+- [[sql-tables-and-constraints]]: DDL against DML, creating tables and reading the schema back from information_schema, the data types and why money is NUMERIC, NOT NULL and DEFAULT and the difference between omitting a column and writing NULL, primary keys, SERIAL and why the column list is not optional with it, composite keys, and ALTER TABLE.
+- [[sql-queries]]: the order a query is evaluated in and what it explains, projection and selection, expressions and aliases, NULL as unknown with the three-valued truth tables, type conversion, the set operators, DISTINCT applying to the whole row, ORDER BY and pagination, and GROUP BY with what each aggregate does to a NULL.
+- [[sql-joins]]: a join as a cross product with a condition, the five kinds and which unmatched rows each keeps, NATURAL JOIN and why a schema change silently breaks it, ON against WHERE and how a filter turns an outer join into an inner one, self-joins, and window functions.
+- [[sql-subqueries-and-views]]: subqueries in FROM, SELECT and WHERE, correlated subqueries, why a semi-join needs no DISTINCT, NOT IN against NOT EXISTS, common table expressions, views as a stored query against CREATE TABLE AS as a stored result, materialized views, and bulk loading.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.

@@ -646,6 +646,15 @@
               ]
             },
             {
+              "label": "databases",
+              "pages": [
+                "sql-tables-and-constraints",
+                "sql-queries",
+                "sql-joins",
+                "sql-subqueries-and-views"
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

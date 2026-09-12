@@ -3929,3 +3929,51 @@ Carried over from the sources, all of them the author's own:
 
 - reused 1 supplied diagram into `assets/javascript-async/sync-vs-async.png`
 - verified 395 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | SQL
+
+`cs/databases/sql.mdx`, captured as `src:fd248f0d0b` and hash-verified. One file, 38 KB, the largest single source in the garden, and a genuinely good one: it is a worked PostgreSQL session, every statement runnable against the tables it builds as it goes. Four pages in a new `computer-science/databases/` track.
+
+- **[[sql-tables-and-constraints]]**: everything that shapes the data — DDL against DML, types, `NOT NULL` and `DEFAULT`, keys, `ALTER TABLE`
+- **[[sql-queries]]**: `SELECT` through `GROUP BY`, with `NULL` and three-valued logic in the middle of it
+- **[[sql-joins]]**: the five join types, `NATURAL` and `USING`, self-joins, window functions
+- **[[sql-subqueries-and-views]]**: subqueries, CTEs, views against snapshots, bulk loading
+- the split is by what a reader is looking for rather than by the source's own order, which interleaves the university-schema example with the standalone `employee` and `sales` ones. The schema is now set up once, in [[sql-queries]], and the other pages refer back to it
+
+### Corrections to the sources
+
+- **all four join row counts are stale.** The source populates `lecture` with three rows early on, and then re-populates it with six before the JOIN section, without revising the counts. Inner is $5$ rather than $2$, left and right are $6$ rather than $3$, and full is $7$ rather than $4$. Recomputed against the final data and written out with which rows make up each total
+- **`INSERT INTO professor VALUES ('Artem', 'AP', 'CS')` fails on a `SERIAL` key.** The source uses the positional form for all five inserts in that example and then says "As you can see, pers_nr was automatically generated". A bare `VALUES` must supply every column, so `'Artem'` is offered as the integer `pers_nr` and rejected. The column list is what lets the generated column be skipped
+- **`COUNT(1)` and `COUNT(*)` differ in nothing.** The source says they "are semantically equivalent, the only difference is that `COUNT(*)` also counts the NULL values", which contradicts itself in one sentence. Both count rows; it is `COUNT(column)` that skips nulls, as the source's own `employee` example shows three lines earlier
+- **`INSERT INTO attends ... WHERE title = 'Databases'`** violates the primary key, since Peter and Mary already attend it. The comment reads "we can make sure that everyone attends Databases", which is `ON CONFLICT DO NOTHING`
+- **`LIMIT 2 OFFSET 2` does not retrieve the 3rd to 5th rows**, which would be `LIMIT 3 OFFSET 2`. The source's own following note, that only one row comes back from three students, is consistent with the code and not with the description
+- **the self-join returns every pair twice.** `ON p1.room = p2.room AND p1.prof_nr <> p2.prof_nr` yields both $(A,B)$ and $(B,A)$; `<` keeps one. On this data the result is empty either way, since no two professors share a room — worth saying, because an empty result otherwise looks like a broken query
+- **`GROUP BY p.name`** in the subquery-alternative query groups two professors who share a name, which is the mistake the source itself warns against elsewhere — "each non-aggregated column from select should appear in GROUP BY". Changed to `GROUP BY p.prof_nr, p.name`
+- smaller ones: a missing semicolon on the `student_cp` query, and `CAST (room AS VARCHAR(3))` with a space before the parenthesis, which parses but is not how anyone writes it
+
+Verified rather than corrected: the `UNION` and `UNION ALL` counts of $5$ and $6$; the three `DISTINCT` counts, including that adding `name` brings the third row back; all three `NULL`-in-aggregation results; the three-valued truth tables, which are complete and correct as printed; that Algebra really does vanish from `WHERE cp >= 4 OR cp < 4`; the `NATURAL LEFT JOIN` failing because `name` and `tax_code` exist in both tables; and the order-of-execution list, which is the most useful eight lines in the file.
+
+### Written here, not in the source
+
+- **the order of evaluation promoted to the top of [[sql-queries]]**, where the source leaves it as a comment inside one code block near the end. It explains why `WHERE` cannot see an aggregate, why `HAVING` can, why `ORDER BY` can use a `SELECT` alias and `WHERE` cannot, and why a `WHERE` on the right side of a left join silently makes it inner — four things the source states separately
+- **`ON` against `WHERE`**, stated as the rule rather than demonstrated: `ON` restricts what counts as a match, `WHERE` discards finished rows, and they are interchangeable only for an inner join
+- **`COUNT(e.employee_id)` against `COUNT(*)` in an outer join**, which the source's own corrected query depends on without remarking that it does
+- **the three-valued logic as tables** rather than as a list of eighteen lines, with the pattern named: `False` absorbs an `AND`, `True` absorbs an `OR`
+- **`IS DISTINCT FROM`**, the comparison that treats two nulls as equal
+- **`NOT IN` against `NOT EXISTS`**, where a single `NULL` in the subquery makes the whole query return nothing
+- **why a semi-join needs no `DISTINCT`**, which is the actual difference between the `IN` and the join form the source presents as equivalent
+- **`SUM` over an empty group is `NULL`, not zero**
+- **pagination needs a total order**, or a row appears on two pages or on none
+- **`MATERIALIZED VIEW`** as the third point between a view and a `CREATE TABLE AS`, and that views are also how column- and row-level access is granted
+- **`GENERATED ALWAYS AS IDENTITY`** as the standard replacement for `SERIAL`
+- **`CHAR(n)` is blank-padded** and `VARCHAR(n)` is not
+- **`\copy` against `COPY`**: client-side with local paths, against server-side needing superuser rights
+- **`RECURSIVE` CTEs**, named as the way to walk the `requires` table transitively
+- **`RANK` against `DENSE_RANK` against `ROW_NUMBER`**, and why the source's added `s.name ASC` tiebreaker matters
+- **why `NUMERIC` and not `FLOAT` for money**, pointing at [[floating-point]]
+
+### Todo register
+
+- *`cs/databases/`* has three further files that are a heading and nothing else: `dataModeling`, `engines` and `nosql`. Not captured
+
+- verified 399 pages with clean wiki lint and a successful production build
