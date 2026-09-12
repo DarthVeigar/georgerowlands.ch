@@ -4035,3 +4035,48 @@ Carried over from the source:
 - the syllabus past S3: RDS, Lambda, CloudFront, VPC, Route 53, and S3's own storage classes and lifecycle policies
 
 - verified 403 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | Python, Java, Spring, Kotlin and make
+
+The six remaining files with content in `cs/` — `python/fluent`, `python/uv`, `java/records`, `java/spring/dependencyInjectionBeans`, `kotlin/fromJava` and `make/makefiles` — captured as 5 of my earlier notes and hash-verified. Six pages, 22 KB of source, and the end of the garden ingest.
+
+- **[[python-data-model]]**, **[[java-records]]**, **[[spring-dependency-injection]]** and **[[kotlin-from-java]]** go into `programming-languages/`, in three new single-page tracks plus Java's two
+- **[[makefiles]]** and **[[uv]]** go into `tooling/` beside [[git]], since neither is a language
+- four of the six **stop part-way**: `fluent` ends at the heading `## Chapter 3: Dictionaries and Sets` with nothing under it, `fromJava` after `val` and `var` without reaching null safety, `makefiles` at the timestamp rule without reaching variables or phony targets, and `practitioner`-style note-dumping runs through the second half of the Spring file. Each page says where its source stops rather than pretending to be complete
+- held back: `python/modulesAndPackages.mdx`, a 20-byte heading
+
+### Corrections to the sources
+
+- **`@Bean` is not the parent annotation of `@Component`.** The source says "The parent annotation is `@Bean`, however most of the time you will be using different ones such as `@Entity`, `@Component`, `@Controller`, `@Service` which all inherit from it". Two separate mechanisms are being run together: `@Component` on a **class** marks it for the component scan and `@Controller`, `@Service` and `@Repository` are meta-annotated with it; `@Bean` on a **method** in an `@Configuration` class registers what the method returns, which is how a type you cannot annotate is declared. And `@Entity` is JPA, not Spring — an entity is not a bean at all
+- **`globalSession` is not a current bean scope.** It was a Portlet-era scope and is gone; the web scopes are request, session, application and websocket
+- **the generated `toString` of a record** prints `Rectangle[length=12.0, width=10.0]`, not the source's `"rectangle[length=12, width=10]"` — the class name as declared, and a `double` with its decimal point
+- **a Kotlin `Array<String>` is not "a wrapper for a normal Java array".** It compiles to a `String[]`; the extra functionality is extension functions resolved statically, with no allocation and no indirection
+- **`uv list` is not a command.** `uv tree` shows the dependency tree, `uv pip list` the flat list. Also `ùv lock --upgrade package $package-name`, which has a stray accent for a backtick and splits the flag: it is `--upgrade-package`
+- **`collections.deque` is a doubly linked list of blocks**, not of elements — CPython links fixed-size arrays of $64$ pointers, which is what keeps the ends fast
+- smaller ones: "Kotlin code can be compiler into Java bytecode", and "The series of instructions for a Makefile or written in a file called Makefile"
+
+Verified rather than corrected: the `FrenchDeck` card ordering, where multiplying the rank index by the suit count is what makes rank dominate and suit break the tie; that `__getitem__` alone makes the class iterable, sliceable and usable with `random.choice`; the record restriction list, including that a record cannot extend a class because it already extends `java.lang.Record` as an enum extends `java.lang.Enum`; that `@Autowired` really is optional on a single constructor since Spring 4.3; that the component scan starts at the main class's package and only descends; and the `make` output, including the backtick-and-quote in `make: `main' is up to date.`
+
+### Written here, not in the source
+
+- **why `var b` does not compile** — the source asks "how much memory???" and the answer has nothing to do with memory: a declaration with no initializer gives the compiler nothing to infer the type from, which is why `var c: Int` on the next line is fine, and why Java's `var` fails identically
+- **what `final` means in Kotlin**, which the source's callout records as "I know very confusing": it applies to classes and members and it is the **default**, the reverse of Java, so it is only ever written on an override to stop the chain
+- **`val` makes the reference read-only, not the object**, linked to the same distinction in JavaScript and C#
+- **why constructor injection is the practice**, stated as four concrete consequences — a `final` field, failure at startup rather than at first use, testability with `new`, and an uncomfortable constructor being honest feedback — where the source says only that it is "best practice and the other being heavily debated"
+- **`@Qualifier` and `@Primary` written out** — "Show example of in constructor"
+- **the prototype-injected-into-a-singleton trap**, which is the one scope mistake worth knowing
+- **profiles as one artifact deployed twice**, which is the answer to the source's "why would an api be language dependent?"
+- **what a stereotype annotation actually carries** — `@Repository` translating persistence exceptions, `@Controller` enabling request mapping — since the source's note reads "Not always functional could also just be for readability/documentation. thia ahould prob be mentioned somewhere above"
+- **compact constructors may reassign their parameters** and may not assign `this.x`, which is what makes normalization possible and the distinction from a canonical constructor real
+- **a record's immutability is shallow**
+- **why not to call dunder methods directly**, connected to the source's own `ob_size` observation: the built-in has the faster path, which is the reason the rule exists
+- **what `__getitem__` alone buys**, enumerated, since it is the whole point of the `FrenchDeck` example
+- **the difference between `pyproject.toml` and `uv.lock`**, and that both belong in version control
+- **`uvx` against `uv tool install`**, occasional against constant use
+- **why the timestamp rule is also `make`'s failure mode** — too few declared dependencies gives a stale binary, too many only cost time
+- **the tab-not-spaces rule flagged as the most common failure**
+
+- reused 1 supplied diagram into `assets/spring-dependency-injection/inversion-of-control.png`
+- verified 409 pages with clean wiki lint and a successful production build
+
+This closes the language and tooling ingest. The one cluster left in the garden is `cs/distributedSystems/` — eight files, 48 KB, on networking, REST, messaging, WebSockets and distributed algorithms — which was deliberately not selected when the clusters were chosen, and is the obvious thing to pick up next.

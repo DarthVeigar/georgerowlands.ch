@@ -528,9 +528,18 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[aws-load-balancing-and-scaling]]: vertical against horizontal scaling and how elasticity, agility and high availability differ from both, load balancers and the four types with what the layer buys, target groups, auto scaling groups and launch templates, and the five scaling policies split by whether the trigger is a measurement, a clock or a forecast.
 - [[aws-s3]]: buckets with a global namespace and regional data, keys and why there are no directories, the 5 TB and 5 GB limits, metadata, tags and versions, user- against resource-based policies, what a Principal adds, and Block Public Access.
 
+### Other languages
+
+- [[python-data-model]]: notes from the first two chapters of Fluent Python: the dunder protocols and why two of them make a class a sequence, repr against str, default truthiness, comprehensions and generator expressions, tuples as records, unpacking, deque, slices as objects, and array against bisect.
+- [[java-records]]: what a one-line record declaration generates, the restrictions and why transparency is the point rather than a limitation, shallow immutability, and canonical against compact constructors.
+- [[spring-dependency-injection]]: dependency injection as an instance of inversion of control, the container and the application context, @Component against @Bean, component scanning and why a bean above the main package is invisible, the three injection styles and why constructor injection wins, qualifiers, profiles, the lifecycle, stereotypes, and scopes.
+- [[kotlin-from-java]]: the same bytecode from a different compiler, entry points, semicolons, the implicit imports behind println, val against var, why a declaration with no initializer cannot infer a type, and final as the default rather than a keyword.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.
+- [[makefiles]]: rules, targets, dependencies and the tab that must not be spaces, and the timestamp comparison that is the whole of make, including the stale-binary failure that a missing dependency causes.
+- [[uv]]: one tool for projects, dependencies, environments, tools and interpreters: uv run and why nothing needs activating, pyproject.toml against the lock file, workspaces for a monorepo, uvx for tools, and managed Python versions.
 
 ### Theory of computation
 
