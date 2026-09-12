@@ -581,6 +581,16 @@
               ]
             },
             {
+              "label": "software-design",
+              "pages": [
+                "oop-design-principles",
+                "creational-patterns",
+                "structural-patterns",
+                "behavioural-patterns",
+                "iterator"
+              ]
+            },
+            {
               "label": "tooling",
               "pages": [
                 "git"

@@ -464,6 +464,14 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[pthreads]]: what threads share and what they do not, creating and joining, passing values in and out and the lifetime problems in each direction, detached threads, mutexes and condition variables, and why errno is per-thread.
 - [[measuring-time]]: calendar time against process time and why benchmarking needs the second, the epoch and broken-down time, formatting and parsing, user against system CPU time, interval timers and the three clocks they count against, and sleeping.
 
+### Software design
+
+- [[oop-design-principles]]: SOLID with the meme posters that make each one stick, plus composition over inheritance, programming to an interface, encapsulating what varies, and KISS.
+- [[creational-patterns]]: factory method and the cost of making it static, abstract factory and why the family matters, singleton with eager, lazy, holder-idiom and enum forms and the serialization hole, and prototype with clone, copy constructors and serialization.
+- [[structural-patterns]]: composite as recursion in the type system, where the managing methods go and what each choice costs, cycle prevention, and decorator as additive stacking instead of a class per combination.
+- [[behavioural-patterns]]: strategy and state and why the same diagram means different things, observer with push against pull and the four ways it goes wrong, command and what turning a request into an object buys, and template method as inheritance's answer to strategy.
+- [[iterator]]: traversal without exposing the representation, several iterators at once, ListIterator's between-elements position, removal and the fail-fast modification counter, and a linked-list implementation with its two trailing pointers.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.

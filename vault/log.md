@@ -3654,3 +3654,54 @@ Eight of these are bugs in code the source presents as working.
 
 - reused 11 supplied figures into `assets/{system-programming,posix-file-io,processes-and-signals,sockets}/`
 - verified 360 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | Design patterns
+
+The thirteen files of `cs/patterns/`, captured as 13 of my earlier notes and hash-verified, into a new `computer-science/software-design/` track. The third of the three clusters chosen on 2026-09-11.
+
+- **five pages from twelve sources**, grouped the way every patterns catalogue is: [[oop-design-principles]], [[creational-patterns]] (factory method, abstract factory, singleton, prototype), [[structural-patterns]] (composite, decorator), [[behavioural-patterns]] (strategy, state, observer, command, template method), and [[iterator]] on its own
+- the grouping is deliberate. Most of these files are 1.5 to 3 KB and a page each would have been twelve cards; grouped, each page is an argument, and the `#anchor` links mean `[[behavioural-patterns#strategy]]` still resolves for lookup
+- **[[iterator]] is separate** because at 7 KB it is not a card: it carries `ListIterator`, the removal contract, the modification counter and a full linked-list implementation, and it is the one pattern here that is also a language feature
+- the pages lean on [[oop-design-principles]] throughout rather than repeating the reasoning, and on [[locking]], [[java-memory-model]], [[trees]], [[linked-lists]] and [[abstract-data-types]] where the sources link to their own equivalents
+
+### Corrections to the sources
+
+- **the abstract factory section calls itself the factory method pattern**, apparently copied from the section above it
+- **the eager singleton does not compile**, written as `public static Singleton getInstance(){}` with a `return instance;` stranded after the closing brace
+- **the `NewsChannel` observer calls a method that does not exist**, `this.setNews(...)`, on a class with only a private field
+- **the command example breaks string literals across lines**, which Java does not allow, and the `Order` interface omits the `undo()` its own structure diagram declares and its own opening paragraph sells
+- **the state machine listing has types welded to identifiers** throughout, `intdestination`, `booleanfirstClass`, `enteredMoney>= price`, which are copy-and-paste artefacts from a slide deck
+- **the enum singleton is missing two closing braces**
+- **the garbage collection advice is backwards.** The source notes that a singleton's static instance is never reclaimed and recommends a `WeakReference` or `SoftReference`. Never being reclaimed is the point: a config object that vanished under memory pressure and returned as a fresh instance would break the pattern's only guarantee and silently lose any state on it. Weak and soft references belong to caches, which have a different contract
+- **`java.util.Observable` and `java.util.Observer` are deprecated**, since Java 9, not merely "often not recommended". The reasons are worth having: `Observable` is a class and so burns the single inheritance slot, it is untyped, and its ordering and thread-safety are unspecified
+- **the ISP aside about strategy is not a contradiction.** The source adds "(which slightly contradicts the strategy pattern)" to interface segregation. A strategy interface is typically one or two methods, which is maximally segregated; the real tension is that it must be wide enough for algorithms not yet written, and that is a tension internal to the strategy pattern
+- **one sentence contradicts itself**: "an iterator always holds the value of the next element, apart from at the beginning of an iteration, where it holds a reference to the first element". At the beginning those are the same element
+- editorial: "frist", "Singelton" throughout, "interchangable", "easly", "similiar", "necessarly", "the the", "being to tight", "multliple", "cut of", "and implementation" for "an implementation"
+
+### Written here, not in the source
+
+- **why a static factory method forfeits the pattern**: it cannot be overridden, so subclasses cannot vary the behaviour, which is what the factory method exists for. The source states both facts and does not connect them
+- **why state and strategy share a diagram and differ anyway.** A strategy is chosen from outside and the variants do not know each other; a state changes itself and the variants form a machine. The source notes the diagrams are similar twice and never says what distinguishes them
+- **the holder idiom explained rather than just shown.** `LazyHolder` is not loaded until first referenced, and class initialization is already thread-safe by specification, so it is lazy and lock-free at once
+- **why the decorator needs both relationships to `Component`**, is-a so it can stand in, has-a so it can delegate, which is what permits arbitrary nesting; and that `new BufferedReader(new InputStreamReader(...))` is the pattern in the standard library
+- **the combinatorial argument for decorator**: a subclass per combination grows as the product of the options
+- **that `Object.clone` skips constructors** and that `final` fields therefore cannot be given different values in a copy, which is the real reason copy constructors exist
+- **that the fail-fast counter is not a concurrency guarantee**, being read and written unsynchronized; its real job is catching removal inside a for-each loop
+- **the three details that carry the iterator implementation**: the two trailing pointers a singly linked list forces, why `mayRemove` makes two consecutive removes illegal, and why `remove` must refresh its own copy of the counter
+- **what undo would actually cost** in the command pattern, since the source promises it and does not build it
+- **the "safe" versus "transparent" composite trade-off named against the principles** it violates in each direction
+- **template method against strategy**: inheritance versus composition, steps within one algorithm versus the algorithm whole, and the Hollywood principle
+
+### Held back
+
+- **`daoRepository.mdx`**, a 25-byte file containing only its title
+- the `!theme purplerain from https://raw.githubusercontent.com/...` directives in two plantuml blocks, which fetch a stylesheet from the author's own site
+- a marker in `iterator.mdx` asking for an animation of an iterator moving through a linked list
+
+### Todo register
+
+- *[[iterator]]*: the `## Spliterator` heading, empty in the source. A note says what it is for
+- *[[behavioural-patterns]]*: undo for the command pattern, promised by the structure diagram and absent from the example
+
+- reused 10 supplied figures into `assets/{oop-design-principles,creational-patterns,iterator}/`. The five SOLID images are demotivational-poster memes rather than diagrams and are kept for the same reason the one-CPU-digging meme was kept on [[concurrent-programming]] on 2026-09-11: the caption *is* the argument
+- verified 365 pages with clean wiki lint and a successful production build
