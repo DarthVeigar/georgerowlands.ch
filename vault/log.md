@@ -3874,3 +3874,58 @@ Verified rather than corrected: the closure example really does print ten `10`s,
 
 - reused 4 supplied diagrams into `assets/csharp-*`: the type system, the collection hierarchy, the thread state machine and the reflection API
 - verified 392 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | JavaScript
+
+The nine files of `cs/javaScript/`, captured as 9 of my earlier notes and hash-verified. Three pages in `programming-languages/javascript/`. Two of the nine sources carry almost all of the content — `arraysIterables` at 16 KB and `asyncPromises` at 9 KB — and four are a heading with a todo callout under it.
+
+- **[[javascript-arrays-and-collections]]** and **[[javascript-async]]** are those two files
+- **[[javascript-language]]** merges the four small ones: `basics`, `objectsClassesPrototypes`, `modules` and `bindingThis`, which are one subject seen from four angles, namely what a binding is and what `this` is bound to
+- omitted as empty placeholders: `dom`, `metaProgramming` and `tools`, which are a heading and a callout each, and the three files under `typeScript/`, which are a heading each and nothing else. Their todos are recorded below
+
+### Corrections to the sources
+
+- **`shift()` and `unshift()` do not return the array.** The source prints `cars.shift()` as `["Volvo", "BMW"]` and `cars.unshift("Saab", "Mini")` as the four-element array. `shift` returns the **removed element** and `unshift` the **new length**; the arrays shown are what the array becomes, which is a different thing and needs a second `console.log`
+- **`SameValueZero` treats `+0` and `-0` as equal.** The source says "negative zero and zero are not the same". That is `Object.is`; the "Zero" in SameValueZero is precisely this. Its only difference from `===` is that `NaN` equals itself
+- **the sparse-array indexes are 5 to 19, not 4 to 19**, since `new Array(1,2,3,4,5)` fills $0$ through $4$. More importantly they are **empty slots**, not slots holding `undefined`: reading one gives `undefined`, but `5 in numbers` is `false` and `forEach`, `map` and `filter` skip them
+- **`values()` and `keys()` also return iterators**, not only `entries()`. The source says the three "are all basically the same except for entries which returns an iterator"
+- **"settled" is not a state reached when the chain runs out of `then` blocks.** The source describes the outer promise entering a fourth state, **Settled**, "only once there are no more `then()` blocks left", handled by `finally()`. Settled is simply the name for fulfilled-or-rejected, and `finally` attaches to the promise in front of it like any other handler and runs when **that** promise settles
+- **asynchronous code does not run "multiple tasks simultaneously".** JavaScript has one thread; what overlaps is the waiting. The host does the work and queues the callback, and the event loop runs it when the stack is empty — which is also why the source's own zero-delay observation is true
+- **`for ([key, value] of myMap.entries())`** has no declaration keyword, so it assigns to implicit globals and throws in strict mode or a module. `const` added
+- **`console.log("Promise Data: " + data)`** concatenates an object into a string and prints `[object Object]`. Changed to a second argument
+- smaller ones: the first `.then` handler in the promise-chain rewrite has a stray indentation level that makes the nesting look accidental rather than forced; `sort()` sorts by UTF-16 code unit rather than "alphabetically", which is a real difference as soon as a capital letter appears; and the unclosed `$O(n)` in the set section is a live LaTeX delimiter in the source
+
+Verified rather than corrected: every output in the array sections, including the three `splice` results, the two `reduce` iteration counts of $4$ and $3$, `sumEvenIndexes` being $4$ from $1 + 3$, and the string sort putting $100$ before $20$ before $3$; and the promise chain's five lines of output, where `Catch 2` correctly does **not** fire.
+
+### Written here, not in the source
+
+Four of the nine sources are a todo, and two of them are answered here because the surrounding pages needed the answer anyway.
+
+- **how prototypes work**, which `objectsClassesPrototypes` asks for in the words "clearly explain how prototypes work because atm i dont know": the hidden link, lookup walking it until `null`, that **writes never travel up it**, and that it is live rather than copied
+- **`this` and `bind`**, which is the whole of `bindingThis`: the four call forms in precedence order, why detaching a method breaks it, what `bind` returns, and that an arrow function has no `this` of its own — so it is the right choice for a callback and the wrong one for a method on an object literal
+- **the class-field arrow against the prototype method**, which is the difference the source's own `Person` example depends on without saying so: one function per instance with `this` fixed, against one shared function whose `this` is decided by the call
+- **hoisting and the temporal dead zone**, which is the other half of why `let` replaced `var`
+- **tasks against microtasks**, with the four-line example whose output is `script start`, `script end`, `promise`, `timeout`. The source has the zero-delay observation and not the mechanism
+- **the promise chaining rules** stated as five lines — return a value, return a promise, throw, pass a rejection along, and a `catch` that returns normally fulfils — which is what makes `Catch 2` not firing predictable instead of surprising
+- **`Promise.all`, `allSettled`, `race` and `any`** as a table, and that `all` is what the file example actually wanted
+- **what `async`/`await` buys over a chain**, which the source marks `TODODODODODODODODO explain the difference`: intermediate values stay in scope, the language's own control flow works, the stack trace survives, and the two interoperate completely
+- **`await` in the loop against after it**, the same serialize-against-parallelize mistake as in [[csharp-concurrency]]
+- **the mutating against non-mutating table**, since "does this return a new array or change mine" is the question behind most of the catalogue
+- **`Array.isArray` over `instanceof`**, which fails across realms
+- **`Map` against a plain object**: any key type, insertion order, $O(1)$ size, no prototype to collide with
+- **why the weak collections are not iterable** — it would make garbage collection observable
+- **`reduce` on an empty array** being the case that throws without an initial value, which is the reason to supply one
+
+### Todo register
+
+Carried over from the sources, all of them the author's own:
+
+- *`dom`*: "how does the dom work, how is it built up, how to interact with it"
+- *`metaProgramming`*: "Symbols, generators and iterators"
+- *`tools`*: "webpack, eslint and babel, polyfills, browser support"
+- *`basics`*: "the basic types and history of ECMAScript"
+- *[[javascript-arrays-and-collections]]*: the source's `## Spread Operator`, `### Rest Parameter` and `## Destructuring` are empty headings
+- *TypeScript*: three files, each a title and nothing else
+
+- reused 1 supplied diagram into `assets/javascript-async/sync-vs-async.png`
+- verified 395 pages with clean wiki lint and a successful production build

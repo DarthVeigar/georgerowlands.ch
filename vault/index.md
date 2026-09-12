@@ -508,6 +508,12 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[csharp-resource-management]]: the tracing, compacting, stop-the-world collector and what compaction implies, finalizers against IDisposable, the dispose pattern and what the disposing flag is for, using, and file I/O with lazy against eager reading.
 - [[csharp-reflection-and-interop]]: assemblies, types and the MemberInfo family, the plugin pattern and why to leave reflection at the boundary, attributes and AttributeUsage, the dynamic type with ExpandoObject and DynamicObject, P/Invoke and marshalling, and COM.
 
+### JavaScript
+
+- [[javascript-language]]: var against let and const with the temporal dead zone, arrow functions, the four rules that decide what this is and why bind exists, the prototype chain and class as syntax over it, and modules with why imports are static.
+- [[javascript-arrays-and-collections]]: arrays as objects and what makes one sparse, the mutating against non-mutating split, sorting by string unless given a comparator, the search, slice, splice, map and reduce catalogue, Set and Map with SameValueZero and reference equality, and the weak collections.
+- [[javascript-async]]: the single thread and the event loop, tasks against microtasks, callback hell and which half of it promises actually fix, the three states and the chaining rules, the combinators, and async/await with what it buys over a chain.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.

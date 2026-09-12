@@ -634,6 +634,14 @@
                     "csharp-resource-management",
                     "csharp-reflection-and-interop"
                   ]
+                },
+                {
+                  "label": "javascript",
+                  "pages": [
+                    "javascript-language",
+                    "javascript-arrays-and-collections",
+                    "javascript-async"
+                  ]
                 }
               ]
             },
