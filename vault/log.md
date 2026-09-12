@@ -3827,3 +3827,50 @@ Verified rather than corrected: the union's `1088946176`, which really is the bi
 - reused 5 supplied diagrams into `assets/cpp-*`. The access-specifier matrix and the stream-state truth table are images of tables and were transcribed instead
 - two build failures worth recording: a wikilink whose label contained `<<` breaks the MDX parser, and a heading of the form `` ## `<chrono>` `` generates an anchor the prerenderer then cannot find. Both avoided by keeping angle brackets out of link labels and headings
 - verified 383 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | C#
+
+The thirteen files of `cs/cSharp/`, captured as 13 of my earlier notes and hash-verified. Nine pages in `programming-languages/csharp/`, 58 KB of source, and the cluster that overlaps most with what the vault already had: the concurrency page is largely the same material as the Java-centred [[concurrent-programming]] track, seen through a different runtime.
+
+- **nine pages from thirteen sources.** `parallelism` and `concurrency` merge into [[csharp-concurrency]], since the second is the `async`/`await` half of the first; `resourceManagement` and `fileIO` merge into [[csharp-resource-management]], because `using` is the thing that connects them; `reflection` and `interoperability` merge into [[csharp-reflection-and-interop]], both being about reaching outside the type system
+- the rest are one to one: [[csharp-language]], [[csharp-classes]], [[csharp-collections-and-generics]], [[csharp-delegates-and-events]], [[csharp-lambdas-and-linq]], [[csharp-advanced]]
+- the pages point sideways rather than repeat: `lock` to [[locking]], the obsolete `Thread.Abort` to [[coordination-primitives]], operator overloading to [[cpp-overloading]] where the rules differ, `ReadLines` to [[c-file-io]] where the loop condition is the same shape, and the GC's tracing against `shared_ptr`'s counting to [[cpp-pointers-and-memory]]
+
+### Corrections to the sources
+
+- **`readonly` and `const` are not access modifiers.** The source lists them alongside `public` and `internal`. They constrain mutation, not visibility, and they combine freely with any of the five real modifiers
+- **the namespace is `System.Collections.Generic`**, singular, written `Generics` throughout
+- **`unsafe` code is not unmanaged code.** The source equates them. `unsafe` is a C# block in which raw pointers are allowed; the code inside it is still compiled to CIL, still JIT-compiled and still garbage-collected. Unmanaged code is native code the CLR does not run at all, reached through P/Invoke
+- **`bool GreaterThan10(int x) => return x > 10;`** does not compile. An expression-bodied member takes an expression, and the `return` is exactly what the arrow replaces
+- **the LINQ query keywords are lowercase.** The source writes `FROM c IN customers WHERE ... SELECT`, which reads as SQL and compiles as nothing
+- **`data.Intersect(dataTwo)` is the intersection**, annotated "the union / intersection". `Union` is the separate operator two lines below, and it differs from `Concat` by deduplicating
+- **the aggregation example computes the minimum twice**, `var maxAge = persons.Min(p => p.Age)`, where `Max` was meant
+- **`Parallel.For` over 100 elements does not give each of two cores 500.** The source's data-parallelism example says "processing 100 elements, two cores work on 500 each"; the figures come from a $1000$-element example
+- **the dispose pattern's `Dispose(bool)` calls `base.Dispose(disposing)`** in a class that is `sealed` and derives from `object`, which has no such method. That call belongs only in a derived class's override, and a `sealed` class has no reason to have a virtual `Dispose(bool)` at all. The same listing assigns `handle = h` without declaring the field
+- **`Console.WriteLine(sentence)` prints the type name.** The `Sentence` example is printed without a `ToString()` override, so the output shown cannot be produced
+- **the generic `Sort<T>` has `for (var i = 0; i < a.Length 1; i++)`**, missing the `-`, plus a stray brace pair
+- **`Write(s)` where `Write(ch)` was meant**, printing the whole string on every iteration of a loop over its characters
+- **the reflection listings do not compile**: `.Single(t => t.GetInterface("IMyInterface" != null );` puts the closing parenthesis inside the string comparison, so `!=` is applied to a `string` and a `null` and the call is left open; `public string Message { get {` is never closed; `MethodInfo mi` is declared twice in one scope; and the `[Obsolete]` example is annotated as reading a `CommentAttribute` off `typeof(Comment)`, which is a different attribute on a different type
+- **the P/Invoke example is broken twice over**: `[DllImport("user32.dll)"]` transposes the quote and the parenthesis, and the call `MessageBox(0, "Calling native code", "", 1,` ends on a comma. Also missing semicolons after `o.F()` and after the `using Word = Microsoft.Office.Interop.Word` alias
+
+Verified rather than corrected: the closure example really does print ten `10`s, and the `foreach` variant really does not, because the `foreach` variable has been per-iteration since C# 5 while the `for` variable has not; the three `Task.Delay` calls really do finish in three seconds rather than six, because an `async` method starts running before it is awaited; and the boxing walkthrough, including that the copy is what makes the mutation invisible.
+
+### Written here, not in the source
+
+- **why the thread pool exists**, in numbers: a thread costs roughly a million cycles and a megabyte of stack, which is what makes the pool's constraints — background threads, fixed count, short work, do not touch the priority — follow rather than be a list to memorize
+- **what the `disposing` flag is for**, which the source's listing has and does not explain: on the `Dispose()` path other managed objects are still alive and should be disposed in turn, on the finalizer path they may already be gone, and only the unmanaged handle may be touched
+- **why `GC.SuppressFinalize` is in the pattern**, and that an object with a finalizer survives an extra collection
+- **the consequences of a compacting collector**: allocation is a pointer bump, and object addresses move, which is the same fact that makes pinning necessary in the P/Invoke section at the other end of the page
+- **extension methods are dispatch sugar**, with what follows from that: no virtual dispatch, no private access, and an instance method of the same name always wins — which is what makes them safe to add to types you do not own, and is the mechanism the whole of LINQ rests on
+- **`yield` is a compiler-generated state machine**, and that this is where LINQ's deferred execution comes from
+- **`await` inside the loop serializes and `await` after it parallelizes**, stated as the distinction rather than left implicit in three similar listings
+- **`async void`**, why the event handler in the source is the one place it is correct, and why it is wrong everywhere else
+- **the four-way obligation** between `==`, `!=`, `Equals(object)` and `GetHashCode`, and why `IEquatable<T>` matters for a struct in a generic collection
+- **`implicit` against `explicit` conversion operators chosen by lossiness**
+- **`First` against `FirstOrDefault`**, and that `Single` is the right one when "exactly one" is the invariant
+- **why `Distinct`'s comparer must implement `GetHashCode` consistently**, or duplicates survive silently
+- **`ThenBy` rather than a second `OrderBy`**, which discards the first ordering
+- **leave reflection at the boundary**: cross once, get an interface, stay on the typed side
+
+- reused 4 supplied diagrams into `assets/csharp-*`: the type system, the collection hierarchy, the thread state machine and the reflection API
+- verified 392 pages with clean wiki lint and a successful production build

@@ -620,6 +620,20 @@
                     "cpp-stream-io",
                     "cpp-functional"
                   ]
+                },
+                {
+                  "label": "csharp",
+                  "pages": [
+                    "csharp-language",
+                    "csharp-classes",
+                    "csharp-collections-and-generics",
+                    "csharp-delegates-and-events",
+                    "csharp-lambdas-and-linq",
+                    "csharp-concurrency",
+                    "csharp-advanced",
+                    "csharp-resource-management",
+                    "csharp-reflection-and-interop"
+                  ]
                 }
               ]
             },

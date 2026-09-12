@@ -496,6 +496,18 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[cpp-stream-io]]: streams as typed formatting, manipulators as functions and why endl is not newline, the three state bits and the query functions in terms of them, why while(!eof()) reads once too many, and why a struct containing a std::string cannot be written to a binary file.
 - [[cpp-functional]]: functors as callable objects with state, lambdas and what the compiler generates for them, capture by value against by reference as a lifetime question, mutable, and std::function as type erasure with its cost.
 
+### C#
+
+- [[csharp-language]]: the CLR, CIL and JIT compilation, assemblies and namespaces, the access modifiers and which ones are not, value against reference types with boxing, strings and their immutability, and control flow.
+- [[csharp-classes]]: auto-properties and what they generate, abstract classes, the five parameter modes of ref, out, in, params and optional, ref locals and returns, expression-bodied members, interfaces, and the difference between overriding and hiding.
+- [[csharp-collections-and-generics]]: arrays and the split between rectangular and jagged, Index and Range with the hat operator, indexers as user-defined subscripting, the collection hierarchy, and generics with the constraint vocabulary.
+- [[csharp-delegates-and-events]]: delegates as type-safe function pointers, multicast invocation and what happens to the return values, Action, Func and Predicate, variance, and events as delegates the outside world may only subscribe to.
+- [[csharp-lambdas-and-linq]]: lambdas and closures with the captured loop variable trap, deferred execution and why a query runs twice, method against query syntax, the whole operator catalogue, grouping, Distinct and why GetHashCode is not optional, joins and SelectMany.
+- [[csharp-concurrency]]: threads and the obsolete Suspend, Resume and Abort, foreground against background, the thread pool and why it exists, data against task parallelism, Parallel.For and Invoke, PLINQ and its partitioning, and async/await with the await-inside-the-loop mistake.
+- [[csharp-advanced]]: operator overloading as static methods, implicit against explicit conversions by lossiness, the four-way obligation between ==, Equals, GetHashCode and IEquatable, extension methods as the mechanism behind LINQ, and yield as a compiler-generated state machine.
+- [[csharp-resource-management]]: the tracing, compacting, stop-the-world collector and what compaction implies, finalizers against IDisposable, the dispose pattern and what the disposing flag is for, using, and file I/O with lazy against eager reading.
+- [[csharp-reflection-and-interop]]: assemblies, types and the MemberInfo family, the plugin pattern and why to leave reflection at the boundary, attributes and AttributeUsage, the dynamic type with ExpandoObject and DynamicObject, P/Invoke and marshalling, and COM.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.
