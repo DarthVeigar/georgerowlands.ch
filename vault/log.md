@@ -3767,3 +3767,63 @@ Verified rather than corrected: the enum arithmetic, `earth + 1 = 3` and `sunday
 - reused 1 supplied figure into `assets/c-pointers-and-memory/`. The format-specifier and operator-precedence images are tables of text and were transcribed into markdown instead, as with the RISC-V screenshots on 2026-09-11
 - markdown tables again needed `&#124;` rather than `\|` for a literal pipe inside a code span, this time for the bitwise and logical OR rows of the precedence table
 - verified 372 pages with clean wiki lint and a successful production build
+
+## [2026-09-12] ingest | C++
+
+The fifteen files of `cs/cpp/`, captured as 15 of my earlier notes and hash-verified. Eleven pages in `programming-languages/cpp/`, the largest language cluster in the garden at 82 KB and the one with the most genuine content.
+
+- **eleven pages from fifteen sources**, grouped by subject rather than by file. `enums`, `unions` and `structures` join `variablesDataTypes` in [[cpp-types-and-variables]], since all four are about how data is laid out; `containers` and `strings` merge into [[cpp-containers-and-strings]]
+- the rest are one to one: [[cpp-classes]], [[cpp-inheritance]], [[cpp-overloading]], [[cpp-pointers-and-memory]], [[cpp-copy-and-move]], [[cpp-templates]], [[cpp-standard-library]], [[cpp-stream-io]], [[cpp-functional]]
+- the pages lean on the C track next door wherever C++ is doing the same thing differently, which is often: `new`/`delete` against `malloc`/`free`, streams against `FILE*`, `std::array` against the decaying C array
+
+### Corrections to the sources
+
+- **`Point p1();` does not create an object**, and the source writes it three times, annotating it once "default constructor, very bad nothing is initialized" and once "x and y are 0". It declares a **function**. This is the most vexing parse, and it is the reason `Point p1{};` exists
+- **a C++ struct is a class.** The source says "structs can only hold public attributes and no functions", which is C. The only difference in C++ is the default access of members and bases
+- **writing a struct containing a `std::string` to a binary file cannot work.** The source does exactly that with `ofs.write((char*)array, size*sizeof(S))` and comments it "tricky". A `std::string` holds a **pointer** to its characters, so the file receives an address; reading it back gives a pointer into nothing and the program crashes in the destructor. Rewritten with a fixed-size `char` array, with `is_trivially_copyable` named as the actual requirement
+- **`while (!inData.eof())`** reads one time too many and prints the `EOF` value as a character, for the same reason `while (!feof(f))` does in C
+- **`type_info::before` is not an inheritance test.** The source prints it under the label "Is Person a parent of Student". It reports an implementation-defined collation order over type names, exists so `type_info` can be a key in an ordered container, and says nothing about inheritance. `std::is_base_of` is the compile-time answer and a successful `dynamic_cast` the runtime one
+- **all three of the operator-overloading outputs are wrong.** The `Box` example prints $180$, $1440$ and $4860$ where the code gives $210$, $1560$ and $5400$; the quoted figures correspond to a box whose breadth equals its length
+- **assignment operators should not be virtual.** The source recommends `virtual Vehicle& operator=(const Vehicle&)` alongside the virtual destructor. A virtual assignment lets a `Car` be assigned from a `Boat` and has no good answer when the dynamic types differ; the destructor half of the advice is right and important
+- **the `Person` copy/move example has three bugs**: both assignment operators return `void`, which forbids chaining; the move assignment overwrites `age` without deleting what the target owned, leaking on every move-assign to a live object; and the copy assignment dereferences a moved-from source. Its move constructor also copies the two `string` members instead of moving them
+- **`auto` deduction is not a runtime operation.** The source says an `auto` return type "will be evaluated by return type expression at runtime"
+- **name lookup does not scan the base class.** The source explains hiding as "the compiler looks first in the child... only after it has checked all functions in the child will it scan the parent". Lookup stops at the first scope containing the name at all, so the base is never consulted
+- **`dynamic_cast<Student*>(pers2)` is marked "does not work"** where `pers2` points at an actual `Student` and `Person` is polymorphic. It succeeds
+- **`std::function` does not have functors and lambdas as instances.** The source says "functors and lambdas are both instances of functional from the `<functional>` header". A lambda's type is a unique class the compiler invents; `std::function` is a separate wrapper, and it exists precisely because those types have nothing in common
+- **`bind` with literal arguments binds them.** `bind(&Binding::meth, &binding, 1.0, 2)` yields a nullary callable that cannot be assigned to `function<float(float,int)>`; the placeholders `_1`, `_2` are what leave arguments open
+- **`enable_if` used as a return type** needs `enable_if_t` or `typename ...::type`; as written it names the struct
+- **only `unique_ptr` is pointer-sized.** The source says smart pointers "have the same size as the encapsulated pointer". A `shared_ptr` holds two pointers and its copies are atomic operations
+- **`new`/`delete` are not `malloc`/`free`**, which are library functions rather than "system calls", and which do not run constructors or destructors
+- smaller ones: `cout << com1 == 3.0` does not parse, for the same precedence reason as `a & b == c`; `d.pop_back(25)` takes an argument that does not exist; `m.insert("HDD", 50)` passes two arguments where one pair belongs; `optional::value_or` called on the contained object rather than the optional; `chrono::nanoseconds(d)` where `duration_cast` is needed; `oct` documented as `setbase(10)`; `multiset` described as allowing "multiple keys with equivalent values"; "iterators in C++ all they are are pointers"; `void main()` twice; `#include <cstdint.h>`; `short short`; and the type-and-identifier welding that runs through the slide-derived listings, `classT`, `typenameT`, `voidlogging`, `Clock::time_pointstart`
+
+Verified rather than corrected: the union's `1088946176`, which really is the bit pattern of the float $7.25$; the `MAX(++a, b)` double-increment reaching $7$, which is well defined because `?:` sequences; both closure examples in the lambda section, including that a `mutable` lambda's counter advances independently of the captured variable; the literal-operator distances $646.956$ and $99.9364$; the struct padding arithmetic, $16$ against $24$ bytes for the same four members; and the wide-literal output, which really does print addresses.
+
+### Written here, not in the source
+
+- **`reinterpret_cast` explained**, where the source records "???? very confussing". It reinterprets bytes rather than converting values, its legitimate uses are narrow, and the ordering to remember is `static_cast` first, `dynamic_cast` when the answer must be checked, `const_cast` only for other people's missing `const`
+- **structured bindings named**, where the source heads a section "Binding of values" and adds "??? not sure it is called this jsut splitting no?"
+- **why `remove` does not remove**, and the erase-remove idiom, which the source lists as working "just like replace"
+- **object slicing named**, and why polymorphism therefore requires a pointer or reference
+- **why the index operator must return a reference**: returning by value makes `a[1] = x` assign into a discarded temporary, which is what the supplied figure shows and the prose does not say
+- **why overloading `&&` or `||` is dangerous**: an overload is a function call, so short-circuiting is gone and `p && p->f()` dereferences null
+- **why a virtual base is initialized by the most-derived class**, which is what makes the diamond constructor's ignored arguments make sense
+- **what `std::move` actually is**, a cast that moves nothing, and why a named rvalue reference is an lvalue
+- **the rule of five stated**, and that the modern answer is to hold a `unique_ptr` so none of the five needs writing
+- **copy elision**, and why `return std::move(t)` defeats it
+- **why `endl` is not `'\n'`**, and what the manipulator mechanism actually is: a function, and an `operator<<` overload that calls it
+- **why `if (stream)` is `!fail()` and not `good()`**, with the state table written out from the semantics
+- **why `reserve` matters** and that it changes capacity rather than size
+- **why `map::operator[]` inserts**, so `if (m["key"] == 0)` quietly grows the map
+- **why wide string literals print as addresses**: no `operator<<` overload matches, so the pointer converts to `const void*`
+- **what the compiler generates for a lambda**, and that this explains both the size of the object and why a by-value capture is `const`
+- **the `const` member function's effect on `const` objects**, which is why a forgotten `const` on a getter makes the class unusable through a `const&`
+- **prefer `make_unique` and `make_shared`**, with the reasons: no exposed raw pointer, one allocation instead of two, exception safety
+
+### Todo register
+
+- *[[cpp-types-and-variables]]*: the source's `## Namespaces` section and its `### Scope operator and using` subsection are both empty headings
+- *[[cpp-overloading]]*: an empty `### Assignment operator` heading, which [[cpp-copy-and-move]] covers from the other direction
+
+- reused 5 supplied diagrams into `assets/cpp-*`. The access-specifier matrix and the stream-state truth table are images of tables and were transcribed instead
+- two build failures worth recording: a wikilink whose label contained `<<` breaks the MDX parser, and a heading of the form `` ## `<chrono>` `` generates an anchor the prerenderer then cannot find. Both avoided by keeping angle brackets out of link labels and headings
+- verified 383 pages with clean wiki lint and a successful production build

@@ -482,6 +482,20 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[c-structs]]: grouping values, designated initializers and compound literals, anonymous, nested and arrays of structs, the arrow operator and why APIs take pointers to structs, and typedef.
 - [[c-file-io]]: streams over file descriptors, the modes and which one destroys your file, the three buffering strategies and when a flush happens, reading and writing at three granularities, and why fgetc returns an int.
 
+### C++
+
+- [[cpp-types-and-variables]]: auto and decltype resolved at compile time, constexpr, the four named casts and when each applies, scoped enum classes, unions and why reading the wrong member is undefined in C++, and struct padding as a function of member order.
+- [[cpp-classes]]: why the initializer list beats assigning in the body, the most vexing parse, explicit constructors, temporaries, and what const on a member function actually promises.
+- [[cpp-inheritance]]: slicing, name hiding and why lookup never reaches the base, up- and down-casting with RTTI, why nothing is virtual by default, the access-specifier table, interfaces as pure virtual classes, and the diamond problem with virtual inheritance.
+- [[cpp-overloading]]: member against free operators, why overloading && destroys short-circuiting, returning a reference from operator[] so assignment works, the dummy int that distinguishes postfix, conversion and literal operators, and the output operator.
+- [[cpp-pointers-and-memory]]: new and delete against malloc and free, RAII as the central idea, references against pointers, parameter and return conventions, and unique, shared and weak pointers with what each costs.
+- [[cpp-copy-and-move]]: the value category lattice, rvalue references and why a named one is an lvalue, the rule of five worked through a resource-owning class, and copy elision.
+- [[cpp-templates]]: non-type parameters, explicit instantiation and compile times, full and partial specialization against overloading, variadic packs, perfect forwarding, template metaprogramming from type traits to tag dispatch and SFINAE, and concepts.
+- [[cpp-containers-and-strings]]: C arrays on the heap and why RAII replaces the delete loop, std::array and vector with what reserve does, structured bindings, std::string and string_view, why wide string literals print as addresses, and raw literals.
+- [[cpp-standard-library]]: numeric_limits and chrono, optional against any against variant, the container vocabulary that makes the algorithms generic, iterators and their adaptors, the algorithm catalogue, and why remove does not remove.
+- [[cpp-stream-io]]: streams as typed formatting, manipulators as functions and why endl is not newline, the three state bits and the query functions in terms of them, why while(!eof()) reads once too many, and why a struct containing a std::string cannot be written to a binary file.
+- [[cpp-functional]]: functors as callable objects with state, lambdas and what the compiler generates for them, capture by value against by reference as a lifetime question, mutable, and std::function as type erasure with its cost.
+
 ### Tooling
 
 - [[git]]: the config levels, the working-directory/staged/committed lifecycle, remotes, branches as movable pointers, fast-forward versus three-way merges, and resolving conflicts.

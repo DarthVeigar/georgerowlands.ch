@@ -604,6 +604,22 @@
                     "c-structs",
                     "c-file-io"
                   ]
+                },
+                {
+                  "label": "cpp",
+                  "pages": [
+                    "cpp-types-and-variables",
+                    "cpp-classes",
+                    "cpp-inheritance",
+                    "cpp-overloading",
+                    "cpp-pointers-and-memory",
+                    "cpp-copy-and-move",
+                    "cpp-templates",
+                    "cpp-containers-and-strings",
+                    "cpp-standard-library",
+                    "cpp-stream-io",
+                    "cpp-functional"
+                  ]
                 }
               ]
             },
