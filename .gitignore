@@ -29,6 +29,9 @@ notebooks/*/data/
 
 # Kimi Code project-local settings (machine-specific workspace dirs)
 .kimi-code/local.toml
+# Local secret: Kimi Code API key for routing Claude Code at Kimi (source'd, not committed)
+kimi-env.sh
+kimi-do.sh
 
 # OS
 .DS_Store
