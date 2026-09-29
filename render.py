@@ -30,9 +30,13 @@ from scenes import (
     complex_numbers,
     connectivity,
     countability,
+    cryptography,
+    diffie_hellman,
+    elliptic_curves,
     equivalence,
     functions,
     graphs,
+    hash_functions,
     inner_product,
     intervals,
     linear_equations,
@@ -76,6 +80,10 @@ MODULES = {
     centrality: "centrality",
     communities: "communities",
     connectivity: "connectivity",
+    cryptography: "cryptography",
+    hash_functions: "cryptographic-hash-functions",
+    diffie_hellman: "diffie-hellman",
+    elliptic_curves: "elliptic-curve-cryptography",
 }
 
 

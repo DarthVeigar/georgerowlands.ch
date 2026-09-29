@@ -41,6 +41,7 @@ from manim import (
     Line,
     Matrix,
     NumberPlane,
+    RoundedRectangle,
     VGroup,
     VMobject,
 )
@@ -112,6 +113,38 @@ def curved_arrow(start: np.ndarray, end: np.ndarray, angle: float, *, color: str
 def guide(start: np.ndarray, end: np.ndarray, *, color: str = INK, opacity: float = 0.5) -> DashedLine:
     """A dashed guide: construction lines, mirrors, dropped coordinates."""
     return DashedLine(start, end).set_stroke(color, width=GUIDE, opacity=opacity)
+
+
+# --- data-flow diagrams --------------------------------------------------------
+
+
+def box(label: VMobject, centre: np.ndarray, *, width: float | None = None, height: float = 0.62,
+        color: str = INK, fill: float = 0.0) -> VGroup:
+    """A labelled step in a data-flow diagram: a rounded box around its label.
+
+    The box grows to its label unless `width` is given, so a row of steps can
+    share one width and line up. A faint fill in the stroke colour marks a box
+    as the one the figure is about.
+    """
+    wide = width if width is not None else label.width + 0.4
+    frame = RoundedRectangle(width=wide, height=height, corner_radius=0.1).move_to(centre)
+    frame.set_stroke(color, width=STROKE_THIN).set_fill(color, opacity=fill)
+    return VGroup(frame, label.move_to(centre))
+
+
+def flow(source: VMobject, target: VMobject, *, color: str = INK, buff: float = 0.1) -> Arrow:
+    """An arrow between two boxes, leaving and entering on the sides facing
+    each other, whether the step runs across or down."""
+    offset = target.get_center() - source.get_center()
+    if abs(offset[0]) >= abs(offset[1]):
+        forward = offset[0] > 0
+        tail = source.get_right() if forward else source.get_left()
+        head = target.get_left() if forward else target.get_right()
+    else:
+        downward = offset[1] < 0
+        tail = source.get_bottom() if downward else source.get_top()
+        head = target.get_top() if downward else target.get_bottom()
+    return arrow(tail, head, color=color, buff=buff)
 
 
 # --- coordinate systems, manim's own restyled once ----------------------------
