@@ -581,6 +581,15 @@
               ]
             },
             {
+              "label": "cryptography",
+              "pages": [
+                "cryptography",
+                "cryptographic-hash-functions",
+                "diffie-hellman",
+                "elliptic-curve-cryptography"
+              ]
+            },
+            {
               "label": "software-design",
               "pages": [
                 "oop-design-principles",

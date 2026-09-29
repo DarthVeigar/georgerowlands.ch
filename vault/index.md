@@ -464,6 +464,13 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[pthreads]]: what threads share and what they do not, creating and joining, passing values in and out and the lifetime problems in each direction, detached threads, mutexes and condition variables, and why errno is per-thread.
 - [[measuring-time]]: calendar time against process time and why benchmarking needs the second, the epoch and broken-down time, formatting and parsing, user against system CPU time, interval timers and the three clocks they count against, and sleeping.
 
+### Cryptography
+
+- [[cryptography]]: confidentiality, integrity and authenticity as three separate guarantees, symmetric encryption and the Caesar cipher with why key space alone is not enough, the key distribution problem, public-key cryptography and what each direction of a key pair proves, what the simple picture leaves out, and a TLS cipher suite read as the map of the track.
+- [[cryptographic-hash-functions]]: the check-digit analogy, the three practical requirements against preimage, second-preimage and collision resistance, the birthday bound, the avalanche effect computed on SHA-1, why speed matters for passwords and not otherwise, MD5 to SHA-3 as a history of broken hashes, SHA-1 from the inside with Merkle-Damgard, padding and the compression function checked against hashlib, and why the feed-forward is what makes it one-way.
+- [[diffie-hellman]]: creating a key without sending it, the paint-mixing picture, the mathematics on a clock modulo p with a worked exchange, the discrete logarithm problem and why multiple exponents do not help Eve, the man in the middle, RSA with its 91-hour-clock example and the proof via Fermat's little theorem, RSA against Diffie-Hellman, digital signatures and why they sign a hash, certificates, authenticated key exchange, and forward secrecy.
+- [[elliptic-curve-cryptography]]: chord-and-tangent point addition and why a line always meets the curve exactly once more, the point at infinity and the group, scalar multiplication and double-and-add, curves over a finite field, elliptic-curve Diffie-Hellman, why the curve discrete log buys shorter keys, keeping only x, and who chose the curve: P-256's unexplained seed, nothing-up-my-sleeve numbers, and Dual EC DRBG as a backdoor in a standard.
+
 ### Software design
 
 - [[oop-design-principles]]: SOLID with the meme posters that make each one stick, plus composition over inheritance, programming to an interface, encapsulating what varies, and KISS.

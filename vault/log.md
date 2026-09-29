@@ -4080,3 +4080,42 @@ Verified rather than corrected: the `FrenchDeck` card ordering, where multiplyin
 - verified 409 pages with clean wiki lint and a successful production build
 
 This closes the language and tooling ingest. The one cluster left in the garden is `cs/distributedSystems/` — eight files, 48 KB, on networking, REST, messaging, WebSockets and distributed algorithms — which was deliberately not selected when the clusters were chosen, and is the obvious thing to pick up next.
+
+## [2026-09-27] ingest | Computerphile cryptography videos and the user's handwritten notes
+
+Ten Computerphile videos (Miles, Pound, Scott, Muller) and seven pages of handwritten notes taken while watching nine of them, recorded in `src:19d2a47f59`: provenance, a timestamped outline of each video in my own words, and a transcription of the notes. No verbatim transcripts are stored, for the same reason as the Kashlak capture. `youtube-transcript-api` works again as of today, so the 2026-07-15 note that it is broken is out of date.
+
+A new `cryptography/` track under computer science, four pages. The first plan was nine small pages; the user asked for fewer, larger ones, with the general material bundled into an overview, SHA inside the hash page, signatures, authenticated key exchange and RSA inside Diffie-Hellman, and Dual EC as the case against trusting unexplained curve parameters.
+
+- **[[cryptography]]**: the three guarantees, symmetric encryption and the Caesar cipher, the key distribution problem, public-key cryptography and what each direction of a key pair proves, four things the simple picture leaves out, and a TLS cipher suite read as a map of the track
+- **[[cryptographic-hash-functions]]**: the requirements against the three formal properties, the birthday bound, the avalanche effect, MD5 to SHA-3, and SHA-1 from the inside with Merkle-Damgard, padding and the compression function
+- **[[diffie-hellman]]**: paint mixing, the mathematics on a clock modulo p with a worked exchange, the discrete logarithm problem, the man in the middle, RSA with the 91-hour-clock example and its proof, RSA against Diffie-Hellman, digital signatures, certificates, authenticated key exchange, and forward secrecy
+- **[[elliptic-curve-cryptography]]**: chord-and-tangent addition, the point at infinity, scalar multiplication, curves over a finite field, ECDH, key sizes, keeping only x, P-256's unexplained seed against Curve25519, and Dual EC DRBG with its backdoor and history
+- skipped at the user's request: the SHA-2 length extension attack and HMAC. Deferred: the Neso Academy notes on modular arithmetic, for a mathematics pass
+
+### Corrections to the sources
+
+- **the clock runs from 0 to p - 1**, as the Diffie-Hellman maths video's own description corrects
+- **RSA's public exponent must share no factor with (p-1)(q-1)**, not be "a prime that does not divide 72". A prime that does not divide it is one way to meet the condition, not the condition itself
+- **the RSA proof has to cover messages divisible by p or q**, where Fermat's little theorem does not apply directly. It holds anyway because both sides are 0 modulo that prime, and combining the two primes needs one more line
+- **the Dual EC attack leaves about 2^15 candidate points, not about ten.** Roughly half of all x-values lie on the curve (51 of 97 on the notebook's toy curve). Still trivial to search, and the right one is picked out by checking the next output block
+- **"not too fast" is a requirement for password hashing, not for hashes in general.** Speed only changes the constant in front of a generic 2^n or 2^(n/2) attack. It matters for passwords because their inputs are not random. The MD5 password lookups the video describes are precomputed tables, not collisions
+- **modular addition does not make SHA-1 one-way.** The rounds are invertible (they form the block cipher SHACAL-1). The feed-forward, adding the input state back on, is what stops the step being run backwards
+
+### Written here, not in the sources
+
+- the three formal hash properties and the birthday bound, which is where SHA-1's 2^80 comes from
+- why a line meets the curve exactly once more (a cubic with two known roots, whose third follows from the sum of roots), which gives the addition formula
+- what [a]G means, the point at infinity, and double-and-add
+- why dropping y loses at most one bit
+- why multiple solutions to a discrete logarithm do not help the attacker (worked on p = 23)
+- a side-by-side comparison of RSA and Diffie-Hellman, answering the question the notes end on
+- the SHA-1 compression function written out in full, with a from-scratch implementation in `notebooks/cryptography/explore.ipynb` that matches `hashlib`, plus toy ECDH on y^2 = x^3 + 3x + 2 mod 97, a curve of prime order 103
+- the history of Dual EC checked against its sources: SP 800-90 in 2006, the Gjøsteen and Schoenmakers-Sidorenko bias papers, Shumow and Ferguson at the CRYPTO 2007 rump session, FIPS 140-2 validation requiring the published points, NIST's 2013 advice and 2014 withdrawal, and the Reuters report on RSA Security
+
+### Figures
+
+- fourteen figures in `manim-wiki`, in four new scene modules, plus a shared `box`/`flow` pair in `shapes.py` for data-flow diagrams. The avalanche grid, the clock hops, both elliptic curves and the mod-97 scatter are computed rather than placed. The paint mixing, the clock and point addition are animated
+- a site bug found while verifying: a `\x80` or `\x00` escape in an embedded notebook cell renders as a raw byte. The cell was rewritten with `bytes([0x80])` and `bytes(1)` to avoid it. The escape handling itself is not fixed
+
+- verified 413 pages with clean wiki lint and a successful production build, and all four pages in Chromium at 1280 and 390 px: no KaTeX errors, no broken images, no console errors

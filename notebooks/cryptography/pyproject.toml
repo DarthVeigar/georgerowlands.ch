@@ -1,0 +1,11 @@
+[project]
+name = "nb-cryptography"
+version = "0.0.0"
+description = "SHA-1 from scratch and toy elliptic-curve arithmetic; cells are embedded into concepts/computer-science/cryptography/"
+requires-python = ">=3.12"
+dependencies = []
+
+# A notebook member, not an installable package: it only contributes its
+# dependencies to the shared workspace environment.
+[tool.uv]
+package = false

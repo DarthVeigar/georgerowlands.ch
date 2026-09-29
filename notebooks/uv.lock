@@ -14,6 +14,7 @@ resolution-markers = [
 members = [
     "llm-wiki-notebooks",
     "nb-byte-pair-encoding",
+    "nb-cryptography",
     "nb-positional-encoding",
 ]
 
@@ -1214,6 +1215,11 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.0" },
     { name = "tiktoken", specifier = ">=0.7" },
 ]
+
+[[package]]
+name = "nb-cryptography"
+version = "0.0.0"
+source = { virtual = "cryptography" }
 
 [[package]]
 name = "nb-positional-encoding"
