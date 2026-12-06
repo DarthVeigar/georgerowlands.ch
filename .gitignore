@@ -11,10 +11,9 @@ vault/.obsidian/cache
 # stray Obsidian state if the repo root is opened as a vault (the real vault is vault/)
 /.obsidian/
 
-# Bundled ACL Anthology bibliography. Some arXiv e-prints ship the full 30MB+
-# anthology.bib even though the paper cites a small local .bib and the resolved
-# .bbl is captured alongside it. Kept on disk by `wiki fetch`, out of git.
-vault/raw/papers/**/anthology.bib
+# Raw sources: a separate private repository (digital-garden-sources), cloned here.
+# They include course material that must not be published.
+/vault/raw/
 
 # Website (future Track C)
 site/node_modules
