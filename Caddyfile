@@ -1,0 +1,9 @@
+georgerowlands.ch {
+	root * /srv/build
+	try_files {path} {path}.html {path}/index.html
+	file_server
+}
+
+www.georgerowlands.ch {
+	redir https://georgerowlands.ch{uri} permanent
+}
