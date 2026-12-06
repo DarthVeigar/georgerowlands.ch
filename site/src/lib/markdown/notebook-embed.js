@@ -26,8 +26,10 @@ import { blobUrl } from '../config.js';
 const GH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${siGithub.path}"/></svg>`;
 
 const FENCE_OPEN = /^([ \t]*)(`{3,}|~{3,})[ \t]*(.*)$/;
-const isClose = (/** @type {string} */ line, /** @type {string} */ ch) =>
-	new RegExp(`^[ \\t]*${ch === '~' ? '~{3,}' : '`{3,}'}[ \\t]*$`).test(line);
+// A closing fence uses the opening fence's character and is at least as long (CommonMark),
+// so a ```` block can show a ``` directive as an example without it being expanded.
+const isClose = (/** @type {string} */ line, /** @type {string} */ fence) =>
+	new RegExp(`^[ \\t]*${fence[0] === '~' ? '~' : '`'}{${fence.length},}[ \\t]*$`).test(line);
 
 const ANSI = /\x1b\[[0-9;]*m/g;
 const asText = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.join('') : String(v ?? ''));
@@ -242,7 +244,7 @@ export function notebookEmbed() {
 					result.push(line);
 					continue;
 				}
-				const ch = open[2][0];
+				const fence = open[2];
 				const info = open[3].trim();
 
 				if (/^notebook(\s|$)/.test(info)) {
@@ -250,7 +252,7 @@ export function notebookEmbed() {
 					/** @type {string[]} */
 					const body = [];
 					let j = i + 1;
-					while (j < lines.length && !isClose(lines[j], ch)) body.push(lines[j++]);
+					while (j < lines.length && !isClose(lines[j], fence)) body.push(lines[j++]);
 					result.push(...(rel ? expand(rel, body, filename) : missing('directive has no path')));
 					i = j; // skip the directive block (and its closing fence)
 				} else {
@@ -259,7 +261,7 @@ export function notebookEmbed() {
 					let j = i + 1;
 					for (; j < lines.length; j++) {
 						result.push(lines[j]);
-						if (isClose(lines[j], ch)) break;
+						if (isClose(lines[j], fence)) break;
 					}
 					i = j;
 				}
