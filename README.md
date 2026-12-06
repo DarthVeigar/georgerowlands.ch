@@ -4,7 +4,7 @@ My digital garden: hundreds of interlinked notes on machine learning, algorithms
 
 Unlike a blog, nothing here is ever finished. Notes are rewritten, split and linked as I learn, and every link becomes an edge in a knowledge graph you can wander. The gardening follows Andrej Karpathy's [LLM wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern: I drop in raw sources (papers, books, lectures, notebooks), and Claude Code reads them, drafts notes, links them into the garden and keeps everything consistent with a written contract. A lot is still written by hand, and everything the AI drafts gets read and corrected. The maths is real LaTeX, the figures come straight from the papers, and the code cells are real notebooks, some of which run live in your browser.
 
-This is the fourth version of the garden, after MkDocs in 2021, Docusaurus in 2022 and Nextra in 2023. The story is on the [notes page](https://georgerowlands.ch/notes).
+This is the fourth version of the garden, after [MkDocs in 2021](https://github.com/DarthVeigar/digital-garden-mkdocs), [Docusaurus in 2022](https://github.com/DarthVeigar/digital-garden-docusaurus) and [Nextra in 2023](https://github.com/DarthVeigar/digital-garden-nextra). The story is on the [notes page](https://georgerowlands.ch/notes).
 
 ## Layout
 
