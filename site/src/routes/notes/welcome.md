@@ -26,7 +26,7 @@ Having an AI gardener changes a lot:
 - **The links actually get made.** Connecting every note to the ones it builds on used to be the part I never kept up with. Now new notes are linked into the existing ones as they are written, and the graph stays dense.
 - **The garden stays consistent.** One style guide covers the writing and the maths notation, so a vector looks the same in every note, no matter when or how it was written.
 - **Nothing silently breaks.** `wiki lint` checks every link, figure and notebook embed, so a renamed note or a moved figure gets caught straight away.
-- **Sources are kept.** The original papers and lecture slides are stored untouched next to the notes, so every note can be traced back to where it came from.
+- **Every note shows its sources.** The original papers, books and lecture slides are kept untouched, each with a fingerprint (a hash of the file), and the sources dropdown at the bottom of every note lists what it was built from. Course material stays private, so it only shows up as the course it comes from.
 - **Growing is cheap.** Turning a paper or a lecture into well-linked notes is a fraction of the work it used to be, so the garden grows much faster.
 
 A lot of the garden is still written by hand, though. Many notes are mine from start to finish, and the ones Claude Code drafts I read, correct and often rewrite. The AI does the tedious parts of gardening. Deciding what grows here, and making sure it is right, is still my job.

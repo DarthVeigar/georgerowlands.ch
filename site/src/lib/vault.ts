@@ -74,6 +74,7 @@ export const slugByPath = new Map<string, string>(
 /// Href for a note, by slug. Unknown slugs fall back to a bare `/slug` so a
 /// dangling link is still inspectable rather than silently dropped.
 export const hrefOf = (slug: string) => `/${pathBySlug.get(slug) ?? slug}`;
+export const titleBySlug = (slug: string) => notesBySlug.get(slug)?.title.replace(/^"(.*)"$/, '$1') ?? slug;
 
 // ---- table of contents (h2/h3 of each note), matching the rehype heading ids ----
 export type Heading = { depth: number; text: string; id: string };

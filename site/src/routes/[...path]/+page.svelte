@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Filenav from '$lib/components/Filenav.svelte';
 	import Toc from '$lib/components/Toc.svelte';
+	import Sources from '$lib/components/Sources.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
 	import { initConstellation } from '$lib/constellation';
 	import { enhanceFigures } from '$lib/figure-flip';
@@ -81,6 +82,7 @@
 			{/if}
 		</div>
 		<Note />
+		<Sources sources={data.sources} />
 	</article>
 
 	<aside class="side">

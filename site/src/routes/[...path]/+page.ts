@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { vaultPages, headingsBySlug, dirBySlug, pathBySlug, slugByPath } from '$lib/vault';
+import { resolveSources } from '$lib/sources';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const prerender = true;
@@ -18,6 +19,7 @@ export const load: PageLoad = async ({ params }) => {
 		component: note.default,
 		meta: note.metadata ?? {},
 		headings: headingsBySlug.get(slug) ?? [],
+		sources: resolveSources(note.metadata?.sources),
 		slug,
 		dir: dirBySlug.get(slug) ?? ''
 	};
