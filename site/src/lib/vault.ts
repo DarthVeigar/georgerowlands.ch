@@ -78,7 +78,7 @@ export const hrefOf = (slug: string) => `/${pathBySlug.get(slug) ?? slug}`;
 // ---- table of contents (h2/h3 of each note), matching the rehype heading ids ----
 export type Heading = { depth: number; text: string; id: string };
 
-function extractHeadings(md: string): Heading[] {
+export function extractHeadings(md: string): Heading[] {
 	const body = md.replace(/^---[\s\S]*?\n---/, '');
 	const headings: Heading[] = [];
 	let inCode = false;

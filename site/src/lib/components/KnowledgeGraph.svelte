@@ -16,7 +16,7 @@
 		const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 		// On a note page (`current` set), restrict the sidebar graph to the current node and the
-		// notes it links with directly; the homepage and notes index keep the full graph.
+		// notes it links with directly; the homepage keeps the full graph.
 		let nodes = graph.nodes;
 		let edges = graph.edges;
 		const curFull = nodes.findIndex((n) => n.slug === current);
