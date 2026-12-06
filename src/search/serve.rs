@@ -7,7 +7,8 @@
 //! Two structural constraints shape this module:
 //!
 //! * The generated Burn model overflows a default thread stack, so everything
-//!   runs on a thread with an explicit 64MB stack (see BURN-API-NOTES.md).
+//!   runs on a thread with an explicit 64MB stack (its 28 layers are built
+//!   in one struct, too big for the 2MB default).
 //! * `store` is async (LanceDB) while the rest of the CLI is synchronous. A
 //!   tokio runtime is created here and driven with `block_on`, which keeps the
 //!   async boundary inside the daemon instead of spreading through the CLI.
