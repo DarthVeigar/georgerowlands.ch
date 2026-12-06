@@ -51,7 +51,7 @@ html[data-theme='light'] {
 	box-sizing: border-box;
 }
 
-/* content width per page type; topbar, footer and page share it */
+/* content width per page type; topbar and page share it */
 .app {
 	--page-max: 880px;
 }

@@ -29,15 +29,4 @@
 <div class="app" data-route={routeKind}>
 	<Topbar />
 	{@render children()}
-	<footer class="foot"><span>llm-wiki</span></footer>
 </div>
-
-<style>
-	.foot {
-		max-width: var(--page-max);
-		margin: 0 auto;
-		padding: 16px 20px 40px;
-		color: var(--muted);
-		font-size: 11px;
-	}
-</style>
