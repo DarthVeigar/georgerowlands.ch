@@ -792,6 +792,11 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	padding: 0;
 	overflow: visible; /* drop the stray horizontal scrollbar on the output area */
 }
+/* with no scrollbar, long printed lines must wrap or they run out of the plate */
+.note .nb-live .jp-RenderedText pre {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
 /* the widget cell's real output is the widget itself; hide its text/plain repr ("BPEMerges()")
    and the output prompt gutter so only the widget shows */
 .note .nb-live .jp-OutputArea-output[data-mime-type='text/plain'],
@@ -864,7 +869,8 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	margin: 0;
 	font-size: 13px;
 	line-height: 1.6;
-	white-space: pre;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 	color: var(--fg);
 }
 
