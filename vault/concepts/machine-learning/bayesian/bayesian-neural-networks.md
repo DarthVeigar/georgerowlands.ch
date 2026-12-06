@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, architecture, training]
 status: mature
-sources: [src:4dceb917e1]
+sources: ["src:4dceb917e1"]
 ---
 
 # Bayesian neural networks

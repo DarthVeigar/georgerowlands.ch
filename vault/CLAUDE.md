@@ -15,7 +15,7 @@ This is a personal ML-research knowledge base built on Karpathy's "LLM-wiki" pat
 
 ## Layers
 
-1. **`raw/`:** immutable sources. Never edit files here. Subdirs: `papers/`, `books/`, `lectures/`, `assets/`. Corrections to a source go in the synthesized pages, never in `raw/`. (Runnable notebooks are *not* sources; they live in the repo-level `notebooks/` uv workspace, see Notebook embeds below.)
+1. **`raw/`:** immutable sources. Never edit files here. Subdirs: `papers/`, `books/`, `lectures/`, `assets/`. Corrections to a source go in the synthesized pages, never in `raw/`. (Runnable notebooks are *not* sources; they live in the repo-level `notebooks/` uv workspace, see Notebook embeds below.) `raw/` is **private**: it is its own git repo (`llm-wiki-raw`), cloned into `vault/raw/` and ignored by this one, because it holds lecture slides, exercises and solutions that must not be published. Commit new sources there, not here.
 2. **Synthesized pages**, what you create and maintain:
    - **`concepts/` (CANONICAL).** All real substance lives here: explanations, math, figures. One file per topic (e.g. `residual-connections.md`, `linear-algebra.md`). Concepts are grouped first by domain (`concepts/mathematics/`, `concepts/machine-learning/`, `concepts/computer-science/`) and then, once a domain grows, by reader-facing track folders such as `optimization/`, `transformers/`, `embeddings/`, or `theory-of-computation/`. Cross-area concepts such as `transfer-learning.md` and `representation-learning.md` stay at the `machine-learning/` root. A large sub-area may add **one further grouping level**: `machine-learning/` contains a general track (`optimization/`) plus the `large-language-models/` **area**, whose own tracks (`language-modeling/`, `transformers/`, `decoding/`, `tuning-and-prompting/`, …) sit one level deeper; and `mathematics/probability-statistics/` groups its tracks (`probability-foundations/`, `distributions/`, `moments-dependence/`, `information-theory/`, `asymptotics-inference/`). Use only as much nesting as improves navigation, and keep sibling areas ready for what is coming (the LLM tracks are one corner of ML; `bayesian-learning/` and `reinforcement-learning/` are sibling areas, and a future `computer-vision/` area would sit alongside them). Wikilinks resolve by slug (filename only), so folder placement never affects `[[links]]`; keep filenames **globally unique** to avoid slug collisions. Image embeds are relative to the page: a page at `concepts/<domain>/` reaches assets with `![](../../assets/...)`, a page at `concepts/<domain>/<track>/` uses `![](../../../assets/...)`, and one at the deeper `concepts/<domain>/<area>/<track>/` (or `<domain>/<track>/<subtrack>/`) needs `![](../../../../assets/...)`. When you move a page to a different depth, re-count the `../` on every image or the linter flags it.
    - **`papers/` (THIN).** One page per paper: a short abstract-style summary, its key contribution, your personal takeaways, and `[[wikilinks]]` to **every concept it draws on or extends**. A paper page is a *view over concepts*; do **not** duplicate concept content into it. If a paper introduces a new idea worth explaining, that explanation goes in a `concepts/` page and the paper page links to it.
@@ -31,7 +31,7 @@ created: YYYY-MM-DD
 updated: YYYY-MM-DD
 tags: []            # only tags from the taxonomy below
 status: stub | draft | mature
-sources: []         # raw/ paths, or quoted wikilinks, e.g. ["[[resnet-2015]]", "raw/papers/x.pdf"]
+sources: []         # registry ids and quoted wikilinks, e.g. ["[[resnet-2015]]", "src:3fa9c2e1b0"]
 ---
 ```
 
@@ -42,10 +42,20 @@ authors: [Last F., ...]
 year: 2015
 venue: CVPR
 url: https://arxiv.org/abs/...
-raw: raw/papers/<file>.md   # the immutable source, if captured
+raw: "src:<id>"     # the registered immutable source, if captured
 ```
 
 Immediately below the page's H1 title, include a visible canonical source link. Use `**Paper:** [arXiv](https://arxiv.org/abs/...)` when an arXiv abstract page exists. Otherwise use `**Paper:** [PDF](https://...)` with the canonical external PDF. The `url` frontmatter field alone is not sufficient because readers do not see it in the page body.
+
+## Sources registry
+
+Pages never name a raw file. Every raw source a page draws on is registered once and cited by id:
+
+- **`sources.json`** (public, in this repo) maps each id to what the source is: `kind` (paper, book, article, video, lecture, notes), `title`, and a public `url` where one exists. A **private** source (lecture slides, scripts, exercises, solutions) gets only a general **course-level** label, such as `ETH Zurich, Large Language Models`, and never a url. A **hidden** source (the user's own earlier notes carried over from the old garden) is private and is not shown on the site at all.
+- **`raw/manifest.json`** (private, in the raw repo) maps each id to its file under `raw/`.
+- The id is the first 10 hex characters of the source's SHA-256 (for a directory, such as a LaTeX tree, a hash over its sorted file list and file hashes). `wiki lint` re-hashes every source when `raw/` is present, so an edited source is caught: raw sources are immutable.
+- Register with `wiki source add <path> --kind <kind> --title "<title>" [--url <url> | --private | --hidden]`. It prints the id, which pages cite as `"src:<id>"` in `sources` (and `raw`). Adding the same file again just prints its existing id.
+- The site shows each note's sources in a collapsed "sources" dropdown: public ones linked, private ones as their course label and hash, hidden ones left out, and several files of one work merged into one line.
 
 ## Conventions
 
@@ -93,14 +103,14 @@ Use only these tags (extend this list deliberately, not ad hoc):
 ## Operations
 
 **Ingest** a source:
-1. Add the source to the right `raw/` subdir (if captured); never edit it afterward.
+1. Add the source to the right `raw/` subdir (if captured) and register it with `wiki source add` (see Sources registry); never edit it afterward. Decide public or private by whether the source itself is published: papers, books, blog posts and videos are public, course material is private.
 2. Read `index.md` (and grep the vault) to find existing pages before creating new ones, to avoid duplicates.
 3. Put substance into `concepts/` (create/update). Create a concept page when an idea appears in 2+ sources or is central to one. Use the symbols defined in `[[style-guide]]`.
 4. Write/refresh the **thin** `papers/` page; link it to every concept it touches.
 5. Update `index.md`; append an entry to `log.md`.
 
 **Ingesting an arXiv paper:**
-- Run `wiki fetch <id-or-url>` first. It saves the PDF and the full LaTeX source tree to `raw/papers/`, and pre-copies embeddable figures to `assets/<slug>/`.
+- Run `wiki fetch <id-or-url>` first. It saves the PDF and the full LaTeX source tree to `raw/papers/`, and pre-copies embeddable figures to `assets/<slug>/`. Then register what the pages will cite, e.g. `wiki source add raw/papers/<slug>.pdf --kind paper --title "<title>" --url https://arxiv.org/abs/<id>`.
 - Read the **whole** source tree, not one file. Papers are usually split across many `.tex` via `\input`/`\include` (for example the attention paper splits into `ms.tex` plus `model_architecture.tex`, `background.tex`, and so on). Read the `.bbl` for references. Use the PDF for final layout and to see figures in context.
 
 **Figures (important):** notes should be richly illustrated. A concept page that explains something visual (an architecture, a transformation, a results plot) **should include a figure or diagram**.
@@ -113,13 +123,14 @@ Use only these tags (extend this list deliberately, not ad hoc):
 **Query:** consult `index.md` and read the relevant pages, then answer with citations to page names. File a substantial answer as a new concept page if it has lasting value. (Full-text `wiki search` is planned but not built yet.)
 
 **Lint, two passes:**
-1. **Mechanical:** `wiki lint --format json` flags broken `[[wikilinks]]`, orphan pages, frontmatter/schema errors, unresolved image refs, broken `notebook` embeds (missing notebook, unknown cell tag, empty `cells:`), tags outside the taxonomy, and `sources` pointing at missing `raw/` files. Fix what it reports.
+1. **Mechanical:** `wiki lint --format json` flags broken `[[wikilinks]]`, orphan pages, frontmatter/schema errors, unresolved image refs, broken `notebook` embeds (missing notebook, unknown cell tag, empty `cells:`), tags outside the taxonomy, `sources` that cite a raw path or an id missing from `sources.json`, and (when `raw/` is present) registered files that are missing or no longer match their hash. Fix what it reports.
 2. **Semantic (only you can do this):** read related pages and judge contradictions, stale claims, missing cross-links, knowledge gaps, and style drift vs `[[style-guide]]`. Flag contradictions explicitly and confirm with the user before large rewrites.
 
 ## Tooling contract (`wiki` CLI, called via Bash)
 
 - `wiki fetch <arxiv-id-or-url> [--slug NAME] [--no-figures]`: download the PDF and LaTeX e-print into `raw/papers/<slug>.pdf` and `raw/papers/<slug>-src/`, and copy embeddable figures into `assets/<slug>/`. Run this first when ingesting an arXiv paper.
-- `wiki lint [--format json]`: run after a batch of edits; it exits non-zero on errors. Invoke from the repo root with `cargo run -- lint` (or the built `wiki` binary). Default vault is `./vault` (or `$WIKI_PATH`); pass `--vault <path>` to override.
+- `wiki source add <path> --kind <kind> --title "<title>" [--url <url> | --private | --hidden]`: register a file or directory under `raw/` in `sources.json` and `raw/manifest.json`, and print the `src:<id>` to cite.
+- `wiki lint [--format json]`: run after a batch of edits; it exits non-zero on errors. Invoke it from the repo root. Default vault is `./vault` (or `$WIKI_PATH`); pass `--vault <path>` to override.
 - Planned (not built yet): `wiki search`, `wiki export`.
 
 ## `log.md` entry format
@@ -130,3 +141,5 @@ Append, never rewrite. One block per operation:
 ## [YYYY-MM-DD] <ingest|query|lint> | <short subject>
 - what changed (pages created/updated), one line each
 ```
+
+The log is public, so it follows the same rule as the pages: a source is named only by its id. Write "captured `src:<id>`", never a `raw/` path or a raw filename (`wiki lint` flags any `raw/<folder>/<name>` in the log or in a note body). Private course material is described at course level only, for example "Tokenization (ETH Zurich, Large Language Models)": no lecturer names, deck titles, lecture numbers or slide numbers. The authors of a public paper may of course be named.

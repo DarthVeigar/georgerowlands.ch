@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, theory]
 status: mature
-sources: [src:d77a89c7f0]
+sources: ["src:d77a89c7f0"]
 ---
 
 # Kullback-Leibler divergence

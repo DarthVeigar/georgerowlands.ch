@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, generative, training]
 status: mature
-sources: [src:34e220cb2f]
+sources: ["src:34e220cb2f"]
 ---
 
 # Gibbs sampling

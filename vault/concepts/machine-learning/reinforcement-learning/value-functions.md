@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [training, probability, theory]
 status: mature
-sources: [src:807020ebbe]
+sources: ["src:807020ebbe"]
 ---
 
 # Value functions

@@ -10,7 +10,7 @@ authors: [Vieira T., LeBrun B., Giulianelli M., Gastaldi J. L., DuSell B., Teril
 year: 2025
 venue: ICML 2025
 url: https://arxiv.org/abs/2412.03719
-raw: src:b89746810f
+raw: "src:b89746810f"
 ---
 
 # From Language Models over Tokens to Language Models over Characters

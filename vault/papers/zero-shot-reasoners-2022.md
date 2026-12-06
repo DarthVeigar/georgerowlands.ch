@@ -10,7 +10,7 @@ authors: [Kojima T., Gu S. S., Reid M., Matsuo Y., Iwasawa Y.]
 year: 2022
 venue: NeurIPS 2022
 url: https://arxiv.org/abs/2205.11916
-raw: src:43a3d73c77
+raw: "src:43a3d73c77"
 ---
 
 # Large Language Models are Zero-Shot Reasoners

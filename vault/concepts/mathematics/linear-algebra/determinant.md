@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-18
 tags: [linear-algebra, math, theory]
 status: mature
-sources: [src:7f3a7a121f]
+sources: ["src:7f3a7a121f"]
 ---
 
 # Determinant

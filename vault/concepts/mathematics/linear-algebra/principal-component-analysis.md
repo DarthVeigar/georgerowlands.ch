@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-28
 tags: [linear-algebra, math, optimization]
 status: mature
-sources: [src:9e4b11abce, src:3f641a5d5a, src:1fdfe24f55]
+sources: ["src:9e4b11abce", "src:3f641a5d5a", "src:1fdfe24f55"]
 ---
 
 # Principal component analysis

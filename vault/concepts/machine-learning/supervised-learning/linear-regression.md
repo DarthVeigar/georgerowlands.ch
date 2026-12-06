@@ -5,7 +5,7 @@ created: 2026-07-28
 updated: 2026-07-28
 tags: [linear-algebra, probability, optimization, training]
 status: mature
-sources: [src:c9bc1da3f2]
+sources: ["src:c9bc1da3f2"]
 ---
 
 # Linear regression

@@ -10,7 +10,7 @@ authors: [Lyu Q., Shridhar K., Malaviya C., Zhang L., Elazar Y., Tandon N., Apid
 year: 2024
 venue: AAAI 2025
 url: https://arxiv.org/abs/2402.13904
-raw: src:360dca3398
+raw: "src:360dca3398"
 ---
 
 # Calibrating Large Language Models with Sample Consistency

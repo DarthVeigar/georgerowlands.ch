@@ -10,7 +10,7 @@ authors: [Vaswani A., Shazeer N., Parmar N., Uszkoreit J., Jones L., Gomez A. N.
 year: 2017
 venue: NeurIPS
 url: https://arxiv.org/abs/1706.03762
-raw: src:bdfaa68d89
+raw: "src:bdfaa68d89"
 ---
 
 # Attention Is All You Need

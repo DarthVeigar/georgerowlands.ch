@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, optimization, training]
 status: mature
-sources: [src:d77a89c7f0, src:4dceb917e1]
+sources: ["src:d77a89c7f0", "src:4dceb917e1"]
 ---
 
 # Variational inference

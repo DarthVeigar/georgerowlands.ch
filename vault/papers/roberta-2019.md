@@ -5,12 +5,12 @@ created: 2026-07-28
 updated: 2026-07-28
 tags: [paper, transformer, training]
 status: draft
-sources: [src:76a3872d24]
+sources: ["src:76a3872d24"]
 authors: [Liu Y., Ott M., Goyal N., Du J., Joshi M., Chen D., Levy O., Lewis M., Zettlemoyer L., Stoyanov V.]
 year: 2019
 venue: arXiv preprint
 url: https://arxiv.org/abs/1907.11692
-raw: src:76a3872d24
+raw: "src:76a3872d24"
 ---
 
 # RoBERTa: A Robustly Optimized BERT Pretraining Approach

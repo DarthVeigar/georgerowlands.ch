@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [training, optimization, probability]
 status: mature
-sources: [src:0955975b93]
+sources: ["src:0955975b93"]
 ---
 
 # Tabular reinforcement learning

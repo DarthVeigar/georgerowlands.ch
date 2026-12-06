@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-18
 tags: [linear-algebra, math, optimization]
 status: mature
-sources: [src:fbe081b375, src:1fdfe24f55]
+sources: ["src:fbe081b375", "src:1fdfe24f55"]
 ---
 
 # Matrix definiteness

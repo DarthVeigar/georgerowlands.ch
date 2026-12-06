@@ -5,7 +5,7 @@ created: 2026-07-08
 updated: 2026-07-28
 tags: [training]
 status: draft
-sources: [src:d44d17cb61, src:7be2edb99d, src:077c26b3cb, src:da59f9489c]
+sources: ["src:d44d17cb61", "src:7be2edb99d", "src:077c26b3cb", "src:da59f9489c"]
 ---
 
 # Transfer learning

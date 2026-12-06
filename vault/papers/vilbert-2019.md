@@ -10,7 +10,7 @@ authors: [Lu J., Batra D., Parikh D., Lee S.]
 year: 2019
 venue: NeurIPS 2019
 url: https://arxiv.org/abs/1908.02265
-raw: src:7dc9e620eb
+raw: "src:7dc9e620eb"
 ---
 
 # ViLBERT: pretraining task-agnostic visiolinguistic representations

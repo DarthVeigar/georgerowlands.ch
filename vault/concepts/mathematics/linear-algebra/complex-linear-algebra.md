@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-18
 tags: [linear-algebra, math, theory]
 status: mature
-sources: [src:02a06ec5de]
+sources: ["src:02a06ec5de"]
 ---
 
 # Complex linear algebra

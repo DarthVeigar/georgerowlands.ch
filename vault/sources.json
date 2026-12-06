@@ -1,0 +1,2218 @@
+{
+	"01250ba67a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"023660fe13": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"02a06ec5de": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"031f9dd750": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0391b7fd3e": {
+		"kind": "paper",
+		"title": "Faithful Chain-of-Thought Reasoning",
+		"url": "https://arxiv.org/abs/2301.13379"
+	},
+	"0494c7f661": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"04fb52557e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"052bc38268": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"05e7ad3f3a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0621e57536": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"06a18ab7a9": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"077c26b3cb": {
+		"kind": "article",
+		"title": "Transfer Learning - Machine Learning's Next Frontier",
+		"url": "https://www.ruder.io/transfer-learning/"
+	},
+	"090984328b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0955975b93": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0a0df639c1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0a4e35d0fc": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0b6a610697": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0ba9c3d5c7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0bf296f27c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0cead778c7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0d13127bf0": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 5.2: Representational Capacity of Recurrent Neural Networks",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=159"
+	},
+	"0dd9d4578e": {
+		"kind": "article",
+		"title": "A Visual Guide to Using BERT for the First Time",
+		"url": "https://jalammar.github.io/a-visual-guide-to-using-bert-for-the-first-time/"
+	},
+	"0e0aaa9d24": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"0ff85d456f": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"103893715e": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"url": "https://arxiv.org/abs/2311.04329"
+	},
+	"10a7cebef7": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 4.1: Finite-state Language Models",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=77"
+	},
+	"1110f9f699": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1153cfcdd0": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"131df51ea1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1341aa5515": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 3.1: Representation-based Language Models",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=48"
+	},
+	"137e054330": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"13e1fbb4f7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"144ca5edc2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"14566a02bb": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"1476fec2f7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1596d55ae8": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"15f4f82173": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1658776363": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1676793d81": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"16b08eedfa": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"16e8af0d3b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"16fca21c62": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"198ae4c724": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"19b60293fd": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Language Models",
+		"url": "https://d2l.ai/chapter_recurrent-neural-networks/language-model.html"
+	},
+	"19d2a47f59": {
+		"kind": "video",
+		"title": "Computerphile, cryptography videos",
+		"url": "https://www.youtube.com/@Computerphile"
+	},
+	"1b2cbdb807": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1b58264144": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1bdf5336f0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1d94be593a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1de07eb8ba": {
+		"kind": "paper",
+		"title": "Scaling Instruction-Finetuned Language Models",
+		"url": "https://arxiv.org/abs/2210.11416"
+	},
+	"1eb4354235": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"1fdfe24f55": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"20205742fe": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"22f91808ed": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"24a6bab311": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"267afa61d0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"2760f6c54a": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 2.4: Global and Local Normalization",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=20"
+	},
+	"27af622bf5": {
+		"kind": "paper",
+		"title": "Flamingo: a visual language model for few-shot learning",
+		"url": "https://arxiv.org/abs/2204.14198"
+	},
+	"27c17b3e75": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"27f08bbaf7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"28bf6c5c8a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"29283273c0": {
+		"kind": "paper",
+		"title": "VisualBERT: a simple and performant baseline for vision and language",
+		"url": "https://arxiv.org/abs/1908.03557"
+	},
+	"2936c5a7d0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"2976937167": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"29d389f401": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"2b157c2353": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"2ba757cbff": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"30444f69e2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"32fee03245": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"331dab0c78": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3335e81c5c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"34e220cb2f": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"35640ba23d": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 5.4: Representational Capacity of Transformer Language Models",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=227"
+	},
+	"360dca3398": {
+		"kind": "paper",
+		"title": "Calibrating Large Language Models with Sample Consistency",
+		"url": "https://arxiv.org/abs/2402.13904"
+	},
+	"368c4ee0b0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"36c7610d44": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"36e55674ee": {
+		"kind": "paper",
+		"title": "word2vec Explained",
+		"url": "https://arxiv.org/abs/1402.3722"
+	},
+	"374ad67cd7": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"url": "https://arxiv.org/abs/2311.04329"
+	},
+	"377edd3939": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3791121e98": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"393e99b5e9": {
+		"kind": "paper",
+		"title": "The Power of Scale for Parameter-Efficient Prompt Tuning",
+		"url": "https://arxiv.org/abs/2104.08691"
+	},
+	"3b09afb891": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3bcb569994": {
+		"kind": "paper",
+		"title": "A Neural Probabilistic Language Model",
+		"url": "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf"
+	},
+	"3c5ebd3b67": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3c9e200d3a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3d32c2bfd6": {
+		"kind": "paper",
+		"title": "Calibrating Large Language Models with Sample Consistency",
+		"url": "https://arxiv.org/abs/2402.13904"
+	},
+	"3e0ad312ac": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 2.1: An Invitation to Language Modeling",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=9"
+	},
+	"3e3b3e152e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3ed5fa8e3a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3f1512bd38": {
+		"kind": "article",
+		"title": "The Illustrated BERT, ELMo, and co. (How NLP Cracked Transfer Learning)",
+		"url": "https://jalammar.github.io/illustrated-bert/"
+	},
+	"3f641a5d5a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"3fb9f59148": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4066c6e6e2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4105116b04": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4123f4667e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"43a3d73c77": {
+		"kind": "paper",
+		"title": "Large Language Models are Zero-Shot Reasoners",
+		"url": "https://arxiv.org/abs/2205.11916"
+	},
+	"43da544e1c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"441c3b5b7b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"456d2cfa64": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"45c5f979d0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"46c96ab8bd": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"473ab37f19": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"47e740c558": {
+		"kind": "paper",
+		"title": "Efficient Estimation of Word Representations in Vector Space",
+		"url": "https://arxiv.org/abs/1301.3781"
+	},
+	"48a6e756e1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"49d556fd74": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4a0ec1bed4": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4b2b6ba0da": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4b6cf2f925": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4ccd519d20": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 5.1: Recurrent Neural Language Models",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=140"
+	},
+	"4d175dcb0d": {
+		"kind": "paper",
+		"title": "Parameter-Efficient Transfer Learning for NLP",
+		"url": "https://arxiv.org/abs/1902.00751"
+	},
+	"4d2a408523": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4d5d19bf70": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4d795014c6": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"4dceb917e1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4e00352e69": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4f25adad74": {
+		"kind": "paper",
+		"title": "GPT Understands, Too",
+		"url": "https://arxiv.org/abs/2103.10385"
+	},
+	"4f3b39dc41": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"4fec85112d": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5086d9ce27": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"517fdaa94e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5313ef9750": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"53957e6d3d": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"548219a39a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"54d8723cb9": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"54dc86313d": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"55a8adf2a5": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5692a55147": {
+		"kind": "paper",
+		"title": "BERT: Pre-training of Deep Bidirectional Transformers",
+		"url": "https://arxiv.org/abs/1810.04805"
+	},
+	"56a52ea59f": {
+		"kind": "paper",
+		"title": "BitFit",
+		"url": "https://arxiv.org/abs/2106.10199"
+	},
+	"56b91b52fc": {
+		"kind": "paper",
+		"title": "Prefix-Tuning: Optimizing Continuous Prompts for Generation",
+		"url": "https://arxiv.org/abs/2101.00190"
+	},
+	"57883b56fe": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Chapter 3: Modeling Foundations",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=47"
+	},
+	"57a5ae49df": {
+		"kind": "paper",
+		"title": "Language Models are Few-Shot Learners (GPT-3)",
+		"url": "https://arxiv.org/abs/2005.14165"
+	},
+	"582459cba6": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"58368bcd06": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"58ce98ee8a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"593394dfba": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"594e9407ba": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"59aa309f64": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5af024d472": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5b3bad3093": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5c9d323e53": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5cebff1261": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5cf4724fee": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5d9dda4f88": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5e8d5436c4": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"5eaeac5d20": {
+		"kind": "paper",
+		"title": "Distributed Representations of Words and Phrases",
+		"url": "https://arxiv.org/abs/1310.4546"
+	},
+	"60f56ab272": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6268d8d96f": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"635e036b3f": {
+		"kind": "paper",
+		"title": "Faithful Chain-of-Thought Reasoning",
+		"url": "https://arxiv.org/abs/2301.13379"
+	},
+	"63728d8b29": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6392764cdd": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"640cdd004e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6424ee40fc": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6460141889": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6478b6e571": {
+		"kind": "paper",
+		"title": "Learning transferable visual models from natural language supervision",
+		"url": "https://arxiv.org/abs/2103.00020"
+	},
+	"64947542e4": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"65a274cffb": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"66632b8539": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"66a0dc190a": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Long Short-Term Memory (LSTM)",
+		"url": "https://d2l.ai/chapter_recurrent-modern/lstm.html"
+	},
+	"66bdb4f9ac": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"68a71f40ea": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"68f199f12a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"690332ecf7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6948a178ab": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"699a99a21c": {
+		"kind": "paper",
+		"title": "LoRA: Low-Rank Adaptation of Large Language Models",
+		"url": "https://arxiv.org/abs/2106.09685"
+	},
+	"6c033866a2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6dd3bfcfcd": {
+		"kind": "article",
+		"title": "De Moivre-Laplace Theorem",
+		"url": "https://gregorygundersen.com/blog/2025/03/08/de-moivre-laplace/"
+	},
+	"6de8c81244": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Bidirectional Recurrent Neural Networks",
+		"url": "https://d2l.ai/chapter_recurrent-modern/bi-rnn.html"
+	},
+	"6e8287b823": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6ea1f652a3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"6f36d06d5c": {
+		"kind": "book",
+		"title": "Probability and Measure (STAT 571 course notes)",
+		"url": "https://sites.ualberta.ca/~kashlak/data/stat571.pdf"
+	},
+	"7066c36ee7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"70734fcdcd": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Recurrent neural network chapters",
+		"url": "https://d2l.ai/chapter_recurrent-neural-networks/"
+	},
+	"708c8e9354": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7126b83c55": {
+		"kind": "paper",
+		"title": "Finetuned Language Models Are Zero-Shot Learners",
+		"url": "https://arxiv.org/abs/2109.01652"
+	},
+	"71876d3258": {
+		"kind": "paper",
+		"title": "Neural Word Embedding as Implicit Matrix Factorization",
+		"url": "https://proceedings.neurips.cc/paper_files/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html"
+	},
+	"71ae2133fa": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"72017c9d05": {
+		"kind": "article",
+		"title": "Implementing A Byte Pair Encoding (BPE) Tokenizer From Scratch",
+		"url": "https://sebastianraschka.com/blog/2025/bpe-from-scratch.html"
+	},
+	"73dc53b763": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 2.2: A Measure-theoretic Foundation",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=12"
+	},
+	"74516fef65": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"74a718c15c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7681d21f68": {
+		"kind": "video",
+		"title": "Probability and Measure lectures, Adam Kashlak",
+		"url": "https://www.youtube.com/watch?v=qnVZku1_a3Q"
+	},
+	"76a3872d24": {
+		"kind": "paper",
+		"title": "'RoBERTa: A Robustly Optimized BERT Pretraining Approach'",
+		"url": "https://arxiv.org/abs/1907.11692"
+	},
+	"771f758c1b": {
+		"kind": "paper",
+		"title": "Scaling Instruction-Finetuned Language Models",
+		"url": "https://arxiv.org/abs/2210.11416"
+	},
+	"77d07eb5b4": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7889e34caf": {
+		"kind": "paper",
+		"title": "Parameter-Efficient Transfer Learning for NLP",
+		"url": "https://arxiv.org/abs/1902.00751"
+	},
+	"7b22498575": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7b559fdb4a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7be2edb99d": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"7c2af65529": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7c2bd7fb91": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7c4aff98c8": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7c9a9defa9": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"7cc55d1338": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7dc9e620eb": {
+		"kind": "paper",
+		"title": "ViLBERT: pretraining task-agnostic visiolinguistic representations",
+		"url": "https://arxiv.org/abs/1908.02265"
+	},
+	"7ea266169e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7f3a7a121f": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"7fa92f9a39": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"807020ebbe": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"80c3c9be36": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"80dfb1a61b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"81d8fa6ae7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"820a5a8d05": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"82c16f0792": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"82e4796082": {
+		"kind": "article",
+		"title": "The Illustrated Word2vec",
+		"url": "https://jalammar.github.io/illustrated-word2vec/"
+	},
+	"8473c89307": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"84801c8410": {
+		"kind": "paper",
+		"title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+		"url": "https://arxiv.org/abs/1409.0473"
+	},
+	"851bfe2049": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 2.5: Tight Language Models",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=28"
+	},
+	"859b484303": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"86c4c7000e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8750add608": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8a3531d263": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8affc41d3e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8b090c2b35": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8c138bbe68": {
+		"kind": "article",
+		"title": "Build a Large Language Model (From Scratch), Chapter 2: Working with Text Data",
+		"url": "https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb"
+	},
+	"8c8befcc53": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"8c9686b240": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"8cc7aaa8a7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8d450ba905": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"8dd387a22b": {
+		"kind": "article",
+		"title": "Understanding LSTM Networks",
+		"url": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/"
+	},
+	"914e62e397": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 3.2: Estimating a Language Model from Data",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=63"
+	},
+	"918cf2fba5": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"9320f193b0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"93fe144a32": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"94a7e04a88": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"962058ad9f": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"964b98c81b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"97fd272f1f": {
+		"kind": "paper",
+		"title": "Language Models are Few-Shot Learners (GPT-3)",
+		"url": "https://arxiv.org/abs/2005.14165"
+	},
+	"98c2fc66e4": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"9990194fa6": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"99d4a91e45": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"9a8fd197b8": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"9bfb1e5a24": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"9e32e6d5b1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"9e4b11abce": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a14a303eca": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a18d1c4d20": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a1bfad328c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a2d0d7023b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a2f5e593fe": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a2fe847351": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a35beb6282": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a3a56fc9e2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a44d7e22d2": {
+		"kind": "paper",
+		"title": "Efficient Estimation of Word Representations in Vector Space",
+		"url": "https://arxiv.org/abs/1301.3781"
+	},
+	"a48bd5513d": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a4cd605045": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a57317c40c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a5ec36d942": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a62b2280b4": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"a9615966ac": {
+		"kind": "article",
+		"title": "CS 230 - Recurrent Neural Networks Cheatsheet",
+		"url": "https://stanford.edu/~shervine/teaching/cs-230/cheatsheet-recurrent-neural-networks/"
+	},
+	"ab2358742e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ab7f426fc9": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ac3682e5b7": {
+		"kind": "article",
+		"title": "The Illustrated Transformer",
+		"url": "https://jalammar.github.io/illustrated-transformer/"
+	},
+	"ad07e47ced": {
+		"kind": "paper",
+		"title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+		"url": "https://arxiv.org/abs/1910.10683"
+	},
+	"adf2e3f20a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ae7a308920": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ae9bf748d8": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"aee07abc03": {
+		"kind": "article",
+		"title": "Generalized Visual Language Models",
+		"url": "https://lilianweng.github.io/posts/2022-06-09-vlm/"
+	},
+	"af81d9887e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"affa8c9017": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b074da8ed2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b095f52970": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b0a467ca6a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b174fc6692": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b21848e7b9": {
+		"kind": "paper",
+		"title": "Distributed Representations of Words and Phrases",
+		"url": "https://arxiv.org/abs/1310.4546"
+	},
+	"b5066f72c3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b529c5c618": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b5ee7645b1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b6292e0de2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b6af326de2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b71d99c04c": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Beam Search",
+		"url": "https://d2l.ai/chapter_recurrent-modern/beam-search.html"
+	},
+	"b7430e9484": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b82962e1a8": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"b89746810f": {
+		"kind": "paper",
+		"title": "From Language Models over Tokens to Language Models over Characters",
+		"url": "https://arxiv.org/abs/2412.03719"
+	},
+	"ba4eb408bd": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"baba0dabb6": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bc3d183aee": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bd743a9fc8": {
+		"kind": "article",
+		"title": "Visualizing A Neural Machine Translation Model (Mechanics of Seq2seq Models With Attention)",
+		"url": "https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/"
+	},
+	"bd8c72f154": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bdc8c7b128": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bdfaa68d89": {
+		"kind": "paper",
+		"title": "Attention Is All You Need",
+		"url": "https://arxiv.org/abs/1706.03762"
+	},
+	"be8059d137": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bec696a35e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bec9bf0412": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"bfa6742977": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c0277ebc97": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c1984bb50a": {
+		"kind": "paper",
+		"title": "Training language models to follow instructions with human feedback",
+		"url": "https://arxiv.org/abs/2203.02155"
+	},
+	"c1b83846b3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c1e3f8b3e7": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c339df2c87": {
+		"kind": "article",
+		"title": "Normalization and pre-tokenization",
+		"url": "https://huggingface.co/learn/llm-course/en/chapter6/4"
+	},
+	"c526331b52": {
+		"kind": "paper",
+		"title": "word2vec Explained",
+		"url": "https://arxiv.org/abs/1402.3722"
+	},
+	"c5fead394e": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"c60e7e643b": {
+		"kind": "lecture",
+		"title": "Generating Text from Language Models (ACL 2023 tutorial)"
+	},
+	"c67dd6181d": {
+		"kind": "paper",
+		"title": "GloVe: Global Vectors for Word Representation",
+		"url": "https://nlp.stanford.edu/pubs/glove.pdf"
+	},
+	"c6d585b8c0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c6d6b32575": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"c7a6a459fa": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c7b6aaf75e": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Gated Recurrent Units (GRU)",
+		"url": "https://d2l.ai/chapter_recurrent-modern/gru.html"
+	},
+	"c7c91270f7": {
+		"kind": "article",
+		"title": "De Moivre-Laplace Theorem",
+		"url": "https://gregorygundersen.com/blog/2025/03/08/de-moivre-laplace/"
+	},
+	"c952c08849": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c9bc1da3f2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c9ca1ecf7b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"c9fb3c5a99": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"cb2c17939d": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"cc7fff6321": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"cda576aa65": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d01c2380a3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d0e222465c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d124aefb6f": {
+		"kind": "article",
+		"title": "The Illustrated GPT-2 (Visualizing Transformer Language Models)",
+		"url": "https://jalammar.github.io/illustrated-gpt2/"
+	},
+	"d1908d6823": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d2e5791b60": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d3859b3adb": {
+		"kind": "paper",
+		"title": "Deep Contextualized Word Representations (ELMo)",
+		"url": "https://arxiv.org/abs/1802.05365"
+	},
+	"d414ff5b97": {
+		"kind": "paper",
+		"title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+		"url": "https://arxiv.org/abs/1409.0473"
+	},
+	"d44d17cb61": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"d4d6cd0321": {
+		"kind": "paper",
+		"title": "Finetuned Language Models Are Zero-Shot Learners",
+		"url": "https://arxiv.org/abs/2109.01652"
+	},
+	"d631c30f3f": {
+		"kind": "paper",
+		"title": "'ALBERT: A Lite BERT for Self-supervised Learning of Language Representations'",
+		"url": "https://arxiv.org/abs/1909.11942"
+	},
+	"d6b1ee1d9a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d7033d7f20": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d70ae4b071": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d71c7ee3b8": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d77a89c7f0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d86a52460c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"d9d852e289": {
+		"kind": "paper",
+		"title": "Language Models are Unsupervised Multitask Learners (GPT-2)",
+		"url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf"
+	},
+	"d9e7e82e4c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"da2e5164d3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"da315f8e56": {
+		"kind": "article",
+		"title": "Simpson's Paradox: How to Prove Opposite Arguments with the Same Data",
+		"url": "https://medium.com/data-science/simpsons-paradox-how-to-prove-two-opposite-arguments-using-one-dataset-1c9c917f5ff9"
+	},
+	"da58808437": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"da59f9489c": {
+		"kind": "article",
+		"title": "Deep Learning, NLP, and Representations",
+		"url": "https://colah.github.io/posts/2014-07-NLP-RNNs-Representations/"
+	},
+	"daafc69359": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"dadffed23e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"dd6552b2e3": {
+		"kind": "article",
+		"title": "Byte-Pair Encoding tokenization",
+		"url": "https://huggingface.co/learn/llm-course/en/chapter6/5"
+	},
+	"df5c6223b3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"dfccdae8f9": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e160846671": {
+		"kind": "paper",
+		"title": "Freezing Layers During Fine-Tuning",
+		"url": "https://arxiv.org/abs/1911.03090"
+	},
+	"e18b6e6e37": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 4.2: Pushdown Language Models",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=109"
+	},
+	"e265b7f051": {
+		"kind": "video",
+		"title": "Rotary position embeddings, Outlier",
+		"url": "https://www.youtube.com/watch?v=V8r__fXx7tU"
+	},
+	"e328a65d2d": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e3b0c44298": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e4c9f421b6": {
+		"kind": "paper",
+		"title": "Diff Pruning",
+		"url": "https://arxiv.org/abs/2012.07463"
+	},
+	"e513b3b742": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e58f4f9805": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e5a8bd7553": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"e65c12e75c": {
+		"kind": "paper",
+		"title": "The Curious Case of Neural Text Degeneration",
+		"url": "https://arxiv.org/abs/1904.09751"
+	},
+	"e6ed2a5456": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e874331491": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"e99b21bf44": {
+		"kind": "article",
+		"title": "The Illustrated BERT, ELMo, and co. (How NLP Cracked Transfer Learning)",
+		"url": "https://jalammar.github.io/illustrated-bert/"
+	},
+	"e9a0d31287": {
+		"kind": "paper",
+		"title": "LoRA: Low-Rank Adaptation of Large Language Models",
+		"url": "https://arxiv.org/abs/2106.09685"
+	},
+	"e9c29c5375": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"eac7791ce4": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Deep Recurrent Neural Networks",
+		"url": "https://d2l.ai/chapter_recurrent-modern/deep-rnn.html"
+	},
+	"eb46eb627a": {
+		"kind": "article",
+		"title": "Build a Large Language Model (From Scratch), Chapter 2: Working with Text Data",
+		"url": "https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb"
+	},
+	"eb6e0e7908": {
+		"kind": "article",
+		"title": "Stirling's Approximation",
+		"url": "https://gregorygundersen.com/blog/2025/03/06/stirlings-approximation/"
+	},
+	"eb81a65e08": {
+		"kind": "paper",
+		"title": "Improving Language Understanding by Generative Pre-Training (GPT-1)",
+		"url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf"
+	},
+	"eba642eba3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ec17bf0d4e": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ec48c6bfce": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"ec91e3ce3b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ecf9bf21ed": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"edcb231150": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ee634009e5": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ef0b95cff0": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f01b60ffa1": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f0749cc4db": {
+		"kind": "paper",
+		"title": "The Curious Case of Neural Text Degeneration",
+		"url": "https://arxiv.org/abs/1904.09751"
+	},
+	"f1309d818c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f18b711820": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f1c19b0adb": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f1ddd4a8e5": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f25fbaf772": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Large Language Models",
+		"private": true
+	},
+	"f32db7d43c": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f33a463c0f": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f3b866e25b": {
+		"kind": "book",
+		"title": "Formal Aspects of Language Modeling",
+		"part": "Section 2.3: Language Models: Distributions over Strings",
+		"url": "https://arxiv.org/pdf/2311.04329v2#page=16"
+	},
+	"f487507905": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f7ff8fca5b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f866a6d514": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f8c27aee98": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f90e1c5d91": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"f99775706a": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"fae3443ab2": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"fb24d5bc9a": {
+		"kind": "book",
+		"title": "Dive into Deep Learning",
+		"part": "Backpropagation Through Time",
+		"url": "https://d2l.ai/chapter_recurrent-neural-networks/bptt.html"
+	},
+	"fb5657e848": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"fbe081b375": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"fc42d8e01b": {
+		"kind": "paper",
+		"title": "Learned in Translation: Contextualized Word Vectors (CoVe)",
+		"url": "https://arxiv.org/abs/1708.00107"
+	},
+	"fc91269e65": {
+		"kind": "paper",
+		"title": "Attention Is All You Need",
+		"url": "https://arxiv.org/abs/1706.03762"
+	},
+	"fcd7fd64b1": {
+		"kind": "video",
+		"title": "Rotary position embeddings, Jia-Bin Huang",
+		"url": "https://www.youtube.com/watch?v=SMBkImDWOyQ"
+	},
+	"fd248f0d0b": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"fdd9e78713": {
+		"kind": "paper",
+		"title": "Large Language Models are Zero-Shot Reasoners",
+		"url": "https://arxiv.org/abs/2205.11916"
+	},
+	"fe139cb491": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	},
+	"ff47ff7ea3": {
+		"kind": "notes",
+		"title": "My earlier notes",
+		"private": true,
+		"hidden": true
+	}
+}

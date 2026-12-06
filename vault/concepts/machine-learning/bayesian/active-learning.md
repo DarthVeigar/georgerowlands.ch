@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, training, optimization]
 status: mature
-sources: [src:3fb9f59148]
+sources: ["src:3fb9f59148"]
 ---
 
 # Active learning

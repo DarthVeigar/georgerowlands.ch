@@ -10,7 +10,7 @@ authors: [Pennington J., Socher R., Manning C. D.]
 year: 2014
 venue: EMNLP
 url: https://nlp.stanford.edu/pubs/glove.pdf
-raw: src:c67dd6181d
+raw: "src:c67dd6181d"
 ---
 
 # GloVe: Global Vectors for Word Representation

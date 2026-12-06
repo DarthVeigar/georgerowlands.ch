@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [training, optimization, theory]
 status: mature
-sources: [src:74a718c15c, src:0494c7f661]
+sources: ["src:74a718c15c", "src:0494c7f661"]
 ---
 
 # Reinforcement learning

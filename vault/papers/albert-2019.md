@@ -5,12 +5,12 @@ created: 2026-07-28
 updated: 2026-07-28
 tags: [paper, transformer, architecture]
 status: draft
-sources: [src:d631c30f3f]
+sources: ["src:d631c30f3f"]
 authors: [Lan Z., Chen M., Goodman S., Gimpel K., Sharma P., Soricut R.]
 year: 2020
 venue: ICLR
 url: https://arxiv.org/abs/1909.11942
-raw: src:d631c30f3f
+raw: "src:d631c30f3f"
 ---
 
 # ALBERT: A Lite BERT for Self-supervised Learning of Language Representations

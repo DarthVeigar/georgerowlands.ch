@@ -10,7 +10,7 @@ authors: [Chung H. W., Hou L., Longpre S., Zoph B., Tay Y., Fedus W., Li Y., Wan
 year: 2022
 venue: JMLR 2024
 url: https://arxiv.org/abs/2210.11416
-raw: src:771f758c1b
+raw: "src:771f758c1b"
 ---
 
 # Scaling Instruction-Finetuned Language Models

@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [optimization, training, theory]
 status: mature
-sources: [src:81d8fa6ae7]
+sources: ["src:81d8fa6ae7"]
 ---
 
 # Dynamic programming

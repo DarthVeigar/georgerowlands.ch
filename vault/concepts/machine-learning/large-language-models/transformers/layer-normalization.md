@@ -63,7 +63,7 @@ The normalized axes explain why LayerNorm and [batch normalization](https://arxi
 | Training vs inference | Uses batch statistics in training and running estimates at inference | Same computation in both modes |
 | Natural sequence use | Awkward when lengths and batch composition vary | Independent at every token and time step |
 
-BatchNorm asks whether feature $j$ is unusually large compared with feature $j$ in other examples. LayerNorm asks whether feature $j$ is unusually large compared with the other features of this token. `src:1153cfcdd0`, slide 67, motivates this contrast. The precise distinction is the normalized axis, not merely "the whole batch" versus "one input".
+BatchNorm asks whether feature $j$ is unusually large compared with feature $j$ in other examples. LayerNorm asks whether feature $j$ is unusually large compared with the other features of this token. The precise distinction is the normalized axis, not merely "the whole batch" versus "one input".
 
 ## What normalization helps
 

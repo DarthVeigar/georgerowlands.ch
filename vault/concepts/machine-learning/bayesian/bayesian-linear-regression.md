@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [linear-algebra, probability, training]
 status: mature
-sources: [src:2976937167]
+sources: ["src:2976937167"]
 ---
 
 # Bayesian linear regression

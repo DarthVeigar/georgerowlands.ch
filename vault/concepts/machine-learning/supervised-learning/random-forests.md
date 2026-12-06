@@ -5,7 +5,7 @@ created: 2026-07-28
 updated: 2026-07-28
 tags: [training, probability]
 status: mature
-sources: [src:86c4c7000e]
+sources: ["src:86c4c7000e"]
 ---
 
 # Random forests

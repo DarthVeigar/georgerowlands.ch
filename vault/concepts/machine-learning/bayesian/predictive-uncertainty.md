@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, theory, training]
 status: mature
-sources: [src:2976937167, src:4dceb917e1, src:3fb9f59148]
+sources: ["src:2976937167", "src:4dceb917e1", "src:3fb9f59148"]
 ---
 
 # Predictive uncertainty

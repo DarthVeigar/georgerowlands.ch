@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, optimization, training]
 status: mature
-sources: [src:a48bd5513d]
+sources: ["src:a48bd5513d"]
 ---
 
 # Bayesian optimization

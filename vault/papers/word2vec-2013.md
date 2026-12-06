@@ -10,7 +10,7 @@ authors: [Mikolov T., Chen K., Corrado G., Dean J.]
 year: 2013
 venue: ICLR Workshop
 url: https://arxiv.org/abs/1301.3781
-raw: src:a44d7e22d2
+raw: "src:a44d7e22d2"
 ---
 
 # Efficient Estimation of Word Representations in Vector Space

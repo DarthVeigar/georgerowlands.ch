@@ -10,7 +10,7 @@ authors: [Ouyang L., Wu J., Jiang X., Almeida D., Wainwright C., Mishkin P., Zha
 year: 2022
 venue: NeurIPS 2022
 url: https://arxiv.org/abs/2203.02155
-raw: src:c1984bb50a
+raw: "src:c1984bb50a"
 ---
 
 # Training language models to follow instructions with human feedback

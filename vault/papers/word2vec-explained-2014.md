@@ -10,7 +10,7 @@ authors: [Goldberg Y., Levy O.]
 year: 2014
 venue: arXiv
 url: https://arxiv.org/abs/1402.3722
-raw: src:36e55674ee
+raw: "src:36e55674ee"
 ---
 
 # word2vec Explained: Deriving Mikolov et al.'s Negative-Sampling Word-Embedding Method

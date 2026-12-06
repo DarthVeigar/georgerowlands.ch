@@ -10,7 +10,7 @@ authors: [Alayrac J.-B., Donahue J., Luc P., Miech A., Barr I., Hasson Y., Lenc 
 year: 2022
 venue: NeurIPS 2022
 url: https://arxiv.org/abs/2204.14198
-raw: src:27af622bf5
+raw: "src:27af622bf5"
 ---
 
 # Flamingo: a visual language model for few-shot learning

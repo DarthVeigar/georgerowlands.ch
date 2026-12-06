@@ -5,7 +5,7 @@ created: 2026-07-08
 updated: 2026-07-28
 tags: [transformer, architecture, training]
 status: draft
-sources: ['[[bert-2018]]', '[[roberta-2019]]', '[[albert-2019]]', src:d44d17cb61, src:7be2edb99d, src:e99b21bf44, src:0dd9d4578e]
+sources: ['[[bert-2018]]', '[[roberta-2019]]', '[[albert-2019]]', "src:d44d17cb61", "src:7be2edb99d", "src:e99b21bf44", "src:0dd9d4578e"]
 ---
 
 # BERT

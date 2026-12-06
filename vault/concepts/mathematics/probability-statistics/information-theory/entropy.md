@@ -5,7 +5,7 @@ created: 2026-07-14
 updated: 2026-07-29
 tags: [probability, generative]
 status: mature
-sources: [src:c60e7e643b, src:d77a89c7f0]
+sources: ["src:c60e7e643b", "src:d77a89c7f0"]
 ---
 
 # Entropy

@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-18
 tags: [linear-algebra, math, theory]
 status: mature
-sources: [src:8a3531d263, src:1fdfe24f55]
+sources: ["src:8a3531d263", "src:1fdfe24f55"]
 ---
 
 # Moore-Penrose pseudoinverse

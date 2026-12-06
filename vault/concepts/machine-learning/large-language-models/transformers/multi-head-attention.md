@@ -77,4 +77,4 @@ Separate softmax distributions let one position retrieve several patterns withou
 
 ![Different heads can route the token "it" toward different context positions at the same time.|360](../../../../assets/multi-head-attention/heads-viz.png)
 
-A [[transformer]] uses multi-head attention for encoder self-attention, causal decoder self-attention, and encoder-decoder cross-attention. Decoder-only models such as [[gpt2-2019]] use its causal self-attention form throughout. The underlying retrieval, score functions, and visibility masks remain those defined on [[attention]]. Slides 52 and 53 of `src:1153cfcdd0` compare the score functions used by the heads.
+A [[transformer]] uses multi-head attention for encoder self-attention, causal decoder self-attention, and encoder-decoder cross-attention. Decoder-only models such as [[gpt2-2019]] use its causal self-attention form throughout. The underlying retrieval, score functions, and visibility masks remain those defined on [[attention]].

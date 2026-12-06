@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, linear-algebra, theory]
 status: mature
-sources: [src:2976937167, src:5313ef9750]
+sources: ["src:2976937167", "src:5313ef9750"]
 ---
 
 # Gaussian processes

@@ -10,7 +10,7 @@ authors: [Bahdanau D., Cho K., Bengio Y.]
 year: 2014
 venue: ICLR 2015
 url: https://arxiv.org/abs/1409.0473
-raw: src:84801c8410
+raw: "src:84801c8410"
 ---
 
 # Neural Machine Translation by Jointly Learning to Align and Translate

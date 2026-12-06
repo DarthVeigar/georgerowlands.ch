@@ -10,7 +10,7 @@ authors: [Levy O., Goldberg Y.]
 year: 2014
 venue: NeurIPS
 url: https://proceedings.neurips.cc/paper_files/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html
-raw: src:71876d3258
+raw: "src:71876d3258"
 ---
 
 # Neural Word Embedding as Implicit Matrix Factorization

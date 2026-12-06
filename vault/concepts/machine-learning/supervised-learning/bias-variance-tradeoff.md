@@ -5,7 +5,7 @@ created: 2026-07-28
 updated: 2026-07-28
 tags: [theory, probability, training]
 status: mature
-sources: [src:c9bc1da3f2, src:86c4c7000e]
+sources: ["src:c9bc1da3f2", "src:86c4c7000e"]
 ---
 
 # Bias-variance tradeoff

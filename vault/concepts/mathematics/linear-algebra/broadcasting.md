@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-18
 tags: [linear-algebra, math, theory]
 status: mature
-sources: [src:60f56ab272]
+sources: ["src:60f56ab272"]
 ---
 
 # Broadcasting

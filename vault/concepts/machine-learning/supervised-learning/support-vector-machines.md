@@ -5,7 +5,7 @@ created: 2026-07-28
 updated: 2026-07-28
 tags: [optimization, linear-algebra, training]
 status: mature
-sources: [src:7fa92f9a39]
+sources: ["src:7fa92f9a39"]
 ---
 
 # Support vector machines

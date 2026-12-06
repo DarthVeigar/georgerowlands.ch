@@ -22,7 +22,7 @@ During **decode**, only one new position is available. The model computes that t
 
 ![Prefill evaluates all known prompt positions together and initializes the cache. Decode evaluates one new token, appends its key and value, and repeats. Each decode step waits for the token sampled by the one before it.|760](../../../../assets/kv-cache/prefill-decode.svg)
 
-Prefill is often limited by arithmetic throughput because it performs large matrix multiplications. Decode is often limited by memory bandwidth because each step reads the model weights and a growing cache to produce one token. Serving systems therefore report them separately as **time to first token** for prompt processing and **time per output token** for steady decoding. `src:1153cfcdd0`, slides 55 through 59, provides the visual sequence behind this split.
+Prefill is often limited by arithmetic throughput because it performs large matrix multiplications. Decode is often limited by memory bandwidth because each step reads the model weights and a growing cache to produce one token. Serving systems therefore report them separately as **time to first token** for prompt processing and **time per output token** for steady decoding.
 
 ## Why the recomputation is redundant
 

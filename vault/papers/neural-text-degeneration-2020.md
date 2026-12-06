@@ -10,7 +10,7 @@ authors: [Holtzman A., Buys J., Du L., Forbes M., Choi Y.]
 year: 2020
 venue: ICLR 2020
 url: https://arxiv.org/abs/1904.09751
-raw: src:f0749cc4db
+raw: "src:f0749cc4db"
 ---
 
 # The Curious Case of Neural Text Degeneration

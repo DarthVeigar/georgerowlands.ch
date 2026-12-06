@@ -10,7 +10,7 @@ authors: [Lyu Q., Havaldar S., Stein A., Zhang L., Rao D., Wong E., Apidianaki M
 year: 2023
 venue: IJCNLP-AACL 2023
 url: https://arxiv.org/abs/2301.13379
-raw: src:0391b7fd3e
+raw: "src:0391b7fd3e"
 ---
 
 # Faithful Chain-of-Thought Reasoning

@@ -10,7 +10,7 @@ authors: [Li L. H., Yatskar M., Yin D., Hsieh C.-J., Chang K.-W.]
 year: 2019
 venue: arXiv
 url: https://arxiv.org/abs/1908.03557
-raw: src:29283273c0
+raw: "src:29283273c0"
 ---
 
 # VisualBERT: a simple and performant baseline for vision and language

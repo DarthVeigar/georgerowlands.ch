@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, optimization, training]
 status: mature
-sources: [src:5313ef9750]
+sources: ["src:5313ef9750"]
 ---
 
 # Sparse Gaussian processes

@@ -5,7 +5,7 @@ created: 2026-07-18
 updated: 2026-07-18
 tags: [linear-algebra, math, optimization]
 status: mature
-sources: [src:94a7e04a88]
+sources: ["src:94a7e04a88"]
 ---
 
 # Least squares

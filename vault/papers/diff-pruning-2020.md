@@ -10,7 +10,7 @@ authors: [Guo D., Rush A. M., Kim Y.]
 year: 2020
 venue: ACL 2021
 url: https://arxiv.org/abs/2012.07463
-raw: src:e4c9f421b6
+raw: "src:e4c9f421b6"
 ---
 
 # Diff Pruning

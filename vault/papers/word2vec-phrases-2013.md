@@ -10,7 +10,7 @@ authors: [Mikolov T., Sutskever I., Chen K., Corrado G., Dean J.]
 year: 2013
 venue: NeurIPS
 url: https://arxiv.org/abs/1310.4546
-raw: src:b21848e7b9
+raw: "src:b21848e7b9"
 ---
 
 # Distributed Representations of Words and Phrases and their Compositionality

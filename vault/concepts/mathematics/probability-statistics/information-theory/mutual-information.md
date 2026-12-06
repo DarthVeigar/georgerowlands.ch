@@ -5,7 +5,7 @@ created: 2026-07-29
 updated: 2026-07-29
 tags: [probability, theory, embeddings]
 status: mature
-sources: [src:3fb9f59148, "[[implicit-mf-2014]]"]
+sources: ["src:3fb9f59148", "[[implicit-mf-2014]]"]
 ---
 
 # Mutual information
