@@ -1,4 +1,4 @@
-# llm-wiki
+# georgerowlands.ch
 
 My digital garden: hundreds of interlinked notes on machine learning, algorithms and computer science, and the maths that holds it all together, tended by me and an AI gardener. It is published at **[georgerowlands.ch](https://georgerowlands.ch/notes)**.
 
@@ -46,7 +46,7 @@ wiki source add <path> --kind paper --title "<title>" --url <url>
 The sources behind the notes include lecture slides, exercises and solutions that must not be published, so `vault/raw/` is its own private repository. Working on the vault requires it to be cloned into `vault/raw/`:
 
 ```bash
-git clone git@github.com:DarthVeigar/llm-wiki-raw.git vault/raw
+git clone git@github.com:DarthVeigar/digital-garden-sources.git vault/raw
 ```
 
 Notes cite sources only by id, never by path. The public `vault/sources.json` says what each source is: a title and link for public ones, and only a course-level label such as "ETH Zurich, Large Language Models" for private ones. The private `vault/raw/manifest.json` maps each id to its file. With `raw/` cloned, `wiki lint` also re-hashes every source to check that none has changed. Without it, everything else still works.

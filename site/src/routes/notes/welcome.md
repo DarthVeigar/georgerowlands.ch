@@ -87,7 +87,7 @@ $$
 \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 $$
 
-The maths is rendered when the site is built, not in your browser, so pages load fast and look the same in Obsidian and on the site. To keep the notation consistent across hundreds of notes, every note follows my [style guide](https://github.com/DarthVeigar/llm-wiki/blob/main/vault/style-guide.md).
+The maths is rendered when the site is built, not in your browser, so pages load fast and look the same in Obsidian and on the site. To keep the notation consistent across hundreds of notes, every note follows my [style guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/vault/style-guide.md).
 
 ### Figures
 
@@ -129,12 +129,12 @@ The gardener has a search of its own. `wiki search` is a hybrid search over the 
 
 ## How can I contribute?
 
-Do you enjoy the content and want to contribute to the garden by adding some new plants or watering the existing ones? Then feel free to open an issue or a pull request on [GitHub](https://github.com/DarthVeigar/llm-wiki). I am human (enhanced by AI) and can therefore make mistakes, so corrections are just as welcome as new notes. There are however some rules to keep in mind.
+Do you enjoy the content and want to contribute to the garden by adding some new plants or watering the existing ones? Then feel free to open an issue or a pull request on [GitHub](https://github.com/DarthVeigar/georgerowlands.ch). I am human (enhanced by AI) and can therefore make mistakes, so corrections are just as welcome as new notes. There are however some rules to keep in mind.
 
 - Filenames are lowercase and hyphenated, like `multi-head-attention.md`, and must be unique across the whole vault, because wikilinks only use the filename.
 - Every note starts with frontmatter: its title, type, tags, status and sources.
-- Prose and maths follow the [style guide](https://github.com/DarthVeigar/llm-wiki/blob/main/vault/style-guide.md). If a symbol is not defined there yet, you can of course add it.
+- Prose and maths follow the [style guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/vault/style-guide.md). If a symbol is not defined there yet, you can of course add it.
 - A new note is added to `vault/navigation.json`, which places it in the sidebar, and to `vault/index.md`, the catalog of all notes.
 - `wiki lint` checks the vault for broken links, orphaned notes, bad frontmatter and missing figures, and should pass before you open a pull request.
 
-If you use Claude Code, point it at [`vault/CLAUDE.md`](https://github.com/DarthVeigar/llm-wiki/blob/main/vault/CLAUDE.md). That is the contract the gardener follows, and it takes care of all of the above.
+If you use Claude Code, point it at [`vault/CLAUDE.md`](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/vault/CLAUDE.md). That is the contract the gardener follows, and it takes care of all of the above.
