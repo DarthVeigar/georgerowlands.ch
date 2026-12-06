@@ -13,6 +13,7 @@ pub mod links;
 /// embedding model, which `lint` and `fetch` have no reason to build.
 #[cfg(feature = "search")]
 pub mod search;
+pub mod sources;
 pub mod vault;
 
 pub use error::WikiError;

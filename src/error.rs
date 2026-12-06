@@ -22,6 +22,8 @@ pub enum WikiError {
     Http { url: String, source: Box<ureq::Error> },
     /// A fetch input was invalid (e.g. an unparseable arXiv id).
     Fetch(String),
+    /// Registering a source failed (outside raw/, duplicate content, private with a url).
+    Source(String),
     /// A LanceDB (search index) operation failed.
     #[cfg(feature = "search")]
     LanceDb(lancedb::Error),
@@ -59,6 +61,7 @@ impl fmt::Display for WikiError {
             WikiError::Json(source) => write!(f, "json error: {source}"),
             WikiError::Http { url, source } => write!(f, "http request to {url} failed: {source}"),
             WikiError::Fetch(msg) => write!(f, "fetch error: {msg}"),
+            WikiError::Source(msg) => write!(f, "source error: {msg}"),
             #[cfg(feature = "search")]
             WikiError::LanceDb(source) => write!(f, "search index error: {source}"),
             #[cfg(feature = "search")]
@@ -92,7 +95,7 @@ impl std::error::Error for WikiError {
             WikiError::Tokenizer(source) => Some(&**source),
             #[cfg(feature = "search")]
             WikiError::Embed(_) => None,
-            WikiError::VaultNotFound(_) | WikiError::Fetch(_) => None,
+            WikiError::VaultNotFound(_) | WikiError::Fetch(_) | WikiError::Source(_) => None,
         }
     }
 }

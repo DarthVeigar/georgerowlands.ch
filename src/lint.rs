@@ -9,6 +9,7 @@ use serde::Serialize;
 
 use crate::frontmatter::{Frontmatter, Meta, PageType};
 use crate::links;
+use crate::sources::{self, Manifest, Registry};
 use crate::vault::{Page, Vault};
 
 /// Allowed tags, mirroring the taxonomy in `vault/CLAUDE.md`.
@@ -58,6 +59,13 @@ pub fn run(vault: &Vault) -> Report {
     let mut findings = Vec::new();
     let slugs = vault.slugs();
     let linked = inbound_targets(vault);
+    let registry = match sources::load_registry(&vault.root) {
+        Ok(r) => r,
+        Err(e) => {
+            findings.push(file_err(sources::REGISTRY_FILE, "registry", format!("cannot read: {e}")));
+            Registry::new()
+        }
+    };
 
     for page in &vault.pages {
         check_frontmatter(page, &mut findings);
@@ -65,13 +73,45 @@ pub fn run(vault: &Vault) -> Report {
         check_images(page, &mut findings);
         check_notebooks(page, vault, &mut findings);
         check_orphan(page, &linked, &mut findings);
+        check_raw_names(&page.rel, &page.body, &mut findings);
         if let Meta::Valid(fm) = &page.meta {
             check_tags(page, fm, &mut findings);
-            check_sources(page, fm, vault, &slugs, &mut findings);
+            check_sources(page, fm, &registry, &slugs, &mut findings);
         }
     }
 
+    let log = fs::read_to_string(vault.root.join(LOG_FILE)).unwrap_or_default();
+    check_raw_names(LOG_FILE, &log, &mut findings);
+    check_registry(vault, &registry, &log, &mut findings);
+
     Report { findings, pages: vault.pages.len() }
+}
+
+const LOG_FILE: &str = "log.md";
+
+/// A note body or the log names a raw file (`raw/lectures/x.pdf`) instead of citing its id.
+/// The bare layer folders (`raw/papers/`) are fine: they name no source.
+fn check_raw_names(file: &str, text: &str, out: &mut Vec<Finding>) {
+    let re = regex::Regex::new(r"raw/[a-z]+/[A-Za-z0-9_*{]").expect("valid regex");
+    for (i, line) in text.lines().enumerate() {
+        if let Some(m) = re.find(line) {
+            out.push(Finding {
+                severity: Severity::Error,
+                page: file.to_string(),
+                line: Some(i + 1),
+                rule: "raw-name",
+                message: format!("names a raw file ({}...): cite it as src:<id> instead", m.as_str()),
+            });
+        }
+    }
+}
+
+/// A finding about a vault file rather than a page (the registry or the manifest).
+fn file_err(file: &str, rule: &'static str, message: String) -> Finding {
+    Finding { severity: Severity::Error, page: file.to_string(), line: None, rule, message }
+}
+fn file_warn(file: &str, rule: &'static str, message: String) -> Finding {
+    Finding { severity: Severity::Warning, page: file.to_string(), line: None, rule, message }
 }
 
 fn err(page: &Page, line: Option<usize>, rule: &'static str, message: String) -> Finding {
@@ -222,28 +262,87 @@ fn check_tags(page: &Page, fm: &Frontmatter, out: &mut Vec<Finding>) {
     }
 }
 
-fn check_sources(page: &Page, fm: &Frontmatter, vault: &Vault, slugs: &HashSet<&str>, out: &mut Vec<Finding>) {
-    // `sources` entries: either [[wikilinks]] or paths into the vault.
-    for src in &fm.sources {
-        match links::wikilink_target(src) {
-            Some(slug) if !slugs.contains(slug.as_str()) => {
+fn check_sources(page: &Page, fm: &Frontmatter, registry: &Registry, slugs: &HashSet<&str>, out: &mut Vec<Finding>) {
+    // `sources` entries: [[wikilinks]] to pages, or `src:<id>` into the source registry.
+    for src in fm.sources.iter().chain(fm.raw.iter()) {
+        if let Some(slug) = links::wikilink_target(src) {
+            if !slugs.contains(slug.as_str()) {
                 out.push(err(page, None, "broken-source",
                     format!("source [[{slug}]] has no matching page")));
             }
-            Some(_) => {}
-            None => {
-                if !vault.path_exists(src) {
-                    out.push(err(page, None, "broken-source",
-                        format!("source path not found: {src}")));
-                }
+        } else if let Some(id) = sources::cited_id(src) {
+            if !registry.contains_key(id) {
+                out.push(err(page, None, "broken-source",
+                    format!("source {src} is not in {}", sources::REGISTRY_FILE)));
             }
+        } else {
+            out.push(err(page, None, "source-path",
+                format!("cite raw sources by id, not by path: register {src} with `wiki source add`")));
         }
     }
-    // `raw:` is always a path relative to the vault root.
-    if let Some(raw) = &fm.raw {
-        if !vault.path_exists(raw) {
-            out.push(err(page, None, "broken-source",
-                format!("raw source not found: {raw}")));
+}
+
+/// Registry-wide checks. Without the private `raw/` repo only the public half can be
+/// checked. With it, every registered file must exist and still hash to its id, which is
+/// what keeps `raw/` immutable.
+fn check_registry(vault: &Vault, registry: &Registry, log: &str, out: &mut Vec<Finding>) {
+    let file = sources::REGISTRY_FILE;
+    for (id, src) in registry {
+        if src.private && src.url.is_some() {
+            out.push(file_err(file, "private-source", format!("{id} is private but has a url")));
+        }
+    }
+    // The log counts as citing whatever it records having captured.
+    let in_log: Vec<&str> = log
+        .match_indices(sources::PREFIX)
+        .filter_map(|(i, _)| log.get(i + sources::PREFIX.len()..i + sources::PREFIX.len() + sources::ID_LEN))
+        .collect();
+    let cited: HashSet<&str> = vault
+        .pages
+        .iter()
+        .filter_map(|p| match &p.meta {
+            Meta::Valid(fm) => Some(fm.sources.iter().chain(fm.raw.iter())),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|s| sources::cited_id(s))
+        .chain(in_log)
+        .collect();
+    // Hidden sources (my own earlier notes) can be registered for the record without a citation.
+    for (id, src) in registry {
+        if !src.hidden && !cited.contains(id.as_str()) {
+            out.push(file_warn(file, "unused-source", format!("{id} is registered but no page cites it")));
+        }
+    }
+
+    let manifest: Manifest = match sources::load_manifest(&vault.root) {
+        Ok(Some(m)) => m,
+        Ok(None) => return, // a public clone: raw/ is not here to check
+        Err(e) => {
+            out.push(file_err(sources::MANIFEST_FILE, "manifest", format!("cannot read: {e}")));
+            return;
+        }
+    };
+    let file = sources::MANIFEST_FILE;
+    for id in registry.keys() {
+        if !manifest.contains_key(id) {
+            out.push(file_err(file, "manifest", format!("{id} is registered but has no file in the manifest")));
+        }
+    }
+    for (id, rel) in &manifest {
+        if !registry.contains_key(id) {
+            out.push(file_warn(file, "manifest", format!("{id} ({rel}) is not in {}", sources::REGISTRY_FILE)));
+        }
+        let path = vault.root.join("raw").join(rel);
+        if !path.exists() {
+            out.push(file_err(file, "missing-source", format!("{id}: raw/{rel} does not exist")));
+            continue;
+        }
+        match sources::hash_source(&path) {
+            Ok(hash) if !hash.starts_with(id.as_str()) => out.push(file_err(file, "source-changed",
+                format!("raw/{rel} no longer matches {id}: raw sources are immutable"))),
+            Ok(_) => {}
+            Err(e) => out.push(file_err(file, "missing-source", format!("{id}: {e}"))),
         }
     }
 }

@@ -9,3 +9,5 @@ sources: []
 ---
 
 Valid frontmatter except the tag is outside the taxonomy (planted unknown-tag). Links to [[good]].
+
+It also names a raw file in its body, `raw/lectures/deck.pdf` (planted raw-name).

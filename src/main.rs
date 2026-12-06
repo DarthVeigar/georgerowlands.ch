@@ -7,7 +7,7 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand, ValueEnum};
 
 use wiki::error::WikiError;
-use wiki::{fetch, lint, Vault};
+use wiki::{fetch, lint, sources, Vault};
 
 #[derive(Parser)]
 #[command(name = "wiki", version, about = "Deterministic helper for the LLM-wiki vault")]
@@ -22,6 +22,43 @@ struct Cli {
 
     #[command(subcommand)]
     command: Command,
+}
+
+#[derive(Subcommand)]
+enum SourceAction {
+    /// Register a file or directory under raw/ and print the id pages should cite.
+    Add {
+        /// The source, as raw/..., a path under raw/, or a path from the working directory.
+        path: PathBuf,
+        /// What it is.
+        #[arg(long, value_enum)]
+        kind: SourceKind,
+        /// The work's title. For a private source, only a general label such as its course.
+        #[arg(long)]
+        title: String,
+        /// The part of the work, when the file is one of several (e.g. "Chapter 2: Tightness").
+        #[arg(long)]
+        part: Option<String>,
+        /// A public link (arXiv, the book's page, the video).
+        #[arg(long, conflicts_with = "private")]
+        url: Option<String>,
+        /// The file must not be shared: the site shows the title alone.
+        #[arg(long)]
+        private: bool,
+        /// Do not show it on the site at all (my own earlier notes). Implies --private.
+        #[arg(long)]
+        hidden: bool,
+    },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum SourceKind {
+    Paper,
+    Book,
+    Article,
+    Video,
+    Lecture,
+    Notes,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -44,6 +81,11 @@ enum Command {
         /// Do not copy embeddable figures into assets/<slug>/.
         #[arg(long)]
         no_figures: bool,
+    },
+    /// Manage the source registry (pages cite raw sources as `src:<id>`).
+    Source {
+        #[command(subcommand)]
+        action: SourceAction,
     },
     /// Run the search daemon in the foreground: loads the embedding model once
     /// and answers `index`/`search` over a socket in the vault's index dir.
@@ -163,6 +205,26 @@ fn run(cli: &Cli) -> Result<ExitCode, WikiError> {
             match cli.format {
                 Format::Json => println!("{}", serde_json::to_string_pretty(&fetched)?),
                 Format::Human => print_fetch(&fetched),
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Source { action: SourceAction::Add { path, kind, title, part, url, private, hidden } } => {
+            let kind = kind.to_possible_value().expect("every kind has a name").get_name().to_string();
+            let source = sources::Source {
+                kind,
+                title: title.clone(),
+                part: part.clone(),
+                url: url.clone(),
+                private: *private || *hidden,
+                hidden: *hidden,
+            };
+            let added = sources::add(&vault.root, path, source)?;
+            match cli.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&added)?),
+                Format::Human if added.existing => {
+                    println!("already registered: raw/{} is src:{}", added.path, added.id)
+                }
+                Format::Human => println!("registered raw/{} as src:{}", added.path, added.id),
             }
             Ok(ExitCode::SUCCESS)
         }

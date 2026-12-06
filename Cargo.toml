@@ -11,6 +11,7 @@ regex = "1.12.4"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
 serde_yaml_ng = "0.10.0"
+sha2 = "0.10"
 tar = "0.4.46"
 ureq = "3.3.0"
 walkdir = "2.5.0"
