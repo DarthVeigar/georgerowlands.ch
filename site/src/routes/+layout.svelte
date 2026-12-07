@@ -20,7 +20,7 @@
 	let routeKind = $derived(
 		page.route.id === '/'
 			? 'home'
-			: page.route.id === '/[...path]' || page.route.id === '/notes'
+			: page.route.id === '/[...path]' || page.route.id === '/notes' || page.route.id === '/user'
 				? 'note'
 				: 'default'
 	);
