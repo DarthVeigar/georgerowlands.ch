@@ -6,6 +6,23 @@ This is a personal ML-research knowledge base built on Karpathy's "LLM-wiki" pat
 
 Inside the vault section below, paths are relative to `vault/` (`raw/`, `concepts/`, `index.md`); paths to the rest of the repository start with its folder (`notebooks/`, `site/`, `src/`).
 
+## Hard rules
+
+These hold in every task, whether or not a skill is loaded:
+
+- **Never edit `raw/`.** Sources are immutable. Corrections go into the pages.
+- **Never name a raw file in anything public.** Pages, the log and commit messages cite a source only as `src:<id>`. Private course material is described at course level only (see Sources registry). `wiki lint` enforces the mechanical part of this.
+- **Run `wiki lint` after a batch of edits** and fix every error before you finish.
+- **Append to `log.md`** for every operation that changes the vault (see `log.md` entry format).
+- **Ask before large rewrites** of existing pages, and before deleting anything.
+
+## A typical session
+
+1. Read this file, `vault/index.md` and the end of `vault/log.md`.
+2. Pick the skill for the task (table below) and follow it.
+3. Lint, then append the log entry.
+4. Commit: vault changes in this repository, new sources in `vault/raw/` (the private `digital-garden-sources` repository).
+
 ## Repository
 
 - `vault/`: the knowledge base (an Obsidian vault): `concepts/`, `papers/`, `assets/`, `index.md`, `navigation.json`, `log.md`, `sources.json`, and `raw/` (a separate private repository, see Layers).
@@ -55,14 +72,15 @@ Pages never name a raw file. Every raw source a page draws on is registered once
 
 ## Query
 
-**Query:** consult `index.md` and read the relevant pages, then answer with citations to page names. File a substantial answer as a new concept page if it has lasting value. (Full-text `wiki search` is planned but not built yet.)
+**Query:** consult `index.md` and read the relevant pages, then answer with citations to page names. File a substantial answer as a new concept page if it has lasting value. (`wiki search`, a hybrid keyword and meaning search, exists only in builds with the optional `search` feature, see the README. The build on this server has no `search` feature, so use `index.md` and grep here.)
 
 ## Tooling contract (`wiki` CLI, called via Bash)
 
 - `wiki fetch <arxiv-id-or-url> [--slug NAME] [--no-figures]`: download the PDF and LaTeX e-print into `raw/papers/<slug>.pdf` and `raw/papers/<slug>-src/`, and copy embeddable figures into `assets/<slug>/`. Run this first when ingesting an arXiv paper.
 - `wiki source add <path> --kind <kind> --title "<title>" [--url <url> | --private | --hidden]`: register a file or directory under `raw/` in `sources.json` and `raw/manifest.json`, and print the `src:<id>` to cite.
 - `wiki lint [--format json]`: run after a batch of edits; it exits non-zero on errors. Invoke it from the repo root. Default vault is `./vault` (or `$WIKI_PATH`); pass `--vault <path>` to override.
-- Planned (not built yet): `wiki search`, `wiki export`.
+- `wiki serve`, `wiki index`, `wiki search`, `wiki stop`: the optional hybrid search, only in builds with the `search` feature (see the README). This server's build does not have it.
+- Planned (not built yet): `wiki export`.
 
 ## `log.md` entry format
 

@@ -5,6 +5,8 @@ description: "Rules for writing or editing any page in the vault (concepts/, pap
 
 # Writing vault pages
 
+Use this skill whenever you create or change a page in `concepts/` or `papers/`. It covers the page itself, top to bottom: the frontmatter, where the page lives and what it is called, how it links to other pages, the tags it may carry, how its prose is written, and how callouts and code blocks are formatted. For maths, read `notation.md` in this folder before writing any formula. For figures and notebook cells, use the `figures` and `notebooks` skills.
+
 Binding conventions for everything written in this wiki: prose style first, then math notation. These rules are not optional; the agent and the `wiki lint` checks both assume them.
 
 These conventions are an **authoring reference for the agent, not reader-facing content**. Apply them silently: never cite them in a note's prose (no "symbols follow the style guide") and never link to them from a note body to pad the link count.
@@ -99,3 +101,13 @@ Comment style in snippets:
 
 - Never pad comments with tabs or spaces to align them. Put a comment on its own line above the code it describes, or inline with a single space after the code.
 - Do not number or enumerate comments (`# 1. …`, `# 2. …`) unless the enumeration genuinely belongs there, such as a docstring describing ordered steps.
+
+## Before you finish a page
+
+- The frontmatter is complete and valid, its tags come from the taxonomy, and `sources` cites registry ids and wikilinks only.
+- The filename is lowercase and hyphenated, and the title is a short noun phrase.
+- A new page is in `navigation.json` and `index.md`, and at least one other page links to it.
+- Links sit at their first meaningful mention, with no link-dump footers.
+- No em dashes and no semicolons in prose, headings are in sentence case, and each key term is bold where it is defined.
+- Every symbol follows `notation.md` and is defined on first use.
+- `wiki lint` passes.

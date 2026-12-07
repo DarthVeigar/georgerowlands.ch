@@ -5,6 +5,13 @@ description: "Embedding executed notebook cells into concept pages and authoring
 
 # Notebook embeds
 
+Use this skill when a page shows code together with its result, or when you write or run a notebook in `notebooks/`. In short:
+
+1. Decide whether an embed is right at all (When to embed).
+2. Write or extend the notebook in `notebooks/<topic>/`, keep plotting boilerplate in untagged helper cells, and tag the cells to embed.
+3. Execute the notebook so the outputs are stored, and commit the executed `.ipynb`.
+4. Add the `notebook` directive to the page, and run `wiki lint`.
+
 ## When to embed
 
 When the **output** is the payoff (a printed result that confirms a worked example, a plot that comes out of real computation, a table), embed an executed notebook cell rather than pasting a static block. Author the notebook in the repo-level `notebooks/` uv workspace, tag the cells, and reference them by tag (or by index, an index range `N-M`, or a tag range `first..last`):
@@ -46,3 +53,10 @@ Use an **`interactive`** cell (a real ipywidget the reader can drive live, opt-i
   ````
 
   A live cell must either be **self-contained** or declare prerequisite code-cell tags on a `setup:` line. Setup cells execute invisibly in order, in the same browser kernel, before the visible interactive cell. This lets a normal multi-cell notebook reuse one corpus and implementation without copying them into the widget cell. Keep setup cells limited to data, imports, and definitions that the live cell needs. In the standalone `.ipynb`, place those cells before the widget and run the notebook in order. Use real `ipywidgets`/`anywidget` so the widget works in both environments. Author the widget with **anywidget** (its `_esm` builds clean DOM, e.g. `.bpe-slider`); put **all styling in `site/src/app.css`** (`.note .nb-live …`), not in the cell's `_css`. The thebe runtime is self-hosted: `site/scripts/sync-thebe.mjs` vendors it into `static/thebe/` at build (nothing loads until the reader opts in). It is pure progressive enhancement over the static output.
+
+## Before you finish
+
+- The notebook was executed after the last change, and the executed `.ipynb` is committed.
+- Every embedded cell is addressed by tag.
+- An `interactive` cell is either self-contained or lists its `setup:` cells, and its styling lives in `site/src/app.css`.
+- `wiki lint` passes.

@@ -5,6 +5,14 @@ description: "Rules for figures in the vault: where images live and how they are
 
 # Figures
 
+Use this skill whenever a page gains, loses or changes a figure. The first question is always where the figure should come from:
+
+- **The source already has it** (a paper's architecture diagram, a results plot, a table of numbers): use that image as-is.
+- **It is a plot of data or a function:** generate it from real computation, in a notebook cell when the code is worth keeping, otherwise with a one-time matplotlib script. Never draw it by hand.
+- **It is a schematic** (an architecture, a data flow, a tree, a state machine): draw a clean SVG.
+
+The rules below say where the file goes, how it is embedded, and what each kind of figure must and must not contain.
+
 ## Images
 
 - **Images:** store in `assets/`, one subfolder per **concept page** (`assets/attention/`, `assets/kv-cache/`), except figures pulled from a fetched paper, which live under the **paper slug** (`assets/attention-2017/`). Asset filenames follow the same lowercase-hyphenated style as pages (`qkv-projections.png`, never `attentionMechanism.png`); rename on import if the source uses another style. Embed with **standard relative markdown** using the correct depth from the page: `![alt text](../../../assets/figure.svg)` from a `concepts/<domain>/<track>/` page, `![alt text](../../../../assets/figure.svg)` from the deeper `concepts/<domain>/<area>/<track>/` (e.g. the `large-language-models/` tracks) or `<domain>/<track>/<subtrack>/`, and `![alt text](../assets/figure.svg)` from `papers/` (all render in Obsidian *and* the SvelteKit site). Do **not** use Obsidian-only `![[...]]` embeds for images. **Figure width is settable** with an Obsidian-style hint on the alt text, `![alt|560](../../../assets/figure.svg)`, which sets the rendered width in pixels (the trailing `|<number>`); omit it to use the default width. Use it for wide diagrams that would otherwise be squeezed; the number is capped by the column, and height follows the image's aspect ratio.
@@ -31,3 +39,11 @@ If you find yourself drawing axes, a curve, or a scatter of points in SVG, stop 
 **No caption text inside a figure.** The markdown alt text *is* the caption, and the site renders it below the image. An SVG that ends with its own summary line ("Each query halves the bracket, so...") produces two captions stacked on top of each other, and the one inside the image cannot be restyled, translated, or read by a screen reader as caption text. Keep inside the SVG only what labels its parts: axis names, box and arrow labels, short annotations that point at a specific element. Anything that reads as a sentence about the figure as a whole belongs in the alt text.
 
 **A table of source data is an image, not retyped markdown.** Results tables from a paper follow the same rule as plots: reproduce the source image rather than hand-copying the numbers into a markdown table, which invites transcription errors and drops the original's structure (grouped rows, footnote markers, column headings). Retype a table only when you are building it yourself from several sources, or when it is a short conceptual comparison rather than reported measurements.
+
+## Before you finish
+
+- The figure file is in the right `assets/` subfolder, with a lowercase, hyphenated name.
+- The embed uses standard relative markdown with the right number of `../` for the page's depth.
+- The alt text is the caption, and the image itself holds no caption sentence.
+- Every figure on the page is referenced and explained in the text.
+- `wiki lint` passes, so no image path is broken.

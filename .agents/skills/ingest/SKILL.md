@@ -7,6 +7,14 @@ description: "Workflow for adding a source to the vault and turning it into page
 
 Follow the `writing` skill for every page you write, the `figures` skill for its figures, and the log rules in `AGENTS.md`.
 
+## Steps at a glance
+
+1. **Capture and register the source.** For an arXiv paper, `wiki fetch` does the capture (see Ingesting an arXiv paper). Anything else goes into the matching `raw/` subfolder by hand. Then `wiki source add` gives it an id. A published source (paper, book, article, video) gets its title and a link. Course material gets `--private` and a course-level title, such as `ETH Zurich, Large Language Models`. My own earlier notes get `--hidden`.
+2. **Read before writing.** Read the whole source, then `index.md` and the existing pages it touches.
+3. **Write the pages,** following Ingest a source below and the `writing` skill. My earlier garden notes follow their own rules, under Ingesting personal garden notes.
+4. **Add figures and notebook cells** where they help, with the `figures` and `notebooks` skills.
+5. **Finish:** update `navigation.json` and `index.md`, append the log entry, run the `review` skill's mechanical pass, and commit the source in `raw/` and the pages here.
+
 ## Ingest a source
 
 1. Add the source to the right `raw/` subdir (if captured) and register it with `wiki source add` (see Sources registry in `AGENTS.md`); never edit it afterward. Decide public or private by whether the source itself is published: papers, books, blog posts and videos are public, course material is private.
@@ -31,3 +39,12 @@ When the author explicitly marks a set of notes as less certain and grants broad
 Cross-linking is part of ingestion. Link the first meaningful mention of every existing prerequisite, statistical concept, mathematical operation, or related canonical page that helps the reader follow the explanation. Check across track boundaries, such as a machine-learning derivation using expectation and variance or a probability page using eigendecomposition. Put those links in the explanation itself, following the general link rules in the `writing` skill.
 
 After ingesting or revising a garden note, compare the canonical pages against the complete source. Confirm that every omission is an empty placeholder, a superseded mistake, accidental repetition, or an explicitly documented scope decision. Store the unmodified source under `raw/` so the editorial choices remain auditable.
+
+## Before you finish
+
+- Every source the new pages draw on is registered, and the pages cite it as `src:<id>`.
+- No page, log line or commit message names a raw file, a lecturer, a deck or a slide of a private course.
+- Each idea lives in one concept page, and paper pages stay thin.
+- `navigation.json`, `index.md` and `log.md` are updated.
+- `wiki lint` passes.
+- The new source is committed in `vault/raw/`, and the pages in this repository.
