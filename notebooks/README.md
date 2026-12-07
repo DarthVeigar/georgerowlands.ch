@@ -2,7 +2,7 @@
 
 A [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) of small,
 exploratory notebooks. Specific **cells** are embedded into wiki concept pages (code +
-output) via the `notebook` fenced directive — see `vault/CLAUDE.md`.
+output) via the `notebook` fenced directive — see the `notebooks` skill in `.agents/skills/`.
 
 Each subdirectory is a workspace **member** with its own `pyproject.toml` (its own
 dependencies), all resolved into one shared `uv.lock` and `.venv`. Jupyter itself lives in

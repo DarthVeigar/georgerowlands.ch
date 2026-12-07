@@ -9,8 +9,9 @@ This is the fourth version of the garden, after [MkDocs in 2021](https://github.
 ## Layout
 
 ```
+AGENTS.md     # the agent contract, for any agent (CLAUDE.md imports it)
+.agents/skills/  # the detailed rules, one skill per task: writing, ingest, figures, notebooks, review
 vault/        # the knowledge base, an Obsidian vault
-  CLAUDE.md   # the contract: schema, conventions, agent workflow
   index.md    # catalog of pages by topic
   log.md      # append-only activity log
   sources.json  # registry of every source the notes cite, by content hash
@@ -36,7 +37,7 @@ wiki fetch <arxiv-id-or-url>
 wiki source add <path> --kind paper --title "<title>" --url <url>
 ```
 
-- `lint` runs the mechanical checks: broken links, orphans, frontmatter, assets and notebook embeds. Semantic linting (contradictions, stale claims, gaps) stays with the agent, see `vault/CLAUDE.md`.
+- `lint` runs the mechanical checks: broken links, orphans, frontmatter, assets and notebook embeds. Semantic linting (contradictions, stale claims, gaps) stays with the agent, see the `review` skill in `.agents/skills/`.
 - `fetch` downloads an arXiv paper (PDF, LaTeX source and figures) into `vault/raw/papers/`.
 - `source add` registers a file under `vault/raw/` and prints the `src:<id>` that notes cite. Course material is added with `--private` and a course-level title instead of a url.
 - `--format json` gives agent-readable output. The vault defaults to `./vault`, override it with `--vault PATH` or `WIKI_PATH`.

@@ -1,5 +1,5 @@
 //! The mechanical lint pass. Semantic checks (contradictions, stale claims,
-//! gaps) are the agent's job; see `vault/CLAUDE.md`.
+//! gaps) are the agent's job; see the `review` skill.
 
 use std::collections::HashSet;
 use std::fs;
@@ -12,7 +12,7 @@ use crate::links;
 use crate::sources::{self, Manifest, Registry};
 use crate::vault::{Page, Vault};
 
-/// Allowed tags, mirroring the taxonomy in `vault/CLAUDE.md`.
+/// Allowed tags, mirroring the taxonomy in `.agents/skills/writing/SKILL.md`.
 const TAXONOMY: &[&str] = &[
     "architecture", "cnn", "transformer", "optimization", "training", "math",
     "linear-algebra", "probability", "generative", "diffusion", "attention",

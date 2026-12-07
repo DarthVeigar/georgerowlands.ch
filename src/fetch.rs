@@ -4,7 +4,7 @@
 //! keeps every `.tex`, `.bbl`, and figure), and copies already-embeddable
 //! figures into `assets/<slug>/`. It does NOT try to find the "main" `.tex` or
 //! flatten includes: reading and assembling the LaTeX, and choosing which
-//! figures to use, is the agent's job (see `vault/CLAUDE.md`).
+//! figures to use, is the agent's job (see `AGENTS.md`).
 
 use std::fs;
 use std::io::Read;

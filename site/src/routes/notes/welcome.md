@@ -87,7 +87,7 @@ $$
 \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 $$
 
-The maths is rendered when the site is built, not in your browser, so pages load fast and look the same in Obsidian and on the site. To keep the notation consistent across hundreds of notes, every note follows my [style guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/vault/style-guide.md).
+The maths is rendered when the site is built, not in your browser, so pages load fast and look the same in Obsidian and on the site. To keep the notation consistent across hundreds of notes, every note follows my [notation guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/.agents/skills/writing/notation.md).
 
 ### Figures
 
@@ -133,8 +133,8 @@ Do you enjoy the content and want to contribute to the garden by adding some new
 
 - Filenames are lowercase and hyphenated, like `multi-head-attention.md`, and must be unique across the whole vault, because wikilinks only use the filename.
 - Every note starts with frontmatter: its title, type, tags, status and sources.
-- Prose and maths follow the [style guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/vault/style-guide.md). If a symbol is not defined there yet, you can of course add it.
+- Prose and maths follow the [style guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/.agents/skills/writing/SKILL.md) and its [notation guide](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/.agents/skills/writing/notation.md). If a symbol is not defined there yet, you can of course add it.
 - A new note is added to `vault/navigation.json`, which places it in the sidebar, and to `vault/index.md`, the catalog of all notes.
 - `wiki lint` checks the vault for broken links, orphaned notes, bad frontmatter and missing figures, and should pass before you open a pull request.
 
-If you use Claude Code, point it at [`vault/CLAUDE.md`](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/vault/CLAUDE.md). That is the contract the gardener follows, and it takes care of all of the above.
+If you use an AI agent such as Claude Code, point it at [`AGENTS.md`](https://github.com/DarthVeigar/georgerowlands.ch/blob/main/AGENTS.md). That is the contract the gardener follows, and it takes care of all of the above.

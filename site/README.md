@@ -49,7 +49,7 @@ detail); they run in the order configured in `svelte.config.js`:
 ### Notebook embeds
 
 A fenced `notebook` directive pulls executed cells from `../notebooks` into a page (authoring
-and the `notebooks/` workspace are documented in `vault/CLAUDE.md`). Cells are listed by tag
+and the `notebooks/` workspace are documented in the `notebooks` skill in `.agents/skills/`). Cells are listed by tag
 (preferred), a 1-based index, an index range `N-M`, or a tag range `first..last`.
 `notebook-embed.js` reads the committed, executed `.ipynb` at build time and emits a code plate
 plus a styled output block (stdout, matplotlib PNGs, pandas tables), so the static site builds
