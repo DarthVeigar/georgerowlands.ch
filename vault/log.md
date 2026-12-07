@@ -4119,3 +4119,9 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - a site bug found while verifying: a `\x80` or `\x00` escape in an embedded notebook cell renders as a raw byte. The cell was rewritten with `bytes([0x80])` and `bytes(1)` to avoid it. The escape handling itself is not fixed
 
 - verified 413 pages with clean wiki lint and a successful production build, and all four pages in Chromium at 1280 and 390 px: no KaTeX errors, no broken images, no console errors
+
+## [2026-12-07] revise | The contract and style guide split into AGENTS.md and skills
+
+- moved `vault/CLAUDE.md` and `vault/style-guide.md` into a root `AGENTS.md`, which every agent reads (Claude Code through a one-line `CLAUDE.md` that imports it), and five skills under `.agents/skills/`: `writing` (with `notation.md`), `ingest`, `figures`, `notebooks` and `review`. `.claude/skills` links to the same folder for Claude Code
+- copied every block verbatim and changed only the cross-references, so all 443 sentences of the two files are either present word for word or accounted for (headings, the old page's own frontmatter, and references that now point at the skills)
+- removed the style guide's vault page with it, so its `Reference` entry in `index.md` and the one `[[style-guide]]` link in a note body were removed, and the site, READMEs and code comments now link the new files

@@ -10,7 +10,7 @@ sources: []
 
 # Index
 
-Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] for writing and math conventions, and `CLAUDE.md` for the workflow.
+Catalog of pages by topic. Append new pages here on ingest. Writing and math conventions are in the `writing` skill (`.agents/skills/writing/`), and the workflow in `AGENTS.md`, both at the repository root.
 
 ## Concepts
 
@@ -598,6 +598,3 @@ Catalog of pages by topic. Append new pages here on ingest. See [[style-guide]] 
 - [[glove-2014]]: "GloVe: Global Vectors for Word Representation" (Pennington et al., 2014), count-based word vectors.
 - [[implicit-mf-2014]]: "Neural Word Embedding as Implicit Matrix Factorization" (Levy & Goldberg, 2014), SGNS = shifted-PMI factorization.
 
-## Reference
-
-- [[style-guide]]: binding writing and math style guide.
