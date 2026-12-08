@@ -2,7 +2,7 @@ I'm an MSc Computer Science student at **ETH Zurich** (Machine Intelligence, wit
 
 I'm interested in all of **machine learning**, from linear classifiers, regression and decision trees to transformers, linear attention, autoencoders and diffusion models, and in the systems needed to train large models. I also love **algorithms**, especially dynamic programming, greedy algorithms, graph algorithms, and linear and integer programming. At heart, I'm still a **software engineer** who cares about clean, simple code and good tooling.
 
-You can find me on [GitHub](https://github.com/DarthVeigar), [LinkedIn](https://www.linkedin.com/in/georgerowlands/) and [Google Scholar](https://scholar.google.com/citations?user=_NDsCqkAAAAJ&hl=en).
+You can find me on [GitHub](https://github.com/DarthVeigar), [LinkedIn](https://www.linkedin.com/in/georgerowlands/) and [Google Scholar](https://scholar.google.com/citations?user=_NDsCqkAAAAJ&hl=en), or read my [CV](https://drive.google.com/file/d/1XrjAkhS9-MWsq9aHrNv8hpWJxQ8eJnYB/view?usp=sharing).
 
 ## Projects
 
