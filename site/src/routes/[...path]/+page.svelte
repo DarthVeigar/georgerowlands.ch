@@ -7,6 +7,7 @@
 	import { enhanceFigures } from '$lib/figure-flip';
 	import { enhanceLightbox } from '$lib/figure-lightbox';
 	import { enhanceNotebooks } from '$lib/notebook-interactive';
+	import { enhanceIslands } from '$lib/notebook-islands';
 
 	let { data } = $props();
 	let Note = $derived(data.component);
@@ -36,11 +37,13 @@
 		const unflip = enhanceFigures(article);
 		const unzoom = enhanceLightbox(article);
 		const unmountNb = enhanceNotebooks(article);
+		const unmountIslands = enhanceIslands(article);
 		return () => {
 			stops.forEach((stop) => stop());
 			unflip();
 			unzoom();
 			unmountNb();
+			unmountIslands();
 		};
 	});
 

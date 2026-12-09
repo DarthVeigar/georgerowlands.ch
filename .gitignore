@@ -24,6 +24,8 @@ site/build
 # are not (notebooks re-download datasets on demand; the stored cell outputs are enough).
 notebooks/.venv
 notebooks/*/data/
+# marimo's per-notebook cache (persistent_cache results, e.g. trained models) and session state
+notebooks/*/__marimo__/
 **/.ipynb_checkpoints
 
 # Kimi Code project-local settings (machine-specific workspace dirs)

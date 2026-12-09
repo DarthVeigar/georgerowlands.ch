@@ -16,6 +16,15 @@
 // .ipynb under <repo>/notebooks/; its outputs are read straight from the JSON, so the site
 // builds with no Python runtime. Mirrors callout-syntax.js: runs before mdsvex, only on
 // .md/.svx, and leaves directives inside outer fenced blocks alone.
+//
+// A marimo notebook is referenced by its .py source (`variational-autoencoders/explore.py`).
+// Its cells are read from the .ipynb that notebooks/run.py exports next to it (with outputs),
+// and a cell's tag is its marimo cell name (the cell function's name). With `interactive`, a
+// marimo cell becomes a marimo island: the stored output is pre-rendered, and the islands
+// runtime (loaded by notebook-islands.ts) runs the cell live in the browser through Pyodide.
+// All island cells of one notebook on a page form ONE reactive marimo app, so every cell is
+// emitted once per page: `setup:` cells run invisibly (they are only in the app's payload),
+// and a slider in one embed can drive a plot in another.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -68,6 +77,41 @@ function resolveNotebook(/** @type {string | undefined} */ filename, /** @type {
 	return path.join(repoRoot, 'notebooks', rel);
 }
 
+/** Decode the HTML entities marimo writes into attribute values. */
+const unescHtml = (/** @type {string} */ s) =>
+	s
+		.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+		.replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+		.replace(/&quot;/g, '"')
+		.replace(/&lt;/g, '<')
+		.replace(/&gt;/g, '>')
+		.replace(/&amp;/g, '&');
+
+/**
+ * A plot inside a mixed marimo output (e.g. mo.vstack([slider, figure])) is stored as a
+ * <marimo-mime-renderer>, which only draws once marimo's JavaScript runs. Swap each image
+ * bundle for a plain <img>, so the stored output shows without it (a live run replaces it).
+ */
+function staticMimeBundles(/** @type {string} */ html) {
+	return html.replace(
+		/<marimo-mime-renderer data-mime='([^']*)' data-data='([^']*)'><\/marimo-mime-renderer>/g,
+		(all, mime, data) => {
+			try {
+				if (JSON.parse(unescHtml(mime)) !== 'application/vnd.marimo+mimebundle') return all;
+				const bundle = JSON.parse(JSON.parse(unescHtml(data)));
+				const png = bundle['image/png'];
+				if (typeof png !== 'string' || !png.startsWith('data:image/png;base64,')) return all;
+				// shown at the width marimo meant (as its own renderer does), capped by the column
+				const width = Number(bundle.__metadata__?.['image/png']?.width);
+				const style = width > 0 ? ` style="width: ${Math.round(width)}px"` : '';
+				return `<img class="nb-mimg" alt="notebook output" src="${png}"${style} />`;
+			} catch {
+				return all;
+			}
+		}
+	);
+}
+
 /** Render one cell's stored outputs into a single-line raw-HTML string (no blank lines). */
 function renderOutputs(/** @type {any} */ cell) {
 	/** @type {string[]} */
@@ -84,12 +128,16 @@ function renderOutputs(/** @type {any} */ cell) {
 			if (data['image/png']) {
 				const b64 = asText(data['image/png']).replace(/\s+/g, '');
 				const alt = escAttr(asText(data['text/plain']) || 'notebook output');
-				parts.push(`<img class="nb-img" alt="${alt}" src="data:image/png;base64,${b64}" />`);
+				// a retina figure records the width it is meant to be shown at (marimo always does,
+				// Jupyter with the retina backend); otherwise .nb-img's default cap applies
+				const width = Number(out.metadata?.['image/png']?.width);
+				const style = width > 0 ? ` style="max-width: ${Math.round(width)}px"` : '';
+				parts.push(`<img class="nb-img" alt="${alt}" src="data:image/png;base64,${b64}"${style} />`);
 			} else if (data['text/html']) {
 				// real HTML (e.g. a pandas table). Drop any notebook-supplied <style> (pandas
 				// ships a scoped block; we theme tables ourselves and its CSS braces would
 				// otherwise be mangled), then keep tags and only neutralise braces/newlines.
-				const html = asText(data['text/html'])
+				const html = staticMimeBundles(asText(data['text/html']))
 					.replace(/<style[\s\S]*?<\/style>/gi, '')
 					.replace(/\{/g, '&lbrace;')
 					.replace(/\}/g, '&rbrace;')
@@ -103,6 +151,61 @@ function renderOutputs(/** @type {any} */ cell) {
 	return parts.join('');
 }
 
+/** True for a marimo notebook reference (its .py source); its cells live in the sibling .ipynb. */
+const isMarimo = (/** @type {string} */ rel) => rel.endsWith('.py');
+
+/** The marimo cell name of an exported cell (marimo writes it to metadata.marimo.name). */
+const marimoName = (/** @type {any} */ cell) => cell?.metadata?.marimo?.name;
+
+/** All tags a cell answers to: its Jupyter tags, plus its marimo cell name. */
+const cellTags = (/** @type {any} */ cell) => [
+	...(cell?.metadata?.tags ?? []),
+	...(marimoName(cell) && marimoName(cell) !== '_' ? [marimoName(cell)] : [])
+];
+
+/** The island app id of a notebook: one reactive marimo app per notebook per page. */
+const appIdOf = (/** @type {string} */ rel) => rel.replace(/\.py$/, '').replace(/[^\w-]+/g, '-');
+
+/**
+ * The marimo code editor an island shows once live, so the reader can edit the cell; the copy
+ * and re-run buttons live on the output, so the editor's own copy button is off. Its id only
+ * has to be unique.
+ * @param {string} source @param {string} id
+ */
+const islandEditor = (source, id) =>
+	`<marimo-ui-element object-id="${id}" random-id="${id}"><marimo-code-editor data-initial-value="${escAttr(JSON.stringify(source))}" data-label="null" data-language="&quot;python&quot;" data-placeholder="&quot;&quot;" data-disabled="false" data-show-copy-button="false" data-debounce="false"></marimo-code-editor></marimo-ui-element>`;
+
+/**
+ * Per-page island state: for each marimo notebook, the cells of its app in notebook order.
+ * @typedef {{ rel: string, version: string, cells: Map<number, { cell: any, visible: boolean }> }} IslandApp
+ * @typedef {Map<string, IslandApp>} IslandApps
+ */
+
+/** One hidden element per island app carrying its payload (base64 JSON), placed at page end. */
+function islandPayloads(/** @type {IslandApps} */ apps) {
+	/** @type {string[]} */
+	const out = [];
+	for (const [appId, app] of apps) {
+		const cells = [...app.cells.entries()]
+			.sort(([a], [b]) => a - b)
+			.map(([, { cell, visible }]) => ({
+				cellId: marimoName(cell),
+				code: asText(cell.source),
+				// a visible cell's stored output is already in its island element on the page;
+				// notebook-islands.ts copies it in here, so it is not shipped twice
+				outputHtml: '',
+				outputMimetype: 'text/html',
+				reactive: true,
+				displayCode: false,
+				displayOutput: visible
+			}));
+		const payload = { schemaVersion: 1, appId, cells };
+		const b64 = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64');
+		out.push(`<div class="nb-islands-payload" hidden data-app-id="${appId}" data-marimo-version="${escAttr(app.version)}" data-payload="${b64}"></div>`, '');
+	}
+	return out;
+}
+
 /** A non-fatal, visible placeholder when a notebook/tag can't be resolved. */
 function missing(/** @type {string} */ msg) {
 	return [`<div class="nb-cell nb-missing">notebook embed: ${esc(msg)}</div>`, ''];
@@ -112,7 +215,8 @@ function missing(/** @type {string} */ msg) {
 function expand(
 	/** @type {string} */ rel,
 	/** @type {string[]} */ body,
-	/** @type {string | undefined} */ filename
+	/** @type {string | undefined} */ filename,
+	/** @type {IslandApps} */ apps
 ) {
 	const joined = body.join('\n');
 	const m = joined.match(/cells\s*:\s*(.+)/);
@@ -127,7 +231,9 @@ function expand(
 	const setupMatch = joined.match(/(?:^|\n)[ \t]*setup\s*:\s*(.+)/);
 	const setupTokens = setupMatch ? setupMatch[1].split(/[\s,]+/).filter(Boolean) : [];
 
-	const file = resolveNotebook(filename, rel);
+	// a marimo notebook's cells (and stored outputs) come from the .ipynb exported next to it
+	const marimo = isMarimo(rel);
+	const file = resolveNotebook(filename, marimo ? rel.replace(/\.py$/, '.ipynb') : rel);
 	/** @type {any} */
 	let nb;
 	try {
@@ -137,12 +243,24 @@ function expand(
 	}
 	const cells = /** @type {any[]} */ (nb.cells ?? []);
 	const isCode = (/** @type {any} */ c) => c && c.cell_type === 'code';
-	const firstTag = (/** @type {any} */ c) => (c.metadata?.tags ?? [])[0];
+	const firstTag = (/** @type {any} */ c) => cellTags(c)[0];
 	/** @param {string} t @returns {number} 0-based position of the code cell tagged `t`, or -1 */
-	const posOfTag = (t) => cells.findIndex((c) => isCode(c) && (c.metadata?.tags ?? []).includes(t));
+	const posOfTag = (t) => cells.findIndex((c) => isCode(c) && cellTags(c).includes(t));
 	const base = rel.split('/').pop() ?? rel;
 	// a GitHub link to the source notebook, shown in each embedded cell's header
 	const ghLink = `<a class="nb-gh" href="${blobUrl(`notebooks/${rel}`)}" target="_blank" rel="noopener" title="view ${escAttr(base)} on GitHub" aria-label="view ${escAttr(base)} on GitHub">${GH_ICON}</a>`;
+
+	// interactive marimo cells become islands of this notebook's page-wide app
+	const islands = interactive && marimo;
+	const appId = appIdOf(rel);
+	/** @type {IslandApp | undefined} */
+	let app;
+	if (islands) {
+		// the islands runtime must match the marimo version that exported the notebook
+		const version = String(nb.metadata?.marimo?.marimo_version ?? '');
+		app = apps.get(appId) ?? { rel, version, cells: new Map() };
+		apps.set(appId, app);
+	}
 
 	/** @type {string[]} */
 	const out = [];
@@ -150,7 +268,9 @@ function expand(
 	for (const tag of setupTokens) {
 		const p = posOfTag(tag);
 		if (p < 0) out.push(...missing(`${rel}: no setup cell tagged "${tag}"`));
-		else setupSources.push(asText(cells[p].source));
+		else if (app) {
+			if (!app.cells.has(p)) app.cells.set(p, { cell: cells[p], visible: false });
+		} else setupSources.push(asText(cells[p].source));
 	}
 	const setupSource = setupSources.join('\n\n');
 	/** Emit one resolved code cell (code plate, plus static output or a live slot). */
@@ -160,7 +280,25 @@ function expand(
 		const longest = Math.max(0, ...[...source.matchAll(/`+/g)].map((x) => x[0].length));
 		const fence = '`'.repeat(Math.max(3, longest + 1));
 		const plate = [`${fence}python title="${base}:${label}"`, source, fence, ''];
-		if (interactive) {
+		if (app) {
+			// a marimo island: the stored output is shown until the islands runtime has run the
+			// cell in the browser; from then on it is live (and the code is editable)
+			const name = marimoName(cell);
+			const pos = cells.indexOf(cell);
+			if (app.cells.get(pos)?.visible) {
+				out.push(...missing(`${rel}: cell "${name}" is already shown live on this page`));
+				return;
+			}
+			app.cells.set(pos, { cell, visible: true });
+			const island =
+				`<marimo-island data-app-id="${appId}" data-cell-id="${escAttr(name)}">` +
+				`<marimo-cell-output>${renderOutputs(cell)}</marimo-cell-output>` +
+				islandEditor(source, `${appId}-${name}-editor`) +
+				`</marimo-island>`;
+			out.push(`<div class="nb-cell nb-island-cell" data-nb-app="${appId}">${ghLink}`, '', ...plate);
+			out.push(`<div class="nb-output nb-island-out"><div class="nb-out-bar">out<span class="nb-island-state"></span></div>${island}</div>`, '');
+			out.push('</div>', '');
+		} else if (interactive) {
 			// runs live client-side (notebook-interactive.ts) from this base64 source; a live
 			// ipywidget has no static output, so just mount a slot for it. Optional setup cells
 			// are executed first in the same kernel but remain hidden.
@@ -224,6 +362,8 @@ export function notebookEmbed() {
 			/** @type {string[]} */
 			const result = [];
 			let inFrontmatter = false;
+			/** @type {IslandApps} */
+			const apps = new Map();
 
 			for (let i = 0; i < lines.length; i++) {
 				const line = lines[i];
@@ -253,7 +393,7 @@ export function notebookEmbed() {
 					const body = [];
 					let j = i + 1;
 					while (j < lines.length && !isClose(lines[j], fence)) body.push(lines[j++]);
-					result.push(...(rel ? expand(rel, body, filename) : missing('directive has no path')));
+					result.push(...(rel ? expand(rel, body, filename, apps) : missing('directive has no path')));
 					i = j; // skip the directive block (and its closing fence)
 				} else {
 					// ordinary fenced block: pass through verbatim to its closing fence
@@ -267,6 +407,8 @@ export function notebookEmbed() {
 				}
 			}
 
+			// each island app's payload (all its cells, visible and setup) goes at the end
+			if (apps.size) result.push('', ...islandPayloads(apps));
 			return { code: result.join('\n') };
 		}
 	};

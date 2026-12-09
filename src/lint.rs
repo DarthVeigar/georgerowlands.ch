@@ -181,6 +181,19 @@ fn check_notebooks(page: &Page, vault: &Vault, out: &mut Vec<Finding>) {
                 format!("embed of notebooks/{} lists no cells", emb.path)));
             continue;
         }
+        // A marimo notebook is referenced by its .py source; its cells (named by their
+        // marimo cell names) are read from the .ipynb that notebooks/run.py exports beside it.
+        let file = if emb.path.ends_with(".py") {
+            let exported = file.with_extension("ipynb");
+            if !exported.exists() {
+                out.push(err(page, line, "missing-notebook",
+                    format!("notebooks/{} has not been exported (run notebooks/run.py)", emb.path)));
+                continue;
+            }
+            exported
+        } else {
+            file
+        };
         match read_notebook(&file) {
             Ok((tags, kinds)) => {
                 for token in emb.tags.iter().chain(&emb.setup_tags) {
@@ -223,7 +236,8 @@ fn parse_index_range(token: &str) -> Option<(usize, usize)> {
     Some(if a <= b { (a, b) } else { (b, a) })
 }
 
-/// A notebook's declared code-cell tags, plus a per-cell "is a code cell" flag in order.
+/// A notebook's declared code-cell tags (Jupyter tags, and marimo cell names in a notebook
+/// exported from marimo), plus a per-cell "is a code cell" flag in order.
 fn read_notebook(file: &Path) -> Result<(HashSet<String>, Vec<bool>), String> {
     let text = fs::read_to_string(file).map_err(|e| e.to_string())?;
     let json: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
@@ -236,6 +250,11 @@ fn read_notebook(file: &Path) -> Result<(HashSet<String>, Vec<bool>), String> {
             if is_code {
                 if let Some(arr) = cell.pointer("/metadata/tags").and_then(|t| t.as_array()) {
                     tags.extend(arr.iter().filter_map(|t| t.as_str()).map(str::to_string));
+                }
+                if let Some(name) = cell.pointer("/metadata/marimo/name").and_then(|n| n.as_str()) {
+                    if name != "_" {
+                        tags.insert(name.to_string());
+                    }
                 }
             }
         }

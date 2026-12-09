@@ -1,6 +1,6 @@
 ---
 name: notebooks
-description: "Embedding executed notebook cells into concept pages and authoring the notebooks behind them: the notebook directive, tags and cell ranges, running notebooks in the notebooks/ uv workspace, when to embed versus paste code, plotting helpers, and interactive ipywidget cells. Use whenever a page embeds or should embed a notebook cell, or a notebook in notebooks/ is written or run."
+description: "Embedding executed notebook cells into concept pages and authoring the notebooks behind them: the notebook directive, tags and cell ranges, running notebooks in the notebooks/ uv workspace, when to embed versus paste code, plotting helpers, interactive ipywidget cells, and marimo notebooks whose cells run live in the browser (islands). Use whenever a page embeds or should embed a notebook cell, or a notebook in notebooks/ is written or run."
 ---
 
 # Notebook embeds
@@ -54,9 +54,24 @@ Use an **`interactive`** cell (a real ipywidget the reader can drive live, opt-i
 
   A live cell must either be **self-contained** or declare prerequisite code-cell tags on a `setup:` line. Setup cells execute invisibly in order, in the same browser kernel, before the visible interactive cell. This lets a normal multi-cell notebook reuse one corpus and implementation without copying them into the widget cell. Keep setup cells limited to data, imports, and definitions that the live cell needs. In the standalone `.ipynb`, place those cells before the widget and run the notebook in order. Use real `ipywidgets`/`anywidget` so the widget works in both environments. Author the widget with **anywidget** (its `_esm` builds clean DOM, e.g. `.bpe-slider`); put **all styling in `site/src/app.css`** (`.note .nb-live …`), not in the cell's `_css`. The thebe runtime is self-hosted: `site/scripts/sync-thebe.mjs` vendors it into `static/thebe/` at build (nothing loads until the reader opts in). It is pure progressive enhancement over the static output.
 
+## marimo notebooks and live cells (islands)
+
+A notebook may instead be a [marimo](https://marimo.io) notebook: a plain `.py` file (`notebooks/<topic>/explore.py`) holding a `marimo.App`. Prefer marimo when cells should run **live** on the page, and for new notebooks generally (clean diffs, no hidden state, reactive cells). The Jupyter notebooks keep working unchanged.
+
+- **Reference the `.py`** in the directive (` ```notebook variational-autoencoders/explore.py `). A cell's tag is its **marimo cell name**, the name of the cell's function (`def vae_loss(...)` in the file, shown as the cell name in the editor). Name every cell you embed, keep names stable, and leave helper cells named too.
+- **Run it** with `cd notebooks && uv run python run.py <topic>`. That executes the notebook and exports `explore.ipynb` next to it, with outputs. The site and `wiki lint` read the exported `.ipynb`, so commit the `.py`, the exported `.ipynb`, and anything the notebook writes to `<topic>/public/`. Edit only the `.py` (`uv run marimo edit <topic>/explore.py`).
+- **Expensive cells** (training) go in `with mo.persistent_cache("name"):` blocks, so a re-run reuses the result until the block's code or inputs change. The cache lives in `__marimo__/` and is not committed. Everything the cell references counts as an input, plotting helpers included (a cell that trains and plots retrains when the plotting changes), so seed the training (`torch.manual_seed`): a re-run then reproduces the numbers a page quotes.
+- **Figure size:** marimo shows a figure at 100 px per inch of `figsize` and records that width with the PNG; the embed shows it at that width, capped by the column. Make full-width figures about 7.5 inches wide, so text appears at its real size. (A Jupyter figure without a recorded width is capped at 460 px.)
+- **Live cells.** With `interactive`, a marimo cell becomes a **marimo island**: the static code plate and the stored output show at once, the page starts Python (Pyodide) in a web worker in the background, and once the cells have run in the reader's browser the code turns into marimo's editor and the output is live, with copy and re-run buttons in its "out · live" bar. All island cells of one notebook on a page form **one reactive app**: a `mo.ui` slider defined in one cell re-runs every cell that reads it. So:
+  - each cell appears at most once per page, either visible (`cells:`) or invisible (`setup:`). A later `setup:` may repeat an earlier cell, and it is only included once,
+  - define UI elements in their own (setup) cell and read `.value` in the visible cell, as marimo requires,
+  - island cells and their setup cells must run in **Pyodide**: NumPy, matplotlib, pandas, scikit-learn and pure-Python packages work, PyTorch does not. Train in normal cells, have a cell write the arrays the live cells need (decoder weights, encodings) to `<topic>/public/`, and decode them with NumPy in the live cells. The site serves `public/` at `/notebooks/<topic>/` (`site/scripts/sync-notebook-assets.mjs`), and a live cell fetches it with `pyodide.http.pyfetch` when `sys.platform == "emscripten"` (see `web_assets` in `variational-autoencoders/explore.py`),
+  - put plotting helpers in a NumPy/matplotlib-only cell so both the static and the live cells can use them.
+- **Styling:** `site/src/app.css` maps marimo's CSS variables onto the site's, and marimo follows the theme toggle by itself (it reads `html[data-theme]`). marimo's widgets and editor live in shadow roots, into which marimo copies the site's stylesheets, so `:host …` rules in `app.css` style their insides. Do not style from inside a cell.
+
 ## Before you finish
 
-- The notebook was executed after the last change, and the executed `.ipynb` is committed.
-- Every embedded cell is addressed by tag.
-- An `interactive` cell is either self-contained or lists its `setup:` cells, and its styling lives in `site/src/app.css`.
+- The notebook was executed after the last change, and the executed `.ipynb` is committed (for a marimo notebook: the `.py`, its exported `.ipynb` and its `public/` files).
+- Every embedded cell is addressed by tag (for marimo, by cell name).
+- An `interactive` cell is either self-contained or lists its `setup:` cells, and its styling lives in `site/src/app.css`. A live marimo cell and its setup cells use no package Pyodide lacks.
 - `wiki lint` passes.

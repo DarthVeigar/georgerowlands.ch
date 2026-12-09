@@ -14,6 +14,9 @@ node_modules
 # vendored thebe + thebe-lite bundles by scripts/sync-thebe.mjs
 /static/thebe
 
+# notebook public/ folders (live marimo cells fetch these), copied by scripts/sync-notebook-assets.mjs
+/static/notebooks
+
 # OS
 .DS_Store
 Thumbs.db

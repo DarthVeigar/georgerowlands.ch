@@ -15,4 +15,10 @@ members = ["*"]
 exclude = [".venv", ".ipynb_checkpoints"]
 
 [dependency-groups]
-dev = ["jupyter>=1.0", "ipykernel>=6", "nbconvert>=7"]
+dev = ["jupyter>=1.0", "ipykernel>=6", "nbconvert>=7", "marimo>=0.26.1", "nbformat>=5"]
+
+# CPU-only PyTorch, used by the variational-autoencoders member (see its tool.uv.sources).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

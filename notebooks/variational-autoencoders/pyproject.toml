@@ -1,0 +1,23 @@
+[project]
+name = "nb-variational-autoencoders"
+version = "0.0.0"
+description = "VAE, conditional VAE and beta-VAE on a toy blob dataset and MNIST (a marimo notebook); cells are embedded into concepts/machine-learning/computer-vision/variational-autoencoders.md"
+requires-python = ">=3.12"
+dependencies = [
+    "marimo>=0.26.1",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "torch>=2.9",
+    "torchvision>=0.24",
+]
+
+# A notebook member, not an installable package: it only contributes its
+# dependencies to the shared workspace environment.
+[tool.uv]
+package = false
+
+# CPU wheels: the models are small MLPs, and the default Linux wheels pull in
+# several GB of CUDA libraries.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

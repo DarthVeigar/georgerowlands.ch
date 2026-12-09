@@ -4125,3 +4125,10 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - moved `vault/CLAUDE.md` and `vault/style-guide.md` into a root `AGENTS.md`, which every agent reads (Claude Code through a one-line `CLAUDE.md` that imports it), and five skills under `.agents/skills/`: `writing` (with `notation.md`), `ingest`, `figures`, `notebooks` and `review`. `.claude/skills` links to the same folder for Claude Code
 - copied every block verbatim and changed only the cross-references, so all 443 sentences of the two files are either present word for word or accounted for (headings, the old page's own frontmatter, and references that now point at the skills)
 - removed the style guide's vault page with it, so its `Reference` entry in `index.md` and the one `[[style-guide]]` link in a note body were removed, and the site, READMEs and code comments now link the new files
+
+## [2026-12-09] revise | Variational autoencoders: a marimo notebook with live cells
+
+- new marimo notebook `notebooks/variational-autoencoders/explore.py`, with its exported `explore.ipynb` and the decoder weights the browser needs in `public/vae-web.npz`: a VAE on a toy moving-blob dataset with a 2-D latent, then MNIST, a conditional VAE, and a β sweep on the blobs
+- `variational-autoencoders`: embedded twelve executed cells (model, loss, training, the toy and MNIST latent spaces, samples, the CVAE, the β sweep) and three live cells that run in the reader's browser: an MNIST latent explorer, CVAE style sliders, and a β slider with latent traversals. Added the Bernoulli likelihood behind the BCE term, posterior collapse, latent traversal and the measured β results
+- site: `interactive` cells of a marimo notebook become marimo islands, which start Python on page load and take on the site's look in both themes; notebook figures now show at the width they record. `wiki lint` checks marimo notebooks through their export
+- `notebooks` skill: a section on marimo notebooks and live cells

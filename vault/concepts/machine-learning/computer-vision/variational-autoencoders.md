@@ -2,7 +2,7 @@
 title: Variational Autoencoders
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-09
 tags: [generative, probability, embeddings, training, theory]
 status: draft
 sources: ["src:1bdf5336f0"]
@@ -222,6 +222,26 @@ $$
 
 which is a mean squared error reconstruction loss.
 
+Pixel intensities in $[0,1]$ also suit a **Bernoulli likelihood**: each pixel is treated as a coin flip whose probability is the decoder's output, so $-\log p_\theta(\mathbf{x} \mid \mathbf{z})$ is the binary cross-entropy (BCE) between the image and its reconstruction. The implementation below uses it, with a small multilayer perceptron (MLP) for each network. The encoder returns $\boldsymbol{\mu}_\phi(\mathbf{x})$ and $\log\boldsymbol{\sigma}_\phi^2(\mathbf{x})$ (a log-variance can take any real value, while a variance must stay positive), and `reparameterize` computes $\mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}$:
+
+```notebook variational-autoencoders/explore.py
+cells: vae_model
+```
+
+The loss is the negative ELBO summed over the batch, with the closed-form KL from above. Its `beta` argument stays at $1$ until the section on $\beta$-VAE:
+
+```notebook variational-autoencoders/explore.py
+cells: vae_loss, train_vae
+```
+
+A toy dataset makes the result easy to check, because its factors of variation are known. Each image is $16 \times 16$ pixels with a single blob at a random position, so exactly two numbers generate it, the blob's $x$ and $y$:
+
+```notebook variational-autoencoders/explore.py
+cells: blob_dataset, blob_training
+```
+
+The KL starts near $0$, while the encoder still ignores its input, and settles near $4$ nats: the price of encoding where the blob is.
+
 ## Sampling and generation
 
 A trained VAE supports several operations.
@@ -236,11 +256,53 @@ A trained VAE supports several operations.
 
 Generation from the prior is the capability that distinguishes VAEs from traditional autoencoders, and it comes directly from the probabilistic formulation and the KL term.
 
+With a two-dimensional latent space the encoder's means can be plotted directly. On the toy data they fill a smooth patch around the origin, as the prior asks, and colouring them by the true blob position shows that the code has captured both factors. Decoding a regular grid of codes moves the blob smoothly across the image, with no holes:
+
+```notebook variational-autoencoders/explore.py
+cells: blob_latent
+```
+
+Both factors are there, but each axis of $\mathbf{z}$ mixes them: the colour gradients run diagonally, so moving along $z_1$ alone shifts the blob in $x$ and $y$ at once. The section on factors of variation below comes back to this.
+
+The same model on MNIST ($28 \times 28$ handwritten digits, hidden width $512$, still a two-dimensional code) gives blurry but recognisable reconstructions and prior samples:
+
+```notebook variational-autoencoders/explore.py
+cells: mnist_training, mnist_samples
+```
+
+In its latent map each digit class occupies its own region, with similar digits such as $4$, $7$ and $9$ as neighbours, and the decoded grid shows the whole generative model at once:
+
+```notebook variational-autoencoders/explore.py
+cells: mnist_latent
+```
+
+The next cell runs in your browser. It decodes the code chosen with the sliders through the trained decoder (its weights as plain NumPy matrix products), so you can walk through the latent space and watch one digit turn into another. The code itself is editable too:
+
+```notebook variational-autoencoders/explore.py
+cells: mnist_explorer
+setup: imports, plot_helpers, numpy_decoder, web_assets, mnist_controls
+interactive
+```
+
 ## Controlling generation
 
 Sampling from the prior gives no control over what appears, and there are two ways to get some.
 
 **Conditional generation.** Train a **conditional VAE** with both encoder $q_\phi(\mathbf{z} \mid \mathbf{x}, c)$ and decoder $p_\theta(\mathbf{x} \mid \mathbf{z}, c)$ conditioned on side information $c$, such as a class label. Samples of a given class then come from sampling $\mathbf{z}$ from the prior and decoding with that $c$.
+
+In code the change is small: the `VAE` class above appends the one-hot label to the input of both networks when `num_classes > 0`. Trained on MNIST with its labels, each column below decodes one prior sample $\mathbf{z}$ with each of the ten labels:
+
+```notebook variational-autoencoders/explore.py
+cells: cvae_training, cvae_samples
+```
+
+Along a row the style changes and the digit stays, and down a column it is the other way round. The label now carries the class, which frees the two latent dimensions to encode style, mostly slant and width. Holding $\mathbf{z}$ fixed holds the style fixed across all ten digits:
+
+```notebook variational-autoencoders/explore.py
+cells: cvae_explorer
+setup: imports, plot_helpers, numpy_decoder, web_assets, cvae_controls
+interactive
+```
 
 **Latent space manipulation.** If the dimensions are disentangled, individual attributes can be changed by modifying individual coordinates: encode a face, alter the dimension controlling "smiling", decode. Whether that works depends entirely on what the code has actually learned.
 
@@ -256,7 +318,7 @@ A representation with that property is **disentangled**. In an **entangled** one
 2. Vary one coordinate while holding the others fixed.
 3. Decode and see whether exactly one interpretable attribute changes.
 
-Vanilla VAEs do **not** guarantee this. The factorized prior nudges the dimensions towards being uncorrelated, but nothing in the objective forces each axis onto a distinct semantic factor.
+Vanilla VAEs do **not** guarantee this. The factorized prior nudges the dimensions towards being uncorrelated, but nothing in the objective forces each axis onto a distinct semantic factor. The toy VAE above is an example: its two dimensions together capture exactly the blob's position, yet each one mixes $x$ and $y$.
 
 ## Beta-VAE
 
@@ -269,6 +331,28 @@ $$
 with $\beta > 1$ applying stronger regularization. Higher $\beta$ pushes the posterior closer to the factorized prior, which encourages the dimensions to be more independent and so better disentangled.
 
 The trade-off is reconstruction quality, since the model is forced to compress more aggressively. The right $\beta$ depends on the goal: $\beta = 1$, the standard VAE, tends to be best for generation quality, while higher values such as $\beta = 4$ or more suit learning interpretable representations where individual factors are to be manipulated.
+
+The toy data makes the effect measurable. Give the model four latent dimensions for the two true factors, and train it once for each of several values of $\beta$. The KL of each dimension, averaged over the data, says whether that dimension carries information about the input: a dimension with KL near $0$ has a posterior equal to the prior for every input, so the decoder learns to ignore it.
+
+```notebook variational-autoencoders/explore.py
+cells: beta_sweep
+```
+
+- At $\beta = 0.1$ all four dimensions are in use, and the position is spread over all of them.
+- At $\beta = 0.5$ and $\beta = 1$ one dimension is switched off, and three still share the two factors.
+- At $\beta = 2$ and $\beta = 4$ exactly two dimensions remain, one per factor. Each correlates almost perfectly with one of $x$ and $y$ (absolute correlation $0.99$ or more) and hardly at all with the other.
+- At $\beta = 8$ two dimensions remain, but both mix $x$ and $y$ again: the KL budget is too small to encode the position precisely, and the reconstructions blur.
+- At $\beta = 16$ the KL is $0$: the code says nothing about the input, and the decoder outputs the same average image for every code. This is **posterior collapse**.
+
+The right panel is the trade-off in numbers: each increase in $\beta$ buys a smaller KL with a worse reconstruction. A **latent traversal** shows what each dimension encodes: hold the other dimensions at $0$, sweep one from $-2.5$ to $2.5$, and decode. Choose $\beta$ below to compare:
+
+```notebook variational-autoencoders/explore.py
+cells: beta_explorer
+setup: imports, plot_helpers, numpy_decoder, web_assets, beta_controls
+interactive
+```
+
+At $\beta = 4$ one row moves the blob only vertically, another only horizontally, and the two unused rows leave the image unchanged: the representation is disentangled. At $\beta = 0.1$ the rows move the blob diagonally or fade it out, and at $\beta = 16$ nothing moves at all.
 
 :::note What VAEs give, and what stays open
 - **Strengths:** principled likelihood-based training through the ELBO, a structured latent space supporting smooth interpolation and latent arithmetic, and dimensions that can capture interpretable factors of variation.

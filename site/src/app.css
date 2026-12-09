@@ -874,6 +874,206 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	color: var(--fg);
 }
 
+/* ---- live marimo cells (islands: notebook-embed.js emits them, notebook-islands.ts loads the
+   runtime). A cell shows its static code plate and stored output until Python has started in
+   the browser and run it; from then on the output is live and the code is marimo's editor, with
+   copy and re-run buttons in the out bar: [$ vi bar] [editable code] [out · live] [output].
+   "Live" is the first output the runtime renders itself ([data-cell-role=output]), page-wide, so
+   a cell whose edited code prints nothing keeps its editor. marimo styles itself through CSS
+   variables, mapped onto the site's below; they follow the theme toggle, which marimo reads
+   from html[data-theme] itself. marimo's --accent and --muted mean something else than the
+   site's, hence the --nb-* copies. ---- */
+.note .nb-island-out {
+	--nb-bg: var(--bg);
+	--nb-fg: var(--fg);
+	--nb-line: var(--line);
+	--nb-accent: var(--accent);
+	--nb-muted: var(--muted);
+	--nb-mono: ui-monospace, 'JetBrains Mono', 'IBM Plex Mono', SFMono-Regular, Menlo, Monaco,
+		Consolas, 'Liberation Mono', monospace;
+}
+html[data-theme='dark'] .note .nb-island-out {
+	color-scheme: dark;
+}
+html[data-theme='light'] .note .nb-island-out {
+	color-scheme: light;
+}
+/* the mapping, in the page and in the shadow roots of marimo's widgets (marimo copies same-origin
+   stylesheets into them; :host only ever matches there). The :not() outranks marimo's own
+   ".marimo .marimo *", which comes later in those roots. */
+.app .note .nb-island-out :is(.marimo, .marimo *),
+:host :is(.marimo, .marimo *):not(.nb-never) {
+	--background: var(--nb-bg);
+	--foreground: var(--nb-fg);
+	--muted: color-mix(in srgb, var(--nb-muted) 14%, var(--nb-bg));
+	--muted-foreground: var(--nb-muted);
+	--popover: var(--nb-bg);
+	--popover-foreground: var(--nb-fg);
+	--card: var(--nb-bg);
+	--card-foreground: var(--nb-fg);
+	--border: var(--nb-line);
+	--input: var(--nb-line);
+	--ring: var(--nb-accent);
+	--primary: var(--nb-accent);
+	--primary-foreground: var(--nb-bg);
+	--secondary: color-mix(in srgb, var(--nb-muted) 14%, var(--nb-bg));
+	--secondary-foreground: var(--nb-fg);
+	--accent: color-mix(in srgb, var(--nb-accent) 16%, var(--nb-bg));
+	--accent-foreground: var(--nb-accent);
+	--link: var(--nb-accent);
+	--link-visited: var(--nb-accent);
+	--base-shadow: transparent;
+	--base-shadow-darker: transparent;
+	--cm-background: var(--nb-bg);
+	--cm-comment: var(--t-comment);
+	--monospace-font: var(--nb-mono);
+	--text-font: var(--nb-mono);
+	--heading-font: var(--nb-mono);
+	--radius: 0px;
+}
+.note .nb-island-out marimo-island {
+	display: flex;
+	flex-direction: column; /* marimo renders the editor after the output; order puts it on top */
+	color: var(--fg);
+	font-family: var(--nb-mono);
+	font-size: 13px;
+}
+.note .nb-island-out [data-cell-role='output'] > .output {
+	display: block;
+	padding: 12px 15px; /* a stored output brings its own (.nb-html, pre, .nb-img) */
+}
+.note .nb-island-out marimo-island > marimo-ui-element {
+	display: block;
+	order: -1;
+}
+.note:not(:has(.nb-island-out [data-cell-role='output'])) .nb-island-out marimo-island > marimo-ui-element {
+	display: none;
+}
+/* live: the editor takes the static code body's place, and the out bar moves into the island */
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-cell figure.code pre,
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-out > .nb-out-bar {
+	display: none;
+}
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-cell .code-bar {
+	border-bottom: none; /* the plate's own bottom border now separates bar and editor */
+}
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-out marimo-island {
+	border-top: none;
+}
+.note .nb-island-out marimo-island > div {
+	position: relative;
+}
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-out marimo-island > div::before {
+	content: 'out · stored';
+	display: block;
+	padding: 5px 11px;
+	font-size: 10px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--nb-muted);
+	background: color-mix(in srgb, var(--nb-muted) 9%, var(--bg));
+	border-top: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+}
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-out marimo-island > [data-cell-role='output']::before {
+	content: 'out · live';
+}
+.note:has(.nb-island-out [data-cell-role='output']) .nb-island-out marimo-island:is([data-status='queued'], [data-status='running']) > div::before {
+	content: 'out · running…';
+	color: var(--nb-accent);
+}
+/* marimo's copy-code / re-run buttons, placed in the out bar; its spinner is the bar's text */
+.note .nb-island-out [data-cell-role='output'] > .absolute {
+	top: 2px;
+	right: 6px;
+	gap: 2px;
+}
+.note .nb-island-out [data-cell-role='output'] > .absolute button {
+	padding: 2px 3px;
+	color: var(--nb-muted);
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+.note .nb-island-out [data-cell-role='output'] > .absolute button:hover {
+	color: var(--nb-accent);
+}
+.note .nb-island-out [data-cell-role='output'] .animate-spin {
+	display: none;
+}
+/* plots: the paper matte of the static notebook outputs, live or stored */
+.note .nb-island-out marimo-island img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	background: var(--fig-paper);
+	border: 1px solid var(--line);
+}
+.note .nb-island-out marimo-island .nb-img {
+	margin: 3px auto;
+}
+/* until then the static "out" bar says the output is the stored one */
+.note .nb-island-state::before {
+	content: ' · stored, starting python in your browser…';
+}
+.note .nb-island-cell.nb-island-failed .nb-island-state::before {
+	content: ' · stored (python could not start)';
+}
+/* marimo's code editor (CodeMirror, in a shadow root): read like the code plate it replaces */
+:host .cm.border {
+	border: none;
+	border-radius: 0;
+}
+:host .cm-editor.cm-editor {
+	background: var(--nb-bg);
+	font-size: 13px;
+}
+:host .cm-editor .cm-scroller {
+	font-family: var(--nb-mono);
+	line-height: 1.6;
+}
+:host .cm-editor .cm-content {
+	padding: 13px 0;
+}
+:host .cm-editor .cm-line {
+	padding: 0 15px;
+}
+:host .cm-editor .cm-gutters {
+	display: none;
+}
+:host .cm-editor .cm-activeLine {
+	background: transparent;
+}
+:host .cm-editor.cm-focused .cm-activeLine {
+	background: color-mix(in srgb, var(--nb-muted) 7%, transparent);
+}
+/* marimo's slider hard-codes blue in light mode: use the site accent in both */
+:host [data-testid='track'] {
+	background: color-mix(in srgb, var(--nb-muted) 28%, var(--nb-bg));
+}
+:host [data-testid='range'] {
+	background: var(--nb-accent);
+}
+:host [data-testid='thumb'] {
+	border-color: var(--nb-accent);
+	background: var(--nb-bg);
+}
+:host .cm-editor.cm-focused {
+	outline: none;
+}
+/* marimo's "initializing" toast, restyled as a quiet site-coloured strip */
+.marimo-islands-loading-toast {
+	font-family: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, monospace !important;
+	font-size: 11px !important;
+	background: var(--bg) !important;
+	color: var(--muted) !important;
+	border: 1px solid var(--line) !important;
+	border-radius: 0 !important;
+}
+.note .nb-islands-payload {
+	display: none;
+}
+
 /* ---- code theme: One Dark (dark) / One Light (light); token colours via CSS vars ---- */
 .token.comment,
 .token.prolog,

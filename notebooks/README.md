@@ -17,7 +17,16 @@ notebooks/
   byte-pair-encoding/
     pyproject.toml        member deps (matplotlib, …)
     explore.ipynb         the notebook; cells are tagged for embedding
+  variational-autoencoders/
+    pyproject.toml        member deps (torch CPU wheels, marimo, …)
+    explore.py            a marimo notebook (the source); cells are named for embedding
+    explore.ipynb         exported from explore.py by run.py, with outputs (the site reads it)
+    public/               files the notebook writes for its live cells (served by the site)
 ```
+
+A member is either a Jupyter notebook (`.ipynb`) or a [marimo](https://marimo.io) notebook
+(`.py`). marimo notebooks can have cells that run live on the site (marimo islands); see
+the `notebooks` skill.
 
 ## Add a notebook
 
@@ -27,7 +36,8 @@ mkdir notebooks/<topic>
 uv sync --all-packages                    # from notebooks/, installs every member's deps
 ```
 
-Open `explore.ipynb` with `uv run jupyter lab` (or VS Code, selecting the `.venv` kernel).
+Open `explore.ipynb` with `uv run jupyter lab` (or VS Code, selecting the `.venv` kernel),
+and a marimo notebook with `uv run marimo edit <topic>/explore.py`.
 
 ## Tag cells for embedding
 
@@ -51,6 +61,10 @@ Python. Re-run after changing a notebook:
 
 ```sh
 uv run python run.py                      # execute every member notebook in place
+uv run python run.py variational-autoencoders   # only the members named
+# a marimo notebook is executed and exported to the .ipynb the site reads:
+uv run --all-packages marimo export ipynb --include-outputs \
+    variational-autoencoders/explore.py -o variational-autoencoders/explore.ipynb
 # or a single one (--all-packages gives the shared env every member's deps):
 uv run --all-packages jupyter nbconvert --to notebook --execute --inplace \
     byte-pair-encoding/explore.ipynb
