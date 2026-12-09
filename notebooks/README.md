@@ -37,7 +37,11 @@ uv sync --all-packages                    # from notebooks/, installs every memb
 ```
 
 Open `explore.ipynb` with `uv run jupyter lab` (or VS Code, selecting the `.venv` kernel),
-and a marimo notebook with `uv run marimo edit <topic>/explore.py`.
+and a marimo notebook with `uv run marimo edit <topic>/explore.py`. In VS Code's marimo
+extension, pick `notebooks/.venv/bin/python` as the kernel, not **marimo sandbox**: the
+sandbox installs only the packages listed in the file, so the imports fail, and saving
+writes a `# /// script` header into it. Run all cells once (training comes from the
+`__marimo__/` cache) before the sliders do anything.
 
 ## Tag cells for embedding
 
