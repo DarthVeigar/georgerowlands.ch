@@ -102,14 +102,14 @@ def plot_helpers(np, plt):
         if label:
             ax.figure.colorbar(points, ax=ax, label=label, shrink=0.8)
 
-    def _decoded_grid(ax, images, extent, title, gap=0):
+    def _decoded_grid(ax, images, extent, title, gap=0, labels=("$z_1$", "$z_2$")):
         """Images decoded on a square grid of codes over [-extent, extent]^2, each drawn where
         its code is."""
         n = int(round(len(images) ** 0.5))
         half = extent / (n - 1)  # half the step between codes, so a tile is centred on its code
         box = (-extent - half, extent + half, -extent - half, extent + half)
         ax.imshow(image_mosaic(images, n, gap), cmap="gray", vmin=0, vmax=1, extent=box)
-        ax.set(xlabel="$z_1$", ylabel="$z_2$")
+        ax.set(xlabel=labels[0], ylabel=labels[1])
         ax.set_title(title, fontsize=10)
 
     def _grid_lines(ax, points):
@@ -121,17 +121,21 @@ def plot_helpers(np, plt):
             ax.plot(*grid[:, i].T, color="tab:orange", lw=1, label="same $x$" if i == 0 else None)
         ax.plot(*grid[0, 0], "o", color="black", ms=4)  # the first blob, to tell the corners apart
 
-    def plot_blob_latent(positions, codes, decoded, extent):
-        """Blobs on a grid of positions and where the encoder puts them; codes on a grid, decoded."""
+    def plot_blob_latent(positions, codes, decoded, extent, dims=(0, 1)):
+        """Blobs on a grid of positions and where the encoder puts them; codes on a grid, decoded.
+        `dims` are the two latent dimensions drawn, 0-based."""
+        labels = [f"$z_{d + 1}$" for d in dims]
         fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.9))
         _grid_lines(axes[0], positions)
         axes[0].set(xlim=(0, 16), ylim=(16, 0), aspect="equal", xlabel="$x$", ylabel="$y$")
         axes[0].set_title("blobs on a grid of positions", fontsize=10)
         axes[0].legend(fontsize=7, ncols=2, loc="lower center", frameon=False, handlelength=1.2)
+        _decoded_grid(axes[2], decoded, extent, "decoded on a grid of codes", gap=2, labels=labels)
         _grid_lines(axes[1], codes)
-        axes[1].set(aspect="equal", xlabel="$z_1$", ylabel="$z_2$")
+        # the same square of latent space as the decoded grid, so the two panels line up
+        axes[1].set(aspect="equal", xlim=axes[2].get_xlim(), ylim=axes[2].get_ylim(),
+                    xlabel=labels[0], ylabel=labels[1])
         axes[1].set_title("where the encoder puts them", fontsize=10)
-        _decoded_grid(axes[2], decoded, extent, "decoded on a grid of codes", gap=2)
         fig.tight_layout()
         return _done(fig)
 
@@ -428,6 +432,7 @@ def blob_latent(blob_vae, draw_blobs, latent_grid, np, plot_blob_latent):
     position_codes = blob_vae.encode(draw_blobs(positions))
     # and the other way round: a regular grid of codes, decoded
     plot_blob_latent(positions, position_codes, blob_vae.decode(latent_grid(steps=7)), extent=2.5)
+    return (positions,)
 
 
 @app.cell
@@ -522,19 +527,22 @@ def beta_sweep(beta_histories, beta_models, betas, blob_images, plot_beta_sweep,
     beta_kl_per_dim = {beta: kl_per_dimension(model, x) for beta, model in beta_models.items()}
     final_losses = {beta: history["train"][-1] for beta, history in beta_histories.items()}
     plot_beta_sweep(betas, beta_kl_per_dim, final_losses)
-    return
+    return (beta_kl_per_dim,)
 
 
 @app.cell
 def export_web_assets(
+    beta_kl_per_dim,
     beta_models,
     betas,
+    draw_blobs,
     mnist_cvae,
     mnist_mu,
     mnist_test_y,
     mnist_vae,
     mo,
     np,
+    positions,
 ):
     # Everything the browser cells need, as float16 to keep the download small.
     def _decoder_weights(model, prefix):
@@ -549,9 +557,14 @@ def export_web_assets(
         "mnist.labels": mnist_test_y[:2000].numpy().astype(np.uint8),
         **_decoder_weights(mnist_cvae, "cvae.decoder"),
         "beta.values": np.array(betas, dtype=np.float32),
+        "beta.positions": positions.astype(np.float16),
     }
     for _i, _beta in enumerate(betas):
         _assets.update(_decoder_weights(beta_models[_beta], f"beta{_i}.decoder"))
+        # the blobs on the grid of positions, encoded; and how much each dimension is used
+        _codes = beta_models[_beta].encode(draw_blobs(positions))
+        _assets[f"beta{_i}.codes"] = _codes.numpy().astype(np.float16)
+        _assets[f"beta{_i}.kl_per_dim"] = beta_kl_per_dim[_beta].astype(np.float16)
 
     _public = mo.notebook_dir() / "public"
     _public.mkdir(exist_ok=True)
@@ -648,16 +661,28 @@ def beta_controls(mo, web):
 
 
 @app.cell
-def beta_explorer(beta_choice, mo, np, numpy_decoder, show_images, web):
+def beta_explorer(
+    beta_choice,
+    latent_grid,
+    mo,
+    np,
+    numpy_decoder,
+    plot_blob_latent,
+    web,
+):
     i = [float(b) for b in web["beta.values"]].index(beta_choice.value)
     decode_beta = numpy_decoder(web, f"beta{i}.decoder")
-    # latent traversal: sweep one coordinate from -2.5 to 2.5, hold the others at 0
-    sweep = np.linspace(-2.5, 2.5, 9, dtype=np.float32)
-    codes = np.zeros((4, len(sweep), 4), dtype=np.float32)
-    for dim in range(4):
-        codes[dim, :, dim] = sweep
-    traversal = decode_beta(codes.reshape(-1, 4)).reshape(4, len(sweep), 16, 16)
-    _figure = show_images(traversal, row_labels=[f"$z_{dim + 1}$" for dim in range(4)])
+    # draw the two of the four dimensions that carry the most information (largest KL)
+    dims = np.sort(np.argsort(web[f"beta{i}.kl_per_dim"])[-2:])
+    # the blobs on the grid of positions, encoded by this model
+    beta_codes = web[f"beta{i}.codes"][:, dims]
+    # a grid of codes in those two dimensions, the other two held at 0, decoded
+    code_grid = np.zeros((49, 4), dtype=np.float32)
+    code_grid[:, dims] = latent_grid(steps=7)
+    beta_decoded = decode_beta(code_grid).reshape(-1, 16, 16)
+    _figure = plot_blob_latent(
+        web["beta.positions"], beta_codes, beta_decoded, extent=2.5, dims=dims
+    )
     mo.vstack([beta_choice, _figure])
     return
 

@@ -4143,3 +4143,4 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - `notebooks` skill: embed results, not scaffolding
 - the β section (on the toy blobs) now shows its live result as a latent traversal, one row per latent dimension like the CVAE style figure, instead of line plots; the trade-off figure's labels no longer overlap, and no figure or sentence gives a unit ("nats") any more
 - notebook: the web assets drop the β arrays only the old line plots used, so the browser downloads less
+- the β explorer shows the latent space instead of a traversal, in the same figure as the toy VAE's: the grid of blob positions as each model encodes it, in its two most informative dimensions, next to a grid of codes decoded. The grid is folded at $\beta = 0.1$, diagonal at $0.5$ and $1$, straight at $\beta = 2$ and $4$, diagonal again at $8$ and a point at $16$; the prose describes it. Both latent panels of that figure now share the decoded grid's limits

@@ -366,7 +366,7 @@ cells: beta_sweep
 - At $\beta = 8$ two dimensions remain, but both mix $x$ and $y$ again: the KL budget is too small to encode the position precisely, and the reconstructions blur.
 - At $\beta = 16$ the KL is $0$: the code says nothing about the input, and the decoder outputs the same average image for every code. This is **posterior collapse**.
 
-The right panel is the trade-off in numbers: each increase in $\beta$ buys a smaller KL with a worse reconstruction. A **latent traversal** shows what each dimension encodes: hold the other dimensions at $0$, sweep one from $-2.5$ to $2.5$, and decode. Each row below is one dimension swept from left to right. Choose $\beta$ to compare:
+The right panel is the trade-off in numbers: each increase in $\beta$ buys a smaller KL with a worse reconstruction. Where each model puts the position shows in the same figure as for the toy VAE above, drawn in the two dimensions with the largest KL: the blobs on the grid of positions, encoded, and a grid of codes in those two dimensions, decoded with the other two at $0$. Choose $\beta$ to compare:
 
 ```notebook variational-autoencoders/explore.py
 cells: beta_explorer
@@ -374,7 +374,7 @@ setup: imports, plot_helpers, numpy_decoder, web_assets, beta_controls
 interactive
 ```
 
-At $\beta = 4$ one row moves the blob only vertically, another only horizontally, and the two unused rows leave the image unchanged: the representation is disentangled. At $\beta = 0.1$ the rows move the blob diagonally or fade it out, and at $\beta = 16$ nothing moves at all.
+At $\beta = 2$ and $\beta = 4$ the encoded grid stands straight: the lines of equal $y$ run along one axis and the lines of equal $x$ along the other, so each dimension moves the blob in one direction only. The representation is disentangled. At $\beta = 0.5$ and $\beta = 1$ the grid lies diagonally, as for the two-dimensional VAE above, so each axis mixes $x$ and $y$. At $\beta = 0.1$ it looks folded, because the position is spread over all four dimensions and the figure shows only two. At $\beta = 8$ it turns diagonal again, and at $\beta = 16$ every blob gets the same code, which decodes to the same faint smudge everywhere.
 
 :::note What VAEs give, and what stays open
 - **Strengths:** principled likelihood-based training through the ELBO, a structured latent space supporting smooth interpolation and latent arithmetic, and dimensions that can capture interpretable factors of variation.
