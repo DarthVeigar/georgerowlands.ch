@@ -144,8 +144,10 @@ def _static_outputs(outputs: list) -> list:
 
 def fix_controls(cells: list[dict]) -> None:
     """Take marimo's controls out of the code cells: a control's definition goes, a cell that
-    reads `control.value` starts by setting `control` to its starting value instead, and the
-    controls drop out of what a cell shows. A control used any other way stays as it was."""
+    reads `control.value` or passes `control` to a function starts by setting `control` to its
+    starting value instead, and the controls drop out of what a cell shows. A control used any
+    other way stays as it was. (A function that is passed a control so gets a plain value, so it
+    must accept one: see `web_figures` in variational-autoencoders/explore.py.)"""
     parsed = [_Cell(c) for c in cells if c["cell_type"] == "code"]
     controls, kinds = {}, {}  # name -> starting value and kind, in the order they are defined
     for cell in parsed:
@@ -159,15 +161,22 @@ def fix_controls(cells: list[dict]) -> None:
         last = cell.tree.body[-1] if cell.tree.body else None
         return (last, _shown(last.value)) if isinstance(last, ast.Expr) else (last, [])
 
-    # a control that is only read (`control.value`) or shown can go; any other use (passing it
-    # to a function, say) keeps it
+    def passed(cell, node):
+        """Whether node is an argument of a call, as itself (`f(control)`, `f(x=control)`)."""
+        parent = cell.parent.get(node)
+        if isinstance(parent, ast.keyword):
+            parent = cell.parent.get(parent)
+        return isinstance(parent, ast.Call) and parent.func is not node
+
+    # a control that is only read (`control.value`), passed to a function or shown can go; any
+    # other use (`control.value = ...`, say) keeps it
     for cell in parsed:
         shown = {id(node) for node in last_shown(cell)[1]}
         for node in ast.walk(cell.tree):
             if isinstance(node, ast.Name) and node.id in controls and isinstance(node.ctx, ast.Load):
                 parent = cell.parent.get(node)
                 if not (isinstance(parent, ast.Attribute) and parent.attr == "value"
-                        or id(node) in shown):
+                        or id(node) in shown or passed(cell, node)):
                     del controls[node.id]
 
     emptied = []
@@ -175,6 +184,10 @@ def fix_controls(cells: list[dict]) -> None:
         reads = [node for node in ast.walk(cell.tree) if isinstance(node, ast.Attribute)
                  and node.attr == "value" and isinstance(node.value, ast.Name)
                  and node.value.id in controls]
+        # controls handed to a function, which here gets their starting values; what the cell
+        # stored showed the controls too, so only its figures are kept
+        handed = {node.id for node in ast.walk(cell.tree) if isinstance(node, ast.Name)
+                  and node.id in controls and isinstance(node.ctx, ast.Load) and passed(cell, node)}
 
         def text(node, cell=cell, reads=reads):
             """The source of node, with each `control.value` in it read as `control`."""
@@ -199,22 +212,38 @@ def fix_controls(cells: list[dict]) -> None:
             edits += [(*cell.span(r), r.value.id) for r in reads if not start <= cell.span(r)[0] < end]
         else:
             edits += [(*cell.span(r), r.value.id) for r in reads]
-        if not edits:
+        if not edits and not handed:
             continue
         code = cell.code
         for start, end, new in sorted(edits, reverse=True):
             code = code[:start] + new + code[end:]
-        used = [name for name in controls if name in {r.value.id for r in reads}]
+        used = [name for name in controls if name in {r.value.id for r in reads} | handed]
         if used:
             what = "sliders" if all(kinds[name] == "slider" for name in used) else "controls"
             code = "".join([f"# {what} in the marimo notebook, fixed at their starting values here\n",
                             *(f"{name} = {controls[name]}\n" for name in used), code])
         cell.cell["source"] = code.strip("\n").splitlines(keepends=True)
-        if display_changed:
+        if display_changed or handed:
             cell.cell["outputs"] = _static_outputs(cell.cell["outputs"])
         if not ast.parse(code).body:  # it only made controls
             emptied.append(cell.cell)
     cells[:] = [c for c in cells if all(c is not e for e in emptied)]
+
+
+def _marimo_left(cell: dict) -> list[str]:
+    """The controls and stacks a code cell still makes itself. The functions it defines are left
+    out: one that builds a layout decides for itself what to show without marimo."""
+    try:
+        tree = ast.parse("".join(cell["source"])) if cell["cell_type"] == "code" else None
+    except SyntaxError:  # a cell with IPython magics, such as the install cell
+        return []
+    if tree is None:
+        return []
+    own = [stmt for stmt in tree.body
+           if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+    called = {_dotted(node.func) for stmt in own for node in ast.walk(stmt)
+              if isinstance(node, ast.Call)}
+    return sorted(c for c in called if c.startswith("mo.ui.") or c in STACKS)
 
 
 def jupyter_version(export: Path, source: Path) -> None:
@@ -248,8 +277,7 @@ def jupyter_version(export: Path, source: Path) -> None:
     }
     target = jupyter_path(source)
     for cell in cells:
-        code = "".join(cell["source"]) if cell["cell_type"] == "code" else ""
-        for left in sorted(set(re.findall(r"\bmo\.(?:ui\.\w+|[hv]stack)(?=\()", code))):
+        for left in _marimo_left(cell):
             name = cell.get("metadata", {}).get("marimo", {}).get("name", cell.get("id"))
             print(f"  note: cell {name} keeps {left}, which shows nothing in {target.name}")
     # the same layout nbformat and marimo write, so a re-export diffs cleanly

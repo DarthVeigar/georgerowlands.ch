@@ -644,6 +644,7 @@ async def web_assets(io, mo, np, sys):
 @app.cell
 def web_figures(
     latent_grid,
+    mo,
     np,
     numpy_decoder,
     plot_decoded_grid,
@@ -653,42 +654,53 @@ def web_figures(
     web,
 ):
     # The figures of the live cells, made from the exported arrays with NumPy only, so that they
-    # also run in the browser.
+    # also run in the browser. Each takes the sliders it depends on and shows them above the
+    # figure. In the Jupyter version the sliders are plain numbers (their starting values), and
+    # only the figure is shown.
     decode_mnist = numpy_decoder(web, "mnist.decoder")
     decode_cvae = numpy_decoder(web, "cvae.decoder")
     beta_values = [float(b) for b in web["beta.values"]]
 
+    def _value(control):
+        return getattr(control, "value", control)
+
+    def _under(controls, figure):
+        controls = [c for c in controls if hasattr(c, "value")]
+        return mo.vstack([mo.hstack(controls, justify="start", gap=2), figure]) if controls else figure
+
     def show_mnist_code(z1, z2):
         """The encoded test digits with the code z = (z1, z2) marked, next to decoder(z)."""
-        z = np.array([[z1, z2]], dtype=np.float32)
-        return plot_latent_explorer(web["mnist.mu"], web["mnist.labels"], z, decode_mnist(z))
+        z = np.array([[_value(z1), _value(z2)]], dtype=np.float32)
+        figure = plot_latent_explorer(web["mnist.mu"], web["mnist.labels"], z, decode_mnist(z))
+        return _under([z1, z2], figure)
 
     def show_cvae_style(z1, z2):
         """One style code z = (z1, z2), decoded with each of the ten one-hot labels c."""
-        styles = np.repeat(np.array([[z1, z2]], dtype=np.float32), 10, axis=0)
+        styles = np.repeat(np.array([[_value(z1), _value(z2)]], dtype=np.float32), 10, axis=0)
         digits = decode_cvae(styles, np.eye(10, dtype=np.float32)).reshape(10, 28, 28)
-        return show_images([digits])
+        return _under([z1, z2], show_images([digits]))
 
     def show_cvae_digit(digit):
         """One label c = digit, decoded at every style code z on a grid."""
         styles = latent_grid(extent=2.5, steps=9)
         one_hot = np.zeros((len(styles), 10), dtype=np.float32)
-        one_hot[:, digit] = 1
+        one_hot[:, _value(digit)] = 1
         digits = decode_cvae(styles, one_hot).reshape(-1, 28, 28)
-        return plot_decoded_grid(digits, extent=2.5, title=f"c = {digit}")
+        return _under([digit], plot_decoded_grid(digits, extent=2.5, title=f"c = {_value(digit)}"))
 
     def show_beta_latent(beta, extent=3, steps=9):
         """The toy VAE's latent figure for the beta-VAE trained with this beta, drawn in the two
         of its four dimensions that carry the most information (the largest KL)."""
-        i = beta_values.index(beta)
+        i = beta_values.index(_value(beta))
         dims = np.sort(np.argsort(web[f"beta{i}.kl_per_dim"])[-2:])
         codes = np.zeros((steps * steps, 4), dtype=np.float32)  # a grid in those two, others 0
         codes[:, dims] = latent_grid(extent, steps)
         decoded = numpy_decoder(web, f"beta{i}.decoder")(codes).reshape(-1, 16, 16)
         position_codes = web[f"beta{i}.codes"][:, dims]  # the blobs on the grid of positions
-        return plot_latent(
+        figure = plot_latent(
             position_codes, decoded, extent, positions=web["beta.positions"], dims=dims
         )
+        return _under([beta], figure)
 
     return show_beta_latent, show_cvae_digit, show_cvae_style, show_mnist_code
 
@@ -701,11 +713,8 @@ def mnist_controls(mo):
 
 
 @app.cell
-def mnist_explorer(latent_z1, latent_z2, mo, show_mnist_code):
-    mo.vstack([
-        mo.hstack([latent_z1, latent_z2], justify="start", gap=2),
-        show_mnist_code(latent_z1.value, latent_z2.value),
-    ])
+def mnist_explorer(latent_z1, latent_z2, show_mnist_code):
+    show_mnist_code(latent_z1, latent_z2)
     return
 
 
@@ -717,11 +726,8 @@ def cvae_controls(mo):
 
 
 @app.cell
-def cvae_explorer(mo, show_cvae_style, style_z1, style_z2):
-    mo.vstack([
-        mo.hstack([style_z1, style_z2], justify="start", gap=2),
-        show_cvae_style(style_z1.value, style_z2.value),
-    ])
+def cvae_explorer(show_cvae_style, style_z1, style_z2):
+    show_cvae_style(style_z1, style_z2)
     return
 
 
@@ -732,8 +738,8 @@ def cvae_digit_controls(mo):
 
 
 @app.cell
-def cvae_digit_explorer(chosen_digit, mo, show_cvae_digit):
-    mo.vstack([chosen_digit, show_cvae_digit(chosen_digit.value)])
+def cvae_digit_explorer(chosen_digit, show_cvae_digit):
+    show_cvae_digit(chosen_digit)
     return
 
 
@@ -746,8 +752,8 @@ def beta_controls(mo, web):
 
 
 @app.cell
-def beta_explorer(beta_choice, mo, show_beta_latent):
-    mo.vstack([beta_choice, show_beta_latent(beta_choice.value)])
+def beta_explorer(beta_choice, show_beta_latent):
+    show_beta_latent(beta_choice)
     return
 
 if __name__ == "__main__":
