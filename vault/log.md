@@ -4141,3 +4141,5 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - notebook: the result cells use new `encode`, `decode`, `reconstruct` and `sample` methods of the `VAE` class, so no `torch.no_grad()` or cache blocks are embedded; `train_vae` evaluates the validation set with its own random numbers, so every model trains exactly as before and the other figures and numbers are unchanged
 - site: every code block has a copy button, and an embedded marimo cell's code bar has icons that open the notebook in molab and its Jupyter version in Colab
 - `notebooks` skill: embed results, not scaffolding
+- the β section (on the toy blobs) now shows its live result as a latent traversal, one row per latent dimension like the CVAE style figure, instead of line plots; the trade-off figure's labels no longer overlap, and no figure or sentence gives a unit ("nats") any more
+- notebook: the web assets drop the β arrays only the old line plots used, so the browser downloads less

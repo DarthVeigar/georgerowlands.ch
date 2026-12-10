@@ -161,10 +161,10 @@ def plot_helpers(np, plt):
             if len(values):
                 axes[0].plot(epochs, values[:, 0], style, color="tab:blue", label=name)
                 axes[1].plot(epochs, values[:, 1], style, color="tab:purple", label=name)
-        axes[0].set(xlabel="epoch", ylabel="nats per image")
-        axes[0].set_title("reconstruction (BCE)", fontsize=10)
+        axes[0].set(xlabel="epoch")
+        axes[0].set_title("reconstruction (BCE) per image", fontsize=10)
         axes[1].set(xlabel="epoch")
-        axes[1].set_title("KL", fontsize=10)
+        axes[1].set_title("KL per image", fontsize=10)
         for ax in axes:
             ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
             ax.legend(fontsize=8, frameon=False)
@@ -180,14 +180,24 @@ def plot_helpers(np, plt):
             heights = [kl_per_dim[b][d] for b in betas]
             axes[0].bar(np.arange(len(betas)) + (d - (n_dims - 1) / 2) * width, heights, width, label=f"$z_{d + 1}$")
         axes[0].set_xticks(range(len(betas)), [f"{b:g}" for b in betas])
-        axes[0].set(xlabel=r"$\beta$", ylabel="KL per dimension (nats)", title="which dimensions carry information")
+        axes[0].set(xlabel=r"$\beta$", ylabel="KL per dimension", title="which dimensions carry information")
         axes[0].legend(ncols=2, fontsize=8, loc="upper right")
         reconstruction = [final_losses[b][0] for b in betas]
         kl = [final_losses[b][1] for b in betas]
         axes[1].plot(kl, reconstruction, marker="o", color="tab:purple")
+        low, high = min(reconstruction), max(reconstruction)
+        # where the curve is steep the labels go beside it; where it is flat, under it, on two
+        # alternating levels so that neighbours do not run into each other
+        flat = sorted((x, y, b) for b, x, y in zip(betas, kl, reconstruction) if y < low + 0.15 * (high - low))
         for b, x, y in zip(betas, kl, reconstruction):
-            axes[1].annotate(rf"$\beta$={b:g}", (x, y), textcoords="offset points", xytext=(5, 4), fontsize=8)
-        axes[1].set(xlabel="KL (nats)", ylabel="reconstruction (BCE)", title="compress more, reconstruct worse")
+            if (x, y, b) in flat:
+                offset, ha, va = (0, -9 - 11 * (flat.index((x, y, b)) % 2)), "center", "top"
+            else:
+                offset, ha, va = (7, 0), "left", "center"
+            axes[1].annotate(rf"$\beta$={b:g}", (x, y), textcoords="offset points", xytext=offset,
+                             ha=ha, va=va, fontsize=8)
+        axes[1].set(xlim=(-0.6, max(kl) + 0.9), ylim=(low - 0.32 * (high - low), high + 0.08 * (high - low)))
+        axes[1].set(xlabel="KL", ylabel="reconstruction (BCE)", title="compress more, reconstruct worse")
         fig.tight_layout()
         return _done(fig)
 
@@ -202,25 +212,6 @@ def plot_helpers(np, plt):
         fig.tight_layout()
         return _done(fig)
 
-    def plot_traversal(traversal, kl_per_dim, title):
-        """One row per latent dimension: that coordinate swept, the others held at 0."""
-        n_dims, n_steps = traversal.shape[:2]
-        fig = plt.figure(figsize=(7.6, 3.3))
-        grid = fig.add_gridspec(n_dims, n_steps + 4, wspace=0.08, hspace=0.08, top=0.8)
-        ax_kl = fig.add_subplot(grid[:, :3])
-        ax_kl.barh([f"$z_{d + 1}$" for d in range(n_dims)][::-1], kl_per_dim[::-1], color="tab:purple")
-        ax_kl.set(xlim=(0, 3.5), xlabel="KL (nats)")
-        ax_kl.set_title("KL per dimension", fontsize=9)
-        for d in range(n_dims):
-            for s in range(n_steps):
-                ax = fig.add_subplot(grid[d, s + 4])
-                ax.imshow(traversal[d, s], cmap="gray", vmin=0, vmax=1)
-                _bare(ax)
-                if d == 0 and s == n_steps // 2:
-                    ax.set_title("each dimension swept from -2.5 to 2.5", fontsize=9)
-        fig.suptitle(title, fontsize=10)
-        return _done(fig)
-
     return (
         latent_grid,
         plot_beta_sweep,
@@ -229,7 +220,6 @@ def plot_helpers(np, plt):
         plot_latent_explorer,
         plot_losses,
         plot_mnist_latent,
-        plot_traversal,
         show_images,
     )
 
@@ -530,20 +520,15 @@ def beta_sweep(beta_histories, beta_models, betas, blob_images, plot_beta_sweep,
 
     x = torch.from_numpy(blob_images[:3000])
     beta_kl_per_dim = {beta: kl_per_dimension(model, x) for beta, model in beta_models.items()}
-    beta_mu = {beta: model.encode(x).numpy() for beta, model in beta_models.items()}
     final_losses = {beta: history["train"][-1] for beta, history in beta_histories.items()}
     plot_beta_sweep(betas, beta_kl_per_dim, final_losses)
-    return beta_kl_per_dim, beta_mu
+    return
 
 
 @app.cell
 def export_web_assets(
-    beta_histories,
-    beta_kl_per_dim,
     beta_models,
-    beta_mu,
     betas,
-    blob_centres,
     mnist_cvae,
     mnist_mu,
     mnist_test_y,
@@ -564,13 +549,9 @@ def export_web_assets(
         "mnist.labels": mnist_test_y[:2000].numpy().astype(np.uint8),
         **_decoder_weights(mnist_cvae, "cvae.decoder"),
         "beta.values": np.array(betas, dtype=np.float32),
-        "beta.centres": blob_centres[:2000].astype(np.float16),
     }
     for _i, _beta in enumerate(betas):
         _assets.update(_decoder_weights(beta_models[_beta], f"beta{_i}.decoder"))
-        _assets[f"beta{_i}.kl_per_dim"] = beta_kl_per_dim[_beta].astype(np.float32)
-        _assets[f"beta{_i}.mu"] = beta_mu[_beta][:2000].astype(np.float16)
-        _assets[f"beta{_i}.final_loss"] = np.array(beta_histories[_beta]["train"][-1], dtype=np.float32)
 
     _public = mo.notebook_dir() / "public"
     _public.mkdir(exist_ok=True)
@@ -667,7 +648,7 @@ def beta_controls(mo, web):
 
 
 @app.cell
-def beta_explorer(beta_choice, mo, np, numpy_decoder, plot_traversal, web):
+def beta_explorer(beta_choice, mo, np, numpy_decoder, show_images, web):
     i = [float(b) for b in web["beta.values"]].index(beta_choice.value)
     decode_beta = numpy_decoder(web, f"beta{i}.decoder")
     # latent traversal: sweep one coordinate from -2.5 to 2.5, hold the others at 0
@@ -676,10 +657,9 @@ def beta_explorer(beta_choice, mo, np, numpy_decoder, plot_traversal, web):
     for dim in range(4):
         codes[dim, :, dim] = sweep
     traversal = decode_beta(codes.reshape(-1, 4)).reshape(4, len(sweep), 16, 16)
-
-    reconstruction, kl = web[f"beta{i}.final_loss"]
-    title = f"β = {beta_choice.value:g}:   reconstruction {reconstruction:.1f},   KL {kl:.2f} nats"
-    mo.vstack([beta_choice, plot_traversal(traversal, web[f"beta{i}.kl_per_dim"], title)])
+    _figure = show_images(traversal, row_labels=[f"$z_{dim + 1}$" for dim in range(4)])
+    mo.vstack([beta_choice, _figure])
+    return
 
 
 if __name__ == "__main__":

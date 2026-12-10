@@ -246,7 +246,7 @@ A VAE with a two-dimensional code (hidden width $256$) trains on $20{,}000$ such
 cells: blob_losses
 ```
 
-The reconstruction falls from about $59$ to $24$ nats per image within five epochs. The KL starts near $0$, while the encoder still ignores its input, and settles near $4$ nats: the price of encoding where the blob is. From the fifth epoch on, the validation curves lie on the training ones, as they should for $20{,}000$ samples of a family with only two parameters. In the first epochs validation even looks better, because each training value averages over an epoch in which the model was still improving, while validation is measured at the epoch's end.
+The reconstruction loss per image falls from about $59$ to $24$ within five epochs. The KL starts near $0$, while the encoder still ignores its input, and settles near $4$: the price of encoding where the blob is. From the fifth epoch on, the validation curves lie on the training ones, as they should for $20{,}000$ samples of a family with only two parameters. In the first epochs validation even looks better, because each training value averages over an epoch in which the model was still improving, while validation is measured at the epoch's end.
 
 ## Sampling and generation
 
@@ -276,7 +276,7 @@ The same model on MNIST ($28 \times 28$ handwritten digits, hidden width $512$, 
 cells: mnist_losses
 ```
 
-For ten epochs the validation reconstruction keeps pace with the training one; after that it stays about $1$ nat per image above it ($133.8$ against $132.6$ at the end). The model is starting to fit its own training images more closely than new ones, if only slightly next to the size of the loss. The KL keeps rising, from $4.5$ to $6.8$ nats, as the code carries more about each digit. The model gives blurry but recognisable reconstructions and prior samples:
+For ten epochs the validation reconstruction keeps pace with the training one; after that it stays about $1$ above it ($133.8$ against $132.6$ per image at the end). The model is starting to fit its own training images more closely than new ones, if only slightly next to the size of the loss. The KL keeps rising, from $4.5$ to $6.8$, as the code carries more about each digit. The model gives blurry but recognisable reconstructions and prior samples:
 
 ```notebook variational-autoencoders/explore.py
 cells: mnist_samples
@@ -366,7 +366,7 @@ cells: beta_sweep
 - At $\beta = 8$ two dimensions remain, but both mix $x$ and $y$ again: the KL budget is too small to encode the position precisely, and the reconstructions blur.
 - At $\beta = 16$ the KL is $0$: the code says nothing about the input, and the decoder outputs the same average image for every code. This is **posterior collapse**.
 
-The right panel is the trade-off in numbers: each increase in $\beta$ buys a smaller KL with a worse reconstruction. A **latent traversal** shows what each dimension encodes: hold the other dimensions at $0$, sweep one from $-2.5$ to $2.5$, and decode. Choose $\beta$ below to compare:
+The right panel is the trade-off in numbers: each increase in $\beta$ buys a smaller KL with a worse reconstruction. A **latent traversal** shows what each dimension encodes: hold the other dimensions at $0$, sweep one from $-2.5$ to $2.5$, and decode. Each row below is one dimension swept from left to right. Choose $\beta$ to compare:
 
 ```notebook variational-autoencoders/explore.py
 cells: beta_explorer
