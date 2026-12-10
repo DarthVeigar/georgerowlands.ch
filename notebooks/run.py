@@ -15,8 +15,9 @@ Two kinds of notebook live here:
   A marimo notebook may also write files to `<member>/public/` (data for its live cells).
   The export is also the notebook's Jupyter version, for readers who open it in Jupyter or
   Colab: `jupyter_ready` puts the title first and adds a kernelspec and a cell that installs
-  marimo, which its cells still use for text and layout. If the notebook has sliders, it also
-  adds the cell in `marimo_in_jupyter.py`, which makes them ipywidgets sliders there.
+  marimo, which its cells still use for text and layout. If the notebook has sliders or
+  layouts, it also adds the cell in `marimo_in_jupyter.py`: there, sliders stay at their
+  starting values, so those cells show fixed figures.
 
 All members share one workspace environment (`--all-packages` installs every member's
 deps into it), so a single interpreter runs them all. Invoke with `uv run python run.py`.
@@ -29,8 +30,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-# the cell that stands in for marimo's sliders in Jupyter, and the mo.ui elements it covers
-SLIDERS_CELL = ROOT / "marimo_in_jupyter.py"
+# the cell that stands in for marimo's sliders and layouts in Jupyter, and the mo.ui elements
+# it covers
+JUPYTER_CELL = ROOT / "marimo_in_jupyter.py"
 COVERED_UI = {"slider"}
 
 
@@ -65,18 +67,19 @@ def jupyter_ready(notebook: Path, source: Path) -> None:
         "outputs": [],
         "source": install,
     })
-    ui = set(re.findall(r"\bmo\.ui\.(\w+)\(", source.read_text(encoding="utf-8")))
-    if ui:
+    code = source.read_text(encoding="utf-8")
+    ui = set(re.findall(r"\bmo\.ui\.(\w+)\(", code))
+    if ui or re.search(r"\bmo\.[hv]stack\(", code):
         cells.insert(at + 1, {
             "cell_type": "code",
             "execution_count": None,
-            "id": "marimo-sliders",
+            "id": "marimo-in-jupyter",
             "metadata": {"cellView": "form"},  # Colab shows only its title
             "outputs": [],
-            "source": SLIDERS_CELL.read_text(encoding="utf-8").rstrip("\n").splitlines(keepends=True),
+            "source": JUPYTER_CELL.read_text(encoding="utf-8").rstrip("\n").splitlines(keepends=True),
         })
     for name in sorted(ui - COVERED_UI):
-        print(f"  note: {SLIDERS_CELL.name} has no stand-in for mo.ui.{name}, so it shows "
+        print(f"  note: {JUPYTER_CELL.name} has no stand-in for mo.ui.{name}, so it shows "
               "nothing in the Jupyter export")
     nb["metadata"]["kernelspec"] = {
         "display_name": "Python 3", "language": "python", "name": "python3",
