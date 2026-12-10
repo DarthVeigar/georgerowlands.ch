@@ -46,9 +46,13 @@ writes a `# /// script` header into it. Run all cells once (training comes from 
 A marimo notebook's exported `.ipynb` is also its Jupyter version, for readers who don't
 use marimo: `run.py` puts the title first, adds a kernelspec, and adds a first cell that
 installs marimo (the cells still use `mo` for text and layout). Training runs normally
-there, because the notebook caches through `mo.persistent_cache` only inside marimo. What
-does not work outside marimo is the `mo.ui` sliders: those cells show nothing. Each
-embedded marimo cell on the site links to the notebook in molab (marimo's hosted
+there, because the notebook caches through `mo.persistent_cache` only inside marimo. If the
+notebook has sliders, `run.py` also adds the cell in `marimo_in_jupyter.py` (collapsed on
+Colab): each `mo.ui.slider` becomes an ipywidgets slider, and a cell that reads one redraws
+when it is released (only that cell; nothing downstream re-runs, as it would in marimo).
+Without ipywidgets those cells show their output at the sliders' starting values. It covers
+`mo.ui.slider`, `mo.hstack` and `mo.vstack`; `run.py` prints a note for any other `mo.ui`
+element, which shows nothing in Jupyter. Each embedded marimo cell on the site links to the notebook in molab (marimo's hosted
 notebooks, everything works) and its export in Colab; both open the file from GitHub's
 `main` branch, so they work once it is merged and pushed.
 
