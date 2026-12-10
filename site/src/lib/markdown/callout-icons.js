@@ -74,6 +74,17 @@ const iconElementHtml = ([tagName, properties]) => {
 };
 
 /**
+ * A Lucide icon as an inline SVG string, e.g. for buttons built at render time.
+ * @param {string} name @param {string} [className] @param {number} [size]
+ * @returns {string}
+ */
+export function lucideSvgHtml(name, className = '', size = 14) {
+	const children = loadIcon(name).map(iconElementHtml).join('');
+	const cls = className ? ` class="${escapeAttr(className)}"` : '';
+	return `<svg${cls} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${children}</svg>`;
+}
+
+/**
  * @param {string} type
  * @returns {string}
  */

@@ -545,8 +545,66 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 	white-space: nowrap;
 	overflow: hidden;
 }
+.note .code-title {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	overflow: hidden;
+}
 .note .code-bar .p {
 	color: var(--accent);
+}
+/* the bar's right end (codeplate.js): for a notebook cell, links that run the notebook, a
+   divider, then copy and the GitHub source; for any other code block, just copy */
+.note .code-tools,
+.note .code-run {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 11px;
+}
+.note .code-tools {
+	margin-left: auto;
+	padding-left: 12px;
+}
+.note .code-sep {
+	width: 1px;
+	height: 14px;
+	background: var(--line);
+}
+.note .code-tools a,
+.note .code-copy {
+	display: inline-flex;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	cursor: pointer;
+}
+.note .code-tools a:hover,
+.note .code-copy:hover {
+	color: var(--accent);
+	border-bottom: none;
+}
+.note .code-tools svg {
+	display: block;
+}
+.note .code-copy .icon-check,
+.note .code-copy.copied .icon-copy {
+	display: none;
+}
+.note .code-copy.copied .icon-check {
+	display: block;
+	color: var(--accent);
+}
+/* marimo's mark is a large path, so it is one shared file drawn in the text colour */
+.note .icon-marimo {
+	display: block;
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	mask: url('/icons/marimo.svg') center / contain no-repeat;
 }
 .note .code-bar .cur {
 	display: inline-block;
@@ -609,35 +667,10 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 /* ---- notebook embeds: a code plate ($ vi …) followed by its executed output, read as
    one unit (notebook-embed.js expands ```notebook directives into a python fence + this) ---- */
 .note .nb-cell {
-	position: relative; /* anchors the GitHub source link in the header */
 	margin: 0 0 22px;
 }
 .note .nb-cell figure.code {
 	margin: 0; /* the output panel below continues the plate, sharing its bottom border */
-}
-/* links in the code plate's header bar: run the notebook (molab, colab) and its GitHub source */
-.note .nb-links {
-	position: absolute;
-	top: 1px; /* below the plate's top border */
-	right: 12px;
-	z-index: 3;
-	display: flex;
-	align-items: center;
-	gap: 11px;
-	height: 31px; /* the code bar's height without its bottom border, so the links centre on it */
-	font-size: 11px;
-}
-.note .nb-links a {
-	display: inline-flex;
-	color: var(--muted);
-	border-bottom: none;
-}
-.note .nb-links a:hover {
-	color: var(--accent);
-	border-bottom: none;
-}
-.note .nb-gh svg {
-	display: block;
 }
 .note .nb-output {
 	position: relative;
@@ -989,7 +1022,11 @@ html[data-theme='light'] .note .nb-island-out {
 	content: 'out · running…';
 	color: var(--nb-accent);
 }
-/* marimo's copy-code / re-run buttons, placed in the out bar; its spinner is the bar's text */
+/* marimo's re-run button, placed in the out bar; its spinner is the bar's text. Its copy-code
+   button is hidden: the copy button in the code bar copies the island's code */
+.note .nb-island-out [data-cell-role='output'] > .absolute button:has(.lucide-copy) {
+	display: none;
+}
 .note .nb-island-out [data-cell-role='output'] > .absolute {
 	top: 2px;
 	right: 6px;

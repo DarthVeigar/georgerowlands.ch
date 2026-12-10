@@ -28,11 +28,6 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { siGithub } from 'simple-icons';
-import { blobUrl, colabUrl, molabUrl } from '../config.js';
-
-// GitHub mark, shown in each embedded cell's header linking to the source notebook.
-const GH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${siGithub.path}"/></svg>`;
 
 const FENCE_OPEN = /^([ \t]*)(`{3,}|~{3,})[ \t]*(.*)$/;
 // A closing fence uses the opening fence's character and is at least as long (CommonMark),
@@ -247,18 +242,6 @@ function expand(
 	/** @param {string} t @returns {number} 0-based position of the code cell tagged `t`, or -1 */
 	const posOfTag = (t) => cells.findIndex((c) => isCode(c) && cellTags(c).includes(t));
 	const base = rel.split('/').pop() ?? rel;
-	// links in each embedded cell's header: the source notebook on GitHub, and for a marimo
-	// notebook two places to run all of it: molab (marimo's hosted notebooks) opens the .py,
-	// Colab opens the Jupyter version run.py writes beside it (no sliders: fixed figures)
-	const outLink = (/** @type {string} */ href, /** @type {string} */ label, /** @type {string} */ title) =>
-		`<a class="nb-open" href="${href}" target="_blank" rel="noopener" title="${escAttr(title)}">${label}</a>`;
-	const jupyterRel = rel.replace(/\.py$/, '_jupyter.ipynb');
-	const runLinks = marimo
-		? outLink(molabUrl(`notebooks/${rel}`), 'molab', `run ${base} in molab, marimo's hosted notebooks`) +
-			outLink(colabUrl(`notebooks/${jupyterRel}`), 'colab', `run ${jupyterRel.split('/').pop()}, its Jupyter version, in Google Colab`)
-		: '';
-	const ghLink = `<span class="nb-links">${runLinks}<a class="nb-gh" href="${blobUrl(`notebooks/${rel}`)}" target="_blank" rel="noopener" title="view ${escAttr(base)} on GitHub" aria-label="view ${escAttr(base)} on GitHub">${GH_ICON}</a></span>`;
-
 	// interactive marimo cells become islands of this notebook's page-wide app
 	const islands = interactive && marimo;
 	const appId = appIdOf(rel);
@@ -288,7 +271,8 @@ function expand(
 		// a fence long enough to survive any backtick run inside the source
 		const longest = Math.max(0, ...[...source.matchAll(/`+/g)].map((x) => x[0].length));
 		const fence = '`'.repeat(Math.max(3, longest + 1));
-		const plate = [`${fence}python title="${base}:${label}"`, source, fence, ''];
+		// codeplate.js reads the notebook path from the fence for the bar's run and GitHub links
+		const plate = [`${fence}python title="${base}:${label}" notebook="${rel}"`, source, fence, ''];
 		if (app) {
 			// a marimo island: the stored output is shown until the islands runtime has run the
 			// cell in the browser; from then on it is live (and the code is editable)
@@ -304,7 +288,7 @@ function expand(
 				`<marimo-cell-output>${renderOutputs(cell)}</marimo-cell-output>` +
 				islandEditor(source, `${appId}-${name}-editor`) +
 				`</marimo-island>`;
-			out.push(`<div class="nb-cell nb-island-cell" data-nb-app="${appId}">${ghLink}`, '', ...plate);
+			out.push(`<div class="nb-cell nb-island-cell" data-nb-app="${appId}">`, '', ...plate);
 			out.push(`<div class="nb-output nb-island-out"><div class="nb-out-bar">out<span class="nb-island-state"></span></div>${island}</div>`, '');
 			out.push('</div>', '');
 		} else if (interactive) {
@@ -315,10 +299,10 @@ function expand(
 			const setupAttr = setupSource
 				? ` data-nb-setup="${Buffer.from(setupSource, 'utf-8').toString('base64')}"`
 				: '';
-			out.push(`<div class="nb-cell nb-interactive" data-nb-src="${b64}"${setupAttr}>${ghLink}`, '', ...plate, '<div class="nb-live"></div>', '', '</div>', '');
+			out.push(`<div class="nb-cell nb-interactive" data-nb-src="${b64}"${setupAttr}>`, '', ...plate, '<div class="nb-live"></div>', '', '</div>', '');
 		} else {
 			const outputs = renderOutputs(cell);
-			out.push(`<div class="nb-cell">${ghLink}`, '', ...plate);
+			out.push(`<div class="nb-cell">`, '', ...plate);
 			if (outputs) out.push(`<div class="nb-output"><div class="nb-out-bar">out</div>${outputs}</div>`, '');
 			out.push('</div>', '');
 		}

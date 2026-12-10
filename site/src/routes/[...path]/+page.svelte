@@ -4,6 +4,7 @@
 	import Sources from '$lib/components/Sources.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
 	import { initConstellation } from '$lib/constellation';
+	import { enhanceCodeCopy } from '$lib/code-copy';
 	import { enhanceFigures } from '$lib/figure-flip';
 	import { enhanceLightbox } from '$lib/figure-lightbox';
 	import { enhanceNotebooks } from '$lib/notebook-interactive';
@@ -38,10 +39,12 @@
 		const unzoom = enhanceLightbox(article);
 		const unmountNb = enhanceNotebooks(article);
 		const unmountIslands = enhanceIslands(article);
+		const uncopy = enhanceCodeCopy(article);
 		return () => {
 			stops.forEach((stop) => stop());
 			unflip();
 			unzoom();
+			uncopy();
 			unmountNb();
 			unmountIslands();
 		};

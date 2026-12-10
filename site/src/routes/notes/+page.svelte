@@ -2,6 +2,7 @@
 	import Filenav from '$lib/components/Filenav.svelte';
 	import Toc from '$lib/components/Toc.svelte';
 	import { initConstellation } from '$lib/constellation';
+	import { enhanceCodeCopy } from '$lib/code-copy';
 	import { enhanceFigures } from '$lib/figure-flip';
 	import { enhanceLightbox } from '$lib/figure-lightbox';
 	import { enhanceNotebooks } from '$lib/notebook-interactive';
@@ -22,10 +23,12 @@
 		const unflip = enhanceFigures(article);
 		const unzoom = enhanceLightbox(article);
 		const unmountNb = enhanceNotebooks(article);
+		const uncopy = enhanceCodeCopy(article);
 		return () => {
 			stops.forEach((stop) => stop());
 			unflip();
 			unzoom();
+			uncopy();
 			unmountNb();
 		};
 	});

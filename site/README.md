@@ -40,7 +40,7 @@ detail); they run in the order configured in `svelte.config.js`:
 | `wikilinks.js` | `[[slug]]` to links; targets with no page render as dangling |
 | `vault-assets.js` | rewrites note-relative image paths to `/assets/<source>/…` |
 | `callout-syntax.js` + `callouts.js` | `:::type …` / `> [!type]` callout boxes |
-| `codeplate.js` | wraps fenced code in a terminal-style plate (`$ vi <file>`) |
+| `codeplate.js` | wraps fenced code in a terminal-style plate (`$ vi <file>`) with a copy button (`src/lib/code-copy.ts` copies) |
 | `figures.js` | wraps standalone images in a captioned figure plate |
 | `headings.js` | heading ids (for the TOC) and drops the duplicate H1 |
 | `separators.js` | `---` to a decorative separator |
@@ -53,8 +53,10 @@ and the `notebooks/` workspace are documented in the `notebooks` skill in `.agen
 (preferred), a 1-based index, an index range `N-M`, or a tag range `first..last`.
 `notebook-embed.js` reads the committed, executed `.ipynb` at build time and emits a code plate
 plus a styled output block (stdout, matplotlib PNGs, pandas tables), so the static site builds
-with no Python. Each cell's header carries a GitHub link to the source notebook, built from the
-repo URL in `src/lib/config.js`.
+with no Python. Each cell's header carries, beside the copy button, a GitHub link to the source
+notebook, built from the repo URL in `src/lib/config.js`; a marimo notebook's cells also get
+icons that open it in molab and its Jupyter version in Colab (the marimo icon is
+`static/icons/marimo.svg`, made from marimo's logo).
 
 Adding an `interactive` line makes the cell **live**: `notebook-interactive.ts` (a DOM enhancer
 run from the `[slug]` page effect) shows a "make interactive" button that, on click, lazily
