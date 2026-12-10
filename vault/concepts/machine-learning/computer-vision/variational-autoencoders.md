@@ -222,13 +222,13 @@ $$
 
 which is a mean squared error reconstruction loss.
 
-Pixel intensities in $[0,1]$ also suit a **Bernoulli likelihood**: each pixel is treated as a coin flip whose probability is the decoder's output, so $-\log p_\theta(\mathbf{x} \mid \mathbf{z})$ is the binary cross-entropy (BCE) between the image and its reconstruction. The implementation below uses it, with a small multilayer perceptron (MLP) for each network. The encoder returns $\boldsymbol{\mu}_\phi(\mathbf{x})$ and $\log\boldsymbol{\sigma}_\phi^2(\mathbf{x})$ (a log-variance can take any real value, while a variance must stay positive), and `reparameterize` computes $\mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}$:
+Pixel intensities in $[0,1]$ also suit a **Bernoulli likelihood**: each pixel is treated as a coin flip whose probability is the decoder's output, so $-\log p_\theta(\mathbf{x} \mid \mathbf{z})$ is the binary cross-entropy (BCE) between the image and its reconstruction. The implementation below uses it, with a small multilayer perceptron (MLP) for each network. The encoder returns $\boldsymbol{\mu}_\phi(\mathbf{x})$ and $\log\boldsymbol{\sigma}_\phi^2(\mathbf{x})$ (a log-variance can take any real value, while a variance must stay positive), and `reparameterize` computes $\mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}$. The last four methods are what a trained model is for, from encoding to generation (the next section):
 
 ```notebook variational-autoencoders/explore.py
 cells: vae_model
 ```
 
-The loss is the negative ELBO summed over the batch, with the closed-form KL from above. Its `beta` argument stays at $1$ until the section on $\beta$-VAE:
+The loss is the negative ELBO summed over the batch, with the closed-form KL from above. Its `beta` argument stays at $1$ until the section on $\beta$-VAE. After every epoch `train_vae` also measures both terms on a **validation** set, held-out data the model never trains on, where overfitting would show as a gap:
 
 ```notebook variational-autoencoders/explore.py
 cells: vae_loss, train_vae
@@ -237,10 +237,16 @@ cells: vae_loss, train_vae
 A toy dataset makes the result easy to check, because its factors of variation are known. Each image is $16 \times 16$ pixels with a single blob at a random position, so exactly two numbers generate it, the blob's $x$ and $y$:
 
 ```notebook variational-autoencoders/explore.py
-cells: blob_dataset, blob_training
+cells: blob_dataset
 ```
 
-The KL starts near $0$, while the encoder still ignores its input, and settles near $4$ nats: the price of encoding where the blob is.
+A VAE with a two-dimensional code (hidden width $256$) trains on $20{,}000$ such images for $15$ epochs, with $2{,}000$ more held out for validation. Its two loss terms, per epoch:
+
+```notebook variational-autoencoders/explore.py
+cells: blob_losses
+```
+
+The reconstruction falls from about $59$ to $24$ nats per image within five epochs. The KL starts near $0$, while the encoder still ignores its input, and settles near $4$ nats: the price of encoding where the blob is. From the fifth epoch on, the validation curves lie on the training ones, as they should for $20{,}000$ samples of a family with only two parameters. In the first epochs validation even looks better, because each training value averages over an epoch in which the model was still improving, while validation is measured at the epoch's end.
 
 ## Sampling and generation
 
@@ -256,18 +262,24 @@ A trained VAE supports several operations.
 
 Generation from the prior is the capability that distinguishes VAEs from traditional autoencoders, and it comes directly from the probabilistic formulation and the KL term.
 
-With a two-dimensional latent space the encoder's means can be plotted directly. On the toy data they fill a smooth patch around the origin, as the prior asks, and colouring them by the true blob position shows that the code has captured both factors. Decoding a regular grid of codes moves the blob smoothly across the image, with no holes:
+With a two-dimensional latent space the codes can be drawn directly. Place blobs on a regular grid of positions in the image (left: blue lines join blobs with the same $y$, orange ones blobs with the same $x$, and the black dot marks the first blob), and encode each one to its mean (middle). Decoding a regular grid of codes goes the other way (right):
 
 ```notebook variational-autoencoders/explore.py
 cells: blob_latent
 ```
 
-Both factors are there, but each axis of $\mathbf{z}$ mixes them: the colour gradients run diagonally, so moving along $z_1$ alone shifts the blob in $x$ and $y$ at once. The section on factors of variation below comes back to this.
+The grid comes out bent but whole, inside the patch around the origin that the prior asks for: neighbouring positions get neighbouring codes, so the code has captured both factors, and the decoded tiles move the blob smoothly across the image, with no holes. But each axis of $\mathbf{z}$ mixes the factors. The grid lies diagonally, so moving along $z_1$ alone shifts the blob in $x$ and $y$ at once. The section on factors of variation below comes back to this.
 
-The same model on MNIST ($28 \times 28$ handwritten digits, hidden width $512$, still a two-dimensional code) gives blurry but recognisable reconstructions and prior samples:
+The same model on MNIST ($28 \times 28$ handwritten digits, hidden width $512$, still a two-dimensional code) trains for $20$ epochs, validated on the $10{,}000$ test images:
 
 ```notebook variational-autoencoders/explore.py
-cells: mnist_training, mnist_samples
+cells: mnist_losses
+```
+
+For ten epochs the validation reconstruction keeps pace with the training one; after that it stays about $1$ nat per image above it ($133.8$ against $132.6$ at the end). The model is starting to fit its own training images more closely than new ones, if only slightly next to the size of the loss. The KL keeps rising, from $4.5$ to $6.8$ nats, as the code carries more about each digit. The model gives blurry but recognisable reconstructions and prior samples:
+
+```notebook variational-autoencoders/explore.py
+cells: mnist_samples
 ```
 
 In its latent map each digit class occupies its own region, with similar digits such as $4$, $7$ and $9$ as neighbours, and the decoded grid shows the whole generative model at once:
@@ -293,7 +305,7 @@ Sampling from the prior gives no control over what appears, and there are two wa
 In code the change is small: the `VAE` class above appends the one-hot label to the input of both networks when `num_classes > 0`. Trained on MNIST with its labels, each column below decodes one prior sample $\mathbf{z}$ with each of the ten labels:
 
 ```notebook variational-autoencoders/explore.py
-cells: cvae_training, cvae_samples
+cells: cvae_samples
 ```
 
 Along a row the style changes and the digit stays, and down a column it is the other way round. The label now carries the class, which frees the two latent dimensions to encode style, mostly slant and width. Holding $\mathbf{z}$ fixed holds the style fixed across all ten digits:
@@ -303,6 +315,16 @@ cells: cvae_explorer
 setup: imports, plot_helpers, numpy_decoder, web_assets, cvae_controls
 interactive
 ```
+
+Fixing the label instead, and decoding a whole grid of codes with it, generates the chosen digit in every style the model knows, and shows what the two style dimensions do. Choose the digit $c$:
+
+```notebook variational-autoencoders/explore.py
+cells: cvae_digit_explorer
+setup: imports, plot_helpers, numpy_decoder, web_assets, cvae_digit_controls
+interactive
+```
+
+For $c = 3$ the digit keeps its class and changes its handwriting: towards the bottom left of the grid it leans to the right, towards the bottom right it stands upright and narrow, and towards the top it grows wide. Neither axis is slant or width on its own. The two style dimensions mix them, as the toy model's axes mixed $x$ and $y$.
 
 **Latent space manipulation.** If the dimensions are disentangled, individual attributes can be changed by modifying individual coordinates: encode a face, alter the dimension controlling "smiling", decode. Whether that works depends entirely on what the code has actually learned.
 

@@ -76,12 +76,15 @@ def plot_helpers(np, plt):
         fig.tight_layout(pad=0.3)
         return _done(fig)
 
-    def image_mosaic(images, n_rows):
-        """Tile n images of shape (h, w) (or (1, h, w)) into one array."""
+    def image_mosaic(images, n_rows, gap=0):
+        """Tile n images of shape (h, w) (or (1, h, w)) into one array, `gap` pixels apart."""
         images = np.asarray(images).reshape(len(images), *np.shape(images)[-2:])
+        if gap:  # NaN pixels, which matplotlib leaves blank
+            images = np.pad(images, ((0, 0), (0, gap), (0, gap)), constant_values=np.nan)
         n, h, w = images.shape
         n_cols = n // n_rows
-        return images.reshape(n_rows, n_cols, h, w).transpose(0, 2, 1, 3).reshape(n_rows * h, n_cols * w)
+        mosaic = images.reshape(n_rows, n_cols, h, w).transpose(0, 2, 1, 3).reshape(n_rows * h, n_cols * w)
+        return mosaic[: -gap or None, : -gap or None]
 
     def latent_grid(extent=2.5, steps=12):
         """2-D codes on a steps x steps grid over [-extent, extent]^2, top row = largest z2."""
@@ -90,7 +93,8 @@ def plot_helpers(np, plt):
         return np.stack([z1.ravel(), z2.ravel()], axis=1).astype(np.float32)
 
     def _scatter(ax, codes, colours, title, cmap, label=None, lim=None):
-        points = ax.scatter(codes[:, 0], codes[:, 1], c=colours, cmap=cmap, s=4, alpha=0.7)
+        codes = np.asarray(codes)
+        points = ax.scatter(codes[:, 0], codes[:, 1], c=np.asarray(colours), cmap=cmap, s=4, alpha=0.7)
         ax.set(xlabel="$z_1$", ylabel="$z_2$", aspect="equal")
         ax.set_title(title, fontsize=10)
         if lim:
@@ -98,14 +102,36 @@ def plot_helpers(np, plt):
         if label:
             ax.figure.colorbar(points, ax=ax, label=label, shrink=0.8)
 
-    def plot_blob_latent(codes, centres, decoded_grid):
-        """Toy latent space: codes coloured by the true blob x and y, and the decoded grid."""
-        fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.6))
-        _scatter(axes[0], codes, centres[:, 0], "coloured by blob x", "viridis", label="x")
-        _scatter(axes[1], codes, centres[:, 1], "coloured by blob y", "viridis", label="y")
-        axes[2].imshow(image_mosaic(decoded_grid, n_rows=int(len(decoded_grid) ** 0.5)), cmap="gray")
-        axes[2].set_title("decoded on a grid over $z$")
-        axes[2].axis("off")
+    def _decoded_grid(ax, images, extent, title, gap=0):
+        """Images decoded on a square grid of codes over [-extent, extent]^2, each drawn where
+        its code is."""
+        n = int(round(len(images) ** 0.5))
+        half = extent / (n - 1)  # half the step between codes, so a tile is centred on its code
+        box = (-extent - half, extent + half, -extent - half, extent + half)
+        ax.imshow(image_mosaic(images, n, gap), cmap="gray", vmin=0, vmax=1, extent=box)
+        ax.set(xlabel="$z_1$", ylabel="$z_2$")
+        ax.set_title(title, fontsize=10)
+
+    def _grid_lines(ax, points):
+        """Points of a square grid, given row by row, joined along its rows and its columns."""
+        n = int(round(len(points) ** 0.5))
+        grid = np.asarray(points).reshape(n, n, 2)
+        for i in range(n):
+            ax.plot(*grid[i].T, color="tab:blue", lw=1, label="same $y$" if i == 0 else None)
+            ax.plot(*grid[:, i].T, color="tab:orange", lw=1, label="same $x$" if i == 0 else None)
+        ax.plot(*grid[0, 0], "o", color="black", ms=4)  # the first blob, to tell the corners apart
+
+    def plot_blob_latent(positions, codes, decoded, extent):
+        """Blobs on a grid of positions and where the encoder puts them; codes on a grid, decoded."""
+        fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.9))
+        _grid_lines(axes[0], positions)
+        axes[0].set(xlim=(0, 16), ylim=(16, 0), aspect="equal", xlabel="$x$", ylabel="$y$")
+        axes[0].set_title("blobs on a grid of positions", fontsize=10)
+        axes[0].legend(fontsize=7, ncols=2, loc="lower center", frameon=False, handlelength=1.2)
+        _grid_lines(axes[1], codes)
+        axes[1].set(aspect="equal", xlabel="$z_1$", ylabel="$z_2$")
+        axes[1].set_title("where the encoder puts them", fontsize=10)
+        _decoded_grid(axes[2], decoded, extent, "decoded on a grid of codes", gap=2)
         fig.tight_layout()
         return _done(fig)
 
@@ -113,9 +139,35 @@ def plot_helpers(np, plt):
         """MNIST latent space: test codes coloured by digit, next to the decoded grid."""
         fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.5))
         _scatter(axes[0], codes, labels, "test digits, coloured by class", "tab10", label="digit", lim=3.5)
-        axes[1].imshow(image_mosaic(decoded_grid, n_rows=int(len(decoded_grid) ** 0.5)), cmap="gray")
-        axes[1].set_title(f"decoded on a grid over $[-{extent}, {extent}]^2$")
-        axes[1].axis("off")
+        _decoded_grid(axes[1], decoded_grid, extent, "decoded on a grid of codes")
+        fig.tight_layout()
+        return _done(fig)
+
+    def plot_decoded_grid(images, extent, title):
+        """Images decoded on a grid of codes, each drawn where its code is."""
+        fig, ax = plt.subplots(figsize=(4.2, 4.3))
+        _decoded_grid(ax, images, extent, title)
+        fig.tight_layout()
+        return _done(fig)
+
+    def plot_losses(history):
+        """The two terms of the loss per epoch, side by side: on the training data, and on the
+        held-out validation data."""
+        fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.6))
+        for split, style in (("train", "-"), ("validation", "--")):
+            values = np.asarray(history[split])
+            epochs = np.arange(1, len(values) + 1)
+            name = "training" if split == "train" else "validation"
+            if len(values):
+                axes[0].plot(epochs, values[:, 0], style, color="tab:blue", label=name)
+                axes[1].plot(epochs, values[:, 1], style, color="tab:purple", label=name)
+        axes[0].set(xlabel="epoch", ylabel="nats per image")
+        axes[0].set_title("reconstruction (BCE)", fontsize=10)
+        axes[1].set(xlabel="epoch")
+        axes[1].set_title("KL", fontsize=10)
+        for ax in axes:
+            ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
+            ax.legend(fontsize=8, frameon=False)
         fig.tight_layout()
         return _done(fig)
 
@@ -173,7 +225,9 @@ def plot_helpers(np, plt):
         latent_grid,
         plot_beta_sweep,
         plot_blob_latent,
+        plot_decoded_grid,
         plot_latent_explorer,
+        plot_losses,
         plot_mnist_latent,
         plot_traversal,
         show_images,
@@ -203,19 +257,21 @@ def numpy_decoder(np):
 
 @app.cell
 def blob_dataset(np, show_images):
-    def make_blobs(n, size=16, width=1.5, seed=0):
-        """n images of one Gaussian blob each, centred at a uniformly random (x, y)."""
-        rng = np.random.default_rng(seed)
-        centres = rng.uniform(2.5, size - 3.5, size=(n, 2))
-        pixels = np.arange(size)
-        dx = pixels[None, None, :] - centres[:, 0, None, None]
-        dy = pixels[None, :, None] - centres[:, 1, None, None]
-        images = np.exp(-(dx**2 + dy**2) / (2 * width**2))
-        return images[:, None].astype(np.float32), centres
+    def draw_blobs(centres, size=16, width=1.5):
+        """A 16 x 16 image of one Gaussian blob for each centre (x, y)."""
+        y, x = np.indices((size, size))  # the row and column of every pixel
+        images = np.stack(
+            [np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * width**2)) for cx, cy in centres]
+        )
+        return images.reshape(len(centres), 1, size, size).astype(np.float32)  # one channel, as MNIST
 
-    blob_images, blob_centres = make_blobs(20_000)
+    # blobs at uniformly random positions: 20,000 to train on, 2,000 held out
+    rng = np.random.default_rng(0)
+    blob_centres = rng.uniform(2.5, 12.5, size=(20_000, 2))
+    blob_images = draw_blobs(blob_centres)
+    blob_held_out = draw_blobs(rng.uniform(2.5, 12.5, size=(2_000, 2)))
     show_images([blob_images[:10]])
-    return blob_centres, blob_images
+    return blob_centres, blob_held_out, blob_images, draw_blobs
 
 
 @app.cell
@@ -277,6 +333,24 @@ def vae_model(F, nn, torch):
             z = self.reparameterize(mu, logvar)
             return self.decoder(z, c), mu, logvar
 
+        # the operations of a trained model; they need no gradients
+        @torch.no_grad()
+        def encode(self, x, c=None):
+            """The mean of q(z | x), a deterministic code for each input."""
+            return self.encoder(torch.as_tensor(x), c)[0]
+
+        @torch.no_grad()
+        def decode(self, z, c=None):
+            """The decoder's image for each code."""
+            return self.decoder(torch.as_tensor(z), c)
+
+        def reconstruct(self, x, c=None):
+            return self.decode(self.encode(x, c), c)
+
+        def sample(self, n, c=None):
+            """n new images: codes drawn from the prior N(0, I), decoded."""
+            return self.decode(torch.randn(n, self.latent_dim), c)
+
     return (VAE,)
 
 
@@ -295,12 +369,12 @@ def vae_loss(F, torch):
 
 @app.cell
 def train_vae(F, torch, vae_loss):
-    def train_vae(model, loader, epochs, beta=1.0, lr=1e-3):
-        """Train with AdamW. Returns each epoch's mean reconstruction and KL per example."""
+    def train_vae(model, loader, epochs, beta=1.0, lr=1e-3, validation=None):
+        """Train with AdamW. Returns each epoch's mean reconstruction and KL per example, on the
+        training data and on the held-out `validation` dataset, if one is given."""
         optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
-        history = []
+        history = {"train": [], "validation": []}
         for epoch in range(epochs):
-            model.train()
             totals = torch.zeros(2)
             for x, y in loader:
                 c = F.one_hot(y, model.num_classes).float() if model.num_classes else None
@@ -310,17 +384,22 @@ def train_vae(F, torch, vae_loss):
                 loss.backward()
                 optimizer.step()
                 totals += torch.tensor([reconstruction.item(), kl.item()])
-            history.append((totals / len(loader.dataset)).tolist())
+            history["train"].append((totals / len(loader.dataset)).tolist())
+            if validation is not None:
+                history["validation"].append(evaluate(model, *validation.tensors, beta))
         return history
 
+    # its own random numbers (for z), so that evaluating leaves the training run unchanged
+    @torch.random.fork_rng()
+    @torch.no_grad()
+    def evaluate(model, x, y, beta=1.0):
+        """Mean reconstruction and KL per example on data the model does not train on."""
+        c = F.one_hot(y, model.num_classes).float() if model.num_classes else None
+        x_recon, mu, logvar = model(x, c)
+        _, reconstruction, kl = vae_loss(x_recon, x, mu, logvar, beta)
+        return [reconstruction.item() / len(x), kl.item() / len(x)]
+
     return (train_vae,)
-
-
-@app.function
-def print_history(history, every=5):
-    for epoch, (reconstruction, kl) in enumerate(history, start=1):
-        if epoch == 1 or epoch % every == 0:
-            print(f"epoch {epoch:2d}   reconstruction {reconstruction:7.2f}   KL {kl:5.2f}")
 
 
 @app.cell
@@ -328,40 +407,37 @@ def blob_training(
     DataLoader,
     TensorDataset,
     VAE,
+    blob_held_out,
     blob_images,
     cache,
     torch,
     train_vae,
 ):
-    # the toy has no classes: the loader yields dummy labels that are never used
-    blob_loader = DataLoader(
-        TensorDataset(torch.from_numpy(blob_images), torch.zeros(len(blob_images), dtype=torch.long)),
-        batch_size=128,
-        shuffle=True,
-    )
+    # the toy has no classes: its datasets carry dummy labels that are never used
+    def _labelled(images):
+        return TensorDataset(torch.from_numpy(images), torch.zeros(len(images), dtype=torch.long))
+
+    blob_loader = DataLoader(_labelled(blob_images), batch_size=128, shuffle=True)
+    blob_validation = _labelled(blob_held_out)
     with cache("blob_vae"):
         torch.manual_seed(0)
         blob_vae = VAE(image_shape=(1, 16, 16), hidden_dim=256, latent_dim=2)
-        blob_history = train_vae(blob_vae, blob_loader, epochs=15)
-    print_history(blob_history)
-    return blob_loader, blob_vae
+        blob_history = train_vae(blob_vae, blob_loader, epochs=15, validation=blob_validation)
+    return blob_history, blob_loader, blob_vae
 
 
 @app.cell
-def blob_latent(
-    blob_centres,
-    blob_images,
-    blob_vae,
-    latent_grid,
-    plot_blob_latent,
-    torch,
-):
-    blob_vae.eval()
-    with torch.no_grad():
-        # encode 3000 blobs to their means, and decode a regular grid of codes
-        blob_mu, _ = blob_vae.encoder(torch.from_numpy(blob_images[:3000]))
-        blob_grid = blob_vae.decoder(torch.from_numpy(latent_grid(steps=10)))
-    plot_blob_latent(blob_mu.numpy(), blob_centres[:3000], blob_grid.numpy())
+def blob_losses(blob_history, plot_losses):
+    plot_losses(blob_history)
+
+
+@app.cell
+def blob_latent(blob_vae, draw_blobs, latent_grid, np, plot_blob_latent):
+    # blobs placed on a regular grid of positions (x, y), and their codes
+    positions = np.array([(x, y) for y in np.linspace(3, 12, 8) for x in np.linspace(3, 12, 8)])
+    position_codes = blob_vae.encode(draw_blobs(positions))
+    # and the other way round: a regular grid of codes, decoded
+    plot_blob_latent(positions, position_codes, blob_vae.decode(latent_grid(steps=7)), extent=2.5)
 
 
 @app.cell
@@ -373,46 +449,40 @@ def mnist_data(DataLoader, TensorDataset, datasets, mo):
     mnist_x, mnist_y = _train.data.float().div(255).unsqueeze(1), _train.targets
     mnist_test_x, mnist_test_y = _test.data.float().div(255).unsqueeze(1), _test.targets
     mnist_loader = DataLoader(TensorDataset(mnist_x, mnist_y), batch_size=64, shuffle=True)
-    return mnist_loader, mnist_test_x, mnist_test_y
+    mnist_test = TensorDataset(mnist_test_x, mnist_test_y)
+    return mnist_loader, mnist_test, mnist_test_x, mnist_test_y
 
 
 @app.cell
-def mnist_training(VAE, cache, mnist_loader, torch, train_vae):
+def mnist_training(VAE, cache, mnist_loader, mnist_test, torch, train_vae):
     with cache("mnist_vae"):
         torch.manual_seed(0)
         # a 2-D latent space, so that it can be drawn
         mnist_vae = VAE(image_shape=(1, 28, 28), hidden_dim=512, latent_dim=2)
-        mnist_history = train_vae(mnist_vae, mnist_loader, epochs=20)
-    print_history(mnist_history)
-    return (mnist_vae,)
+        mnist_history = train_vae(mnist_vae, mnist_loader, epochs=20, validation=mnist_test)
+    return mnist_history, mnist_vae
+
+
+@app.cell
+def mnist_losses(mnist_history, plot_losses):
+    plot_losses(mnist_history)
 
 
 @app.cell
 def mnist_samples(mnist_test_x, mnist_vae, show_images, torch):
-    mnist_vae.eval()
     torch.manual_seed(0)
-    with torch.no_grad():
-        originals = mnist_test_x[:10]
-        # reconstruction: decode the encoder's mean, no sampling
-        reconstructions = mnist_vae.decoder(mnist_vae.encoder(originals)[0])
-        # generation: decode codes drawn from the prior N(0, I)
-        samples = mnist_vae.decoder(torch.randn(10, mnist_vae.latent_dim))
-    show_images([originals, reconstructions, samples], row_labels=["input", "recon.", "sample"])
+    originals = mnist_test_x[:10]
+    show_images(
+        [originals, mnist_vae.reconstruct(originals), mnist_vae.sample(10)],
+        row_labels=["input", "recon.", "sample"],
+    )
 
 
 @app.cell
-def mnist_latent(
-    latent_grid,
-    mnist_test_x,
-    mnist_test_y,
-    mnist_vae,
-    plot_mnist_latent,
-    torch,
-):
-    with torch.no_grad():
-        mnist_mu, _ = mnist_vae.encoder(mnist_test_x[:5000])
-        mnist_grid = mnist_vae.decoder(torch.from_numpy(latent_grid(extent=2.5, steps=15)))
-    plot_mnist_latent(mnist_mu.numpy(), mnist_test_y[:5000], mnist_grid.numpy(), extent=2.5)
+def mnist_latent(latent_grid, mnist_test_x, mnist_test_y, mnist_vae, plot_mnist_latent):
+    mnist_mu = mnist_vae.encode(mnist_test_x[:5000])
+    mnist_grid = mnist_vae.decode(latent_grid(extent=2.5, steps=15))
+    plot_mnist_latent(mnist_mu, mnist_test_y[:5000], mnist_grid, extent=2.5)
     return (mnist_mu,)
 
 
@@ -421,35 +491,24 @@ def cvae_training(VAE, cache, mnist_loader, torch, train_vae):
     with cache("mnist_cvae"):
         torch.manual_seed(0)
         mnist_cvae = VAE(image_shape=(1, 28, 28), hidden_dim=512, latent_dim=2, num_classes=10)
-        cvae_history = train_vae(mnist_cvae, mnist_loader, epochs=20)
-    print_history(cvae_history)
+        train_vae(mnist_cvae, mnist_loader, epochs=20)
     return (mnist_cvae,)
 
 
 @app.cell
 def cvae_samples(F, mnist_cvae, show_images, torch):
-    mnist_cvae.eval()
     torch.manual_seed(0)
-    with torch.no_grad():
-        # eight codes from the prior; each row decodes all eight with one label c
-        style_codes = torch.randn(8, mnist_cvae.latent_dim)
-        rows = [
-            mnist_cvae.decoder(style_codes, F.one_hot(torch.full((8,), digit), 10).float())
-            for digit in range(10)
-        ]
+    # eight codes z from the prior; each row decodes all eight with one label c
+    styles = torch.randn(8, mnist_cvae.latent_dim)
+    rows = [
+        mnist_cvae.decode(styles, F.one_hot(torch.full((8,), digit), 10).float())
+        for digit in range(10)
+    ]
     show_images(rows, row_labels=[f"c = {digit}" for digit in range(10)], size=0.75)
 
 
 @app.cell
-def beta_sweep(
-    VAE,
-    blob_images,
-    blob_loader,
-    cache,
-    plot_beta_sweep,
-    torch,
-    train_vae,
-):
+def beta_training(VAE, blob_loader, cache, torch, train_vae):
     betas = [0.1, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
     with cache("blob_beta_sweep"):
         beta_models, beta_histories = {}, {}
@@ -458,16 +517,23 @@ def beta_sweep(
             # four latent dimensions, but only two true factors (the blob's x and y)
             beta_models[beta] = VAE(image_shape=(1, 16, 16), hidden_dim=256, latent_dim=4)
             beta_histories[beta] = train_vae(beta_models[beta], blob_loader, epochs=15, beta=beta)
+    return beta_histories, beta_models, betas
 
-    # the KL of each latent dimension, averaged over the data: near 0 means unused
-    beta_kl_per_dim, beta_mu = {}, {}
-    with torch.no_grad():
-        for beta, model in beta_models.items():
-            mu, logvar = model.encoder(torch.from_numpy(blob_images[:3000]))
-            beta_kl_per_dim[beta] = (-0.5 * (1 + logvar - mu.pow(2) - logvar.exp())).mean(0).numpy()
-            beta_mu[beta] = mu.numpy()
-    plot_beta_sweep(betas, beta_kl_per_dim, {b: h[-1] for b, h in beta_histories.items()})
-    return beta_histories, beta_kl_per_dim, beta_models, beta_mu, betas
+
+@app.cell
+def beta_sweep(beta_histories, beta_models, betas, blob_images, plot_beta_sweep, torch):
+    @torch.no_grad()
+    def kl_per_dimension(model, x):
+        """The KL of each latent dimension, averaged over the data: near 0 means unused."""
+        mu, logvar = model.encoder(x)
+        return (-0.5 * (1 + logvar - mu.pow(2) - logvar.exp())).mean(0).numpy()
+
+    x = torch.from_numpy(blob_images[:3000])
+    beta_kl_per_dim = {beta: kl_per_dimension(model, x) for beta, model in beta_models.items()}
+    beta_mu = {beta: model.encode(x).numpy() for beta, model in beta_models.items()}
+    final_losses = {beta: history["train"][-1] for beta, history in beta_histories.items()}
+    plot_beta_sweep(betas, beta_kl_per_dim, final_losses)
+    return beta_kl_per_dim, beta_mu
 
 
 @app.cell
@@ -504,7 +570,7 @@ def export_web_assets(
         _assets.update(_decoder_weights(beta_models[_beta], f"beta{_i}.decoder"))
         _assets[f"beta{_i}.kl_per_dim"] = beta_kl_per_dim[_beta].astype(np.float32)
         _assets[f"beta{_i}.mu"] = beta_mu[_beta][:2000].astype(np.float16)
-        _assets[f"beta{_i}.final_loss"] = np.array(beta_histories[_beta][-1], dtype=np.float32)
+        _assets[f"beta{_i}.final_loss"] = np.array(beta_histories[_beta]["train"][-1], dtype=np.float32)
 
     _public = mo.notebook_dir() / "public"
     _public.mkdir(exist_ok=True)
@@ -570,6 +636,25 @@ def cvae_explorer(mo, np, numpy_decoder, show_images, style_z1, style_z2, web):
     labels = np.eye(10, dtype=np.float32)
     digits = decode_conditional(style, labels).reshape(10, 28, 28)
     mo.vstack([mo.hstack([style_z1, style_z2], justify="start", gap=2), show_images([digits])])
+    return
+
+
+@app.cell
+def cvae_digit_controls(mo):
+    chosen_digit = mo.ui.slider(0, 9, step=1, value=3, label="c", show_value=True)
+    return (chosen_digit,)
+
+
+@app.cell
+def cvae_digit_explorer(chosen_digit, latent_grid, mo, np, numpy_decoder, plot_decoded_grid, web):
+    decode_digit = numpy_decoder(web, "cvae.decoder")
+    # style codes z on a grid, every one decoded with the chosen label c
+    style_grid = latent_grid(extent=2.5, steps=9)
+    one_hot = np.zeros((len(style_grid), 10), dtype=np.float32)
+    one_hot[:, chosen_digit.value] = 1
+    digits_by_style = decode_digit(style_grid, one_hot).reshape(-1, 28, 28)
+    _figure = plot_decoded_grid(digits_by_style, extent=2.5, title=f"c = {chosen_digit.value}")
+    mo.vstack([chosen_digit, _figure])
     return
 
 

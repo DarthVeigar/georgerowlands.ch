@@ -22,6 +22,8 @@ cells: corpus, bpe-implementation, bpe-example
 ```
 ````
 
+Embed results, not scaffolding: every embedded cell should be code a reader wants to read, with its output. Keep training runs (with their `cache` blocks), data plumbing and `torch.no_grad()` in cells the page does not embed, and embed what they produced instead: for training, a plot of the loss terms per epoch on the training and the validation data (`plot_losses` in `variational-autoencoders/explore.py`), not printed logs. Give a model small methods for what a result cell does with it (`encode`, `decode`, `reconstruct`, `sample`), so that cell reads as one or two lines.
+
 Keep a hand-written `` ```python `` block for short, illustrative snippets that need not run (pseudocode, an API sketch, a few lines making a point). Reach for an embed when you want code and its result shown together and kept honest as the code changes. The tagging workflow and the `wiki lint` checks are under Mechanics below.
 
 **Hide plotting boilerplate behind a named function.** An embedded cell that produces a figure should read as data plus intent, not matplotlib setup: define the plotting logic in a separate *untagged* cell as a function whose name and parameters say what it draws (`plot_encoding_heatmap(encodings, title, token_labels=None)`), and embed only the cell that builds the data and calls it. The helper still runs in the committed notebook, so the stored figure stays honest, but the concept page shows two or three meaningful lines instead of axis styling.

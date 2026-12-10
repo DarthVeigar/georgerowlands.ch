@@ -4132,3 +4132,12 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - `variational-autoencoders`: embedded twelve executed cells (model, loss, training, the toy and MNIST latent spaces, samples, the CVAE, the β sweep) and three live cells that run in the reader's browser: an MNIST latent explorer, CVAE style sliders, and a β slider with latent traversals. Added the Bernoulli likelihood behind the BCE term, posterior collapse, latent traversal and the measured β results
 - site: `interactive` cells of a marimo notebook become marimo islands, which start Python on page load and take on the site's look in both themes; notebook figures now show at the width they record. `wiki lint` checks marimo notebooks through their export
 - `notebooks` skill: a section on marimo notebooks and live cells
+
+## [2026-12-10] revise | Variational autoencoders: loss curves instead of training code, a clearer latent figure, a digit slider
+
+- `variational-autoencoders`: the training cells are no longer embedded. The toy VAE and the MNIST VAE each get a plot of their two loss terms per epoch, reconstruction and KL side by side, on the training data and on a held-out validation set (2,000 more blobs; the MNIST test set), with prose on what the curves show
+- the toy latent figure now encodes blobs placed on a regular grid of positions and draws that grid in the latent space, next to codes on a grid, decoded; the prose describes it
+- a new live cell generates a chosen digit $c$ at every style code on a grid, the mirror of the CVAE style sliders
+- notebook: the result cells use new `encode`, `decode`, `reconstruct` and `sample` methods of the `VAE` class, so no `torch.no_grad()` or cache blocks are embedded; `train_vae` evaluates the validation set with its own random numbers, so every model trains exactly as before and the other figures and numbers are unchanged
+- site: every code block has a copy button, and an embedded marimo cell's code bar has icons that open the notebook in molab and its Jupyter version in Colab
+- `notebooks` skill: embed results, not scaffolding
