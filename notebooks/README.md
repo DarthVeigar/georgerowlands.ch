@@ -21,6 +21,7 @@ notebooks/
     pyproject.toml        member deps (torch CPU wheels, marimo, …)
     explore.py            a marimo notebook (the source); cells are named for embedding
     explore.ipynb         exported from explore.py by run.py, with outputs (the site reads it)
+    explore.jupyter.ipynb the Jupyter version (for Jupyter or Colab), written by run.py
     public/               files the notebook writes for its live cells (served by the site)
 ```
 
@@ -43,18 +44,17 @@ sandbox installs only the packages listed in the file, so the imports fail, and 
 writes a `# /// script` header into it. Run all cells once (training comes from the
 `__marimo__/` cache) before the sliders do anything.
 
-A marimo notebook's exported `.ipynb` is also its Jupyter version, for readers who don't
-use marimo: `run.py` puts the title first, adds a kernelspec, and adds a first cell that
-installs marimo (the cells still use `mo` for text and layout). Training runs normally
-there, because the notebook caches through `mo.persistent_cache` only inside marimo. If the
-notebook has sliders or layouts, `run.py` also adds the cell in `marimo_in_jupyter.py`
-(collapsed on Colab): there, each `mo.ui.slider` stays at its starting value, shown as text,
-and `mo.hstack`/`mo.vstack` show their items one below the other, so those cells show fixed
-figures. The export is deliberately not interactive; the sliders move in marimo and molab.
-It covers `mo.ui.slider`, `mo.hstack` and `mo.vstack`; `run.py` prints a note for any other
-`mo.ui` element, which shows nothing in Jupyter. Each embedded marimo cell on the site links to the notebook in molab (marimo's hosted
-notebooks, everything works) and its export in Colab; both open the file from GitHub's
-`main` branch, so they work once it is merged and pushed.
+For readers who don't use marimo, `run.py` also writes a Jupyter version beside the export
+(`explore.jupyter.ipynb`): the title first, a kernelspec, and a first cell that installs marimo
+(the cells still use `mo`). Training runs normally there, because the notebook caches through
+`mo.persistent_cache` only inside marimo. The Jupyter version has no sliders, deliberately: each
+slider's definition is left out, the cells that read it start from its starting value
+(`latent_z1 = -0.5`), and the cells that showed it show only their figures. The sliders move in
+marimo and molab. Controls `run.py` cannot take out (see the `notebooks` skill) stay as they are
+and show nothing in Jupyter; `run.py` prints a note for each. Each embedded marimo cell on
+the site links to the notebook in molab (marimo's hosted notebooks, everything works) and to
+its Jupyter version in Colab; both open the file from GitHub's `main` branch, so they work
+once it is merged and pushed.
 
 ## Tag cells for embedding
 

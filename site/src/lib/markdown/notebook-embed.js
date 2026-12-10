@@ -249,13 +249,13 @@ function expand(
 	const base = rel.split('/').pop() ?? rel;
 	// links in each embedded cell's header: the source notebook on GitHub, and for a marimo
 	// notebook two places to run all of it: molab (marimo's hosted notebooks) opens the .py,
-	// Colab opens the Jupyter export (where the marimo sliders do not work)
+	// Colab opens the Jupyter version run.py writes beside it (no sliders: fixed figures)
 	const outLink = (/** @type {string} */ href, /** @type {string} */ label, /** @type {string} */ title) =>
 		`<a class="nb-open" href="${href}" target="_blank" rel="noopener" title="${escAttr(title)}">${label}</a>`;
-	const exportBase = base.replace(/\.py$/, '.ipynb');
+	const jupyterRel = rel.replace(/\.py$/, '.jupyter.ipynb');
 	const runLinks = marimo
 		? outLink(molabUrl(`notebooks/${rel}`), 'molab', `run ${base} in molab, marimo's hosted notebooks`) +
-			outLink(colabUrl(`notebooks/${rel.replace(/\.py$/, '.ipynb')}`), 'colab', `run ${exportBase}, the Jupyter export, in Google Colab`)
+			outLink(colabUrl(`notebooks/${jupyterRel}`), 'colab', `run ${jupyterRel.split('/').pop()}, its Jupyter version, in Google Colab`)
 		: '';
 	const ghLink = `<span class="nb-links">${runLinks}<a class="nb-gh" href="${blobUrl(`notebooks/${rel}`)}" target="_blank" rel="noopener" title="view ${escAttr(base)} on GitHub" aria-label="view ${escAttr(base)} on GitHub">${GH_ICON}</a></span>`;
 
