@@ -252,7 +252,7 @@ function expand(
 	// Colab opens the Jupyter version run.py writes beside it (no sliders: fixed figures)
 	const outLink = (/** @type {string} */ href, /** @type {string} */ label, /** @type {string} */ title) =>
 		`<a class="nb-open" href="${href}" target="_blank" rel="noopener" title="${escAttr(title)}">${label}</a>`;
-	const jupyterRel = rel.replace(/\.py$/, '.jupyter.ipynb');
+	const jupyterRel = rel.replace(/\.py$/, '_jupyter.ipynb');
 	const runLinks = marimo
 		? outLink(molabUrl(`notebooks/${rel}`), 'molab', `run ${base} in molab, marimo's hosted notebooks`) +
 			outLink(colabUrl(`notebooks/${jupyterRel}`), 'colab', `run ${jupyterRel.split('/').pop()}, its Jupyter version, in Google Colab`)

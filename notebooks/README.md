@@ -21,7 +21,7 @@ notebooks/
     pyproject.toml        member deps (torch CPU wheels, marimo, …)
     explore.py            a marimo notebook (the source); cells are named for embedding
     explore.ipynb         exported from explore.py by run.py, with outputs (the site reads it)
-    explore.jupyter.ipynb the Jupyter version (for Jupyter or Colab), written by run.py
+    explore_jupyter.ipynb the Jupyter version (for Jupyter or Colab), written by run.py
     public/               files the notebook writes for its live cells (served by the site)
 ```
 
@@ -45,7 +45,7 @@ writes a `# /// script` header into it. Run all cells once (training comes from 
 `__marimo__/` cache) before the sliders do anything.
 
 For readers who don't use marimo, `run.py` also writes a Jupyter version beside the export
-(`explore.jupyter.ipynb`): the title first, a kernelspec, and a first cell that installs marimo
+(`explore_jupyter.ipynb`): the title first, a kernelspec, and a first cell that installs marimo
 (the cells still use `mo`). Training runs normally there, because the notebook caches through
 `mo.persistent_cache` only inside marimo. The Jupyter version has no sliders, deliberately: each
 slider's definition is left out, the cells that read it start from its starting value

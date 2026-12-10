@@ -13,7 +13,7 @@ Two kinds of notebook live here:
   a sibling `.ipynb` with their outputs (`marimo export ipynb --include-outputs`). The `.py` is
   the source; the exported `.ipynb` is what the site reads, so it is never executed itself.
   A marimo notebook may also write files to `<member>/public/` (data for its live cells).
-  From the export, `jupyter_version` also writes `<name>.jupyter.ipynb`, the notebook for
+  From the export, `jupyter_version` also writes `<name>_jupyter.ipynb`, the notebook for
   readers who open it in Jupyter or Colab: the title first, a kernelspec, a cell that installs
   marimo, and no sliders. Each control's definition is left out, the cells that read it use
   its starting value, and the cells that showed it show only the rest, so they show fixed
@@ -43,8 +43,8 @@ def is_marimo(path: Path) -> bool:
 
 
 def jupyter_path(source: Path) -> Path:
-    """Where the Jupyter version of a marimo notebook goes: explore.py -> explore.jupyter.ipynb."""
-    return source.with_name(f"{source.stem}.jupyter.ipynb")
+    """Where the Jupyter version of a marimo notebook goes: explore.py -> explore_jupyter.ipynb."""
+    return source.with_name(f"{source.stem}_jupyter.ipynb")
 
 
 def _dotted(node: ast.AST) -> str:
