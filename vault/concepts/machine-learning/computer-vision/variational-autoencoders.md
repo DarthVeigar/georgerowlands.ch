@@ -292,7 +292,7 @@ The next cell runs in your browser. It decodes the code chosen with the sliders 
 
 ```notebook variational-autoencoders/explore.py
 cells: mnist_explorer
-setup: imports, plot_helpers, numpy_decoder, web_assets, mnist_controls
+setup: imports, plot_helpers, numpy_decoder, web_assets, web_figures, mnist_controls
 interactive
 ```
 
@@ -312,7 +312,7 @@ Along a row the style changes and the digit stays, and down a column it is the o
 
 ```notebook variational-autoencoders/explore.py
 cells: cvae_explorer
-setup: imports, plot_helpers, numpy_decoder, web_assets, cvae_controls
+setup: imports, plot_helpers, numpy_decoder, web_assets, web_figures, cvae_controls
 interactive
 ```
 
@@ -320,7 +320,7 @@ Fixing the label instead, and decoding a whole grid of codes with it, generates 
 
 ```notebook variational-autoencoders/explore.py
 cells: cvae_digit_explorer
-setup: imports, plot_helpers, numpy_decoder, web_assets, cvae_digit_controls
+setup: imports, plot_helpers, numpy_decoder, web_assets, web_figures, cvae_digit_controls
 interactive
 ```
 
@@ -370,7 +370,7 @@ The right panel is the trade-off in numbers: each increase in $\beta$ buys a sma
 
 ```notebook variational-autoencoders/explore.py
 cells: beta_explorer
-setup: imports, plot_helpers, numpy_decoder, web_assets, beta_controls
+setup: imports, plot_helpers, numpy_decoder, web_assets, web_figures, beta_controls
 interactive
 ```
 
