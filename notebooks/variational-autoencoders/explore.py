@@ -121,29 +121,29 @@ def plot_helpers(np, plt):
             ax.plot(*grid[:, i].T, color="tab:orange", lw=1, label="same $x$" if i == 0 else None)
         ax.plot(*grid[0, 0], "o", color="black", ms=4)  # the first blob, to tell the corners apart
 
-    def plot_blob_latent(positions, codes, decoded, extent, dims=(0, 1)):
-        """Blobs on a grid of positions and where the encoder puts them; codes on a grid, decoded.
-        `dims` are the two latent dimensions drawn, 0-based."""
-        labels = [f"$z_{d + 1}$" for d in dims]
-        fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.9))
-        _grid_lines(axes[0], positions)
-        axes[0].set(xlim=(0, 16), ylim=(16, 0), aspect="equal", xlabel="$x$", ylabel="$y$")
-        axes[0].set_title("blobs on a grid of positions", fontsize=10)
-        axes[0].legend(fontsize=7, ncols=2, loc="lower center", frameon=False, handlelength=1.2)
-        _decoded_grid(axes[2], decoded, extent, "decoded on a grid of codes", gap=2, labels=labels)
-        _grid_lines(axes[1], codes)
+    def plot_latent(codes, decoded, extent, labels=None, positions=None, dims=(0, 1)):
+        """A latent space: where the encoder puts some inputs (their codes), next to a square grid
+        of codes over [-extent, extent]^2, decoded. Inputs made at a grid of `positions` are drawn
+        as that grid, with the positions themselves on the left; inputs with `labels`, as points
+        coloured by label. `dims` are the two latent dimensions drawn, 0-based."""
+        names = [f"$z_{d + 1}$" for d in dims]
+        if positions is not None:
+            fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.9))
+            size = np.shape(decoded)[-1]
+            _grid_lines(axes[0], positions)
+            axes[0].set(xlim=(0, size), ylim=(size, 0), aspect="equal", xlabel="$x$", ylabel="$y$")
+            axes[0].set_title("inputs on a grid of positions", fontsize=10)
+            axes[0].legend(fontsize=7, ncols=2, loc="lower center", frameon=False, handlelength=1.2)
+            ax_codes, ax_decoded = axes[1:]
+            _grid_lines(ax_codes, codes)
+        else:
+            fig, (ax_codes, ax_decoded) = plt.subplots(1, 2, figsize=(7.6, 3.5))
+            _scatter(ax_codes, codes, labels, None, "tab10", label="label")
+        _decoded_grid(ax_decoded, decoded, extent, "decoded on a grid of codes", gap=2, labels=names)
         # the same square of latent space as the decoded grid, so the two panels line up
-        axes[1].set(aspect="equal", xlim=axes[2].get_xlim(), ylim=axes[2].get_ylim(),
-                    xlabel=labels[0], ylabel=labels[1])
-        axes[1].set_title("where the encoder puts them", fontsize=10)
-        fig.tight_layout()
-        return _done(fig)
-
-    def plot_mnist_latent(codes, labels, decoded_grid, extent):
-        """MNIST latent space: test codes coloured by digit, next to the decoded grid."""
-        fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.5))
-        _scatter(axes[0], codes, labels, "test digits, coloured by class", "tab10", label="digit", lim=3.5)
-        _decoded_grid(axes[1], decoded_grid, extent, "decoded on a grid of codes")
+        ax_codes.set(aspect="equal", xlim=ax_decoded.get_xlim(), ylim=ax_decoded.get_ylim(),
+                     xlabel=names[0], ylabel=names[1])
+        ax_codes.set_title("where the encoder puts them", fontsize=10)
         fig.tight_layout()
         return _done(fig)
 
@@ -219,11 +219,10 @@ def plot_helpers(np, plt):
     return (
         latent_grid,
         plot_beta_sweep,
-        plot_blob_latent,
         plot_decoded_grid,
+        plot_latent,
         plot_latent_explorer,
         plot_losses,
-        plot_mnist_latent,
         show_images,
     )
 
@@ -421,12 +420,10 @@ def train_vae(F, LossHistory, torch, vae_loss):
 @app.cell
 def result_figures(
     F,
-    draw_blobs,
     latent_grid,
     np,
     plot_beta_sweep,
-    plot_blob_latent,
-    plot_mnist_latent,
+    plot_latent,
     show_images,
     torch,
 ):
@@ -435,16 +432,12 @@ def result_figures(
     # blobs on a regular grid of positions (x, y), row by row
     blob_positions = np.array([(x, y) for y in np.linspace(3, 12, 8) for x in np.linspace(3, 12, 8)])
 
-    def show_blob_latent(model):
-        """Where the encoder puts blobs on a grid of positions, and a grid of codes, decoded."""
-        codes = model.encode(draw_blobs(blob_positions))
-        decoded = model.decode(latent_grid(steps=7))
-        return plot_blob_latent(blob_positions, codes, decoded, extent=2.5)
-
-    def show_mnist_latent(model, images, labels):
-        """The codes of images, coloured by digit, and a grid of codes, decoded."""
-        decoded = model.decode(latent_grid(extent=2.5, steps=15))
-        return plot_mnist_latent(model.encode(images), labels, decoded, extent=2.5)
+    def show_latent(model, images, labels=None, positions=None, extent=3, steps=9):
+        """Where the encoder puts the images, next to a grid of codes, decoded: the images as
+        points coloured by their labels, or, if they were made at a grid of positions, as that
+        grid (see plot_latent)."""
+        decoded = model.decode(latent_grid(extent, steps))
+        return plot_latent(model.encode(images), decoded, extent, labels=labels, positions=positions)
 
     def show_cvae_samples(model, n_styles=8):
         """Style codes z from the prior, each decoded with every label c: one row per digit."""
@@ -472,9 +465,8 @@ def result_figures(
         blob_positions,
         kl_per_dimension,
         show_beta_sweep,
-        show_blob_latent,
         show_cvae_samples,
-        show_mnist_latent,
+        show_latent,
     )
 
 
@@ -508,8 +500,8 @@ def blob_losses(blob_history, plot_losses):
 
 
 @app.cell
-def blob_latent(blob_vae, show_blob_latent):
-    show_blob_latent(blob_vae)
+def blob_latent(blob_positions, blob_vae, draw_blobs, show_latent):
+    show_latent(blob_vae, draw_blobs(blob_positions), positions=blob_positions)
 
 
 @app.cell
@@ -551,8 +543,8 @@ def mnist_samples(mnist_test_x, mnist_vae, show_images, torch):
 
 
 @app.cell
-def mnist_latent(mnist_test_x, mnist_test_y, mnist_vae, show_mnist_latent):
-    show_mnist_latent(mnist_vae, mnist_test_x[:5000], mnist_test_y[:5000])
+def mnist_latent(mnist_test_x, mnist_test_y, mnist_vae, show_latent):
+    show_latent(mnist_vae, mnist_test_x[:5000], labels=mnist_test_y[:5000])
 
 
 @app.cell
@@ -654,8 +646,8 @@ def web_figures(
     latent_grid,
     np,
     numpy_decoder,
-    plot_blob_latent,
     plot_decoded_grid,
+    plot_latent,
     plot_latent_explorer,
     show_images,
     web,
@@ -685,16 +677,18 @@ def web_figures(
         digits = decode_cvae(styles, one_hot).reshape(-1, 28, 28)
         return plot_decoded_grid(digits, extent=2.5, title=f"c = {digit}")
 
-    def show_beta_latent(beta):
+    def show_beta_latent(beta, extent=3, steps=9):
         """The toy VAE's latent figure for the beta-VAE trained with this beta, drawn in the two
         of its four dimensions that carry the most information (the largest KL)."""
         i = beta_values.index(beta)
         dims = np.sort(np.argsort(web[f"beta{i}.kl_per_dim"])[-2:])
-        codes = np.zeros((49, 4), dtype=np.float32)  # a grid in those two, the others at 0
-        codes[:, dims] = latent_grid(steps=7)
+        codes = np.zeros((steps * steps, 4), dtype=np.float32)  # a grid in those two, others 0
+        codes[:, dims] = latent_grid(extent, steps)
         decoded = numpy_decoder(web, f"beta{i}.decoder")(codes).reshape(-1, 16, 16)
         position_codes = web[f"beta{i}.codes"][:, dims]  # the blobs on the grid of positions
-        return plot_blob_latent(web["beta.positions"], position_codes, decoded, extent=2.5, dims=dims)
+        return plot_latent(
+            position_codes, decoded, extent, positions=web["beta.positions"], dims=dims
+        )
 
     return show_beta_latent, show_cvae_digit, show_cvae_style, show_mnist_code
 
