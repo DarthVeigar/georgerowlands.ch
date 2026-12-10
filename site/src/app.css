@@ -615,17 +615,24 @@ html[data-theme='dark'] .note .fig.flip .fig-flip .i-moon {
 .note .nb-cell figure.code {
 	margin: 0; /* the output panel below continues the plate, sharing its bottom border */
 }
-/* GitHub link to the source notebook, sitting in the code plate's header bar */
-.note .nb-gh {
+/* links in the code plate's header bar: run the notebook (molab, colab) and its GitHub source */
+.note .nb-links {
 	position: absolute;
-	top: 10px;
+	top: 1px; /* below the plate's top border */
 	right: 12px;
 	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	height: 31px; /* the code bar's height without its bottom border, so the links centre on it */
+	font-size: 11px;
+}
+.note .nb-links a {
 	display: inline-flex;
 	color: var(--muted);
 	border-bottom: none;
 }
-.note .nb-gh:hover {
+.note .nb-links a:hover {
 	color: var(--accent);
 	border-bottom: none;
 }

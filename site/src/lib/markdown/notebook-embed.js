@@ -29,7 +29,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { siGithub } from 'simple-icons';
-import { blobUrl } from '../config.js';
+import { blobUrl, colabUrl, molabUrl } from '../config.js';
 
 // GitHub mark, shown in each embedded cell's header linking to the source notebook.
 const GH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${siGithub.path}"/></svg>`;
@@ -247,8 +247,17 @@ function expand(
 	/** @param {string} t @returns {number} 0-based position of the code cell tagged `t`, or -1 */
 	const posOfTag = (t) => cells.findIndex((c) => isCode(c) && cellTags(c).includes(t));
 	const base = rel.split('/').pop() ?? rel;
-	// a GitHub link to the source notebook, shown in each embedded cell's header
-	const ghLink = `<a class="nb-gh" href="${blobUrl(`notebooks/${rel}`)}" target="_blank" rel="noopener" title="view ${escAttr(base)} on GitHub" aria-label="view ${escAttr(base)} on GitHub">${GH_ICON}</a>`;
+	// links in each embedded cell's header: the source notebook on GitHub, and for a marimo
+	// notebook two places to run all of it: molab (marimo's hosted notebooks) opens the .py,
+	// Colab opens the Jupyter export (where the marimo sliders do not work)
+	const outLink = (/** @type {string} */ href, /** @type {string} */ label, /** @type {string} */ title) =>
+		`<a class="nb-open" href="${href}" target="_blank" rel="noopener" title="${escAttr(title)}">${label}</a>`;
+	const exportBase = base.replace(/\.py$/, '.ipynb');
+	const runLinks = marimo
+		? outLink(molabUrl(`notebooks/${rel}`), 'molab', `run ${base} in molab, marimo's hosted notebooks`) +
+			outLink(colabUrl(`notebooks/${rel.replace(/\.py$/, '.ipynb')}`), 'colab', `run ${exportBase}, the Jupyter export, in Google Colab`)
+		: '';
+	const ghLink = `<span class="nb-links">${runLinks}<a class="nb-gh" href="${blobUrl(`notebooks/${rel}`)}" target="_blank" rel="noopener" title="view ${escAttr(base)} on GitHub" aria-label="view ${escAttr(base)} on GitHub">${GH_ICON}</a></span>`;
 
 	// interactive marimo cells become islands of this notebook's page-wide app
 	const islands = interactive && marimo;

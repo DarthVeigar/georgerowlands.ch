@@ -13,11 +13,15 @@ Two kinds of notebook live here:
   a sibling `.ipynb` with their outputs (`marimo export ipynb --include-outputs`). The `.py` is
   the source; the exported `.ipynb` is what the site reads, so it is never executed itself.
   A marimo notebook may also write files to `<member>/public/` (data for its live cells).
+  The export is also the notebook's Jupyter version, for readers who open it in Jupyter or
+  Colab: `jupyter_ready` puts the title first and adds a kernelspec and a cell that installs
+  marimo, which its cells still use for text and layout.
 
 All members share one workspace environment (`--all-packages` installs every member's
 deps into it), so a single interpreter runs them all. Invoke with `uv run python run.py`.
 """
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +31,40 @@ ROOT = Path(__file__).parent
 
 def is_marimo(path: Path) -> bool:
     return path.suffix == ".py" and "marimo.App(" in path.read_text(encoding="utf-8")
+
+
+def jupyter_ready(notebook: Path, source: Path) -> None:
+    """Make a marimo export run as a plain Jupyter notebook (in Jupyter or on Colab)."""
+    nb = json.loads(notebook.read_text(encoding="utf-8"))
+    cells = nb["cells"]
+    # the export is in dependency order, so the title (markdown that uses `mo`) comes after
+    # the imports; in Jupyter a markdown cell runs nothing, so it can go back to the top
+    title = next((c for c in cells if c["cell_type"] == "markdown"
+                  and "".join(c["source"]).startswith("# ")), None)
+    if title is not None:
+        cells.remove(title)
+        cells.insert(0, title)
+    version = nb["metadata"].get("marimo", {}).get("marimo_version")
+    requirement = f"marimo>={version}" if version else "marimo"
+    install = [
+        f"# exported from the marimo notebook {source.name}; its cells still use marimo (`mo`)\n",
+        "# for text and layout, so install it first (for example on Colab)\n",
+        f'%pip install -q "{requirement}"',
+    ]
+    cells.insert(1 if title is not None else 0, {
+        "cell_type": "code",
+        "execution_count": None,
+        "id": "install-marimo",
+        "metadata": {},
+        "outputs": [],
+        "source": install,
+    })
+    nb["metadata"]["kernelspec"] = {
+        "display_name": "Python 3", "language": "python", "name": "python3",
+    }
+    # the same layout nbformat and marimo write, so a re-export diffs cleanly
+    notebook.write_text(json.dumps(nb, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
+                        encoding="utf-8")
 
 
 def main() -> int:
@@ -40,19 +78,21 @@ def main() -> int:
         marimo_sources = [p for p in sorted(member.glob("*.py")) if is_marimo(p)]
         exported = {p.with_suffix(".ipynb") for p in marimo_sources}
         for source in marimo_sources:
+            target = source.with_suffix(".ipynb")
             jobs.append((source, ["marimo", "export", "ipynb", "--include-outputs",
-                                  str(source), "-o", str(source.with_suffix(".ipynb"))]))
+                                  str(source), "-o", str(target)],
+                         lambda target=target, source=source: jupyter_ready(target, source)))
         for nb in sorted(member.glob("*.ipynb")):
             if nb not in exported:
                 # `nbconvert --inplace` (not `jupyter execute`) writes the outputs back
                 jobs.append((nb, ["jupyter", "nbconvert", "--to", "notebook",
-                                  "--execute", "--inplace", str(nb)]))
+                                  "--execute", "--inplace", str(nb)], None))
     if not jobs:
         print("no notebooks found")
         return 0
 
     failed = 0
-    for path, command in jobs:
+    for path, command, after in jobs:
         rel = path.relative_to(ROOT)
         print(f"executing {rel} ...", flush=True)
         # Re-enter uv with --all-packages so the shared env has every member's deps,
@@ -61,6 +101,8 @@ def main() -> int:
         if result.returncode != 0:
             print(f"  FAILED: {rel}")
             failed += 1
+        elif after is not None:
+            after()
     print(f"\n{len(jobs) - failed}/{len(jobs)} notebook(s) executed")
     return 1 if failed else 0
 

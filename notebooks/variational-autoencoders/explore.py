@@ -30,20 +30,31 @@ def imports():
 
 
 @app.cell
-def torch_imports():
+def torch_imports(mo):
+    import contextlib
+
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
     from torch.utils.data import DataLoader, TensorDataset
     from torchvision import datasets
 
-    return DataLoader, F, TensorDataset, datasets, nn, torch
+    # marimo keeps the trained models between runs (mo.persistent_cache); anywhere else,
+    # such as Jupyter or Colab, the training cells simply train
+    cache = mo.persistent_cache if mo.app_meta().mode else lambda name: contextlib.nullcontext()
+    return DataLoader, F, TensorDataset, cache, datasets, nn, torch
 
 
 @app.cell
 def plot_helpers(np, plt):
     # Plotting only (NumPy + matplotlib), so these also run in the browser. Figures are about
     # 7.5 inches wide: marimo shows 100 px per inch, which is the width of the page's column.
+
+    def _done(fig):
+        # marimo shows the figure a cell returns; Jupyter also draws every figure still open
+        # when a cell ends, which would show it twice there
+        plt.close(fig)
+        return fig
 
     def _bare(ax):
         ax.set_xticks([])
@@ -63,7 +74,7 @@ def plot_helpers(np, plt):
             if i < len(row_labels):
                 axes[i, 0].set_ylabel(row_labels[i], rotation=0, ha="right", va="center", fontsize=9)
         fig.tight_layout(pad=0.3)
-        return fig
+        return _done(fig)
 
     def image_mosaic(images, n_rows):
         """Tile n images of shape (h, w) (or (1, h, w)) into one array."""
@@ -96,7 +107,7 @@ def plot_helpers(np, plt):
         axes[2].set_title("decoded on a grid over $z$")
         axes[2].axis("off")
         fig.tight_layout()
-        return fig
+        return _done(fig)
 
     def plot_mnist_latent(codes, labels, decoded_grid, extent):
         """MNIST latent space: test codes coloured by digit, next to the decoded grid."""
@@ -106,7 +117,7 @@ def plot_helpers(np, plt):
         axes[1].set_title(f"decoded on a grid over $[-{extent}, {extent}]^2$")
         axes[1].axis("off")
         fig.tight_layout()
-        return fig
+        return _done(fig)
 
     def plot_beta_sweep(betas, kl_per_dim, final_losses):
         """Per-dimension KL for each beta, and the reconstruction-versus-KL trade-off."""
@@ -126,7 +137,7 @@ def plot_helpers(np, plt):
             axes[1].annotate(rf"$\beta$={b:g}", (x, y), textcoords="offset points", xytext=(5, 4), fontsize=8)
         axes[1].set(xlabel="KL (nats)", ylabel="reconstruction (BCE)", title="compress more, reconstruct worse")
         fig.tight_layout()
-        return fig
+        return _done(fig)
 
     def plot_latent_explorer(codes, labels, z, image):
         """Encoded test digits with the chosen code z marked, next to decoder(z)."""
@@ -137,7 +148,7 @@ def plot_helpers(np, plt):
         ax_image.set_title(f"decoder($z$) at $z$ = ({z[0][0]:.1f}, {z[0][1]:.1f})")
         ax_image.axis("off")
         fig.tight_layout()
-        return fig
+        return _done(fig)
 
     def plot_traversal(traversal, kl_per_dim, title):
         """One row per latent dimension: that coordinate swept, the others held at 0."""
@@ -156,7 +167,7 @@ def plot_helpers(np, plt):
                 if d == 0 and s == n_steps // 2:
                     ax.set_title("each dimension swept from -2.5 to 2.5", fontsize=9)
         fig.suptitle(title, fontsize=10)
-        return fig
+        return _done(fig)
 
     return (
         latent_grid,
@@ -318,7 +329,7 @@ def blob_training(
     TensorDataset,
     VAE,
     blob_images,
-    mo,
+    cache,
     torch,
     train_vae,
 ):
@@ -328,7 +339,7 @@ def blob_training(
         batch_size=128,
         shuffle=True,
     )
-    with mo.persistent_cache("blob_vae"):
+    with cache("blob_vae"):
         torch.manual_seed(0)
         blob_vae = VAE(image_shape=(1, 16, 16), hidden_dim=256, latent_dim=2)
         blob_history = train_vae(blob_vae, blob_loader, epochs=15)
@@ -366,8 +377,8 @@ def mnist_data(DataLoader, TensorDataset, datasets, mo):
 
 
 @app.cell
-def mnist_training(VAE, mnist_loader, mo, torch, train_vae):
-    with mo.persistent_cache("mnist_vae"):
+def mnist_training(VAE, cache, mnist_loader, torch, train_vae):
+    with cache("mnist_vae"):
         torch.manual_seed(0)
         # a 2-D latent space, so that it can be drawn
         mnist_vae = VAE(image_shape=(1, 28, 28), hidden_dim=512, latent_dim=2)
@@ -406,8 +417,8 @@ def mnist_latent(
 
 
 @app.cell
-def cvae_training(VAE, mnist_loader, mo, torch, train_vae):
-    with mo.persistent_cache("mnist_cvae"):
+def cvae_training(VAE, cache, mnist_loader, torch, train_vae):
+    with cache("mnist_cvae"):
         torch.manual_seed(0)
         mnist_cvae = VAE(image_shape=(1, 28, 28), hidden_dim=512, latent_dim=2, num_classes=10)
         cvae_history = train_vae(mnist_cvae, mnist_loader, epochs=20)
@@ -434,13 +445,13 @@ def beta_sweep(
     VAE,
     blob_images,
     blob_loader,
-    mo,
+    cache,
     plot_beta_sweep,
     torch,
     train_vae,
 ):
     betas = [0.1, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
-    with mo.persistent_cache("blob_beta_sweep"):
+    with cache("blob_beta_sweep"):
         beta_models, beta_histories = {}, {}
         for beta in betas:
             torch.manual_seed(0)

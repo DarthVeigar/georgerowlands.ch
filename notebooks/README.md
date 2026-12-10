@@ -43,6 +43,15 @@ sandbox installs only the packages listed in the file, so the imports fail, and 
 writes a `# /// script` header into it. Run all cells once (training comes from the
 `__marimo__/` cache) before the sliders do anything.
 
+A marimo notebook's exported `.ipynb` is also its Jupyter version, for readers who don't
+use marimo: `run.py` puts the title first, adds a kernelspec, and adds a first cell that
+installs marimo (the cells still use `mo` for text and layout). Training runs normally
+there, because the notebook caches through `mo.persistent_cache` only inside marimo. What
+does not work outside marimo is the `mo.ui` sliders: those cells show nothing. Each
+embedded marimo cell on the site links to the notebook in molab (marimo's hosted
+notebooks, everything works) and its export in Colab; both open the file from GitHub's
+`main` branch, so they work once it is merged and pushed.
+
 ## Tag cells for embedding
 
 Cells are referenced from the wiki **by tag**, never by index (so reordering never breaks
@@ -66,10 +75,9 @@ Python. Re-run after changing a notebook:
 ```sh
 uv run python run.py                      # execute every member notebook in place
 uv run python run.py variational-autoencoders   # only the members named
-# a marimo notebook is executed and exported to the .ipynb the site reads:
-uv run --all-packages marimo export ipynb --include-outputs \
-    variational-autoencoders/explore.py -o variational-autoencoders/explore.ipynb
-# or a single one (--all-packages gives the shared env every member's deps):
+# (a marimo notebook is executed and exported to the .ipynb the site reads; use run.py
+# for it, which also makes the export run in plain Jupyter and Colab)
+# or a single Jupyter notebook (--all-packages gives the shared env every member's deps):
 uv run --all-packages jupyter nbconvert --to notebook --execute --inplace \
     byte-pair-encoding/explore.ipynb
 ```
