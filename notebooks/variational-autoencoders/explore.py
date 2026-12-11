@@ -241,7 +241,7 @@ def numpy_decoder(np):
             for weight, bias in layers[:-1]:
                 h = np.maximum(h @ weight.T + bias, 0)
             weight, bias = layers[-1]
-            return 1 / (1 + np.exp(-(h @ weight.T + bias)))
+            return 0.5 * (1 + np.tanh((h @ weight.T + bias) / 2))  # the sigmoid, without overflow
 
         return decode
 
@@ -451,13 +451,14 @@ def result_figures(
 
     @torch.no_grad()
     def kl_per_dimension(model, images):
-        """The KL of each latent dimension, averaged over the images: near 0 means unused."""
-        mu, logvar = model.encoder(torch.as_tensor(images))
+        """The KL of each latent dimension, averaged over the first 3,000 images: near 0 means
+        unused."""
+        mu, logvar = model.encoder(torch.as_tensor(images[:3000]))
         return (-0.5 * (1 + logvar - mu.pow(2) - logvar.exp())).mean(0).numpy()
 
     def show_beta_sweep(models, histories, images):
-        """The KL of each dimension for each beta (on 3,000 images), and the final loss terms."""
-        kl_per_dim = {beta: kl_per_dimension(model, images[:3000]) for beta, model in models.items()}
+        """The KL of each dimension for each beta, and the final loss terms."""
+        kl_per_dim = {beta: kl_per_dimension(model, images) for beta, model in models.items()}
         final_losses = {beta: history["train"][-1] for beta, history in histories.items()}
         return plot_beta_sweep(list(models), kl_per_dim, final_losses)
 
@@ -587,12 +588,15 @@ def export_web_assets(
     blob_positions,
     draw_blobs,
     kl_per_dimension,
+    latent_grid,
     mnist_cvae,
     mnist_test_x,
     mnist_test_y,
     mnist_vae,
     mo,
     np,
+    numpy_decoder,
+    torch,
 ):
     # Everything the browser cells need, as float16 to keep the download small.
     def _decoder_weights(model, prefix):
@@ -606,7 +610,7 @@ def export_web_assets(
         "mnist.mu": mnist_vae.encode(mnist_test_x[:2000]).numpy().astype(np.float16),
         "mnist.labels": mnist_test_y[:2000].numpy().astype(np.uint8),
         **_decoder_weights(mnist_cvae, "cvae.decoder"),
-        "beta.values": np.array(betas, dtype=np.float32),
+        "beta.values": np.array(betas),
         "beta.positions": blob_positions.astype(np.float16),
     }
     for _i, _beta in enumerate(betas):
@@ -614,7 +618,14 @@ def export_web_assets(
         _assets.update(_decoder_weights(_model, f"beta{_i}.decoder"))
         # the blobs on the grid of positions, encoded; and how much each dimension is used
         _assets[f"beta{_i}.codes"] = _model.encode(draw_blobs(blob_positions)).numpy().astype(np.float16)
-        _assets[f"beta{_i}.kl_per_dim"] = kl_per_dimension(_model, blob_images[:3000]).astype(np.float16)
+        _assets[f"beta{_i}.kl_per_dim"] = kl_per_dimension(_model, blob_images).astype(np.float16)
+
+    # the live cells decode with numpy_decoder: it must give what the PyTorch decoder gives
+    _z, _c = latent_grid(3, 3), np.eye(10, dtype=np.float32)[:9]
+    for _model, _name, _labels in ((mnist_vae, "mnist", None), (mnist_cvae, "cvae", _c)):
+        _expected = _model.decode(_z, None if _labels is None else torch.from_numpy(_labels))
+        _got = numpy_decoder(_assets, f"{_name}.decoder")(_z, _labels)
+        assert np.allclose(_got, _expected.reshape(len(_z), -1), atol=1e-2), _name
 
     _public = mo.notebook_dir() / "public"
     _public.mkdir(exist_ok=True)
@@ -635,7 +646,9 @@ async def web_assets(io, mo, np, sys):
         else:
             source = mo.notebook_dir() / "public" / name
         with np.load(source) as archive:
-            return {key: archive[key].astype(np.float32) for key in archive.files}
+            arrays = {key: archive[key] for key in archive.files}
+        # float16 only shrinks the download; compute in float32, and leave other arrays exact
+        return {key: a.astype(np.float32) if a.dtype == np.float16 else a for key, a in arrays.items()}
 
     web = await load_web_assets()
     return (web,)
