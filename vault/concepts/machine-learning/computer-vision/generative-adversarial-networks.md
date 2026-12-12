@@ -2,10 +2,10 @@
 title: Generative Adversarial Networks
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-12
 tags: [generative, training, probability, theory]
 status: draft
-sources: ["src:a57317c40c"]
+sources: ["src:a57317c40c", "src:f8de44d159", "src:e0f71f0222"]
 ---
 
 # Generative Adversarial Networks
@@ -57,13 +57,21 @@ $$
 
 The inner maximization sharpens the discriminator against the current generator, the worst case for it, and the outer minimization improves the generator against that sharpened opponent. The two are **adversaries** optimizing one shared objective in opposite directions, which is where the name comes from.
 
-This is a two-player game, and its solution is a **Nash equilibrium**: a pair at which neither player can improve by changing only its own parameters. At the ideal equilibrium the generator has matched the data, $p_\theta = p$, and the discriminator is reduced to guessing, $D_\phi = \frac12$, because the two are genuinely indistinguishable.
+This is a two-player game, and its solution is a **Nash equilibrium**: a pair at which neither player can improve by changing only its own parameters. At the ideal equilibrium the generator has matched the data, $p_\theta = p$, and the discriminator is reduced to guessing, $D_\phi = \frac12$ for every input, because the two are genuinely indistinguishable.
+
+Many presentations, including the original paper, write the same game as a **value function** without the halves and with the generator made explicit:
+
+$$
+\min_G \max_D V(D, G), \qquad V(D,G) = \mathbb{E}_{\mathbf{x} \sim p}\big[\log D(\mathbf{x})\big] + \mathbb{E}_{\mathbf{z} \sim p(\mathbf{z})}\big[\log(1 - D(G(\mathbf{z})))\big]
+$$
+
+The second expectation is the same as one over $\mathbf{x} \sim p_\theta$, because $p_\theta$ is by definition the distribution of $G(\mathbf{z})$, so averaging a function of $G(\mathbf{z})$ over $\mathbf{z}$ is averaging it over generated samples. Dropping the halves doubles the objective and moves no optimum. "Value" is the game-theory word for what a player can guarantee itself, the same sense in which reinforcement learning's [[value-functions|value functions]] measure the return an agent can expect.
 
 ## The optimal discriminator
 
 Is this game actually pushing $p_\theta$ towards $p$ in a principled way, or is it a heuristic? The answer comes from the **inner maximization**: for a fixed generator, what is the best possible discriminator, and what does the generator then face?
 
-For a fixed generator the discriminator has an ordinary probabilistic classification problem: given $\mathbf{x}$, report how likely it is to be real. The best any classifier can do is output the **true probability**, the class posterior $P\{Y = 1 \mid \mathbf{x}\}$, since the classification log-likelihood is a proper score maximized only by the true probabilities.
+The generator is held fixed because that is what the inner $\max_\phi$ means: it is evaluated for each value of $\theta$ separately, and asks how good the best response to *this* generator is. With $\theta$ fixed, $p_\theta$ is just a fixed distribution, the generated half of the dataset. For a fixed generator the discriminator has an ordinary probabilistic classification problem: given $\mathbf{x}$, report how likely it is to be real. The best any classifier can do is output the **true probability**, the class posterior $P\{Y = 1 \mid \mathbf{x}\}$, since the classification log-likelihood is a proper score maximized only by the true probabilities.
 
 :::proof The optimal discriminator is the class posterior
 Write the objective as a single integral, abbreviating $a = \frac12 p(\mathbf{x})$ and $b = \frac12 p_\theta(\mathbf{x})$:
@@ -77,6 +85,14 @@ The value of $D_\phi$ at one point does not affect the integrand anywhere else, 
 $$
 \frac{a}{D} - \frac{b}{1-D} = 0 \implies a(1-D) = bD \implies D = \frac{a}{a+b} = \frac{p(\mathbf{x})}{p(\mathbf{x}) + p_\theta(\mathbf{x})}
 $$
+
+This stationary point is the maximum, because the bracket is **concave** in $D$: its second derivative
+
+$$
+\frac{d^2}{dD^2}\big(a\ln D + b\ln(1-D)\big) = -\frac{a}{D^2} - \frac{b}{(1-D)^2} < 0
+$$
+
+is negative everywhere on $(0,1)$, since $a$ and $b$ are densities and so non-negative, and not both zero where data or samples exist. A concave function has a single peak, so setting the derivative to zero finds it.
 :::
 
 This is exactly what Bayes' rule gives for the posterior probability that a sample is real. With equal priors and class-conditional densities $p(\mathbf{x} \mid Y=1) = p(\mathbf{x})$ and $p(\mathbf{x} \mid Y=0) = p_\theta(\mathbf{x})$:
@@ -123,7 +139,15 @@ $$
 
 So against the optimal discriminator the generator minimizes the **Jensen-Shannon divergence**, the additive constant not moving the minimizer. The best it can do is reach $p_\theta = p$, where $\mathrm{JS} = 0$ and the objective hits its global optimum $\ell = -\ln 2$, exactly where the discriminator collapses to $\frac12$.
 
+In the value-function form without the halves, everything doubles: the generator faces $C(G) = V(D^*, G) = 2\,\mathrm{JS}(p \| p_\theta) - \log 4$, with minimum $-\log 4$ at $p_\theta = p$. The constant is not a shortfall. It is the value of the game at a perfect generator, the log-score of a discriminator that answers $\frac12$ for every input, $\log\frac12 + \log\frac12 = -\log 4$.
+
 That is the theoretical payoff. The adversarial game is not an arbitrary heuristic but a way of driving down a real, symmetric divergence between model and data, a different criterion from the maximum likelihood we started from.
+
+:::example A discriminator as a learned prior
+The adversarial idea is useful beyond generating images: a discriminator can teach a network what plausible outputs look like, from data that was never paired with its inputs. Human mesh recovery (HMR, Kanazawa et al., 2018) regresses a 3D body from a single photo. The body is described by a **parametric body model** such as SMPL, which deforms a template mesh with a few pose and shape parameters.
+
+Images with 3D ground truth are scarce, so the regressor is trained mainly to make its body's projected joints match 2D keypoints annotated in the image. That alone is underdetermined: many bodies project onto the same keypoints, including impossible ones with bent-back knees. HMR adds a discriminator trained on a large motion-capture collection of real SMPL parameters. It learns to tell real body configurations from the regressor's outputs, and the regressor is trained to fool it. Neither dataset needs to match the other: the images have no 3D bodies and the mocap bodies have no images. The discriminator turns the unpaired 3D data into a prior over plausible bodies.
+:::
 
 ## Training difficulties
 
@@ -170,7 +194,7 @@ $$
 \phi_{t+1} = \begin{cases}\phi_t + \eta\nabla_\phi \ell(\theta_{t+1},\phi_t) & \text{(asynchronous)} \\ \phi_t + \eta\nabla_\phi \ell(\theta_t,\phi_t) & \text{(synchronous)}\end{cases}
 $$
 
-and these naive alternating updates often **fail to converge or diverge**, circling the solution rather than settling into it.
+and these naive alternating updates often **fail to converge or diverge**, circling the solution rather than settling into it. The order matters because each player chases a moving target: the original algorithm alternates, taking $k$ discriminator steps (with $k = 1$ in its experiments) and then one generator step, so the generator always moves against a recently updated discriminator.
 
 A standard stabilizer is the **extragradient method** (Korpelevich, 1977), which takes a tentative lookahead step and then uses the gradient at that lookahead point to make the real update from the original point:
 

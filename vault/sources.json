@@ -1908,6 +1908,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"e0f71f0222": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Computer Vision",
+		"private": true
+	},
 	"e160846671": {
 		"kind": "paper",
 		"title": "Freezing Layers During Fine-Tuning",
@@ -2140,6 +2145,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"f8de44d159": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Computer Vision",
+		"private": true
 	},
 	"f90e1c5d91": {
 		"kind": "notes",

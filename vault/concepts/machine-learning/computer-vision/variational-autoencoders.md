@@ -2,10 +2,10 @@
 title: Variational Autoencoders
 type: concept
 created: 2026-08-29
-updated: 2026-12-09
+updated: 2026-12-12
 tags: [generative, probability, embeddings, training, theory]
 status: draft
-sources: ["src:1bdf5336f0"]
+sources: ["src:1bdf5336f0", "src:f8de44d159", "src:e0f71f0222"]
 ---
 
 # Variational Autoencoders
@@ -85,6 +85,8 @@ $$
 \log p_\theta(\mathbf{x}) \geq \mathbb{E}_{q_\phi}\big[\log p_\theta(\mathbf{x},\mathbf{z}) - \log q_\phi(\mathbf{z} \mid \mathbf{x})\big] =: \mathcal{J}(\theta,\phi;\mathbf{x})
 $$
 :::
+
+The same bound also follows in one line from Jensen's inequality, by writing $\log p_\theta(\mathbf{x}) = \log \mathbb{E}_{q_\phi}\big[p_\theta(\mathbf{x},\mathbf{z}) / q_\phi(\mathbf{z} \mid \mathbf{x})\big]$ and moving the concave logarithm inside the expectation. [[variational-inference#a-second-derivation-with-jensens-inequality|Variational inference]] gives both routes side by side: the Jensen one shows quickly that it is a bound, and the one above shows what the gap is.
 
 Written as a decomposition, that is
 
@@ -325,6 +327,24 @@ interactive
 ```
 
 For $c = 3$ the digit keeps its class and changes its handwriting: towards the bottom left of the grid it leans to the right, towards the bottom right it stands upright and narrow, and towards the top it grows wide. Neither axis is slant or width on its own. The two style dimensions mix them, as the toy model's axes mixed $x$ and $y$.
+
+The prior can be conditioned too. A conditional VAE that keeps $p(\mathbf{z}) = \mathcal{N}(\mathbf{0},\mathbf{I})$ asks every condition to share one latent distribution. A **learned conditional prior** $p_\theta(\mathbf{z} \mid c)$ instead lets a network predict a different Gaussian for each condition, $p_\theta(\mathbf{z} \mid c) = \mathcal{N}\big(\boldsymbol{\mu}_\theta(c), \mathrm{diag}(\boldsymbol{\sigma}_\theta^2(c))\big)$, sampled with the same reparameterization. The ELBO keeps its shape, with the condition added everywhere and the KL now pulling the encoder towards the condition's own prior rather than a fixed one:
+
+$$
+\log p_\theta(\mathbf{x} \mid c) \geq \mathbb{E}_{q_\phi(\mathbf{z} \mid \mathbf{x}, c)}\big[\log p_\theta(\mathbf{x} \mid \mathbf{z}, c)\big] - D_{\mathrm{KL}}\big(q_\phi(\mathbf{z} \mid \mathbf{x}, c)\ \|\ p_\theta(\mathbf{z} \mid c)\big)
+$$
+
+:::example A motion prior from a conditional VAE
+HuMoR (Rempe et al., 2021) learns how people move, so that pose estimation can fill in what a camera does not see. When the legs are hidden, many 3D poses explain the visible image, and smoothness over time alone does not say which movements are plausible.
+
+The model is a conditional VAE over **transitions** between consecutive body states, with the previous state as the condition, $c = \mathbf{x}_{t-1}$:
+
+- during training the encoder $q_\phi(\mathbf{z}_t \mid \mathbf{x}_t, \mathbf{x}_{t-1})$ sees both states, the one before and the one after, and its code describes the transition,
+- the learned prior $p_\theta(\mathbf{z}_t \mid \mathbf{x}_{t-1})$ predicts which transitions are likely from the current state alone, as a mean and a diagonal variance,
+- the decoder predicts the change in state, $\hat{\mathbf{x}}_t = \mathbf{x}_{t-1} + \Delta_\theta(\mathbf{z}_t, \mathbf{x}_{t-1})$, together with the probability that each foot touches the ground.
+
+It trains on pairs $(\mathbf{x}_{t-1}, \mathbf{x}_t)$ from a large motion-capture collection, with the conditional ELBO above. Generation needs only the prior: from one starting state, sample $\mathbf{z}_t \sim p_\theta(\mathbf{z}_t \mid \mathbf{x}_{t-1})$, decode the next state, feed it back in and repeat. Different samples give different futures from the same start. For pose estimation the prior becomes a regularizer: an optimization fits the observed 2D joints, partial 3D keypoints or depth points, while the prior's likelihood keeps the unobserved body moving plausibly, without forcing every motion to be slow.
+:::
 
 **Latent space manipulation.** If the dimensions are disentangled, individual attributes can be changed by modifying individual coordinates: encode a face, alter the dimension controlling "smiling", decode. Whether that works depends entirely on what the code has actually learned.
 

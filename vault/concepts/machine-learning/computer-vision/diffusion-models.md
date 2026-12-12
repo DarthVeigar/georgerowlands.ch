@@ -2,10 +2,10 @@
 title: Diffusion Models
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-12
 tags: [generative, diffusion, probability, training, math]
 status: draft
-sources: ["src:99d4a91e45"]
+sources: ["src:99d4a91e45", "src:f8de44d159", "src:e0f71f0222"]
 ---
 
 # Diffusion Models
@@ -196,6 +196,22 @@ $$
 
 After enough steps the data is indistinguishable from pure Gaussian noise. This is what we want, and it is why the schedule is chosen so that $\sqrt{\bar{\alpha}_T} \to 0$ and $(1-\bar{\alpha}_T) \to 1$: the original signal is scaled to nothing while random noise keeps accumulating, so eventually only noise remains. That is the property diffusion models rely on, because it means generation can start from pure Gaussian noise.
 
+### Noise as convolution
+
+It helps to see what the forward process does to the whole data distribution rather than to one image. Adding Gaussian noise to a single sample $\mathbf{x}_0$ is sampling: its distribution goes from a spike at $\mathbf{x}_0$ (a Dirac delta, all the probability on one point) to a Gaussian bump centred on the scaled point $\sqrt{\bar{\alpha}_t}\,\mathbf{x}_0$. The noisy image is "the image with a bit of noise", and the bump says how much.
+
+Doing that to every sample of the dataset gives the marginal of $\mathbf{x}_t$, the **diffused data distribution**, by averaging the bump over where the clean sample came from:
+
+$$
+q(\mathbf{x}_t) = \int q(\mathbf{x}_0)\,q(\mathbf{x}_t \mid \mathbf{x}_0)\,d\mathbf{x}_0 = \int q(\mathbf{x}_0)\,\mathcal{N}\big(\mathbf{x}_t;\ \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0,\ (1-\bar{\alpha}_t)\mathbf{I}\big)\,d\mathbf{x}_0
+$$
+
+Each data point contributes one Gaussian bump, so this is the (scaled) data distribution **convolved with a Gaussian kernel** of variance $1-\bar{\alpha}_t$: every bit of probability mass is smeared out by the same bell curve. For a dataset of $N$ points the integral is a sum, and $q(\mathbf{x}_t) = \frac{1}{N}\sum_{i} \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\,\mathbf{x}^{(i)}_0, (1-\bar{\alpha}_t)\mathbf{I})$ is a [[gaussian-mixture-models|Gaussian mixture]] with one component per data point.
+
+![Three data points on a line, drawn as spikes, and the exact marginal q(x_t) of the forward process at three noise levels. Each point first becomes a narrow bump, then the bumps widen until the two nearby points merge into one hill (the faint curves are the individual bumps under their sum), and at the end nothing is left but the standard normal.|760](../../../assets/diffusion-models/diffused-marginals.webp)
+
+As $t$ grows the kernel widens and the bumps merge, until the structure of the data is gone and $q(\mathbf{x}_T)$ is the standard normal. Generation runs this picture backwards, sharpening a single Gaussian step by step until it has the shape of the data again.
+
 In Bayesian terms, the complex target $q(\mathbf{x}_0)$ plays the role of the posterior and the known Gaussian the role of the prior.
 
 ![The distribution at successive time steps flattening out until it is indistinguishable from an isotropic Gaussian.|500](../../../assets/diffusion-models/noise-convergence.png)
@@ -220,7 +236,7 @@ $$
 q(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \frac{q(\mathbf{x}_t \mid \mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1})}{q(\mathbf{x}_t)}
 $$
 
-and this is intractable, because we have access to neither the true marginal $q(\mathbf{x}_{t-1})$ nor $q(\mathbf{x}_t)$.
+and this is intractable, because we have access to neither the true marginal $q(\mathbf{x}_{t-1})$ nor $q(\mathbf{x}_t)$. Both are the diffused data distributions from above, $q(\mathbf{x}_t) = \int q(\mathbf{x}_0)\,q(\mathbf{x}_t \mid \mathbf{x}_0)\,d\mathbf{x}_0$, an integral over the whole data distribution $q(\mathbf{x}_0)$, which we only ever see through samples. The forward step $q(\mathbf{x}_t \mid \mathbf{x}_{t-1})$ is simple, and reversing it needs to know how likely every possible $\mathbf{x}_{t-1}$ was to begin with.
 
 It was shown, however, that the reverse conditional becomes tractable if we **additionally condition on the original sample $\mathbf{x}_0$**. Given both the current noisy sample and the clean one as a hint, there is a chance of computing it, exactly as the forward process gave a closed-form Gaussian for $q(\mathbf{x}_t \mid \mathbf{x}_0)$. Assuming an isotropic Gaussian noise model as in the forward direction:
 
@@ -260,7 +276,7 @@ $$
 p_\theta(\mathbf{x}_0) = \int p_\theta(\mathbf{x}_{0:T})\,d\mathbf{x}_{1:T}
 $$
 
-Instead of the likelihood we maximize a lower bound on the log likelihood, the **evidence lower bound (ELBO)**, using [[variational-inference|variational inference]]. Because minimization is the more convenient convention, the objective below is derived as the **negative** ELBO.
+Instead of the likelihood we maximize a lower bound on the log likelihood, the **evidence lower bound (ELBO)**, using [[variational-inference|variational inference]]. Because minimization is the more convenient convention, the objective below is derived as the **negative** ELBO. The DDPM literature writes that loss as $L_{\mathrm{VLB}}$, after the other name for the same bound, the **variational lower bound**.
 
 ![Variational inference pictured as pulling an approximating distribution towards the true posterior by minimizing the KL divergence between them.|400](../../../assets/diffusion-models/variational-inference.png)
 
@@ -411,6 +427,34 @@ $$
 q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0) \propto q(\mathbf{x}_t \mid \mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1} \mid \mathbf{x}_0)
 $$
 
+The denominator $q(\mathbf{x}_t \mid \mathbf{x}_0)$ does not involve $\mathbf{x}_{t-1}$, so it only rescales. Reading the mean and variance off the product is a matter of **completing the square**.
+
+:::proof Completing the square for the reverse conditional
+All covariances are multiples of $\mathbf{I}$, so the computation is the same in every coordinate, and writing the Gaussian densities out up to constants gives
+
+$$
+\begin{align*}
+q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)
+&\propto \exp\left(-\frac{1}{2}\left(\frac{\lVert\mathbf{x}_t - \sqrt{\alpha_t}\,\mathbf{x}_{t-1}\rVert^2}{\beta_t} + \frac{\lVert\mathbf{x}_{t-1} - \sqrt{\bar{\alpha}_{t-1}}\,\mathbf{x}_0\rVert^2}{1-\bar{\alpha}_{t-1}}\right)\right) \\
+&= \exp\left(-\frac{1}{2}\left(\left(\frac{\alpha_t}{\beta_t} + \frac{1}{1-\bar{\alpha}_{t-1}}\right)\lVert\mathbf{x}_{t-1}\rVert^2 - 2\left(\frac{\sqrt{\alpha_t}}{\beta_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}}{1-\bar{\alpha}_{t-1}}\mathbf{x}_0\right)^{\!\top}\mathbf{x}_{t-1} + C(\mathbf{x}_t,\mathbf{x}_0)\right)\right)
+\end{align*}
+$$
+
+where $C(\mathbf{x}_t,\mathbf{x}_0)$ collects every term without $\mathbf{x}_{t-1}$. A Gaussian $\mathcal{N}(\tilde{\boldsymbol{\mu}}, \tilde{\beta}\mathbf{I})$ expands the same way, as $\exp\big(-\frac{1}{2}\big(\frac{1}{\tilde{\beta}}\lVert\mathbf{x}\rVert^2 - \frac{2}{\tilde{\beta}}\tilde{\boldsymbol{\mu}}^\top\mathbf{x} + \dots\big)\big)$. Matching the two, the coefficient of $\lVert\mathbf{x}_{t-1}\rVert^2$ is the inverse variance, and the linear coefficient is the mean divided by the variance.
+
+The inverse variance simplifies with $\alpha_t = 1-\beta_t$ and $\alpha_t\bar{\alpha}_{t-1} = \bar{\alpha}_t$:
+
+$$
+\frac{1}{\tilde{\beta}_t} = \frac{\alpha_t}{\beta_t} + \frac{1}{1-\bar{\alpha}_{t-1}} = \frac{\alpha_t(1-\bar{\alpha}_{t-1}) + \beta_t}{\beta_t(1-\bar{\alpha}_{t-1})} = \frac{\alpha_t - \bar{\alpha}_t + 1 - \alpha_t}{\beta_t(1-\bar{\alpha}_{t-1})} = \frac{1-\bar{\alpha}_t}{\beta_t(1-\bar{\alpha}_{t-1})}
+$$
+
+and the mean is the linear coefficient times that variance:
+
+$$
+\tilde{\boldsymbol{\mu}}(\mathbf{x}_t,\mathbf{x}_0) = \left(\frac{\sqrt{\alpha_t}}{\beta_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}}{1-\bar{\alpha}_{t-1}}\mathbf{x}_0\right)\frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t = \frac{\sqrt{\alpha_t}(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1-\bar{\alpha}_t}\mathbf{x}_0
+$$
+:::
+
 The **variance** comes out as
 
 $$
@@ -439,7 +483,9 @@ $$
 \begin{align*}
 \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t) &= \frac{\sqrt{\alpha_t}(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1-\bar{\alpha}_t}\mathbf{x}_0 \\
 &= \frac{\sqrt{\alpha_t}(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1-\bar{\alpha}_t}\left(\frac{1}{\sqrt{\bar{\alpha}_t}}\left(\mathbf{x}_t - \sqrt{1-\bar{\alpha}_t}\,\boldsymbol{\epsilon}_t\right)\right) \\
-&= \frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\boldsymbol{\epsilon}_t\right)
+&= \frac{\sqrt{\alpha_t}(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\mathbf{x}_t + \frac{\beta_t}{(1-\bar{\alpha}_t)\sqrt{\alpha_t}}\left(\mathbf{x}_t - \sqrt{1-\bar{\alpha}_t}\,\boldsymbol{\epsilon}_t\right) && \left(\tfrac{\sqrt{\bar{\alpha}_{t-1}}}{\sqrt{\bar{\alpha}_t}} = \tfrac{1}{\sqrt{\alpha_t}}\right) \\
+&= \frac{\alpha_t(1-\bar{\alpha}_{t-1}) + \beta_t}{(1-\bar{\alpha}_t)\sqrt{\alpha_t}}\mathbf{x}_t - \frac{\beta_t\sqrt{1-\bar{\alpha}_t}}{(1-\bar{\alpha}_t)\sqrt{\alpha_t}}\boldsymbol{\epsilon}_t \\
+&= \frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\boldsymbol{\epsilon}_t\right) && \big(\alpha_t(1-\bar{\alpha}_{t-1}) + \beta_t = 1-\bar{\alpha}_t\big)
 \end{align*}
 $$
 

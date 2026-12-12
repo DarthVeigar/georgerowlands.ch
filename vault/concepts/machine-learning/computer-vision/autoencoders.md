@@ -2,10 +2,10 @@
 title: Autoencoders
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-12
 tags: [generative, embeddings, training, theory]
 status: draft
-sources: ["src:1bdf5336f0"]
+sources: ["src:1bdf5336f0", "src:f8de44d159"]
 ---
 
 # Autoencoders
@@ -87,6 +87,20 @@ Before going further it is worth asking what makes a representation good. Three 
 - **Robust.** Small perturbations of the input should not change the representation drastically, and small changes in the representation should produce smooth, meaningful changes in the output. This matters for generalization and stops the model memorizing noise.
 
 Traditional autoencoders are built to be informative, since that is what the reconstruction objective asks for. They struggle with the other two. The latent space of a standard autoencoder can be irregular and discontinuous, which makes generating new samples or interpolating between points unreliable: different regions may correspond to very different data, and some regions to no valid data at all.
+
+An extra loss term can also build a property in directly, when the task says which regularity the code should have.
+
+:::example A latent space that is smooth in time
+LEMO (Zhang et al., 2021) cleans up noisy 3D human motion captured with a single depth camera, using what it learned from high-quality motion capture. A body pose is represented by $N$ markers on the body surface. The velocities of all markers at one frame form a vector of $3N$ numbers, and stacking them over $T$ frames gives a $3N \times T$ array, which a convolutional autoencoder treats like an image.
+
+The training loss adds a smoothness term on the latent sequence to the reconstruction error:
+
+$$
+L = L_{\mathrm{rec}} + L_{\mathrm{smooth}}, \qquad L_{\mathrm{smooth}} = \sum_{t=1}^{T-2}\lVert\mathbf{z}_{t+1} - \mathbf{z}_t\rVert^2
+$$
+
+where $\mathbf{z}_t$ is the latent code at time step $t$. Trained on clean motion capture, the codes of natural motion change slowly over time. For a noisy capture, the motion is optimized until its latent sequence is smooth as well, which removes the jitter while keeping the movement natural. The autoencoder has become a **motion prior**, a model of which motions are plausible.
+:::
 
 That gap is what [[variational-autoencoders|variational autoencoders]] set out to close.
 

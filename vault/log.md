@@ -4154,3 +4154,12 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - `manim` skill: the house rules for drawing a figure (palette, stroke tiers, the shared arrow and axis factories, LaTeX text, `Figure` and `Animated`, rendering and looking at the result), on top of a Manim Community API reference copied from adithya-s-k/manim_skill (MIT)
 - `figures` skill: manim is the default for anything drawn ourselves, the graph of a function included (plotted from the function, so it counts as real computation); data plots still come from notebooks or matplotlib, and a hand-written SVG needs a reason
 - re-rendering all 140 figures reproduced 139 byte for byte; `assets/graphs/weighted-cities.webp` was stale and now matches its source, with the edge weights placed by the shared graph code
+
+## [2026-12-12] ingest | Generative models (ETH Zurich, Computer Vision)
+- captured `src:f8de44d159` and `src:e0f71f0222`, two lectures on generative models (ETH Zurich, Computer Vision)
+- new track `machine-learning/unsupervised-learning/` and page `gaussian-mixture-models`: ancestral sampling, responsibilities with a worked three-component example, why the log-sum blocks closed-form maximum likelihood, EM derived as a tight ELBO (monotone log-likelihood, local optima, the collapsing-covariance singularity), and a GMM versus VAE comparison; figure `assets/gaussian-mixture-models/em-iterations.png` from a one-time EM run on synthetic data
+- diffusion-models: noise as convolution of the data distribution (diffused marginals as a Gaussian mixture, new manim figure `diffused-marginals.webp`), why the reverse conditional needs the data distribution, the name $L_{\mathrm{VLB}}$, and the reverse posterior's mean and variance derived by completing the square, with every step of the $\boldsymbol{\epsilon}$ form of its mean
+- generative-adversarial-networks: the value-function form $V(D,G)$ and its $2\,\mathrm{JS} - \log 4$, why the generator is held fixed for the inner maximum, concavity of the discriminator objective, alternating update order, and human mesh recovery as an example of a discriminator used as a learned prior
+- variational-autoencoders: a pointer to the Jensen derivation of the ELBO in variational-inference instead of a fourth copy, and learned conditional priors with HuMoR's motion model as the example
+- autoencoders: LEMO's latent smoothness loss as an example of an autoencoder used as a motion prior
+- index and navigation updated

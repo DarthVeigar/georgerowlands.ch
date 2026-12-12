@@ -32,6 +32,7 @@ from scenes import (
     countability,
     cryptography,
     diffie_hellman,
+    diffusion_models,
     elliptic_curves,
     equivalence,
     functions,
@@ -84,6 +85,7 @@ MODULES = {
     hash_functions: "cryptographic-hash-functions",
     diffie_hellman: "diffie-hellman",
     elliptic_curves: "elliptic-curve-cryptography",
+    diffusion_models: "diffusion-models",
 }
 
 

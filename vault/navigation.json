@@ -48,6 +48,12 @@
               ]
             },
             {
+              "label": "unsupervised-learning",
+              "pages": [
+                "gaussian-mixture-models"
+              ]
+            },
+            {
               "label": "bayesian-learning",
               "pages": [
                 "bayesian-inference",
