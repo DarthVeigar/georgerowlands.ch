@@ -1,4 +1,4 @@
-"""Shared palette and text helpers for the llm-wiki figures.
+"""Shared palette and text helpers for the vault figures.
 
 Figures render on a transparent background and the site paints them on either
 #f6f6f4 or #0e0e10, with a per-figure button to flip. Every colour here is

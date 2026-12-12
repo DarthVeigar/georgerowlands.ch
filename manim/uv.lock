@@ -86,6 +86,17 @@ wheels = [
 ]
 
 [[package]]
+name = "garden-manim"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "manim" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "manim", specifier = ">=0.20.1" }]
+
+[[package]]
 name = "glcontext"
 version = "3.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -148,17 +159,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/dc/3b/ad54ce02f3e95d17d
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4b/74/7a54f81bbb3016036662c5497edc89c5d053a8ab1e8f7c8faaca5d43b174/manim-0.20.1-py3-none-any.whl", hash = "sha256:2c76784716aef88630eace2762645e1eb25f236fe750cb1b3c4fdd3558de49e1", size = 652109, upload-time = "2026-02-27T07:32:55.066Z" },
 ]
-
-[[package]]
-name = "manim-wiki"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "manim" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "manim", specifier = ">=0.20.1" }]
 
 [[package]]
 name = "manimpango"

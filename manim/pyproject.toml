@@ -1,7 +1,7 @@
 [project]
-name = "manim-wiki"
+name = "garden-manim"
 version = "0.1.0"
-description = "Manim figures for the llm-wiki vault"
+description = "Manim figures for the georgerowlands.ch vault"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

@@ -4148,3 +4148,9 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - `notebooks` skill: show code only where it is the subject of the page; a result cell is one call
 - one latent figure for every model (`show_latent`): where the encoder puts some inputs, as points coloured by label (MNIST) or as the grid of positions they were made at (the toy, and the β explorer), next to a 9 × 9 grid of codes over $[-3, 3]^2$, decoded
 - the live cells are one call each too, with no marimo layout in them (`show_beta_latent(beta_choice)`): the function takes the sliders and shows them above its figure. `run.py` turns a slider passed to a function into its starting value in the Jupyter version
+
+## [2026-12-12] revise | Manim figures move into this repository
+- the manim project that draws the vault's figures now lives in `manim/` (its history kept), and `render.py` writes straight into `vault/assets/` instead of an older copy of the vault
+- `manim` skill: the house rules for drawing a figure (palette, stroke tiers, the shared arrow and axis factories, LaTeX text, `Figure` and `Animated`, rendering and looking at the result), on top of a Manim Community API reference copied from adithya-s-k/manim_skill (MIT)
+- `figures` skill: manim is the default for anything drawn ourselves, the graph of a function included (plotted from the function, so it counts as real computation); data plots still come from notebooks or matplotlib, and a hand-written SVG needs a reason
+- re-rendering all 140 figures reproduced 139 byte for byte; `assets/graphs/weighted-cities.webp` was stale and now matches its source, with the edge weights placed by the shared graph code

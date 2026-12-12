@@ -28,6 +28,7 @@ These hold in every task, whether or not a skill is loaded:
 - `vault/`: the knowledge base (an Obsidian vault): `concepts/`, `papers/`, `assets/`, `index.md`, `navigation.json`, `log.md`, `sources.json`, and `raw/` (a separate private repository, see Layers).
 - `src/`, `tests/`: the `wiki` CLI (Rust), see Tooling contract below.
 - `notebooks/`: a uv workspace of notebooks whose executed cells embed into concept pages.
+- `manim/`: the manim project that draws the vault's figures and renders them as transparent WebP into `vault/assets/` (its own uv project, see the `manim` skill).
 - `site/`: the SvelteKit site that renders the vault (see `site/README.md`).
 - `.agents/skills/`: the skills below. `.claude/skills` is a link to the same folder, so Claude Code finds them too.
 
@@ -40,6 +41,7 @@ The detailed rules live in skills, one folder per kind of task, so an agent only
 | `.agents/skills/writing/` | writing or editing any vault page: frontmatter, page conventions, tag taxonomy, prose style, callouts, code blocks, links. Its `notation.md` holds the binding math notation. |
 | `.agents/skills/ingest/` | adding a source (a paper, book, lecture, article, video, or one of my earlier garden notes) and turning it into pages. |
 | `.agents/skills/figures/` | adding or changing a figure, diagram, plot, or image. |
+| `.agents/skills/manim/` | drawing or changing a figure in manim (the default for anything we draw ourselves), or touching `manim/`. Its `manimce/` folder is a Manim Community API reference. |
 | `.agents/skills/notebooks/` | embedding notebook cells, or authoring or running a notebook in `notebooks/`. |
 | `.agents/skills/review/` | linting: the mechanical `wiki lint` pass and the semantic review pass. |
 
@@ -50,7 +52,7 @@ The detailed rules live in skills, one folder per kind of task, so an agent only
 - **How this wiki differs (a deliberate specialization for one person's ML research):**
   - Collapsed to **`concepts/` (canonical) + `papers/` (thin views)** instead of the four-folder taxonomy.
   - Dropped (for now) SHA256 hashing, `confidence`/`contested` frontmatter, and per-paragraph provenance markers; revisit if the wiki grows.
-  - **Added** for this domain: KaTeX-disciplined math, a binding **`writing` skill** (writing rules plus math notation), a standard image convention, and a notebook-embed system that pulls executed cells from a repo-level `notebooks/` uv workspace.
+  - **Added** for this domain: KaTeX-disciplined math, a binding **`writing` skill** (writing rules plus math notation), a standard image convention, figures drawn in manim with one shared house style, and a notebook-embed system that pulls executed cells from a repo-level `notebooks/` uv workspace.
 
 ## Layers
 

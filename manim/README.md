@@ -1,6 +1,6 @@
-# manim-wiki
+# manim
 
-Figures for the [llm-wiki](../llm-wiki) vault, drawn with [manim](https://www.manim.community/).
+Figures for the vault (`../vault`), drawn with [manim](https://www.manim.community/). The agent rules for writing them are in the `manim` skill (`.agents/skills/manim/`).
 
 Every figure ships as a **transparent WebP**, lossless and about a third the
 size of the equivalent PNG. The site paints figures on one of two mattes

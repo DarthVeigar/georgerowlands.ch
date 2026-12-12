@@ -52,7 +52,7 @@ from scenes import (
     walks_paths_cycles,
 )
 
-VAULT = Path(__file__).parent.parent / "llm-wiki" / "vault" / "assets"
+VAULT = Path(__file__).parent.parent / "vault" / "assets"
 OUT = Path(__file__).parent / "media" / "webp"
 
 #: Figure module to the vault asset folder its files belong in.
