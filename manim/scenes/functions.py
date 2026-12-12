@@ -1,0 +1,358 @@
+"""Figures for the vault's `functions` page.
+
+Mapping diagrams are reused from the relations module, since a function is a
+relation with one extra requirement, and drawing it the same way is what makes
+that requirement visible rather than merely stated.
+
+Every figure ends by passing its drawing through `fit`, which centres it and
+shrinks it if it would otherwise run past an edge.
+"""
+
+from __future__ import annotations
+
+from manim import (
+    DOWN,
+    LEFT,
+    RIGHT,
+    UP,
+    Create,
+    DashedVMobject,
+    Dot,
+    FadeIn,
+    MathTable,
+    RoundedRectangle,
+    SurroundingRectangle,
+    VGroup,
+)
+
+from figure import Animated, Figure, fit, point
+from shapes import arrow, chain_mapping, divider, link, mapping, plot_axes, two_panels
+from theme import ACCENT, DOT_R, GUIDE, HAIRLINE, INK, STROKE, STROKE_THIN, hull, math, outline, text
+
+Pair = tuple[int, int]
+
+#: One map serves both the image and the preimage figures: 3 shares b with 2,
+#: and d is reached by nothing, which is what makes the two ideas differ.
+SAMPLE = [(0, 0), (1, 1), (2, 1), (3, 2)]
+
+
+class InputOutput(Figure):
+    """A function as a machine: one thing in, exactly one thing out."""
+
+    file = "input-output"
+    size = (380, 200)
+    frame_h = 2.6
+
+    def construct(self):
+        box = outline(RoundedRectangle(width=1.5, height=1.5, corner_radius=0.18), STROKE_THIN)
+        incoming = arrow(point(-2.1, 0), box.get_left(), buff=0.12)
+        outgoing = arrow(box.get_right(), point(2.1, 0), buff=0.12)
+        self.add(
+            fit(
+                VGroup(
+                    box,
+                    math("f", 40).move_to(box),
+                    incoming,
+                    outgoing,
+                    math("x", 30, ACCENT).next_to(incoming, UP, buff=0.12),
+                    math("f(x)", 30, ACCENT).next_to(outgoing, UP, buff=0.12),
+                ),
+                self,
+            )
+        )
+
+
+class FunctionOrNot(Figure):
+    """The single-output rule, and the two ways of breaking it."""
+
+    file = "function-or-not"
+    size = (620, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        good, _, _ = mapping([(0, 0), (1, 1), (2, 1), (3, 2)], ["1", "2", "3", "4"], ["a", "b", "c"], point(-2.6, 0.3))
+        bad, from_a, _ = mapping(
+            [(0, 0), (1, 1), (1, 2)],
+            ["1", "2", "3", "4"],
+            ["a", "b", "c"],
+            point(2.6, 0.3),
+            accents=frozenset({(1, 1), (1, 2)}),
+        )
+        for index in (2, 3):
+            from_a[index].set_color(ACCENT)
+        self.add(two_panels(good, bad, ("a function", "not a function"), self))
+
+
+class Injective(Figure):
+    """Distinct inputs keep distinct outputs, or they collide."""
+
+    file = "injective"
+    size = (620, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        good, _, _ = mapping([(0, 0), (1, 1), (2, 2)], ["1", "2", "3"], ["a", "b", "c", "d"], point(-2.6, 0.3))
+        bad, _, to_b = mapping(
+            [(0, 0), (1, 0), (2, 2)],
+            ["1", "2", "3"],
+            ["a", "b", "c", "d"],
+            point(2.6, 0.3),
+            accents=frozenset({(0, 0), (1, 0)}),
+        )
+        to_b[0].set_color(ACCENT)
+        self.add(two_panels(good, bad, ("injective", "not injective"), self))
+
+
+class Surjective(Figure):
+    """Every output is reached, or one of them is missed."""
+
+    file = "surjective"
+    size = (620, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        good, _, _ = mapping([(0, 0), (1, 0), (2, 1), (3, 2)], ["1", "2", "3", "4"], ["a", "b", "c"], point(-2.6, 0.3))
+        bad, _, to_b = mapping([(0, 0), (1, 0), (2, 2)], ["1", "2", "3"], ["a", "b", "c"], point(2.6, 0.3))
+        to_b[1].set_color(ACCENT)
+        self.add(two_panels(good, bad, ("surjective", "not surjective"), self))
+
+
+class Bijective(Figure):
+    """Both conditions at once, so the two sets pair off exactly."""
+
+    file = "bijective"
+    size = (620, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        good, _, _ = mapping([(0, 0), (1, 1), (2, 2)], ["1", "2", "3"], ["a", "b", "c"], point(-2.6, 0.3))
+        bad, _, to_b = mapping(
+            [(0, 0), (1, 0), (2, 2)],
+            ["1", "2", "3"],
+            ["a", "b", "c"],
+            point(2.6, 0.3),
+            accents=frozenset({(0, 0), (1, 0)}),
+        )
+        to_b[1].set_color(ACCENT)
+        self.add(two_panels(good, bad, ("bijective", "not bijective"), self))
+
+
+class DomainCodomainImage(Figure):
+    """The three sets a function is declared with, and the one it reaches.
+
+    The codomain is chosen when the function is written down and the image is
+    whatever the arrows land on. Here they differ by d, which nothing maps to.
+    """
+
+    file = "domain-codomain-image"
+    size = (520, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        diagram, _, to_b = mapping(SAMPLE, ["1", "2", "3", "4"], ["a", "b", "c", "d"], point(-0.3, 0.35), height=3.0)
+        reached = hull(SurroundingRectangle(VGroup(*to_b[:3]), corner_radius=0.28, buff=0.2))
+        for label in to_b[:3]:
+            label.set_color(ACCENT)
+
+        label = text("image", 24, ACCENT).next_to(diagram[1], RIGHT, buff=0.3).set_y(reached.get_center()[1])
+        self.add(
+            fit(
+                VGroup(
+                    diagram,
+                    reached,
+                    label,
+                    text("domain", 24).next_to(diagram[0], DOWN, buff=0.3),
+                    text("codomain", 24).next_to(diagram[1], DOWN, buff=0.3),
+                ),
+                self,
+            )
+        )
+
+
+class Preimage(Figure):
+    """A chosen set of outputs traced back to the inputs that reach it.
+
+    The chosen set includes d, which nothing maps to, so it contributes nothing
+    to the preimage. That is why a preimage can come out smaller than the set
+    it was taken from, and why it needs no inverse to exist.
+    """
+
+    file = "preimage"
+    size = (520, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        diagram, from_a, to_b = mapping(
+            SAMPLE,
+            ["1", "2", "3", "4"],
+            ["a", "b", "c", "d"],
+            point(-0.3, 0.35),
+            height=3.0,
+            accents=frozenset({(3, 2)}),
+        )
+        target = hull(SurroundingRectangle(VGroup(*to_b[2:]), corner_radius=0.28, buff=0.2))
+        source = hull(SurroundingRectangle(from_a[3], corner_radius=0.28, buff=0.2))
+        for label in (*to_b[2:], from_a[3]):
+            label.set_color(ACCENT)
+
+        chosen = math("S", 26, ACCENT).next_to(diagram[1], RIGHT, buff=0.3).set_y(target.get_center()[1])
+        traced = math("f^{-1}(S)", 26, ACCENT).next_to(diagram[0], LEFT, buff=0.3).set_y(source.get_center()[1])
+        self.add(fit(VGroup(diagram, target, source, chosen, traced), self))
+
+
+class Composition(Figure):
+    """Following an arrow of g and then one of f."""
+
+    file = "composition"
+    size = (560, 340)
+    frame_h = 5.0
+
+    def construct(self):
+        drawing, ovals, _ = chain_mapping(
+            [("A", ["a", "b", "c"]), ("B", ["1", "2", "3"]), ("C", ["I", "II"])],
+            [([(0, 0), (1, 2), (2, 0)], frozenset()), ([(0, 1), (2, 0)], frozenset())],
+            centre=point(0, 0.3),
+        )
+        composite = arrow(
+            ovals[0].get_bottom() + DOWN * 0.1, ovals[2].get_bottom() + DOWN * 0.1, color=ACCENT, buff=0.1
+        )
+        self.add(
+            fit(
+                VGroup(
+                    drawing,
+                    composite,
+                    math("g", 30).move_to(point(-1.3, 1.9)),
+                    math("f", 30).move_to(point(1.3, 1.9)),
+                    math(r"f \circ g", 30, ACCENT).next_to(composite, DOWN, buff=0.12),
+                ),
+                self,
+            )
+        )
+
+
+class Inverse(Figure):
+    """A bijection read backwards is again a function."""
+
+    file = "inverse"
+    size = (620, 320)
+    frame_h = 4.8
+
+    def construct(self):
+        pairs = [(0, 1), (1, 0), (2, 2)]
+        forwards, _, _ = mapping(pairs, ["1", "2", "3"], ["a", "b", "c"], point(-2.6, 0.1))
+        backwards, from_a, to_b = mapping([], ["1", "2", "3"], ["a", "b", "c"], point(2.6, 0.1))
+        reversed_arrows = VGroup(*(link(to_b[j], from_a[i], accent=True) for i, j in pairs))
+        self.add(
+            fit(
+                VGroup(
+                    forwards,
+                    backwards,
+                    reversed_arrows,
+                    divider(1.9),
+                    math("f", 30).move_to(point(-2.6, 1.85)),
+                    math("f^{-1}", 30, ACCENT).move_to(point(2.6, 1.85)),
+                ),
+                self,
+            )
+        )
+
+
+class InverseGraph(Figure):
+    """Swapping the inputs and outputs reflects the graph in the line y = x."""
+
+    file = "inverse-graph"
+    size = (400, 400)
+    frame_h = 5.2
+
+    def construct(self):
+        axes = plot_axes([-4, 4, 1], [-4, 4, 1])
+        forwards = axes.plot(lambda x: 2 * x + 1, x_range=[-2.4, 1.4], color=ACCENT, stroke_width=STROKE)
+        backwards = axes.plot(lambda x: (x - 1) / 2, x_range=[-4, 4], color=ACCENT, stroke_width=STROKE)
+        backwards.set_stroke(opacity=0.55)
+        mirror = DashedVMobject(axes.plot(lambda x: x, x_range=[-3.6, 3.6]), num_dashes=26)
+        mirror.set_stroke(INK, width=GUIDE, opacity=0.6)
+
+        self.add(
+            fit(
+                VGroup(
+                    mirror,
+                    axes,
+                    forwards,
+                    backwards,
+                    math("f", 28, ACCENT).move_to(axes.c2p(1.0, 3.5)),
+                    math("f^{-1}", 28, ACCENT).move_to(axes.c2p(3.4, 1.4)),
+                    math("y = x", 24).move_to(axes.c2p(2.6, 3.4)),
+                ),
+                self,
+            )
+        )
+
+
+class TableToGraph(Animated):
+    """A value table becoming a graph, one point at a time.
+
+    The two representations hold the same information, and watching each column
+    of the table land as a point is the shortest way to say so. The table is
+    manim's MathTable, and the plot's x axis is lined up with the table's own
+    rule, so the two read as one object.
+    """
+
+    file = "value-table-to-graph"
+    size = (700, 340)
+    frame_h = 4.8
+    fps = 15
+
+    INPUTS = [-2, -1, 0, 1, 2]
+
+    def construct(self):
+        def rule(x: float) -> float:
+            return 2 * x + 1
+
+        table = MathTable(
+            [[str(value) for value in self.INPUTS], [f"{rule(value):g}" for value in self.INPUTS]],
+            row_labels=[math("x", 26), math("f(x)", 26)],
+            include_outer_lines=False,
+            h_buff=0.55,
+            v_buff=0.55,
+            element_to_mobject_config={"font_size": 26},
+        ).move_to(point(-2.55, 0.05))
+        table.get_entries().set_color(INK)
+        table.get_horizontal_lines().set_stroke(INK, width=HAIRLINE, opacity=0.45)
+        table.get_vertical_lines().set_stroke(INK, width=HAIRLINE, opacity=0.45)
+
+        # The plot sits so its x axis continues the table's rule.
+        rule_y = table.get_horizontal_lines()[0].get_y()
+        axes = plot_axes([-3, 3, 1], [-4, 6, 1], length=3.6).move_to(point(2.9, 0))
+        axes.shift(point(0, rule_y - axes.c2p(0, 0)[1]))
+
+        # Bold as well as coloured, since accent alone is faint on the light
+        # matte. The bold column is swapped in outright rather than animated:
+        # morphing one set of glyphs into another passes through shapes that
+        # are neither, and at this frame rate that is visible.
+        columns = table.get_columns()[1:]
+        lit = [
+            VGroup(
+                math(rf"\mathbf{{{value}}}", 26, ACCENT).move_to(column[0]),
+                math(rf"\mathbf{{{rule(value):g}}}", 26, ACCENT).move_to(column[1]),
+            )
+            for value, column in zip(self.INPUTS, columns, strict=True)
+        ]
+
+        self.add(table, axes)
+        self.wait(0.4)
+
+        dots = VGroup()
+        for value, column, bold in zip(self.INPUTS, columns, lit, strict=True):
+            dot = Dot(axes.c2p(value, rule(value)), radius=DOT_R, color=ACCENT)
+            column.set_opacity(0)
+            self.add(bold)
+            self.play(FadeIn(dot, scale=0.6), run_time=0.3)
+            self.remove(bold)
+            column.set_opacity(1)
+            self.wait(0.1)
+            dots.add(dot)
+
+        curve = axes.plot(rule, x_range=[-2.6, 2.4], color=ACCENT, stroke_width=STROKE)
+        self.play(Create(curve), run_time=0.9)
+        self.add(dots)
+        self.wait(0.5)
