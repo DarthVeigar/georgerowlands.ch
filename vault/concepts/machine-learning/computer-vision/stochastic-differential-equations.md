@@ -2,10 +2,10 @@
 title: Stochastic Differential Equations
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-13
 tags: [generative, diffusion, probability, math, theory]
 status: draft
-sources: ["src:99d4a91e45"]
+sources: ["src:99d4a91e45", "src:b244b740e6", "src:3e03b415e5", "src:9283c89151", "src:6a82881829", "src:8880d179cd", "src:25d72cc9ab"]
 ---
 
 # Stochastic Differential Equations
@@ -21,17 +21,6 @@ The author's own caveat on this material is worth keeping: this is not written f
 :::
 
 ![The score-based framework end to end: a forward SDE carrying data into noise, and a reverse SDE guided by the score function carrying noise back into data.|800](../../../assets/stochastic-differential-equations/sde-overview.png)
-
-:::note Sources used
-| Type | Author | Resource |
-|------|--------|----------|
-| Paper | Song et al. | [Score-Based Generative Modeling through Stochastic Differential Equations](https://arxiv.org/abs/2011.13456) |
-| Paper | Aapo Hyvärinen | [Estimation of Non-Normalized Statistical Models by Score Matching](https://jmlr.org/papers/v6/hyvarinen05a.html) |
-| Article | Yang Song | [Generative Modeling by Estimating Gradients of the Data Distribution](https://yang-song.net/blog/2021/score/) |
-| Video | Outlier | [Diffusion Models From Scratch - Score-Based Generative Models Explained](https://youtu.be/B4oHJpEJBAA) |
-| Video | Deepia | [Score-based Diffusion Models - Generative AI Animated](https://youtu.be/lUljxdkolK8) |
-| Video | Julia Turc | [The physics behind diffusion models](https://youtu.be/R0uMcXsfo2o) |
-:::
 
 Throughout this page a capital $X_t$ denotes a random variable, following the convention of the SDE literature, while a lowercase $x$ denotes a deterministic position.
 

@@ -1,0 +1,16 @@
+[project]
+name = "nb-clustering"
+version = "0.0.0"
+description = "K-means, Gaussian mixtures and mean shift on toy data and an image (a marimo notebook); cells are embedded into the k-means, gaussian-mixture-models and mean-shift pages"
+requires-python = ">=3.12"
+dependencies = [
+    "marimo>=0.26.1",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "scipy>=1.13",
+]
+
+# A notebook member, not an installable package: it only contributes its
+# dependencies to the shared workspace environment.
+[tool.uv]
+package = false

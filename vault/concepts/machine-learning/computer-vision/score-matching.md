@@ -2,10 +2,10 @@
 title: Score Matching
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-13
 tags: [generative, diffusion, probability, training, theory]
 status: draft
-sources: ["src:99d4a91e45"]
+sources: ["src:99d4a91e45", "src:3e03b415e5", "src:9283c89151"]
 ---
 
 # Score Matching

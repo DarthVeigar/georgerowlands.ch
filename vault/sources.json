@@ -5,6 +5,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"01ea9006e3": {
+		"kind": "article",
+		"title": "Diffusion models from scratch, from a new theoretical perspective",
+		"url": "https://www.chenyang.co/diffusion.html"
+	},
 	"023660fe13": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -27,6 +32,16 @@
 		"kind": "paper",
 		"title": "Faithful Chain-of-Thought Reasoning",
 		"url": "https://arxiv.org/abs/2301.13379"
+	},
+	"03fa2f493a": {
+		"kind": "paper",
+		"title": "New Directions in Cryptography",
+		"url": "https://ee.stanford.edu/~hellman/publications/24.pdf"
+	},
+	"0455b406d8": {
+		"kind": "paper",
+		"title": "FIPS 180-4, Secure Hash Standard",
+		"url": "https://doi.org/10.6028/NIST.FIPS.180-4"
 	},
 	"0494c7f661": {
 		"kind": "notes",
@@ -68,6 +83,11 @@
 		"kind": "article",
 		"title": "Transfer Learning - Machine Learning's Next Frontier",
 		"url": "https://www.ruder.io/transfer-learning/"
+	},
+	"07cb8796d7": {
+		"kind": "paper",
+		"title": "Denoising Diffusion Implicit Models",
+		"url": "https://arxiv.org/abs/2010.02502"
 	},
 	"090984328b": {
 		"kind": "notes",
@@ -296,6 +316,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"1f041c12d7": {
+		"kind": "paper",
+		"title": "Improved Denoising Diffusion Probabilistic Models",
+		"url": "https://arxiv.org/abs/2102.09672"
+	},
 	"1fdfe24f55": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -314,11 +339,21 @@
 		"private": true,
 		"hidden": true
 	},
+	"23cd850fcb": {
+		"kind": "article",
+		"title": "Generative modelling in latent space",
+		"url": "https://sander.ai/2025/04/15/latents.html"
+	},
 	"24a6bab311": {
 		"kind": "notes",
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"25d72cc9ab": {
+		"kind": "video",
+		"title": "The physics behind diffusion models, Julia Turc",
+		"url": "https://www.youtube.com/watch?v=R0uMcXsfo2o"
 	},
 	"267afa61d0": {
 		"kind": "notes",
@@ -497,6 +532,11 @@
 		"title": "Calibrating Large Language Models with Sample Consistency",
 		"url": "https://arxiv.org/abs/2402.13904"
 	},
+	"3e03b415e5": {
+		"kind": "paper",
+		"title": "Estimation of Non-Normalized Statistical Models by Score Matching",
+		"url": "https://jmlr.org/papers/v6/hyvarinen05a.html"
+	},
 	"3e0ad312ac": {
 		"kind": "book",
 		"title": "Formal Aspects of Language Modeling",
@@ -584,6 +624,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"46ede043a8": {
+		"kind": "paper",
+		"title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+		"url": "https://arxiv.org/abs/2112.10752"
 	},
 	"473ab37f19": {
 		"kind": "notes",
@@ -729,6 +774,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"565c8b8745": {
+		"kind": "lecture",
+		"title": "On the Possibility of a Back Door in the NIST SP800-90 Dual EC PRNG (CRYPTO 2007 rump session)",
+		"url": "http://rump2007.cr.yp.to/15-shumow.pdf"
 	},
 	"5692a55147": {
 		"kind": "paper",
@@ -949,6 +999,11 @@
 		"title": "LoRA: Low-Rank Adaptation of Large Language Models",
 		"url": "https://arxiv.org/abs/2106.09685"
 	},
+	"6a82881829": {
+		"kind": "video",
+		"title": "Score-based generative models, Outlier",
+		"url": "https://www.youtube.com/watch?v=B4oHJpEJBAA"
+	},
 	"6c033866a2": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -1059,6 +1114,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"7849c0272a": {
+		"kind": "video",
+		"title": "Diffusion models explained, Outlier",
+		"url": "https://www.youtube.com/watch?v=HoKDTa5jHvg"
+	},
 	"7889e34caf": {
 		"kind": "paper",
 		"title": "Parameter-Efficient Transfer Learning for NLP",
@@ -1075,6 +1135,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"7ba681aeef": {
+		"kind": "video",
+		"title": "Latent diffusion models, AI Coffee Break with Letitia",
+		"url": "https://www.youtube.com/watch?v=J87hffSMB60"
 	},
 	"7be2edb99d": {
 		"kind": "lecture",
@@ -1109,6 +1174,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"7db2adf13a": {
+		"kind": "paper",
+		"title": "Curve25519: new Diffie-Hellman speed records",
+		"url": "https://cr.yp.to/ecdh/curve25519-20060209.pdf"
 	},
 	"7dc9e620eb": {
 		"kind": "paper",
@@ -1209,6 +1279,16 @@
 		"private": true,
 		"hidden": true
 	},
+	"87783a327e": {
+		"kind": "article",
+		"title": "The Annotated Diffusion Model",
+		"url": "https://huggingface.co/blog/annotated-diffusion"
+	},
+	"8880d179cd": {
+		"kind": "video",
+		"title": "Score-based diffusion models, Deepia",
+		"url": "https://www.youtube.com/watch?v=lUljxdkolK8"
+	},
 	"8a3531d263": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -1236,6 +1316,11 @@
 		"kind": "lecture",
 		"title": "ETH Zurich, Large Language Models",
 		"private": true
+	},
+	"8c8dcf2dac": {
+		"kind": "video",
+		"title": "Diffusion as problem-solving with probability, Depth First",
+		"url": "https://www.youtube.com/watch?v=Fk2I6pa6UeA"
 	},
 	"8c9686b240": {
 		"kind": "lecture",
@@ -1270,6 +1355,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"9283c89151": {
+		"kind": "article",
+		"title": "Generative Modeling by Estimating Gradients of the Data Distribution",
+		"url": "https://yang-song.net/blog/2021/score/"
 	},
 	"9320f193b0": {
 		"kind": "notes",
@@ -1347,6 +1437,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"9f71e29e64": {
+		"kind": "article",
+		"title": "Awesome Diffusion Models",
+		"url": "https://github.com/diff-usion/Awesome-Diffusion-Models"
 	},
 	"a14a303eca": {
 		"kind": "notes",
@@ -1431,6 +1526,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"a6aafbd535": {
+		"kind": "article",
+		"title": "What are Diffusion Models?",
+		"url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/"
+	},
 	"a9615966ac": {
 		"kind": "article",
 		"title": "CS 230 - Recurrent Neural Networks Cheatsheet",
@@ -1481,6 +1581,11 @@
 		"title": "Generalized Visual Language Models",
 		"url": "https://lilianweng.github.io/posts/2022-06-09-vlm/"
 	},
+	"aee5e07a80": {
+		"kind": "paper",
+		"title": "Denoising Diffusion Probabilistic Models",
+		"url": "https://arxiv.org/abs/2006.11239"
+	},
 	"af81d9887e": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -1521,6 +1626,11 @@
 		"kind": "paper",
 		"title": "Distributed Representations of Words and Phrases",
 		"url": "https://arxiv.org/abs/1310.4546"
+	},
+	"b244b740e6": {
+		"kind": "paper",
+		"title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+		"url": "https://arxiv.org/abs/2011.13456"
 	},
 	"b5066f72c3": {
 		"kind": "notes",
@@ -1592,6 +1702,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"bd09cb5bbe": {
+		"kind": "article",
+		"title": "How diffusion models work: the math from scratch",
+		"url": "https://theaisummer.com/diffusion-models/"
 	},
 	"bd743a9fc8": {
 		"kind": "article",
@@ -1744,6 +1859,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"cc32391022": {
+		"kind": "paper",
+		"title": "SP 800-57 Part 1, Recommendation for Key Management",
+		"url": "https://doi.org/10.6028/NIST.SP.800-57pt1r5"
+	},
 	"cc7fff6321": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -1891,6 +2011,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"daf8e63832": {
+		"kind": "lecture",
+		"title": "ETH Zurich, Computer Vision",
+		"private": true
+	},
 	"dd6552b2e3": {
 		"kind": "article",
 		"title": "Byte-Pair Encoding tokenization",
@@ -2023,6 +2148,11 @@
 		"private": true,
 		"hidden": true
 	},
+	"ec0b0110b8": {
+		"kind": "video",
+		"title": "Diffusion models (DDPM), Deepia",
+		"url": "https://www.youtube.com/watch?v=EhndHhIvWWw"
+	},
 	"ec17bf0d4e": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -2039,6 +2169,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"ec97b10445": {
+		"kind": "article",
+		"title": "Demystifying Diffusion Models",
+		"url": "https://goyalpramod.github.io/blogs/demysitifying_diffusion_models/"
 	},
 	"ecf9bf21ed": {
 		"kind": "notes",
@@ -2122,11 +2257,26 @@
 		"part": "Section 2.3: Language Models: Distributions over Strings",
 		"url": "https://arxiv.org/pdf/2311.04329v2#page=16"
 	},
+	"f3e66af0c1": {
+		"kind": "paper",
+		"title": "Diffusion Models Beat GANs on Image Synthesis",
+		"url": "https://arxiv.org/abs/2105.05233"
+	},
 	"f487507905": {
 		"kind": "notes",
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"f59fd50e2a": {
+		"kind": "article",
+		"title": "An introduction to Diffusion Probabilistic Models",
+		"url": "https://ayandas.me/blogs/2021-12-04-diffusion-prob-models.html"
+	},
+	"f7b1f78d9a": {
+		"kind": "paper",
+		"title": "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems",
+		"url": "https://people.csail.mit.edu/rivest/Rsapaper.pdf"
 	},
 	"f7ff8fca5b": {
 		"kind": "notes",
@@ -2162,6 +2312,11 @@
 		"title": "My earlier notes",
 		"private": true,
 		"hidden": true
+	},
+	"fad55e6ec0": {
+		"kind": "video",
+		"title": "How AI images and videos work, 3Blue1Brown",
+		"url": "https://www.youtube.com/watch?v=iv-5mZ_9CPY"
 	},
 	"fae3443ab2": {
 		"kind": "notes",

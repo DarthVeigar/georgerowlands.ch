@@ -41,6 +41,7 @@ from manim import (
     Line,
     Matrix,
     NumberPlane,
+    Polygon,
     RoundedRectangle,
     VGroup,
     VMobject,
@@ -145,6 +146,56 @@ def flow(source: VMobject, target: VMobject, *, color: str = INK, buff: float = 
         tail = source.get_bottom() if downward else source.get_top()
         head = target.get_top() if downward else target.get_bottom()
     return arrow(tail, head, color=color, buff=buff)
+
+
+def route(points: Sequence[np.ndarray], *, color: str = INK, width: float = STROKE_MID) -> VGroup:
+    """An arrow that turns corners: straight runs through `points`, with the
+    standard head on the last run only, for a wire that has to go around a box."""
+    runs = VGroup(*(Line(a, b).set_stroke(color, width=width) for a, b in zip(points[:-2], points[1:-1], strict=True)))
+    return VGroup(runs, arrow(points[-2], points[-1], color=color, width=width))
+
+
+def network(label: VMobject, centre: np.ndarray, *, length: float = 1.8, wide: float = 2.4, narrow: float = 1.2,
+            widening: bool = False, color: str = INK, fill: float = 0.0) -> VGroup:
+    """A neural network drawn the usual way, as a trapezoid: narrowing when it
+    compresses (an encoder, a discriminator), widening when it expands (a
+    decoder, a generator). The label sits in its middle."""
+    left, right = (narrow, wide) if widening else (wide, narrow)
+    x, y = centre[0], centre[1]
+    shape = Polygon(
+        point(x - length / 2, y + left / 2),
+        point(x + length / 2, y + right / 2),
+        point(x + length / 2, y - right / 2),
+        point(x - length / 2, y - left / 2),
+    ).round_corners(0.08)
+    shape.set_stroke(color, width=STROKE_THIN).set_fill(color, opacity=fill)
+    return VGroup(shape, label.move_to(centre))
+
+
+def stacked(*parts: VMobject) -> VGroup:
+    """Lines of a label stacked and centred, such as a step's name over its formula."""
+    return VGroup(*parts).arrange(DOWN, buff=0.18)
+
+
+def step_boxes(contents: list[tuple[VMobject, float]], pad: float = 0.45) -> list[VGroup]:
+    """A row of boxes, one per (label, x), each as wide as its label and all as
+    tall as the tallest one needs, so arrows between them leave and land level."""
+    tall = max(label.height for label, _ in contents) + pad
+    return [box(label, point(x, 0), width=label.width + 0.5, height=tall) for label, x in contents]
+
+
+def two_step_loop(first: VGroup, second: VGroup, handed: VMobject, returned: VMobject, *,
+                  color: str = ACCENT, bend: float = 0.9) -> VGroup:
+    """Two steps run in turn: an arc over the top carries the first step's
+    result to the second, and one under the bottom carries the second's back.
+    The two hand-offs are labelled with what passes along them."""
+    over = curved_arrow(first.get_top() + RIGHT * 0.25, second.get_top() + LEFT * 0.25, -bend, color=color,
+                        width=STROKE_MID)
+    under = curved_arrow(second.get_bottom() + LEFT * 0.25, first.get_bottom() + RIGHT * 0.25, -bend, color=color,
+                         width=STROKE_MID)
+    handed.next_to(over, UP, buff=0.08)
+    returned.next_to(under, DOWN, buff=0.08)
+    return VGroup(over, under, handed, returned)
 
 
 # --- coordinate systems, manim's own restyled once ----------------------------

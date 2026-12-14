@@ -50,7 +50,9 @@
             {
               "label": "unsupervised-learning",
               "pages": [
-                "gaussian-mixture-models"
+                "k-means",
+                "gaussian-mixture-models",
+                "mean-shift"
               ]
             },
             {

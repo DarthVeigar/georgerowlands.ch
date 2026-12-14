@@ -2,10 +2,10 @@
 title: Diffie-Hellman
 type: concept
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-13
 tags: [security, math]
 status: draft
-sources: ["src:19d2a47f59"]
+sources: ["src:19d2a47f59", "src:03fa2f493a", "src:f7b1f78d9a"]
 ---
 
 # Diffie-Hellman
@@ -206,15 +206,3 @@ The division of labour is then:
 - RSA (or ECDSA) signatures prove who is on the other end,
 - a hash turns the shared secret into keys,
 - AES, which is far faster than RSA, encrypts the actual traffic.
-
-:::note Sources used
-| Type | Author | Resource |
-|------|--------|----------|
-| Video | Computerphile (Mike Pound) | [Secret Key Exchange (Diffie-Hellman)](https://youtu.be/NmM9HA2MQGI) |
-| Video | Computerphile (Mike Pound) | [Diffie Hellman, the Mathematics bit](https://youtu.be/Yjrfm_oRO0w) |
-| Video | Computerphile (Mike Pound) | [Key Exchange Problems](https://youtu.be/vsXMMT2CqqE) |
-| Video | Computerphile (Mike Pound) | [What are Digital Signatures?](https://youtu.be/s22eJ1eVLTU) |
-| Video | Computerphile (Tim Muller) | [Prime Numbers & RSA Encryption Algorithm](https://youtu.be/JD72Ry60eP4) |
-| Paper | Diffie & Hellman | [New Directions in Cryptography](https://ee.stanford.edu/~hellman/publications/24.pdf) |
-| Paper | Rivest, Shamir & Adleman | [A Method for Obtaining Digital Signatures and Public-Key Cryptosystems](https://people.csail.mit.edu/rivest/Rsapaper.pdf) |
-:::

@@ -2,10 +2,10 @@
 title: Cryptographic Hash Functions
 type: concept
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-13
 tags: [security, theory]
 status: draft
-sources: ["src:19d2a47f59"]
+sources: ["src:19d2a47f59", "src:0455b406d8"]
 ---
 
 # Cryptographic Hash Functions
@@ -147,11 +147,3 @@ The one-way property comes from the **feed-forward** in step 4. The output is th
 **SHA-2** keeps the same Merkle-Damgard shape with a stronger compression function and a larger state. SHA-256 has eight $32$-bit state words and $64$ rounds. SHA-512 uses $64$-bit words and $80$ rounds. The extra rounds and more complex mixing are why the attacks that broke SHA-1 have not carried over.
 
 **SHA-3** is the odd one out. It was chosen by an open competition (the winner, Keccak, was announced in 2012 and standardised in 2015) and deliberately uses a different design, a **sponge construction** that absorbs the input into a large internal state and then squeezes the digest out, rather than chaining a compression function. It exists as insurance, so that a future flaw in the Merkle-Damgard family does not leave the world without a standard hash.
-
-:::note Sources used
-| Type | Author | Resource |
-|------|--------|----------|
-| Video | Computerphile (Tom Scott) | [Hashing Algorithms and Security](https://youtu.be/b4b8ktEV4Bg) |
-| Video | Computerphile (Mike Pound) | [SHA: Secure Hashing Algorithm](https://youtu.be/DMtFhACPnTY) |
-| Standard | NIST | [FIPS 180-4, Secure Hash Standard](https://doi.org/10.6028/NIST.FIPS.180-4) |
-:::

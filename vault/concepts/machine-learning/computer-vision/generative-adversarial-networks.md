@@ -2,7 +2,7 @@
 title: Generative Adversarial Networks
 type: concept
 created: 2026-08-29
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [generative, training, probability, theory]
 status: draft
 sources: ["src:a57317c40c", "src:f8de44d159", "src:e0f71f0222"]
@@ -27,7 +27,7 @@ The setup is a contest between a **counterfeiter** and a **detective**. The coun
 - The counterfeiter is the **generator** $G_\theta: \mathbb{R}^k \to \mathbb{R}^D$, mapping a noise vector $\mathbf{z} \sim p(\mathbf{z})$, typically $\mathcal{N}(\mathbf{0},\mathbf{I})$, to a sample $\mathbf{x} = G_\theta(\mathbf{z})$. It is an ordinary network, a stack of linear layers with non-linear activations, or transposed convolutions for images. Passing the fixed noise distribution through it induces the model distribution $p_\theta$.
 - The detective is the **discriminator** $D_\phi: \mathbb{R}^D \to [0,1]$, a binary classifier ending in a sigmoid, outputting the probability that its input is real rather than generated.
 
-![Noise entering the generator to produce a sample, and the discriminator receiving both real examples and generated ones and judging which is which.](../../../assets/generative-adversarial-networks/gan-architecture.jpg)
+![The GAN game. Noise z from p(z) goes through the generator G_θ to become a sample G_θ(z). The discriminator D_φ sees both kinds of input, real samples x from p(x) and generated ones, and outputs the probability that its input is real. The generator never sees real data: its only training signal is the gradient of the discriminator's verdict, passed back through D_φ.|760](../../../assets/generative-adversarial-networks/gan-architecture.webp)
 
 ### Generation as classification
 

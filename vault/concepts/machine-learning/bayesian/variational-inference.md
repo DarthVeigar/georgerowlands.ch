@@ -2,7 +2,7 @@
 title: Variational inference
 type: concept
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-12-13
 tags: [probability, optimization, training]
 status: mature
 sources: ["src:d77a89c7f0", "src:4dceb917e1"]
@@ -49,6 +49,10 @@ q(\boldsymbol{\theta})
  p(\boldsymbol{\theta}\mid\mathcal{D})
 \right).
 $$
+
+The figures on this page are shared with the pages that use variational inference for latent-variable models, so they are drawn in that notation: a latent $\mathbf{z}$ in place of $\boldsymbol{\theta}$, and an observation $\mathbf{x}$ in place of $\mathcal{D}$.
+
+![Variational inference as a search through a family Q of tractable distributions. The optimization starts at q_init in the middle of the family, winds towards the posterior the way gradient ascent with momentum does, and stops at q*, the member closest to the posterior p(z | x). The posterior lies outside the family, and the KL divergence between it and q* is what the choice of family costs.|500](../../../assets/variational-inference/variational-family.webp)
 
 Expanding the posterior gives
 
@@ -102,6 +106,8 @@ $$
 $$
 
 Maximizing the ELBO is exactly equivalent to minimizing reverse KL within the chosen family.
+
+![The evidence log p(x) as a flat line, since it does not depend on q, and the ELBO as a curve below it, over the members q of the family. At every q the gap between them is the KL divergence from q to the posterior. The posterior here has two modes and the family holds Gaussians of one width, so the ELBO has two maxima, one per mode: the global maximum q* leaves the smallest gap, the local one a larger gap, and neither closes it. The curves are computed, the KL by quadrature.|600](../../../assets/variational-inference/elbo-gap.webp)
 
 ## A second derivation with Jensen's inequality
 

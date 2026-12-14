@@ -2,7 +2,7 @@
 title: Variational Autoencoders
 type: concept
 created: 2026-08-29
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [generative, probability, embeddings, training, theory]
 status: draft
 sources: ["src:1bdf5336f0", "src:f8de44d159", "src:e0f71f0222"]
@@ -17,7 +17,7 @@ The distinction is exactly this. A traditional autoencoder learns maps $\mathbf{
 - an **encoder**, also called the recognition or inference network, outputting parameters of a distribution over codes, $q_\phi(\mathbf{z} \mid \mathbf{x})$,
 - a **decoder**, also called the generative network, outputting parameters of a distribution over reconstructions, $p_\theta(\mathbf{x} \mid \mathbf{z})$.
 
-![An encoder producing a mean and a variance rather than a point, a sample drawn from that distribution, and a decoder mapping the sample back to data space.](../../../assets/variational-autoencoders/vae.png)
+![The VAE end to end. The encoder maps x to the mean and standard deviation of a Gaussian rather than to a point, the code z is drawn from it by the reparameterization z = μ + σ ⊙ ε, and the decoder maps z to the reconstruction x̂. One standard normal does two jobs: it is the prior p(z), and it supplies the noise ε. The two terms of the ELBO are brackets pointing at what each compares: the KL regularizer at the encoder's output distribution, its mean and standard deviation framed together, and at the prior, over the top, and the reconstruction term at x and x̂, along the bottom.|760](../../../assets/variational-autoencoders/vae-architecture.webp)
 
 ## The generative model
 
@@ -56,6 +56,10 @@ $$
 q_\phi(\mathbf{z} \mid \mathbf{x}) = \mathcal{N}\big(\mathbf{z} \mid \boldsymbol{\mu}_\phi(\mathbf{x}), \boldsymbol{\sigma}_\phi^2(\mathbf{x})\mathbf{I}\big)
 $$
 
+The diagonal Gaussians the encoder can output form the **variational family** $\mathcal{Q}$. Training moves $q_\phi$ through that family towards the true posterior $p_\theta(\mathbf{z} \mid \mathbf{x})$, which in general lies outside it, so the best member still differs from the posterior by some KL divergence. In the general notation of [[variational-inference]], with $q$ for the encoder's distribution:
+
+![Variational inference as a search through a family Q of tractable distributions. The optimization starts at q_init in the middle of the family, winds towards the posterior the way gradient ascent with momentum does, and stops at q*, the member closest to the posterior p(z | x). The posterior lies outside the family, and the KL divergence between it and q* is what the choice of family costs.|500](../../../assets/variational-inference/variational-family.webp)
+
 ## The ELBO objective
 
 We would like to maximize the log-likelihood $\log p_\theta(\mathbf{x})$, the standard principle of maximum likelihood, with the log taken for convenience (products become sums) and numerical stability. Since it is intractable, we maximize a tractable lower bound instead, the **evidence lower bound**.
@@ -93,6 +97,8 @@ Written as a decomposition, that is
 $$
 \log p_\theta(\mathbf{x}) = D_{\mathrm{KL}}\big(q_\phi(\mathbf{z} \mid \mathbf{x})\ \|\ p_\theta(\mathbf{z} \mid \mathbf{x})\big) + \mathcal{J}(\theta,\phi;\mathbf{x})
 $$
+
+![The evidence log p(x) as a flat line, since it does not depend on q, and the ELBO as a curve below it, over the members q of the family. At every q the gap between them is the KL divergence from q to the posterior. The posterior here has two modes and the family holds Gaussians of one width, so the ELBO has two maxima, one per mode: the global maximum q* leaves the smallest gap, the local one a larger gap, and neither closes it. The curves are computed, the KL by quadrature.|600](../../../assets/variational-inference/elbo-gap.webp)
 
 and the ELBO in the form actually optimized is
 
@@ -303,6 +309,8 @@ interactive
 Sampling from the prior gives no control over what appears, and there are two ways to get some.
 
 **Conditional generation.** Train a **conditional VAE** with both encoder $q_\phi(\mathbf{z} \mid \mathbf{x}, c)$ and decoder $p_\theta(\mathbf{x} \mid \mathbf{z}, c)$ conditioned on side information $c$, such as a class label. Samples of a given class then come from sampling $\mathbf{z}$ from the prior and decoding with that $c$.
+
+![The conditional VAE: the same network as before, with the condition c, such as a class label, fed both to the encoder q_φ(z | x, c) and to the decoder p_θ(x | z, c).|760](../../../assets/variational-autoencoders/cvae-architecture.webp)
 
 In code the change is small: the `VAE` class above appends the one-hot label to the input of both networks when `num_classes > 0`. Trained on MNIST with its labels, each column below decodes one prior sample $\mathbf{z}$ with each of the ten labels:
 

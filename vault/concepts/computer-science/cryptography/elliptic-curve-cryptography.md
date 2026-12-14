@@ -2,10 +2,10 @@
 title: Elliptic Curve Cryptography
 type: concept
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-13
 tags: [security, math]
 status: draft
-sources: ["src:19d2a47f59"]
+sources: ["src:19d2a47f59", "src:565c8b8745", "src:7db2adf13a", "src:cc32391022"]
 ---
 
 # Elliptic Curve Cryptography
@@ -178,13 +178,3 @@ The rest of the story came out in 2013:
 - **December 2013.** Reuters reported that the NSA had paid RSA Security 10 million US dollars to make Dual EC the default generator in its widely used BSAFE library.
 
 Nobody outside the NSA knows whether an $e$ exists, and nobody could ever prove it from the published points, since that would mean solving the ECDLP. The consensus of the cryptographic community is to treat it as a backdoor. The lesson carries straight over to curves such as P-256. A trapdoor in public parameters can be mathematically undetectable, so parameters are only as trustworthy as the process that produced them. That is why constants that are explained, rather than merely published, are now the expectation.
-
-:::note Sources used
-| Type | Author | Resource |
-|------|--------|----------|
-| Video | Computerphile (Mike Pound) | [Elliptic Curves](https://youtu.be/NF1pwjL9-DE) |
-| Video | Computerphile (Mike Pound) | [Elliptic Curve Back Door](https://youtu.be/nybVFJVXbww) |
-| Talk | Shumow & Ferguson | [On the Possibility of a Back Door in the NIST SP800-90 Dual EC PRNG](http://rump2007.cr.yp.to/15-shumow.pdf) |
-| Paper | Bernstein | [Curve25519: new Diffie-Hellman speed records](https://cr.yp.to/ecdh/curve25519-20060209.pdf) |
-| Standard | NIST | [SP 800-57 Part 1, Recommendation for Key Management](https://doi.org/10.6028/NIST.SP.800-57pt1r5) |
-:::

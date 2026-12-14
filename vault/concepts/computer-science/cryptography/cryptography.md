@@ -2,7 +2,7 @@
 title: Cryptography
 type: concept
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-13
 tags: [security]
 status: draft
 sources: ["src:19d2a47f59"]
@@ -99,10 +99,3 @@ Every HTTPS connection uses all of this at once, and its **cipher suite**, the l
 | `SHA256` | the hash used to derive keys and check the handshake | [[cryptographic-hash-functions]] |
 
 TLS 1.3 names its suites more briefly (`TLS_AES_128_GCM_SHA256`) because the key exchange is always an ephemeral Diffie-Hellman (unless a previous session is being resumed) and the signature algorithm is negotiated separately, but the same four jobs are still being done.
-
-:::note Sources used
-| Type | Author | Resource |
-|------|--------|----------|
-| Video | Computerphile (Robert Miles) | [Public Key Cryptography](https://youtu.be/GSIDS_lvRv4) |
-| Video | Computerphile (Mike Pound) | [Key Exchange Problems](https://youtu.be/vsXMMT2CqqE) |
-:::

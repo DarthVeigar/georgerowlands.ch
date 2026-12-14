@@ -52,7 +52,9 @@ Catalog of pages by topic. Append new pages here on ingest. Writing and math con
 
 ### Unsupervised learning
 
-- [[gaussian-mixture-models]]: clusters as a latent component choice, ancestral sampling, responsibilities by Bayes' rule, why the log-sum blocks closed-form maximum likelihood, EM as a tight ELBO with its monotonicity guarantee and limits, and the comparison with variational autoencoders.
+- [[k-means]]: Lloyd's algorithm as coordinate descent on the within-cluster sum of squares, its convergence, Voronoi cells, local minima and k-means++, choosing K, other distances, segmentation, colour quantization and anomaly detection, and the hard-assignment limit of a Gaussian mixture.
+- [[gaussian-mixture-models]]: clusters as a latent component choice, ancestral sampling, responsibilities by Bayes' rule, why the log-sum blocks closed-form maximum likelihood, EM as a tight ELBO with its monotonicity guarantee and limits, EM started from K-means and compared with gradient ascent, and the comparison with variational autoencoders.
+- [[mean-shift]]: kernel density estimation and the bandwidth, the mean shift step as gradient ascent with an adaptive step size (and as EM), clustering by density peaks, its quadratic cost, and the comparison with K-means.
 
 ### Bayesian learning
 

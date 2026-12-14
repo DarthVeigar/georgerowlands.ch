@@ -4164,5 +4164,25 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - autoencoders: LEMO's latent smoothness loss as an example of an autoencoder used as a motion prior
 - index and navigation updated
 
+## [2026-12-12] ingest | Segmentation with traditional methods (ETH Zurich, Computer Vision)
+- captured `src:daf8e63832`, a lecture on K-means, Gaussian mixtures, kernel density estimation and mean shift (ETH Zurich, Computer Vision)
+- new page `k-means`: Lloyd's algorithm, the distortion and coordinate descent, a convergence proof, Voronoi cells, local minima with restarts and k-means++, empty clusters, choosing K, other distances (K-medians, K-medoids, spherical), segmentation, anomaly detection, colour quantization as vector quantization with its compression ratio, clustering learned features, and K-means as the hard limit of a Gaussian mixture
+- new page `mean-shift`: kernel density estimation (validity, kernels, bandwidth), the mean shift vector as gradient ascent with step $h^2/\hat{p}$ and as EM, the algorithm, its $\mathcal{O}(N^2 D)$ cost, image segmentation, and a comparison with K-means
+- gaussian-mixture-models: the density as an anomaly score, EM and K-means (hard limit, K-means initialization, a NumPy implementation), and EM against gradient ascent with mixture density networks
+- new marimo notebook `notebooks/clustering/` behind every figure on the three pages, the algorithms in NumPy with SciPy for log-sum-exp, Gaussian densities and merging modes, and checked against SciPy's K-means and kernel density estimate, with a live palette-size slider for colour quantization; its image is a public-domain photograph that ships with matplotlib
+- index and navigation updated
+
+## [2026-12-13] lint | Sources tables into the registry, and manim figures for the generative-model and clustering pages
+- six pages still listed their sources in a "Sources used" table in the body, carried over from the old garden: diffusion-models, stochastic-differential-equations, cryptography, cryptographic-hash-functions, diffie-hellman and elliptic-curve-cryptography. Every resource in them was captured and registered (13 papers and standards, 9 articles including the Awesome Diffusion Models list, 8 video transcripts), cited in `sources`, and the tables removed. The Computerphile videos were already covered by `src:19d2a47f59`
+- denoising-diffusion-implicit-models, latent-diffusion and score-matching now also cite the paper each one is about
+- writing skill: the frontmatter is the only list of sources, with no sources table in the body
+- variational-autoencoders: a manim architecture figure in place of the borrowed one, with the reparameterization, one standard normal as both the prior and the noise source, and the two ELBO terms as brackets pointing at what each compares, and the same network as a conditional VAE
+- generative-adversarial-networks: a manim figure of the game in place of the borrowed one, with the generator's gradient running back through the discriminator
+- the variational family and the ELBO gap as manim figures, replacing the two hand-drawn images on diffusion-models. Each is one file in `assets/variational-inference/`, drawn in the general latent-variable notation and embedded by variational-inference, variational-autoencoders and diffusion-models. The family shows a momentum optimizer's path to q*, and the ELBO landscape is computed for a bimodal posterior and a family of single Gaussians, so it has a global and a local maximum, neither reaching the evidence
+- k-means: the algorithm as a loop of the assignment and update steps
+- gaussian-mixture-models: EM as the same loop, and one EM round on a small one-dimensional mixture, computed, showing the bound touching the log-likelihood at the E-step and maximized by the M-step
+- denoising-diffusion-implicit-models: why it works, the DDPM and DDIM forward processes as graphs with different edges and the same marginals, which are all the loss sees, and what a step does, a new section with the step drawn as a slide along the curve of mixes of the predicted clean image and the predicted noise, a skip being a longer slide
+- shared primitives in `manim/shapes.py`: a network trapezoid, a routed arrow, step boxes, and a two-step loop
+
 ## [2026-12-15] lint | Long inline sets wrap on narrow screens
 - graphs, order-relations, sets: `\allowbreak` after the commas of four long inline sets (the two edge sets, the relation $R$, the rainbow colors), so on a phone they wrap instead of running past the page; unchanged where they fit on one line

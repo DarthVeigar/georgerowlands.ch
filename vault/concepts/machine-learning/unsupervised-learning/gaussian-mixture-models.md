@@ -2,10 +2,10 @@
 title: Gaussian Mixture Models
 type: concept
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [generative, probability, training]
 status: draft
-sources: ["src:f8de44d159", "src:e0f71f0222"]
+sources: ["src:f8de44d159", "src:e0f71f0222", "src:daf8e63832"]
 ---
 
 # Gaussian Mixture Models
@@ -55,6 +55,8 @@ Take a fitted three-component mixture and a point $\mathbf{x}_i \approx (-0.119,
 The products sum to $p_\theta(\mathbf{x}_i) \approx 0.006246$, and dividing each product by it gives the last column. The point could plausibly have come from either of the first two clusters. The third is far away, so its likelihood is tiny and its moderate prior cannot rescue it.
 :::
 
+The denominator $p_\theta(\mathbf{x}_i)$ is useful on its own. It is small for a point that no component explains well, one far from every cluster, so a fitted mixture doubles as an **anomaly detector**: flag the points whose density falls below a threshold. A clustering such as [[k-means]] assigns every point to some cluster, however far away, and gives no such number.
+
 ## Learning by maximum likelihood
 
 Fitting the model means choosing $\theta$ to make the observations $\mathbf{x}_1, \dots, \mathbf{x}_N$ probable, by [[maximum-likelihood-estimation|maximum likelihood]]. This is the standard objective for any generative model: maximizing the average log-likelihood of samples from the data distribution is the same as minimizing the forward [[kullback-leibler-divergence|KL divergence]] $D_{\mathrm{KL}}(p_{\mathrm{data}} \| p_\theta)$, because the two differ only by the entropy of $p_{\mathrm{data}}$, which does not depend on $\theta$. The log-likelihood of the mixture is
@@ -68,6 +70,8 @@ If the labels $z_i$ were observed, this would be easy. Each point would belong t
 ## Expectation maximization
 
 **Expectation maximization** (EM) breaks the coupling by alternating the two easy problems: guess the labels softly with the current parameters, then fit the parameters as if those soft labels were observed.
+
+![EM as a loop, drawn like the K-means loop. After the parameters θ are initialized, the E-step computes the responsibilities γ and hands them to the M-step, which refits every weight, mean and covariance weighted by them and hands the parameters back, until the log-likelihood stops rising.|720](../../../assets/gaussian-mixture-models/em-loop.webp)
 
 - **E-step:** compute the responsibilities $\gamma_{ik}$ with the current parameters, using the formula above.
 - **M-step:** hold the responsibilities fixed and update every component as a weighted version of the labelled case:
@@ -102,12 +106,34 @@ $$
 \ell(\theta') \ \geq\ B(\theta'; \gamma) \ \geq\ B(\theta; \gamma) \ =\ \ell(\theta)
 $$
 
-The first inequality is the bound, the second is the M-step, and the equality is the tight E-step. So **the log-likelihood never decreases**, which is visible in the figure.
+The first inequality is the bound, the second is the M-step, and the equality is the tight E-step. So **the log-likelihood never decreases**, which is visible in the EM run above.
+
+One round of this, computed for a two-component mixture on eight points in one dimension, with one mean $\theta$ free and everything else held fixed:
+
+![The log-likelihood ℓ(θ) and the bound B built from the responsibilities at the current θ. The E-step makes the bound touch ℓ at θ. The M-step moves to θ', the maximum of the bound. Since the bound lies below ℓ everywhere, ℓ(θ') is higher still than B(θ'), so the log-likelihood has risen by at least as much as the bound did.|600](../../../assets/gaussian-mixture-models/em-bound.webp)
 
 That is the guarantee, and it has limits:
 
 - EM converges to a stationary point of $\ell$, usually a local maximum, and **not necessarily the global one**. The result depends on the initialization, so in practice EM is run from several starts, or started from a k-means clustering, and the run with the highest likelihood is kept.
 - The maximum-likelihood problem is itself ill-posed. If one component's mean lands on a single data point and its covariance shrinks towards zero, that point's density grows without bound, so $\ell \to \infty$. Implementations add a small ridge to every covariance, and the Bayesian treatment in [[gibbs-sampling#finite-bayesian-gaussian-mixtures|Gibbs sampling]] avoids it with a prior on the covariances.
+
+### EM and K-means
+
+K-means is EM for this model with hard assignments. Fix every weight at $1/K$ and every covariance at $\sigma^2 \mathbf{I}$, and let $\sigma \to 0$: each responsibility $\gamma_{ik}$ tends to $1$ for the nearest mean and $0$ for the others, the M-step becomes the plain mean of the assigned points, and EM has become [[k-means#k-means-as-a-limit-of-the-gaussian-mixture|K-means]]. The mixture's extra freedom is what lets it fit clusters of different shapes and sizes, and it is paid for with more parameters, a costlier iteration and the singularities above.
+
+In practice the two work together. K-means is cheap and lands its centroids near the clusters, so EM usually starts from a K-means solution: its clusters give the initial means, covariances and weights. In NumPy, the whole algorithm:
+
+```notebook clustering/explore.py
+cells: gmm_em
+```
+
+The E-step works with logarithms and normalizes with `logsumexp`, which subtracts each row's maximum before exponentiating. Far from every component, all the Gaussian densities underflow to zero, and the responsibilities would be $0/0$. The small `ridge` on each covariance is the guard against the singularity above.
+
+### EM or gradient ascent
+
+The log-likelihood is differentiable, so it can also be maximized by [[gradient-descent|gradient ascent]], as a neural network would be. The constraints need handling first: the weights must stay positive and sum to one, and each covariance must stay positive definite. Both are met by optimizing unconstrained parameters instead, the weights as a softmax of free logits and each covariance as $\mathbf{L}\mathbf{L}^\top$ for a lower-triangular $\mathbf{L}$ with a positive diagonal.
+
+EM is the better tool for the plain mixture. It has no learning rate, every iteration provably increases $\ell$, and each M-step jumps straight to the optimum of the bound instead of taking a small step towards it. Gradients win when the mixture is part of something larger. A network can output the weights, means and covariances of a mixture for each input, and then the whole model is trained end to end by gradient descent on the negative log-likelihood. Such **mixture density networks** let a network predict several plausible answers with their probabilities, such as several possible poses of an object, instead of their average.
 
 ## From mixtures to variational autoencoders
 

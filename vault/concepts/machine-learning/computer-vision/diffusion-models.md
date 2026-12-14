@@ -2,10 +2,10 @@
 title: Diffusion Models
 type: concept
 created: 2026-08-29
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [generative, diffusion, probability, training, math]
 status: draft
-sources: ["src:99d4a91e45", "src:f8de44d159", "src:e0f71f0222"]
+sources: ["src:99d4a91e45", "src:f8de44d159", "src:e0f71f0222", "src:aee5e07a80", "src:f3e66af0c1", "src:1f041c12d7", "src:07cb8796d7", "src:46ede043a8", "src:bd09cb5bbe", "src:f59fd50e2a", "src:a6aafbd535", "src:ec97b10445", "src:01ea9006e3", "src:87783a327e", "src:23cd850fcb", "src:9f71e29e64", "src:7849c0272a", "src:ec0b0110b8", "src:fad55e6ec0", "src:7ba681aeef", "src:8c8dcf2dac"]
 ---
 
 # Diffusion Models
@@ -27,29 +27,6 @@ This is the **data manifold hypothesis**: real-world high-dimensional data such 
 As is common in computer science, a hard problem is often easier once broken into smaller subproblems. Rather than learning to generate samples from the complex distribution $q$ directly, we can learn to improve a sample gradually, step by step. Think of painting a picture by starting from a blank canvas and layering detail until the work is finished, rather than trying to paint it in one stroke.
 
 Diffusion models use a stochastic process to transform a simple known distribution, Gaussian noise, into the complex data distribution $q$. **The main idea is to define a forward diffusion process that gradually adds noise to the data until it becomes pure noise, and then to learn a neural network that reverses this process and denoises noisy samples back towards the data distribution.** Applying the denoising process iteratively, starting from pure noise, generates new samples resembling the data.
-
-:::note Sources used
-| Type | Author | Resource |
-|------|--------|----------|
-| Paper | Ho et al. | [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) |
-| Paper | Dhariwal & Nichol | [Diffusion Models Beat GANs on Image Synthesis](https://arxiv.org/abs/2105.05233) |
-| Paper | Nichol & Dhariwal | [Improved Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2102.09672) |
-| Paper | Song et al. | [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502) |
-| Paper | Rombach et al. | [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) |
-| Repo | diff-usion | [Awesome Diffusion Models Resources](https://github.com/diff-usion/Awesome-Diffusion-Models) |
-| Article | Karagiannakos & Adaloglou | [How diffusion models work: the math from scratch](https://theaisummer.com/diffusion-models/) |
-| Article | Ayan Das | [An introduction to Diffusion Probabilistic Models](https://ayandas.me/blogs/2021-12-04-diffusion-prob-models.html) |
-| Article | Lilian Weng | [What are Diffusion Models?](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/) |
-| Article | Pramod Goyal | [Demystifying Diffusion Models](https://goyalpramod.github.io/blogs/demysitifying_diffusion_models/) |
-| Article | Yuan & Permenter | [Diffusion models from scratch, from a new theoretical perspective](https://www.chenyang.co/diffusion.html) |
-| Article | Rogge & Rasul | [Annotated Diffusion Models](https://huggingface.co/blog/annotated-diffusion) |
-| Article | Sander Dieleman | [Generative Modeling in latent space](https://sander.ai/2025/04/15/latents.html) |
-| Video | Outlier | [Diffusion Models - Paper Explanation - Math Explained](https://youtu.be/HoKDTa5jHvg) |
-| Video | Deepia | [Diffusion Models: DDPM - Generative AI Animated](https://youtu.be/EhndHhIvWWw) |
-| Video | 3Blue1Brown | [But how do AI images and videos actually work?](https://youtu.be/iv-5mZ_9CPY) |
-| Video | AI Coffee Break with Letitia | [How does Stable Diffusion work? Latent Diffusion Models EXPLAINED](https://youtu.be/J87hffSMB60) |
-| Video | Depth First | [More Than Image Generators: A Science of Problem-Solving using Probability](https://youtu.be/Fk2I6pa6UeA) |
-:::
 
 ## Forward diffusion process
 
@@ -278,9 +255,9 @@ $$
 
 Instead of the likelihood we maximize a lower bound on the log likelihood, the **evidence lower bound (ELBO)**, using [[variational-inference|variational inference]]. Because minimization is the more convenient convention, the objective below is derived as the **negative** ELBO. The DDPM literature writes that loss as $L_{\mathrm{VLB}}$, after the other name for the same bound, the **variational lower bound**.
 
-![Variational inference pictured as pulling an approximating distribution towards the true posterior by minimizing the KL divergence between them.|400](../../../assets/diffusion-models/variational-inference.png)
+![Variational inference as a search through a family Q of tractable distributions. The optimization starts at q_init in the middle of the family, winds towards the posterior the way gradient ascent with momentum does, and stops at q*, the member closest to the posterior p(z | x). The posterior lies outside the family, and the KL divergence between it and q* is what the choice of family costs.|500](../../../assets/variational-inference/variational-family.webp)
 
-![The ELBO sitting below the log likelihood, the gap between them being the KL divergence.|400](../../../assets/diffusion-models/elbo.png)
+![The evidence log p(x) as a flat line, since it does not depend on q, and the ELBO as a curve below it, over the members q of the family. At every q the gap between them is the KL divergence from q to the posterior. The posterior here has two modes and the family holds Gaussians of one width, so the ELBO has two maxima, one per mode: the global maximum q* leaves the smallest gap, the local one a larger gap, and neither closes it. The curves are computed, the KL by quadrature.|600](../../../assets/variational-inference/elbo-gap.webp)
 
 Compared with standard Bayesian inference, where a posterior is inferred from a prior and a likelihood, diffusion models are learning the reverse process that best explains how the observed data could be generated. The roles map across as:
 

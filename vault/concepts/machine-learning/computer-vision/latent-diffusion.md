@@ -2,10 +2,10 @@
 title: Latent Diffusion
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-13
 tags: [generative, diffusion, architecture, training]
 status: draft
-sources: ["src:99d4a91e45"]
+sources: ["src:99d4a91e45", "src:46ede043a8"]
 ---
 
 # Latent Diffusion
