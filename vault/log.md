@@ -4163,3 +4163,6 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - variational-autoencoders: a pointer to the Jensen derivation of the ELBO in variational-inference instead of a fourth copy, and learned conditional priors with HuMoR's motion model as the example
 - autoencoders: LEMO's latent smoothness loss as an example of an autoencoder used as a motion prior
 - index and navigation updated
+
+## [2026-12-15] lint | Long inline sets wrap on narrow screens
+- graphs, order-relations, sets: `\allowbreak` after the commas of four long inline sets (the two edge sets, the relation $R$, the rainbow colors), so on a phone they wrap instead of running past the page; unchanged where they fit on one line

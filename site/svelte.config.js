@@ -9,6 +9,7 @@ import { rehypeVaultAssets } from './src/lib/markdown/vault-assets.js';
 import { rehypeHeadingIds, rehypeDropTitle } from './src/lib/markdown/headings.js';
 import { rehypeFigures } from './src/lib/markdown/figures.js';
 import { rehypeSeparators } from './src/lib/markdown/separators.js';
+import { rehypeTables } from './src/lib/markdown/tables.js';
 import { rehypeCallouts } from './src/lib/markdown/callouts.js';
 import { remarkCodeMeta, rehypeCodeplate } from './src/lib/markdown/codeplate.js';
 import { calloutSyntax } from './src/lib/markdown/callout-syntax.js';
@@ -70,6 +71,7 @@ const mdsvexConfig = {
 		[rehypeFigures, { resolve: (/** @type {string} */ s) => `/${notePaths.get(s) ?? s}` }],
 		rehypeCodeplate,
 		rehypeSeparators,
+		rehypeTables,
 		rehypePagefindIgnore,
 		rehypeDropTitle
 	]

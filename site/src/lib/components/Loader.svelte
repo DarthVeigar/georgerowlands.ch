@@ -24,7 +24,8 @@
 	const esc = (c: string) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c);
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		// No animation for reduced motion, nor below 760px, where the loader is hidden (see style).
+		if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)').matches) return;
 
 		const C = cols,
 			R = rows,
@@ -87,6 +88,12 @@
 		z-index: 5;
 		pointer-events: none;
 		text-align: right;
+	}
+	/* On a phone there is no empty corner for it: it would sit on top of the graph. */
+	@media (max-width: 760px) {
+		.loader {
+			display: none;
+		}
 	}
 	.lo-msg {
 		margin: 0 0 4px;

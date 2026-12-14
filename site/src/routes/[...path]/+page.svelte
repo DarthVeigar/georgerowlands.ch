@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Filenav from '$lib/components/Filenav.svelte';
 	import Toc from '$lib/components/Toc.svelte';
+	import DrawerBar from '$lib/components/DrawerBar.svelte';
 	import Sources from '$lib/components/Sources.svelte';
 	import KnowledgeGraph from '$lib/components/KnowledgeGraph.svelte';
 	import { initConstellation } from '$lib/constellation';
@@ -16,6 +17,7 @@
 	let updated = $derived((data.meta.updated as string) ?? '');
 	let tags = $derived((data.meta.tags as string[]) ?? []);
 	let kgTitle = $state('');
+	let drawer = $state<'' | 'files' | 'toc'>('');
 
 	let article = $state<HTMLElement>();
 	let readMin = $state(0);
@@ -57,7 +59,8 @@
 	<title>{title}</title>
 </svelte:head>
 
-<main class="with-toc">
+<main class="with-toc" data-drawer={drawer}>
+	<DrawerBar bind:drawer tocLabel={`man ${data.slug}`} />
 	<Filenav current={data.slug} />
 
 	<!-- data-pagefind-meta puts the vault folder in the index, so a search hit can
@@ -96,7 +99,10 @@
 		<div class="kg">
 			<div class="toc-h"><span class="p">$</span> wiki graph --neighbours</div>
 			<div class="kg-title">{kgTitle}</div>
-			<div class="kg-stage"><KnowledgeGraph current={data.slug} bind:title={kgTitle} /></div>
+			<!-- keyed: the graph builds its neighbourhood once on mount, so a new note needs a new one -->
+			<div class="kg-stage">
+				{#key data.slug}<KnowledgeGraph current={data.slug} bind:title={kgTitle} />{/key}
+			</div>
 		</div>
 	</aside>
 </main>
@@ -127,6 +133,9 @@
 	@media (max-width: 760px) {
 		.head-graph {
 			display: none;
+		}
+		.head-text {
+			flex: 1;
 		}
 	}
 </style>

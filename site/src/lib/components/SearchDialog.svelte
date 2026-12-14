@@ -77,12 +77,7 @@
 
 	$effect(() => {
 		const onKey = (e: KeyboardEvent) => {
-			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-				e.preventDefault();
-				open = !open;
-			} else if (e.key === 'Escape' && open) {
-				open = false;
-			}
+			if (e.key === 'Escape' && open) open = false;
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
@@ -191,6 +186,12 @@
 		justify-content: center;
 		align-items: flex-start;
 		padding: 14vh 16px 16px;
+	}
+	/* a phone's keyboard takes the lower half, so the dialog sits at the top */
+	@media (max-width: 600px) {
+		.backdrop {
+			padding: 10px;
+		}
 	}
 	.dialog {
 		width: 100%;

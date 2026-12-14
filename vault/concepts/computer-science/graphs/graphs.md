@@ -17,7 +17,7 @@ The definition is almost content-free, which is the source of its usefulness: an
 Take a social network in which the vertices are people and an edge means the two are friends, with no edge meaning they are not:
 
 - $V = \{\text{Bob}, \text{Alice}, \text{Michael}, \text{Urs}, \text{Karen}, \text{John}\}$
-- $E = \{\{\text{Bob}, \text{Alice}\}, \{\text{Bob}, \text{Michael}\}, \{\text{Alice}, \text{Urs}\}, \{\text{Alice}, \text{Karen}\}\}$
+- $E = \{\{\text{Bob}, \text{Alice}\},\allowbreak \{\text{Bob}, \text{Michael}\},\allowbreak \{\text{Alice}, \text{Urs}\},\allowbreak \{\text{Alice}, \text{Karen}\}\}$
 
 ![Six people as dots joined by four edges: Bob to Alice and to Michael, Alice to Urs and to Karen, with John standing apart, joined to nobody.](../../../assets/graphs/friendship-graph.webp)
 
@@ -69,7 +69,7 @@ For an arc $(u,v)$, the starting vertex $u$ is the **tail**, initial vertex or d
 
 Reusing the same six people, but with an edge meaning "liked the other's post":
 
-- $E = \{(\text{Bob},\text{Alice}), (\text{Bob},\text{Michael}), (\text{Alice},\text{Urs}), (\text{Alice},\text{Karen}), (\text{Karen},\text{Alice})\}$
+- $E = \{(\text{Bob},\text{Alice}),\allowbreak (\text{Bob},\text{Michael}),\allowbreak (\text{Alice},\text{Urs}),\allowbreak (\text{Alice},\text{Karen}),\allowbreak (\text{Karen},\text{Alice})\}$
 
 ![The same six people with directed arcs: Bob to Alice and to Michael, Alice to Urs, and a two-headed arc between Alice and Karen where each has liked the other.](../../../assets/graphs/directed-likes.webp)
 

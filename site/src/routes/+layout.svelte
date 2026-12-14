@@ -1,7 +1,6 @@
 <script lang="ts">
 	import '../app.css';
 	import 'katex/dist/katex.min.css';
-	import { page } from '$app/state';
 	import { beforeNavigate } from '$app/navigation';
 	import Topbar from '$lib/components/Topbar.svelte';
 	import { thebeWasActivated } from '$lib/notebook-interactive';
@@ -17,16 +16,9 @@
 		nav.cancel();
 		window.location.href = nav.to.url.href;
 	});
-	let routeKind = $derived(
-		page.route.id === '/'
-			? 'home'
-			: page.route.id === '/[...path]' || page.route.id === '/notes' || page.route.id === '/user'
-				? 'note'
-				: 'default'
-	);
 </script>
 
-<div class="app" data-route={routeKind}>
+<div class="app">
 	<Topbar />
 	{@render children()}
 </div>

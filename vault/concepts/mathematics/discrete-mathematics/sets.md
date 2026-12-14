@@ -25,7 +25,7 @@ Elements need not be numbers, and there need not be finitely many of them, which
 
 :::example
 - The infinite set of all positive integers is $\{1,2,3,\ldots\}$.
-- The finite set of colors in the rainbow is $\{\text{red}, \text{orange}, \text{yellow}, \text{green}, \text{blue}, \text{indigo}, \text{violet}\}$.
+- The finite set of colors in the rainbow is $\{\text{red},\allowbreak \text{orange},\allowbreak \text{yellow},\allowbreak \text{green},\allowbreak \text{blue},\allowbreak \text{indigo},\allowbreak \text{violet}\}$.
 - The set of the three primary colors is $\{\text{red}, \text{green}, \text{blue}\}$.
 :::
 

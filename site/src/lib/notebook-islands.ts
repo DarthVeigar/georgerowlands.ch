@@ -73,7 +73,11 @@ export function enhanceIslands(root: HTMLElement): () => void {
 		// first import: the module initialises every island already in the DOM by itself
 		runtime = import(/* @vite-ignore */ `${cdn(version)}/main.js`) as Promise<IslandsRuntime>;
 	} else {
-		runtime.then((r) => !stopped && r.initialize()).catch(() => {});
+		runtime
+			.then((r) => {
+				if (!stopped) return r.initialize();
+			})
+			.catch(() => {});
 	}
 	runtime.catch((err) => {
 		console.error('marimo islands failed to load', err);

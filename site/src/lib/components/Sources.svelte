@@ -8,8 +8,9 @@
 	<!-- Closed by default: the sources are there to check, not to read through. Kept out of
 	     the search index so a hit lands on the note's own text. -->
 	<details class="sources" data-pagefind-ignore>
-		<summary>
-			<span class="p">$</span> cat sources <span class="count">({sources.length})</span>
+		<summary class="cmd-toggle">
+			<span class="p">$</span> <span class="cmd">cat sources</span>
+			<span class="count">({sources.length})</span>
 		</summary>
 		<ul>
 			{#each sources as s (s.private + s.kind + s.title + (s.part ?? '') + (s.url ?? s.href ?? ''))}
@@ -40,28 +41,14 @@
 <style>
 	.sources {
 		margin-top: 48px;
-		border: 1px solid var(--line);
 		font-size: 13px;
 	}
 	summary {
-		cursor: pointer;
-		padding: 8px 12px;
-		color: var(--muted);
+		display: inline-block;
 		list-style: none;
-		user-select: none;
 	}
 	summary::-webkit-details-marker {
 		display: none;
-	}
-	summary::after {
-		content: ' +';
-		color: var(--accent);
-	}
-	.sources[open] summary::after {
-		content: ' −';
-	}
-	summary:hover {
-		color: var(--fg);
 	}
 	.p {
 		color: var(--accent);
@@ -69,11 +56,15 @@
 	.count {
 		color: var(--faint);
 	}
-	ul {
+	/* `.sources ul` outranks the note's own list styling (app.css `.note ul`), and the note's
+	   ◇ marker is switched off: each source is a row, not a bullet point */
+	.sources ul {
 		list-style: none;
 		margin: 0;
-		padding: 4px 12px 10px;
-		border-top: 1px solid var(--line);
+		padding: 8px 0 0;
+	}
+	.sources li::before {
+		content: none;
 	}
 	li {
 		display: grid;

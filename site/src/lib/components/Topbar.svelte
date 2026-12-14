@@ -4,6 +4,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
 	import SearchDialog from './SearchDialog.svelte';
+	import Logo from './Logo.svelte';
 
 	let route = $derived(page.route.id ?? '');
 	let onNotes = $derived(route === '/[...path]' || route === '/notes');
@@ -19,10 +20,7 @@
 
 <header class="topbar">
 	<div class="inner">
-		<span class="brand">
-			<a href="/"><b>GEORGE ROWLANDS</b></a>
-			<span class="label">// personal system</span>
-		</span>
+		<a class="brand" href="/" aria-label="George Rowlands, home"><Logo size={26} /></a>
 		<nav class="nav">
 			<a href="/" class:on={route === '/'}>root</a>
 			<a href="/notes" class:on={onNotes}>notes</a>
@@ -31,7 +29,6 @@
 		</nav>
 		<button class="search" onclick={() => (searchOpen = true)} aria-label="search notes">
 			<Search size={15} strokeWidth={2} />
-			<span class="kbd">⌘K</span>
 		</button>
 		<button class="toggle" onclick={toggleTheme} aria-label="toggle light or dark">
 			<Sun class="i-sun" size={15} strokeWidth={2} />
@@ -56,25 +53,12 @@
 		gap: 18px;
 	}
 	.brand {
-		white-space: nowrap;
-		margin-right: auto;
-	}
-	.brand b {
-		font-weight: 600;
-		letter-spacing: 0.04em;
-	}
-	.brand a {
-		color: inherit;
+		margin: -4px auto -4px 0;
+		color: var(--fg);
 		border-bottom: none;
 	}
-	.brand a:hover b {
+	.brand:hover {
 		color: var(--accent);
-	}
-	.label {
-		color: var(--muted);
-		text-transform: uppercase;
-		letter-spacing: 0.09em;
-		font-size: 11px;
 	}
 	.nav {
 		display: flex;
@@ -122,8 +106,6 @@
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		font: inherit;
 	}
 	.search:hover {
 		color: var(--accent);
@@ -131,16 +113,26 @@
 	.search :global(svg) {
 		display: block;
 	}
-	.kbd {
-		font-size: 10px;
-		color: var(--muted);
-		border: 1px solid var(--line);
-		padding: 0 5px;
-		line-height: 1.6;
+	/* Small screens: tighter spacing, so logo, nav and buttons stay on one line down to a
+	   320px phone. */
+	@media (max-width: 760px) {
+		.inner {
+			gap: 14px;
+			padding: 12px 16px;
+		}
+		.search,
+		.toggle {
+			padding: 6px;
+			margin: -6px -2px;
+		}
 	}
-	.search:hover .kbd {
-		color: var(--accent);
-		border-color: var(--accent);
+	@media (max-width: 420px) {
+		.inner {
+			gap: 8px;
+		}
+		.nav a {
+			padding: 4px 6px;
+		}
 	}
 	:global(html[data-theme='dark']) .toggle :global(.i-moon) {
 		display: none;

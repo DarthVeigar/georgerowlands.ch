@@ -51,14 +51,8 @@ html[data-theme='light'] {
 	box-sizing: border-box;
 }
 
-/* content width per page type; topbar and page share it */
+/* one content width for every page, so the topbar never shifts between them */
 .app {
-	--page-max: 880px;
-}
-.app[data-route='home'] {
-	--page-max: 1080px;
-}
-.app[data-route='note'] {
 	--page-max: 1320px;
 }
 
@@ -109,14 +103,43 @@ html[data-theme='light'] {
 	color: var(--muted);
 }
 
+/* A command that opens or folds something (DrawerBar's panels, the sources list): the command
+   is underlined like a link, and a "+" after it turns into "−" while it is open. */
+.cmd-toggle {
+	cursor: pointer;
+	color: var(--faint);
+	user-select: none;
+}
+.cmd-toggle .cmd {
+	border-bottom: 1px solid var(--line);
+}
+.cmd-toggle::after {
+	content: ' +';
+	color: var(--accent);
+}
+.cmd-toggle[aria-expanded='true']::after,
+details[open] > .cmd-toggle::after {
+	content: ' −';
+}
+.cmd-toggle:hover,
+.cmd-toggle[aria-expanded='true'] {
+	color: var(--accent);
+}
+.cmd-toggle:hover .cmd,
+.cmd-toggle[aria-expanded='true'] .cmd {
+	border-color: var(--accent);
+}
+
 /* three-column layout shared by note pages and the notes index */
 .with-toc {
+	--gutter: 24px;
+	--top: 28px;
 	display: grid;
 	grid-template-columns: 220px minmax(0, 1fr) 210px;
 	gap: 34px;
 	max-width: var(--page-max);
 	margin: 0 auto;
-	padding: 28px 24px 90px;
+	padding: var(--top) var(--gutter) 90px;
 	align-items: start;
 }
 .with-toc .side {
@@ -132,25 +155,111 @@ html[data-theme='light'] {
 .with-toc .kg-stage {
 	height: 210px;
 }
+/* Narrower, the side columns become slide-in drawers, opened from DrawerBar.svelte, which also
+   sets `data-drawer` on the grid: below 1280px the file tree (`.ft`, from the left), below 940px
+   also the TOC and graph (`.side`, from the right). `.app .with-toc > …` outranks the components'
+   own scoped `.ft` and `.side` rules. The two drawers repeat the same panel rules because each
+   switches on at its own breakpoint; DrawerBar.svelte closes each at the same breakpoint. */
 @media (max-width: 1280px) {
-	.with-toc {
+	.app .with-toc {
 		grid-template-columns: minmax(0, 1fr) 210px;
+		row-gap: 0;
 	}
-	.with-toc .ft {
-		display: none;
+	.app .with-toc > .ft {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		z-index: 50;
+		width: min(86vw, 330px);
+		max-height: none;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 20px 18px 32px;
+		background: var(--bg);
+		scrollbar-color: var(--line) transparent;
+		visibility: hidden;
+		transition:
+			transform 0.22s ease,
+			visibility 0s 0.22s;
+		left: 0;
+		border-right: 1px solid var(--line);
+		transform: translateX(-100%);
+	}
+	.app .with-toc[data-drawer='files'] > .ft {
+		transform: none;
+		visibility: visible;
+		transition: transform 0.22s ease;
+	}
+	/* bigger touch targets than the desktop column */
+	.app .with-toc > .ft a {
+		padding-top: 5px;
+		padding-bottom: 5px;
+	}
+	.app .with-toc > .ft .ft-dir {
+		padding-top: 4px;
+		padding-bottom: 4px;
+	}
+	/* `.note`'s auto margins make it a fit-content grid item, so one wide formula or figure
+	   would widen it past the column; pin it to the column and let those scroll inside it. */
+	.app .with-toc > .note {
+		width: 100%;
+	}
+	/* a TOC jump lands below the sticky drawer bar, not under it */
+	html:has(.drawer-bar) {
+		scroll-padding-top: 52px;
 	}
 }
 @media (max-width: 940px) {
-	.with-toc {
-		grid-template-columns: 1fr;
+	.app .with-toc {
+		grid-template-columns: minmax(0, 1fr);
 	}
-	.with-toc .ft,
-	.with-toc .side {
-		display: none;
+	.app .with-toc > .side {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		z-index: 50;
+		width: min(86vw, 330px);
+		max-height: none;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 20px 18px 32px;
+		background: var(--bg);
+		scrollbar-color: var(--line) transparent;
+		visibility: hidden;
+		transition:
+			transform 0.22s ease,
+			visibility 0s 0.22s;
+		right: 0;
+		border-left: 1px solid var(--line);
+		transform: translateX(100%);
+	}
+	.app .with-toc[data-drawer='toc'] > .side {
+		transform: none;
+		visibility: visible;
+		transition: transform 0.22s ease;
+	}
+	.app .with-toc > .side .toc a {
+		padding-top: 5px;
+		padding-bottom: 5px;
+	}
+}
+@media (max-width: 600px) {
+	.with-toc {
+		--gutter: 16px;
+		--top: 22px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.app .with-toc > .ft,
+	.app .with-toc > .side {
+		transition: none;
 	}
 }
 
 html {
+	/* Always keep room for the scrollbar, so a page short enough to need none (the home page)
+	   is exactly as wide as one that scrolls, and nothing shifts when moving between them. */
+	scrollbar-gutter: stable;
 	background: var(--bg);
 	color: var(--fg);
 }
@@ -194,6 +303,12 @@ kbd {
 	font-size: 0.9em;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
+}
+/* a long identifier in running text breaks rather than widening a phone's page */
+@media (max-width: 760px) {
+	.note :not(pre) > code {
+		overflow-wrap: anywhere;
+	}
 }
 .note pre code {
 	border: none;
@@ -261,9 +376,10 @@ kbd {
 	top: 0;
 	width: 22px;
 	color: var(--muted);
-	font-size: 11px;
-	line-height: inherit;
+	/* Same font size and line height as the item, so the marker's line box is the text's first
+	   line and the glyph sits on it; scaling (not font-size) shrinks only the glyph. */
 	text-align: center;
+	transform: scale(0.75);
 }
 /* a list item that wraps its content in <p> (a "loose" list, e.g. one with an
    embedded figure) must not push the marker onto its own line */
@@ -271,10 +387,15 @@ kbd {
 	margin-top: 0;
 }
 
+/* tables.js wraps each table in .table-wrap: a table too wide for the column scrolls in
+   place, like code and display math, after its cells have wrapped as far as they can */
+.note .table-wrap {
+	margin: 28px 0;
+	overflow-x: auto;
+}
 .note table {
 	width: 100%;
 	border-collapse: collapse;
-	margin: 28px 0;
 	font-size: 13px;
 }
 .note th,
@@ -292,6 +413,12 @@ kbd {
 .note tbody tr:hover {
 	outline: 1px solid var(--accent);
 	outline-offset: -1px;
+}
+
+/* an image the figure plate does not wrap (one inside a paragraph) still fits the column */
+.note img {
+	max-width: 100%;
+	height: auto;
 }
 
 /* figure plate (rehypeFigures wraps each standalone image) */

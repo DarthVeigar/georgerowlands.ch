@@ -44,6 +44,7 @@ detail); they run in the order configured in `svelte.config.js`:
 | `figures.js` | wraps standalone images in a captioned figure plate |
 | `headings.js` | heading ids (for the TOC) and drops the duplicate H1 |
 | `separators.js` | `---` to a decorative separator |
+| `tables.js` | wraps each table in a scroll container, so a wide one scrolls like code and display math |
 | `notebook-embed.js` | the `notebook` embed directive (below) |
 
 ### Notebook embeds

@@ -1,6 +1,6 @@
 Welcome to my digital garden. This is where I keep my notes on the things I love learning about: machine learning, algorithms and computer science, and the maths that holds it all together. They come from the papers I read, the courses I take and the topics I just wanted to understand properly. The notes are continuously updated and refined, so feel free to explore and learn something new.
 
-There is no single way in. Browse the folders in the sidebar on the left, search everything with <kbd>Ctrl</kbd> + <kbd>K</kbd>, or wander the knowledge graph on the [home page](/) and see where the links take you. A good place to start is [[attention]], which pulls in half of modern machine learning.
+There is no single way in. Browse the folders in the sidebar on the left, search everything with the magnifying glass at the top of the page, or wander the knowledge graph on the [home page](/) and see where the links take you. A good place to start is [[attention]], which pulls in half of modern machine learning.
 
 ## What is a digital garden?
 
@@ -123,7 +123,7 @@ interactive
 
 ### Search
 
-Press <kbd>Ctrl</kbd> + <kbd>K</kbd> (or <kbd>⌘</kbd> + <kbd>K</kbd> on a Mac) anywhere on the site to search every note. The search uses [Pagefind](https://pagefind.app/): when the site is built, it indexes every note into many small static files, and your browser only downloads the few it needs for what you type. There is no search server, and results show up as you type.
+The magnifying glass at the top of every page searches every note. The search uses [Pagefind](https://pagefind.app/): when the site is built, it indexes every note into many small static files, and your browser only downloads the few it needs for what you type. There is no search server, and results show up as you type.
 
 The gardener has a search of its own. `wiki search` is a hybrid search over the vault: it ranks notes by matching keywords (BM25) and by meaning, using an embedding model that runs locally, and fuses the two rankings into one. It is built for Claude Code, so it can find what the garden already says before writing something new, and answer questions with links to the notes.
 

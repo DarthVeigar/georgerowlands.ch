@@ -36,7 +36,7 @@ The word **partial** flags what is not required. Nothing says every pair of elem
 On $X = \{1,2,3,4,5\}$, all three of these are partial orders.
 
 - $R = \{(1,1),(2,2),(3,3),(4,4),(5,5)\}$, the identity relation, where no two distinct elements are comparable at all.
-- $R = \{(1,2),(2,3),(3,4),(4,5),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5)\}$ together with the five loops, which is the usual ordering of the numbers.
+- $R = \{(1,2),\allowbreak(2,3),\allowbreak(3,4),\allowbreak(4,5),\allowbreak(1,3),\allowbreak(1,4),\allowbreak(1,5),\allowbreak(2,4),\allowbreak(2,5),\allowbreak(3,5)\}$ together with the five loops, which is the usual ordering of the numbers.
 - $R = \{(1,2),(2,3),(3,4),(1,3),(1,4),(2,4)\}$ together with the loops, which orders $1$ through $4$ and leaves $5$ related to nothing but itself.
 
 The third is the interesting one. That $5$ is incomparable to everything else does not disqualify it, since reflexivity, antisymmetry and transitivity are all still satisfied. This is exactly what "partial" allows.

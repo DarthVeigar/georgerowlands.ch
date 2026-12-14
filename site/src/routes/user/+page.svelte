@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Toc from '$lib/components/Toc.svelte';
+	import DrawerBar from '$lib/components/DrawerBar.svelte';
 	import { initConstellation } from '$lib/constellation';
 	import { extractHeadings } from '$lib/vault';
 	// The text is markdown so it gets the same typography, spacing and section separators
@@ -10,6 +11,7 @@
 	const headings = extractHeadings(aboutSource);
 
 	let article = $state<HTMLElement>();
+	let drawer = $state<'' | 'files' | 'toc'>('');
 
 	$effect(() => {
 		if (!article) return;
@@ -23,9 +25,10 @@
 	<title>user</title>
 </svelte:head>
 
-<main class="with-toc">
+<main class="with-toc" data-drawer={drawer}>
+	<DrawerBar bind:drawer files={false} tocLabel="man user" />
 	<!-- Where the notes show their `$ ls -R` file tree. -->
-	<nav class="ft" aria-label="about me">
+	<nav class="photo-col" aria-label="about me">
 		<div class="toc-h"><span class="p">$</span> whoami</div>
 		<img class="portrait" src="/george-rowlands.jpg" alt="George Rowlands" width="600" height="900" />
 	</nav>
@@ -44,7 +47,7 @@
 </main>
 
 <style>
-	.ft {
+	.photo-col {
 		position: sticky;
 		top: 84px;
 	}
@@ -77,6 +80,9 @@
 		margin-bottom: 14px;
 	}
 	@media (max-width: 1280px) {
+		.photo-col {
+			display: none;
+		}
 		.portrait.inline {
 			display: block;
 		}

@@ -87,7 +87,10 @@
 			canvas.width = w * dpr;
 			canvas.height = h * dpr;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-			L = Math.max(40, Math.min(190, Math.sqrt((w * h) / Math.max(1, nodes.length)) * 0.62));
+			// The 40px floor keeps the sidebar graphs airy, but the whole vault on a phone-sized
+			// canvas needs shorter edges, or repulsion pins most nodes against the walls.
+			const floor = idleTour && w < 600 ? 16 : 40;
+			L = Math.max(floor, Math.min(190, Math.sqrt((w * h) / Math.max(1, nodes.length)) * 0.62));
 			REP = L * L * 0.55;
 			if (!placed) {
 				for (const p of P) {
@@ -270,12 +273,12 @@
 			} else spot = wP < 0.5 ? wFrom : wTo;
 		}
 
-		function nodeAt(e: MouseEvent) {
+		function nodeAt(e: MouseEvent, radius = 10) {
 			const r = canvas.getBoundingClientRect();
 			const mx = e.clientX - r.left,
 				my = e.clientY - r.top;
 			let best = -1,
-				bd = 10;
+				bd = radius;
 			for (let i = 0; i < P.length; i++) {
 				const d = Math.hypot(P[i].x - mx, P[i].y - my);
 				if (d < bd) {
@@ -309,8 +312,12 @@
 			title = curIdx >= 0 ? nodes[curIdx].title : '';
 			if (reduce) draw();
 		}
-		function onClick() {
-			if (hovered >= 0) goto(nodes[hovered].url);
+		// A finger is less precise than a cursor and has no hover to aim with, so a tap
+		// searches a wider radius around the touch point.
+		const coarse = window.matchMedia('(pointer: coarse)');
+		function onClick(e: MouseEvent) {
+			const hit = coarse.matches ? nodeAt(e, 24) : hovered;
+			if (hit >= 0) goto(nodes[hit].url);
 		}
 
 		resize();

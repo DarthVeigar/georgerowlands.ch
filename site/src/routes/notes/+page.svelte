@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Filenav from '$lib/components/Filenav.svelte';
 	import Toc from '$lib/components/Toc.svelte';
+	import DrawerBar from '$lib/components/DrawerBar.svelte';
 	import { initConstellation } from '$lib/constellation';
 	import { enhanceCodeCopy } from '$lib/code-copy';
 	import { enhanceFigures } from '$lib/figure-flip';
@@ -15,6 +16,7 @@
 	const headings = extractHeadings(welcomeSource);
 
 	let article = $state<HTMLElement>();
+	let drawer = $state<'' | 'files' | 'toc'>('');
 
 	$effect(() => {
 		if (!article) return;
@@ -38,7 +40,8 @@
 	<title>notes</title>
 </svelte:head>
 
-<main class="with-toc">
+<main class="with-toc" data-drawer={drawer}>
+	<DrawerBar bind:drawer tocLabel="man notes" />
 	<Filenav current="" />
 
 	<article class="note" bind:this={article}>
