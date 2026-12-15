@@ -2,7 +2,7 @@
 title: Functional C++
 type: concept
 created: 2026-09-12
-updated: 2026-09-12
+updated: 2026-12-07
 tags: [theory, reference]
 status: draft
 sources: ["src:6392764cdd"]
@@ -14,7 +14,7 @@ sources: ["src:6392764cdd"]
 
 ## Functors
 
-A **functor** is an object callable like a function, made so by overloading `operator()`.
+A **functor** is an object callable like a function, made so by [[cpp-overloading|overloading]] `operator()`.
 
 ```cpp
 enum Mode { Rad, Deg, Gon };

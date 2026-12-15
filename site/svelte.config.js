@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import adapter from '@sveltejs/adapter-static';
 import { mdsvex } from 'mdsvex';
@@ -28,6 +28,8 @@ function vaultNotePaths() {
 			const full = `${dir}/${entry.name}`;
 			if (entry.isDirectory()) walk(full);
 			else if (entry.name.endsWith('.md')) {
+				// A hidden note has no page, so a link to it renders as unresolved.
+				if (/^---\n[\s\S]*?^hidden:\s*true\s*$[\s\S]*?^---/m.test(readFileSync(full, 'utf8'))) continue;
 				const slug = entry.name.replace(/\.md$/, '');
 				// `concepts/` is the implied default and shows as `notes/`; see routeOfDir in $lib/vault.
 				const route = full

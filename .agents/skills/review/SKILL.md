@@ -28,6 +28,7 @@ Run the mechanical pass after every batch of edits, and always before committing
 | `raw-name` | error | A note body or the log names a raw file. Rewrite it to the id, or to the course for private material. |
 | `source-changed`, `missing-source` | error | A file in `raw/` was edited, moved or deleted. Restore it from the raw repository's history. Raw sources are never edited. |
 | `private-source`, `registry`, `manifest` | error (one `manifest` case is a warning) | Repair `sources.json` or `raw/manifest.json`. A private source must not have a url. |
+| `hidden-link` | warning | A published page links to a hidden one, so the link shows as unresolved on the site. Drop the link, or publish the target. |
 | `orphan` | warning | Add one honest inbound link where a reader would want it. Never add a padded one. |
 | `unknown-tag` | warning | Use a tag from the taxonomy, or extend the taxonomy deliberately (see the `writing` skill). |
 | `unused-source` | warning | A registered source is cited nowhere. Cite it where it was used, or leave it if it was registered for the record. |

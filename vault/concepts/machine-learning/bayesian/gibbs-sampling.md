@@ -2,7 +2,7 @@
 title: Gibbs sampling
 type: concept
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-12-07
 tags: [probability, generative, training]
 status: mature
 sources: ["src:34e220cb2f"]
@@ -10,7 +10,7 @@ sources: ["src:34e220cb2f"]
 
 # Gibbs sampling
 
-**Gibbs sampling** is a Markov chain Monte Carlo method that updates one variable or block at a time from its conditional distribution given all the others. It is especially useful when the joint posterior is difficult to sample but its full conditional distributions are tractable.
+**Gibbs sampling** is a [[markov-chains|Markov chain]] Monte Carlo method that updates one variable or block at a time from its conditional distribution given all the others. It is especially useful when the joint posterior is difficult to sample but its full conditional distributions are tractable.
 
 Let the target density be
 

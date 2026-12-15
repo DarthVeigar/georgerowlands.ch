@@ -2,7 +2,7 @@
 title: Spring Dependency Injection and Beans
 type: concept
 created: 2026-09-12
-updated: 2026-09-12
+updated: 2026-12-07
 tags: [theory, reference]
 status: draft
 sources: ["src:93fe144a32"]
@@ -14,7 +14,7 @@ sources: ["src:93fe144a32"]
 
 ## Dependency injection and inversion of control
 
-**Dependency injection** means an object is given its dependencies rather than creating them. The gain is loose coupling: a class that constructs its own collaborators is welded to their concrete types, and one that receives them can be handed a different implementation, or a fake in a test, without being changed.
+**Dependency injection** means an object is given its dependencies rather than creating them. The gain is loose coupling: a class that constructs its own collaborators is welded to their concrete types, and one that receives them can be handed a different implementation, or a fake in a test, without being changed. It is the [[oop-design-principles|dependency inversion principle]] put into practice: classes depend on abstractions, and the container supplies the concrete implementations.
 
 **Inversion of control** is the wider principle. In ordinary code a component creates and controls what it depends on; under IoC that responsibility is moved to a container or framework — in Spring's case the **Spring Container**. Dependency injection is the most common way of implementing it.
 

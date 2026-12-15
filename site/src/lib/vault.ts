@@ -16,6 +16,17 @@ const rawFiles = import.meta.glob('../../../vault/{concepts,papers}/**/*.md', {
 	eager: true
 }) as Record<string, string>;
 
+// A note with `hidden: true` in its frontmatter stays in the vault but is not published:
+// no page, no place in the sidebar, the graph or search, and wikilinks to it render as
+// unresolved. It keeps its entry in navigation.json, so un-hiding it restores its place.
+const HIDDEN = /^---\n[\s\S]*?^hidden:\s*true\s*$[\s\S]*?^---/m;
+const hiddenPaths = new Set(Object.keys(rawFiles).filter((path) => HIDDEN.test(rawFiles[path])));
+for (const path of hiddenPaths) {
+	delete rawFiles[path];
+	delete components[path];
+}
+export const hiddenSlugs = new Set([...hiddenPaths].map((path) => path.split('/').pop()!.replace(/\.md$/, '')));
+
 const slugOf = (path: string) => path.split('/').pop()!.replace(/\.md$/, '');
 const dirOf = (path: string) => path.replace(/^.*\/vault\//, '').replace(/\/[^/]+$/, '');
 const titleOf = (md: string, fallback: string) =>
@@ -148,6 +159,10 @@ function noteFor(slug: string, configured: Set<string>) {
 		throw new Error(`vault/navigation.json lists "${slug}" more than once.`);
 	}
 	const note = notesBySlug.get(slug);
+	if (!note && hiddenSlugs.has(slug)) {
+		configured.add(slug);
+		return null;
+	}
 	if (!note) {
 		throw new Error(`vault/navigation.json lists missing page "${slug}".`);
 	}
@@ -159,7 +174,9 @@ function buildConfiguredDir(config: NavDirConfig, configured: Set<string>): Tree
 	return {
 		name: config.label,
 		dirs: config.children.map((child) => buildConfiguredDir(child, configured)),
-		notes: config.pages.map((slug) => noteFor(slug, configured))
+		notes: config.pages
+			.map((slug) => noteFor(slug, configured))
+			.filter((note) => note !== null)
 	};
 }
 

@@ -2,7 +2,7 @@
 title: The C# Language
 type: concept
 created: 2026-09-12
-updated: 2026-09-12
+updated: 2026-12-07
 tags: [theory, reference]
 status: draft
 sources: ["src:b095f52970", "src:593394dfba"]
@@ -104,7 +104,7 @@ object obj = intOne;     // boxed: copied to the heap
 int intOne = (int) obj;
 ```
 
-Each boxing allocates, which is why generic collections matter: `List<int>` stores the integers directly where the pre-generics `ArrayList` boxed every one.
+Each boxing allocates, which is why [[csharp-collections-and-generics|generic collections]] matter: `List<int>` stores the integers directly where the pre-generics `ArrayList` boxed every one.
 
 ## Strings
 

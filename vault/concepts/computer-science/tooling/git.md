@@ -2,7 +2,7 @@
 title: Git
 type: reference
 created: 2026-09-10
-updated: 2026-09-10
+updated: 2026-12-07
 tags: [reference]
 status: draft
 sources: ["src:98c2fc66e4"]
@@ -207,7 +207,7 @@ git checkout master
 git merge iss53
 ```
 
-A fast-forward is impossible here, because `master` has advanced since the split and neither branch contains the other. Git instead performs a **three-way merge**, so named because it uses three commits: the two branch tips and their common ancestor. Comparing each tip against the ancestor tells Git which side changed what, and the result is a new commit with **two parents**.
+A fast-forward is impossible here, because `master` has advanced since the split and neither branch contains the other. Git instead performs a **three-way merge**, so named because it uses three commits: the two branch tips and their common ancestor. Comparing each tip against the ancestor tells Git which side changed what, and the result is a new commit with **two parents**. Merge commits are why Git history is not a line but a [[walks-paths-cycles|directed acyclic graph]] of commits.
 
 ![The three-way merge result: a new commit with two parents, one on master and one on iss53.|760](../../../assets/git/three-way-end.png)
 

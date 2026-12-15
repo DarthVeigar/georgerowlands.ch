@@ -39,6 +39,9 @@ pub struct Frontmatter {
     pub status: Status,
     #[serde(default)]
     pub sources: Vec<String>,
+    /// Kept in the vault but not published on the site.
+    #[serde(default)]
+    pub hidden: bool,
 
     // Paper-specific (optional everywhere; lint can later require them on papers).
     #[serde(default)]

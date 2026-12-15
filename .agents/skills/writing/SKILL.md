@@ -22,8 +22,11 @@ updated: YYYY-MM-DD
 tags: []            # only tags from the taxonomy below
 status: stub | draft | mature
 sources: []         # registry ids and quoted wikilinks, e.g. ["[[resnet-2015]]", "src:3fa9c2e1b0"]
+hidden: true        # optional: keep the page in the vault but off the site
 ---
 ```
+
+A page with `hidden: true` stays in the vault, in `index.md` and in `navigation.json`, but is not published: it has no page on the site, no place in the sidebar, the graph or search, and none of its text reaches the site's bundle. Links to it from published pages render as unresolved, and `wiki lint` warns about them (`hidden-link`). Remove the line to publish the page again.
 
 Paper pages (`type: paper`) additionally include:
 

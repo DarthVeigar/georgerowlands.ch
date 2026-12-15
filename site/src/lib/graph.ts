@@ -19,7 +19,9 @@ const titleOf = (text: string, fallback: string) =>
 // out of the graph entirely — nodes and any edge touching them. They remain
 // reachable by URL, search and wikilink.
 const dirOfPath = (path: string) => path.replace(/^.*\/vault\//, '').replace(/\/[^/]+$/, '');
-const inGraph = (path: string) => !dirOfPath(path).startsWith('papers');
+// Hidden notes (`hidden: true` in the frontmatter) are not published, so they are left out too.
+const HIDDEN = /^---\n[\s\S]*?^hidden:\s*true\s*$[\s\S]*?^---/m;
+const inGraph = (path: string) => !dirOfPath(path).startsWith('papers') && !HIDDEN.test(raw[path]);
 
 const nodes: GraphNode[] = [];
 const indexBySlug = new Map<string, number>();

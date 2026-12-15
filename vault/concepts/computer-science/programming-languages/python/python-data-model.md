@@ -5,6 +5,7 @@ created: 2026-09-12
 updated: 2026-09-12
 tags: [theory, reference]
 status: draft
+hidden: true
 sources: ["src:da2e5164d3"]
 ---
 

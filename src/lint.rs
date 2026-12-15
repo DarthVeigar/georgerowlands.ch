@@ -58,6 +58,12 @@ impl Report {
 pub fn run(vault: &Vault) -> Report {
     let mut findings = Vec::new();
     let slugs = vault.slugs();
+    let hidden: HashSet<&str> = vault
+        .pages
+        .iter()
+        .filter(|p| matches!(&p.meta, Meta::Valid(fm) if fm.hidden))
+        .map(|p| p.slug.as_str())
+        .collect();
     let linked = inbound_targets(vault);
     let registry = match sources::load_registry(&vault.root) {
         Ok(r) => r,
@@ -70,6 +76,7 @@ pub fn run(vault: &Vault) -> Report {
     for page in &vault.pages {
         check_frontmatter(page, &mut findings);
         check_wikilinks(page, &slugs, &mut findings);
+        check_hidden_links(page, &hidden, &mut findings);
         check_images(page, &mut findings);
         check_notebooks(page, vault, &mut findings);
         check_orphan(page, &linked, &mut findings);
@@ -134,6 +141,21 @@ fn check_wikilinks(page: &Page, slugs: &HashSet<&str>, out: &mut Vec<Finding>) {
         if !slugs.contains(link.target.as_str()) {
             out.push(err(page, Some(link.line), "broken-link",
                 format!("[[{}]] has no matching page", link.target)));
+        }
+    }
+}
+
+/// A published page that links to a hidden one shows that link as unresolved on the site.
+fn check_hidden_links(page: &Page, hidden: &HashSet<&str>, out: &mut Vec<Finding>) {
+    // A hidden page may link wherever it likes, and the index is a catalog for agents that
+    // keeps listing hidden notes, not a page on the site.
+    if matches!(&page.meta, Meta::Valid(fm) if fm.hidden || fm.kind == PageType::Index) {
+        return;
+    }
+    for link in &page.links {
+        if hidden.contains(link.target.as_str()) {
+            out.push(warn(page, Some(link.line), "hidden-link",
+                format!("[[{}]] is hidden, so the link renders as unresolved on the site", link.target)));
         }
     }
 }

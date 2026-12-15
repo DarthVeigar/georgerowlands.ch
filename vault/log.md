@@ -4126,6 +4126,14 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - copied every block verbatim and changed only the cross-references, so all 443 sentences of the two files are either present word for word or accounted for (headings, the old page's own frontmatter, and references that now point at the skills)
 - removed the style guide's vault page with it, so its `Reference` entry in `index.md` and the one `[[style-guide]]` link in a note body were removed, and the site, READMEs and code comments now link the new files
 
+## [2026-12-07] revise | Hid six off-topic notes and connected the last isolated ones
+
+- added a `hidden: true` frontmatter field: a hidden page stays in the vault, `index.md` and `navigation.json` but gets no page, sidebar entry, graph node or search entry, and its text is kept out of the site's bundle. `wiki lint` warns when a published page links to a hidden one
+- hid [[aws-fundamentals]], [[aws-ec2-and-storage]], [[aws-load-balancing-and-scaling]], [[aws-s3]], [[uv]] and [[python-data-model]]
+- connected the six notes the graph had left isolated, each with one link at a real mention: [[gibbs-sampling]] to [[markov-chains]], [[bayesian-nonparametrics]] to [[gibbs-sampling]], [[cpp-functional]] to [[cpp-overloading]], [[spring-dependency-injection]] to [[oop-design-principles]] (one added sentence on dependency inversion), [[csharp-language]] to [[csharp-collections-and-generics]], and [[git]] to [[walks-paths-cycles]] (one added sentence on merge commits making history a DAG)
+- all 371 published concept notes now form a single connected graph
+
+
 ## [2026-12-09] revise | Variational autoencoders: a marimo notebook with live cells
 
 - new marimo notebook `notebooks/variational-autoencoders/explore.py`, with its exported `explore.ipynb` and the decoder weights the browser needs in `public/vae-web.npz`: a VAE on a toy moving-blob dataset with a 2-D latent, then MNIST, a conditional VAE, and a β sweep on the blobs

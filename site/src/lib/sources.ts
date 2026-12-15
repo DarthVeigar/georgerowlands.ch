@@ -8,7 +8,7 @@
 // chapters of a book stay separate lines, each naming its chapter and linking as close to
 // it as the book allows.
 import registry from '../../../vault/sources.json';
-import { hrefOf, titleBySlug } from './vault';
+import { hiddenSlugs, hrefOf, titleBySlug } from './vault';
 
 type Entry = {
 	kind: string;
@@ -86,7 +86,7 @@ export function resolveSources(cited: unknown): ShownSource[] {
 			continue;
 		}
 		const slug = cite.match(/^\[\[([^\]|#]+)/)?.[1]?.trim();
-		if (!slug) continue;
+		if (!slug || hiddenSlugs.has(slug)) continue;
 		const paper = papers.get(slug);
 		if (paper) add({ kind: 'paper', title: paper.title, url: paper.url, private: false }, paper.id);
 		else add({ kind: 'note', title: titleBySlug(slug), href: hrefOf(slug), private: false });

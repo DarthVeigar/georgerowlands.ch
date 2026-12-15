@@ -2,7 +2,7 @@
 title: Bayesian nonparametrics
 type: concept
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-12-07
 tags: [probability, generative, theory]
 status: mature
 sources: ["src:34e220cb2f"]
@@ -319,7 +319,7 @@ C_{ij}
 =p(z_i=z_j\mid\mathcal{D})
 $$
 
-can be estimated from Gibbs samples. A representative partition may be chosen to minimize a loss relative to this matrix.
+can be estimated from [[gibbs-sampling|Gibbs]] samples. A representative partition may be chosen to minimize a loss relative to this matrix.
 
 The posterior distribution of $K_n$, predictive density for new observations, and probability that a new observation creates a cluster are also meaningful summaries. Reporting only one sampled partition hides substantial uncertainty.
 
