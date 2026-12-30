@@ -4185,6 +4185,11 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - added: proofs that breadth first search finds shortest paths and that back edges mean cycles, the number of edges in trees and forests, and the order in which the iterative depth first search visits neighbours
 - depth-first-search links to `connectivity` for bridges and articulation points. Only the algorithms for strongly connected components are still open
 
+## [2026-12-30] lint | Labels on callouts, and the names of theorems
+- the site shows "Definition:", "Theorem:", "Proof:" or "Example:" in front of the titles of these callouts. The label is left out if the title already says it, and notes and warnings have none
+- checked all theorem callouts that carry the name of a result or a person
+- named results that were in another kind of callout are now theorems: the Steinitz exchange lemma in `vector-spaces`, the PCA theorem in `linear-autoencoders`, and Vandermonde's identity in `binomial-coefficient`, with its argument as a proof
+
 ## [2026-12-30] lint | The graphs page in more depth
 - `graphs`: applied the review notes on the page. Vertices are now called $a$, $b$, $c$ and edges $e$, because $u$ and $v$ look too similar. A single vertex in a sum or a degree is still $v$
 - moved: graphs versus networks now follows the first example. The examples are in callouts

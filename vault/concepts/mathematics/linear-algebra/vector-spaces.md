@@ -2,7 +2,7 @@
 title: Vector spaces
 type: concept
 created: 2026-07-17
-updated: 2026-07-23
+updated: 2026-12-30
 tags: [linear-algebra, math, theory]
 status: mature
 sources: ["src:f7ff8fca5b"]
@@ -287,7 +287,7 @@ $$
 
 Why should every basis have the same size? The **Steinitz exchange lemma** is the result that makes dimension well-defined. It says that independent vectors can be swapped into any spanning set, one for one.
 
-:::note Steinitz exchange lemma
+:::theorem Steinitz exchange lemma
 Let $V$ be a vector space, let $F = \{\mathbf{f}_1, \dots, \mathbf{f}_k\}$ be linearly independent, and let $G = \{\mathbf{g}_1, \dots, \mathbf{g}_n\}$ span $V$. Then:
 
 1. **Size**: $k \le n$, so no independent set is larger than a spanning set.

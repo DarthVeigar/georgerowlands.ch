@@ -2,7 +2,7 @@
 title: PageRank
 type: concept
 created: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-30
 tags: [theory, math, probability]
 status: draft
 sources: ["src:7cc55d1338", "src:3e3b3e152e"]
@@ -214,8 +214,8 @@ $$
 
 is the fraction of a page's standing that comes from untrusted sources. A page whose rank is almost entirely spam mass is almost certainly spam.
 
-:::note Left open
-The source's notes on proximity mention **network flow** as another candidate measure and record "does not punish long paths? dont know network flow lol". That comparison is left open rather than guessed at.
+:::note Network flow as a measure of proximity
+Another idea would be to use the maximum flow between two pages as a measure of proximity, where every edge has capacity $1$. This counts the paths between them that do not share an edge, so many separate connections give a high value. However, it does not punish long paths. A path with ten edges counts as much as a direct edge. A random walk with restart takes both into account.
 :::
 
 Where PageRank ranks nodes by structure alone, the same graph can instead be turned into vectors: [[node-embeddings]] does that, and the source's closing line, that approximating the adjacency matrix by a product of an embedding matrix and its transpose is the matrix-factorization view of the same idea, is picked up there.

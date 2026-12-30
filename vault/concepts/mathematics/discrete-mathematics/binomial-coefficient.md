@@ -2,7 +2,7 @@
 title: Binomial Coefficient
 type: concept
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-12-30
 tags: [math, probability]
 status: draft
 sources: ["src:f1c19b0adb"]
@@ -50,13 +50,15 @@ The $\binom{5}{2}$ line shows the cancellation: the $3!$ in the denominator kill
 
 The binomial coefficient is the number of $k$-element **subsets** of an $n$-element set: pick $k$ objects with no replacement and without regard to order. This is exactly the "combinations without repetition" count derived in [[combinatorics]], and it is why calculators label the key **nCr** ("$n$ choose $r$"). Reading $\binom{n}{k}$ as "the number of size-$k$ selections" is usually more useful than the factorial formula itself.
 
-:::example Vandermonde's identity
+:::theorem Vandermonde's identity
 Splitting a selection across two groups gives **Vandermonde's identity**:
 
 $$
 \sum_{i=0}^{k} \binom{m}{i}\binom{n}{k-i} = \binom{m+n}{k}
 $$
+:::
 
+:::proof
 Read the right side as choosing $k$ people from a room of $m$ women and $n$ men. Every such choice takes some $i$ of the women and the remaining $k-i$ of the men, and summing over all possible $i$ counts each selection exactly once, which is the left side.
 :::
 

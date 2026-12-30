@@ -2,7 +2,7 @@
 title: Linear Autoencoders
 type: concept
 created: 2026-08-29
-updated: 2026-08-29
+updated: 2026-12-30
 tags: [linear-algebra, embeddings, theory, math]
 status: draft
 sources: ["src:1bdf5336f0"]
@@ -479,7 +479,7 @@ $$
 Hence $(\lambda-\lambda')\mathbf{u}^\top\mathbf{u}' = 0$, and since $\lambda \neq \lambda'$, $\mathbf{u}^\top\mathbf{u}' = 0$.
 :::
 
-:::note PCA theorem
+:::theorem PCA theorem
 The rank-$d$ projection minimizing the squared reconstruction loss on centered data is the orthogonal projection onto the span of the $d$ principal eigenvectors of the covariance matrix $\boldsymbol{\Sigma} = \mathbb{E}[\mathbf{x}\mathbf{x}^\top]$. That is, the optimal $\mathbf{P} = \mathbf{U}\mathbf{U}^\top$ where the columns of $\mathbf{U}$ are $d$ orthonormal eigenvectors of $\boldsymbol{\Sigma}$ belonging to its $d$ largest eigenvalues.
 :::
 
