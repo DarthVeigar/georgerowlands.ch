@@ -73,13 +73,7 @@ It is easy to think that two vertices being adjacent is an [[equivalence-relatio
 - **Symmetric:** $a \sim b \implies b \sim a$, so the relation always goes both ways. This holds, because $\{a, b\}$ and $\{b, a\}$ are the same edge.
 - **Transitive:** $a \sim b \land b \sim c \implies a \sim c$, so the friends of my friends would always have to be my friends as well. This does not hold. In our social network Bob is friends with Alice and Alice is friends with Urs, but Bob and Urs are not friends.
 
-However, if we build the relation of connectivity, i.e. say that two vertices are related if there is a [[walks-paths-cycles|path]] between them, then we do get an equivalence relation. Now all three conditions hold for the following reasons:
-
-- **Reflexive:** To get from $a$ to $a$ we don't have to go anywhere, so there is always a path without any edges.
-- **Symmetric:** If there is a path from $a$ to $b$, then we can walk the same path backwards to get from $b$ to $a$.
-- **Transitive:** If there is a path from $a$ to $b$ and a path from $b$ to $c$, then we can first go to $b$ and from there on to $c$. If we come past the same vertex twice, then we can just leave out the detour in between.
-
-Its equivalence classes are the [[connected-components|connected components]] of the graph. In our social network there are two of them, one with only John and one with the other five people.
+However, if we say that two vertices are related if there is a [[walks-paths-cycles|path]] between them, then we do get an equivalence relation. Its equivalence classes are the [[connected-components#undirected-graphs|connected components]] of the graph. In our social network there are two of them, one with only John and one with the other five people.
 :::
 
 ## The handshaking lemma
@@ -242,25 +236,7 @@ As the name already says, this graph is also a [[walks-paths-cycles#trees-and-fo
 
 Another well-known directed graph is the web. The vertices are the web pages, and there is an edge from one page to another if it links to it. This is the graph that made Google famous. Its founders Larry Page and Sergey Brin came up with [[pagerank|PageRank]], which uses the links to find out which pages are important. The idea is that a page is important if other important pages link to it. An important page is then shown higher up in the search results.
 
-:::warning Connectivity in directed graphs is not an equivalence relation
-For undirected graphs we have seen that we get an equivalence relation if we say that two vertices are related if there is a path between them. Is this still true if the edges have a direction? A path then has to follow the direction of the edges. So let's write $a \sim b$ for "there is a path from $a$ to $b$" and go through the three conditions again:
-
-- **Reflexive:** $a \sim a$ holds for the same reason as before, because to get from $a$ to $a$ we don't have to go anywhere.
-- **Symmetric:** $a \sim b \implies b \sim a$ does not hold anymore, because we can't walk the same path backwards. In the example with the likes there is a path from Bob over Alice to Karen, but there is no path from Karen to Bob, because nobody has liked a post of Bob.
-- **Transitive:** $a \sim b \land b \sim c \implies a \sim c$ still holds, because we can first go from $a$ to $b$ and from there on to $c$. All the edges are then still followed in the right direction.
-
-So the only thing that is missing is the symmetry. We can fix this by asking for both directions, i.e. two vertices are related if there is a path from $a$ to $b$ and also a path from $b$ to $a$. Now all three conditions hold again:
-
-- **Reflexive:** The path without any edges works for both directions.
-- **Symmetric:** If we swap $a$ and $b$, then we are still asking for the same two paths.
-- **Transitive:** If we can get from $a$ to $b$ and from $b$ to $c$, then we can get from $a$ to $c$. For the way back we go from $c$ to $b$ and then from $b$ to $a$.
-
-The equivalence classes are now called the [[connected-components#strongly-connected-components|strongly connected components]]. In the example with the likes only Alice and Karen can reach each other in both directions, so everyone else is on their own.
-
-The other option is to just ignore the directions. Then we are back to an undirected graph, where we already know that it is an equivalence relation. In this case the equivalence classes are called the [[connected-components#weakly-connected-components|weakly connected components]].
-
-![The equivalence classes for the likes. If we need a path in both directions there are five of them, and if we ignore the directions there are only two.|740](../../../assets/graphs/likes-components.webp)
-:::
+The directions also matter if we want to get from one vertex to another, because a path then has to follow the direction of the edges. In the example with the likes there is a path from Bob over Alice to Karen, but there is no path from Karen to Bob, because nobody has liked a post of Bob. This is why there are two types of [[connected-components#directed-graphs|connected components]] in a directed graph. For the strongly connected components we need a path in both directions, and for the weakly connected components we just ignore the directions.
 
 ### In-degree and out-degree
 

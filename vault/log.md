@@ -4175,6 +4175,16 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 ## [2026-12-15] lint | Long inline sets wrap on narrow screens
 - graphs, order-relations, sets: `\allowbreak` after the commas of four long inline sets (the two edge sets, the relation $R$, the rainbow colors), so on a phone they wrap instead of running past the page; unchanged where they fit on one line
 
+## [2026-12-30] lint | Wording and figures of the first graph pages
+- reworded in the voice of the original garden notes, with their sentences put back, the motivation before each definition, and callouts for definitions and theorems: `graphs`, `walks-paths-cycles`, `connected-components`, `breadth-first-search`, `depth-first-search`. `graphs` now also cites `src:b82962e1a8`
+- the remaining images from other places on these pages are redrawn in manim: `density`, `adjacency-matrix`, `adjacency-matrix-weighted`, `tree-vs-cycle`, `graph-tree-forest`, `connected-components`, `weakly-connected`, `strongly-connected`, `traversal-comparison`, `dfs-tree` and `orderings`. The handwritten sheet on edge types is now two figures, `pre-and-post-numbers` and `edge-types`
+- new manim figures: `handshakes`, `regular-graphs`, `edge-list-and-adjacency-lists`, `graph-of-a-function`, `subgraphs`, `walk-types`, `condensation`, `giant-component`, `queue-run`, `shortest-paths-by-levels` and `push-or-pop`
+- corrected in walks-paths-cycles: in a directed graph two vertices can already form a cycle
+- corrected in connected-components: Tarjan's algorithm is based on a depth first search, but not on its finishing order
+- depth-first-search: the counter for the pre and post numbers starts at $1$, so that the code gives the numbers in the figure
+- added: proofs that breadth first search finds shortest paths and that back edges mean cycles, the number of edges in trees and forests, and the order in which the iterative depth first search visits neighbours
+- depth-first-search links to `connectivity` for bridges and articulation points. Only the algorithms for strongly connected components are still open
+
 ## [2026-12-30] lint | The graphs page in more depth
 - `graphs`: applied the review notes on the page. Vertices are now called $a$, $b$, $c$ and edges $e$, because $u$ and $v$ look too similar. A single vertex in a sum or a degree is still $v$
 - moved: graphs versus networks now follows the first example. The examples are in callouts
@@ -4199,3 +4209,22 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - the four proofs keep their intuition and then give the same argument formally with tuples, sets and indices
 - new manim figures in `assets/walks-paths-cycles/`: `detours` and `two-paths`
 - `writing` skill: a proof has an intuitive and a formal part, and $\ell$ is not used as an index
+
+## [2026-12-30] lint | Connected components and the two searches in more depth
+- `connected-components`, `breadth-first-search`, `depth-first-search`: reviewed like the two pages before them. Two vertices are now called $a$ and $b$, also in the figure `edge-types`, and the proofs have a formal part
+- connected-components: added why the components are the equivalence classes as a theorem, the least number of components for a given number of edges, definitions of weakly connected components and of the condensation, a proof that the condensation has no cycles, and one-way streets as an example. The call in the code has its arguments in the same order as on the `depth-first-search` page
+- breadth-first-search: added the BFS tree, why no edge skips a level, how to notice a cycle, and a maze as an example
+- depth-first-search: added the white-path theorem, a proof that an undirected graph only has tree and back edges, Kosaraju's algorithm with a proof and code, and the same maze as an example. This closes the open point about strongly connected components
+- new manim figures: `joining-paths`, `adding-edges` and `one-way-streets` in `assets/connected-components/`, `maze-distances` in `assets/breadth-first-search/`, `maze-depth-first` and `kosaraju` in `assets/depth-first-search/`
+
+## [2026-12-30] lint | Giant components derived, and one place for connectivity as an equivalence relation
+- `connected-components`: applied the review notes on the page. The random graph is now a definition and the giant component a theorem, with the expected size of a component and a proof for an average degree below 1, the equation $S = 1 - e^{-cS}$ for an average degree above 1, and why there is only one giant component
+- `connected-components`, `graphs`: why a path between two vertices gives an equivalence relation, and how this changes in a directed graph, is now only explained on `connected-components`. The `graphs` page keeps adjacency and links to the rest
+- new manim figure `giant-component-equation` in `assets/connected-components/`, and `likes-components` moved there from `assets/graphs/`
+
+## [2026-12-30] lint | Review notes on connected components and the two searches
+- `connected-components`: the degree of a vertex in a random graph is now a sum of Bernoulli variables with its expected value, and the page says why this is also the average degree of a single graph. The rest of the section uses the same wording
+- `breadth-first-search`: why no edge skips a level now has an example, a theorem and a proof, and a figure shows what happens if a vertex is only marked when it is taken out of the queue
+- `depth-first-search`: the walk through the maze follows the right-hand rule. The section on cycles names the method, explains the three colours and links to Tarjan's algorithm
+- the maze on both pages has a few walls in other places, so that the right-hand rule meets a dead end. The shortest way still has 20 steps
+- new manim figures in `assets/breadth-first-search/`: `add-or-take-out` and `skipping-a-level`, and `maze-distances` and `maze-depth-first` are redrawn

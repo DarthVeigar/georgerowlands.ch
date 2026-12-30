@@ -23,7 +23,7 @@ import numpy as np
 from manim import DOWN, LEFT, RIGHT, UP, Circle, Dot, Line, Rectangle, Square, VGroup
 
 from figure import Figure, fit, point
-from shapes import CornerAxes, arrow, describe, enclosure, graph_of, guide, matrix_of, numbered, plot_axes
+from shapes import CornerAxes, arrow, describe, graph_of, guide, matrix_of, numbered, plot_axes
 from theme import (
     ACCENT,
     DOT_R,
@@ -123,53 +123,6 @@ class AncestorTree(Figure):
         drawn.add(text("head, successor", 24).next_to(point(*people["Alice"]), LEFT, buff=0.3).shift(0.05 * DOWN))
         drawn.add(math("e", 28, ACCENT).move_to(middle + point(0.2, 0.18)))
         self.add(fit(drawn, self))
-
-
-class LikesComponents(Figure):
-    """Who can reach each other in the graph of the likes, with and without the directions of the edges."""
-
-    file = "likes-components"
-    size = (740, 230)
-    frame_h = 3.7
-
-    def construct(self):
-        likes = [(0, 1), (0, 2), (1, 3), (1, 4), (4, 1)]
-        away = [self.reach(v, likes) for v in range(6)]
-        strong = {frozenset(u for u in away[v] if v in away[u]) for v in range(6)}
-        weak = {frozenset(self.reach(v, likes + [(b, a) for a, b in likes])) for v in range(6)}
-        assert len(strong) == 5 and {1, 4} in strong and weak == {frozenset({0, 1, 2, 3, 4}), frozenset({5})}
-        sides = (UP + 0.5 * LEFT, UP, LEFT, RIGHT, RIGHT, UP)
-        spots = [0.78 * spot for spot in PEOPLE]
-        panels = VGroup()
-        for groups, directed, words in ((strong, True, "path in both directions"), (weak, False, "directions ignored")):
-            together = {v for group in groups if len(group) > 1 for v in group}
-            drawn = VGroup()
-            for a, b in likes:
-                if (b, a) in likes and a > b:
-                    continue  # one line with a head at each end
-                colour = ACCENT if any({a, b} <= group for group in groups) else INK
-                if directed:
-                    drawn.add(arrow(spots[a], spots[b], color=colour, buff=DOT_R + 0.06, both=(b, a) in likes))
-                else:
-                    drawn.add(Line(spots[a], spots[b], buff=DOT_R + 0.06).set_stroke(colour, width=STROKE_MID))
-            for v, spot in enumerate(spots):
-                colour = ACCENT if v in together else INK
-                # Without directions Alice is in the middle of the outline, and the name fits inside of it.
-                side, room = (UP + 0.5 * LEFT, 0.12) if v == 1 and not directed else (sides[v], 0.38)
-                drawn.add(Dot(spot, radius=DOT_R, color=colour))
-                drawn.add(text(NAMES[v], 30, colour).next_to(spot, side, buff=room))
-            drawn.add(*(enclosure([spots[v] for v in group], ACCENT if len(group) > 1 else INK, 0.3)
-                        for group in sorted(groups, key=min)))
-            panels.add(VGroup(drawn, text(words, 30).move_to(point(drawn.get_center()[0], -1.75))))
-        self.add(fit(panels.arrange(RIGHT, buff=0.9), self))
-
-    @staticmethod
-    def reach(start: int, edges: list[tuple[int, int]]) -> set[int]:
-        """Everything there is a path to from `start`."""
-        found = {start}
-        while new := {b for a, b in edges if a in found} - found:
-            found |= new
-        return found
 
 
 class SourceAndSink(Figure):
