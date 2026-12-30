@@ -67,6 +67,7 @@ The site shows each figure on a light or a dark background (`#f6f6f4` or `#0e0e1
 
 - **Every stroke is one of the five tiers** in `theme.py`. `STROKE` is the subject (accented arrows, plotted curves, results), `STROKE_MID` ordinary arrows, `STROKE_THIN` outlines, axes, node circles and angle arcs, `GUIDE` dashed guides, Hasse edges and hulls, and `HAIRLINE` grids and table rules. Never write a literal `stroke_width`.
 - **Every arrowhead comes from one place**: straight arrows through `shapes.arrow`, curved ones through `shapes.curved_arrow`, box-to-box arrows through `shapes.flow`, and axis tips through `AXIS_STYLE`. All of them use `TIP`. Never build a raw `Arrow` or `Vector` with its own tip.
+- **A path whose vertices in between are left out is a `shapes.squiggle`**, and a straight line or arrow is always a single edge. Don't use dots (`\cdots`), empty circles or a plain arrow for the left-out part. The waves are irregular on purpose, because such a path could go anywhere: every squiggle gets its own seed, two routes next to each other are not mirror images, and the same part of a path keeps its seed across the panels of a figure. For a path in an undirected graph use `head=False`. A concrete graph where every vertex matters keeps its edges.
 - Points use `DOT_R` for a point the figure is about and `DOT_SMALL` for scenery.
 
 ### Text and math

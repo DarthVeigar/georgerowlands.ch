@@ -35,6 +35,7 @@ from manim import (
     Axes,
     Circle,
     ComplexPlane,
+    CubicBezier,
     DashedLine,
     DashedVMobject,
     Dot,
@@ -117,6 +118,49 @@ def curved_arrow(start: np.ndarray, end: np.ndarray, angle: float, *, color: str
     # oversized default width, which is what made curved heads squat.
     arc.add_tip(tip_length=TIP, tip_width=TIP)
     return arc
+
+
+def squiggle(start: np.ndarray, end: np.ndarray, seed: int, *, handles: Sequence[np.ndarray] | None = None,
+             color: str = INK, width: float = STROKE, buff: float = 0.0, head: bool = True,
+             opacity: float = 1.0) -> VGroup:
+    """A wavy line for a path whose vertices in between are left out. A plain line or arrow is a single edge.
+
+    The waves differ in length and height, because such a path could go anywhere. The seed fixes them, so the
+    same part of a path looks the same in two panels. `handles` bends the line like a Bezier curve. In front
+    of a head the line is straight, so that the head sits well.
+    """
+    if handles is None:
+        start, end = _trim(start, end, buff)
+        handles = (start + (end - start) / 3, start + 2 * (end - start) / 3)
+    curve = CubicBezier(start, *handles, end)
+    base = np.array([curve.point_from_proportion(t) for t in np.linspace(0, 1, 400)])
+    along = np.gradient(base, axis=0)
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(base, axis=0), axis=1))])
+    dice = np.random.default_rng(seed)
+    last = walked[-1] - (1.4 * TIP if head else 0)
+    turns, heights, side = [0.0], [0.0], dice.choice([-1, 1])
+    while turns[-1] < last - 0.45:
+        step = dice.uniform(0.15, 0.4)
+        turns.append(turns[-1] + step)
+        heights.append(side * step * dice.uniform(0.2, 0.55))
+        side = -side
+    turns, heights = [*turns, last], [*heights, 0.0]
+    # Between two turns the height follows half a cosine, so the peaks are round and both ends run out flat.
+    wavy = np.searchsorted(walked, last)
+    left = np.clip(np.searchsorted(turns, walked[:wavy], side="right") - 1, 0, len(turns) - 2)
+    share = (walked[:wavy] - np.take(turns, left)) / (np.take(turns, left + 1) - np.take(turns, left))
+    size = np.take(heights, left) + (np.take(heights, left + 1) - np.take(heights, left)) * (1 - np.cos(PI * share)) / 2
+    # A long line also drifts to the sides, so that it doesn't look like a wave around a straight line.
+    done = walked[:wavy] / last
+    for bends in (1, 2, 3):
+        size += min(0.05 * last, 0.2) / bends * dice.uniform(-1, 1) * np.sin(bends * PI * done) * np.sin(PI * done)
+    spots = base[:wavy] + size[:, None] * np.stack([-along[:wavy, 1], along[:wavy, 0], np.zeros(wavy)], axis=1)
+    body = VMobject().set_points_smoothly(spots[::4]).set_stroke(color, width=width, opacity=opacity)
+    body.add_line_to(spots[-1])
+    if not head:
+        return VGroup(body)
+    return VGroup(body, arrow(spots[-1], base[-1], color=color, width=width).set_opacity(opacity))
 
 
 def guide(start: np.ndarray, end: np.ndarray, *, color: str = INK, opacity: float = 0.5) -> DashedLine:

@@ -4233,3 +4233,9 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - `depth-first-search`: the walk through the maze follows the right-hand rule. The section on cycles names the method, explains the three colours and links to Tarjan's algorithm
 - the maze on both pages has a few walls in other places, so that the right-hand rule meets a dead end. The shortest way still has 20 steps
 - new manim figures in `assets/breadth-first-search/`: `add-or-take-out` and `skipping-a-level`, and `maze-distances` and `maze-depth-first` are redrawn
+
+## [2026-12-30] lint | One way to draw a path with left-out vertices
+- a path whose vertices in between are not shown is now a wavy line in every figure, and a straight line or arrow is a single edge. The waves are irregular, because such a path could go anywhere
+- redrawn: `detours` and `two-paths` on `walks-paths-cycles`, `joining-paths` on `connected-components` and `internally-disjoint-paths` on `connectivity`
+- new manim figures instead of older images: `pre-and-low-values` on `connectivity`, which now shows one child of each kind, `triangle-inequality` on `shortest-path`, which now shows distances in a graph instead of the sides of a triangle, and `pumping-loop` on `pumping-lemma`
+- `manim` skill: the rule for wavy lines

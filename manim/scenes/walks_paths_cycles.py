@@ -14,10 +14,10 @@ from __future__ import annotations
 from collections import Counter
 
 import numpy as np
-from manim import DOWN, LEFT, RIGHT, UP, Circle, CubicBezier, Dot, Line, VGroup, VMobject
+from manim import DOWN, LEFT, RIGHT, UP, Circle, Dot, Line, VGroup
 
 from figure import Figure, fit, point
-from shapes import arrow, box, curved_arrow, graph_of, guide
+from shapes import arrow, box, curved_arrow, graph_of, guide, squiggle
 from theme import ACCENT, DOT_R, INK, SECOND, STROKE, STROKE_MID, STROKE_THIN, math, math_parts, outline, text
 
 
@@ -164,24 +164,6 @@ class WalkToPath(Figure):
         self.add(fit(VGroup(left, right, gap.move_to(point(2.85, 0))), self))
 
 
-def squiggle(start: np.ndarray, out: np.ndarray, back: np.ndarray, end: np.ndarray, waves: int,
-             colour: str) -> VGroup:
-    """A wavy arrow along the curve with these two handles. It ends straight, so that its head sits well."""
-    curve = CubicBezier(start, out, back, end)
-    share = np.linspace(0, 1, 40 * waves + 1)
-    base = np.array([curve.point_from_proportion(t) for t in share])
-    along = np.gradient(base, axis=0)
-    along /= np.linalg.norm(along, axis=1, keepdims=True)
-    aside = np.stack([-along[:, 1], along[:, 0], np.zeros(len(share))], axis=1)
-    last = int(0.86 * len(share))
-    wavy = np.minimum(share / share[last], 1)
-    # The waves fade out at both ends, so that they run into the straight part without a kink.
-    size = 0.11 * np.sin(2 * np.pi * waves * wavy) * (1 - (2 * wavy - 1) ** 4)
-    spots = base + size[:, None] * aside
-    body = VMobject().set_points_smoothly(spots[:last + 1]).set_stroke(colour, width=STROKE)
-    return VGroup(body, arrow(spots[last], spots[-1], color=colour, width=STROKE))
-
-
 class Detours(Figure):
     """A walk from a to b with a detour from c to d and another one at d, and the path that is left without them."""
 
@@ -198,15 +180,19 @@ class Detours(Figure):
 
         panels = VGroup()
         for words, full in (("a walk from $a$ to $b$", True), ("a path from $a$ to $b$", False)):
-            drawn = VGroup(*(arrow(spots[x], spots[y], color=ACCENT, width=STROKE, buff=0.36) for x, y in ("ac", "cb")))
+            # The same seeds in both drawings, because these parts of the walk don't change.
+            drawn = VGroup(*(squiggle(spots[x], spots[y], seed, color=ACCENT, buff=0.36)
+                             for (x, y), seed in (("ac", 3), ("cb", 8))))
             names = {"a": "v_1", "c": "v_i = v_j" if full else "v_i", "b": "v_k"}
             for name, index in names.items():
                 drawn.add(house(name, spots[name], ACCENT, name == "a"))
                 drawn.add(math(index, 26, ACCENT).move_to(spots[name] + 0.55 * DOWN))
             if full:
-                drawn.add(squiggle(rim("c", 125), point(-1.1, -0.3), point(-1.1, 0.35), rim("d", 215), 3, SECOND))
-                drawn.add(squiggle(rim("d", -35), point(1.1, 0.35), point(1.1, -0.3), rim("c", 55), 3, SECOND))
-                drawn.add(squiggle(rim("d", 135), point(-1.3, 2.3), point(1.3, 2.3), rim("d", 45), 5, SECOND))
+                for start, end, seed, handles in (
+                        (rim("c", 125), rim("d", 215), 5, (point(-1.1, -0.3), point(-1.1, 0.35))),
+                        (rim("d", -35), rim("c", 55), 12, (point(1.1, 0.35), point(1.1, -0.3))),
+                        (rim("d", 135), rim("d", 45), 21, (point(-1.3, 2.3), point(1.3, 2.3)))):
+                    drawn.add(squiggle(start, end, seed, handles=handles, color=SECOND))
                 drawn.add(house("d", spots["d"], SECOND))
             kept = [(r"(v_1, \ldots, v_i,", ACCENT), (r"\, \ldots, v_j,", SECOND),
                     (r"\, v_{j+1}, \ldots, v_k)", ACCENT)]
@@ -227,13 +213,14 @@ class TwoPaths(Figure):
 
     def construct(self):
         spots = {"a": point(-3.9, 0), "c": point(-1.9, 0), "d": point(1.9, 0), "b": point(3.9, 0)}
-        drawn = VGroup(*(arrow(spots[x], spots[y], width=STROKE, buff=0.36) for x, y in ("ac", "db")))
-        for side, colour, first, last in ((UP, ACCENT, "p_{i+1}", "p_{j-1}"), (DOWN, SECOND, "q_{i+1}", "q_{h-1}")):
-            left, right = point(-0.8, 0) + 1.05 * side, point(0.8, 0) + 1.05 * side
+        drawn = VGroup(*(squiggle(spots[x], spots[y], seed, buff=0.36) for (x, y), seed in (("ac", 28), ("db", 36))))
+        for side, colour, first, last, seed in ((UP, ACCENT, "p_{i+1}", "p_{j-1}", 33),
+                                                (DOWN, SECOND, "q_{i+1}", "q_{h-1}", 26)):
+            left, right = point(-0.95, 0) + 1.05 * side, point(0.95, 0) + 1.05 * side
             for start, end, gaps in ((spots["c"], left, (0.36, 0.16)), (right, spots["d"], (0.16, 0.36))):
                 along = (end - start) / np.linalg.norm(end - start)
                 drawn.add(arrow(start + gaps[0] * along, end - gaps[1] * along, color=colour, width=STROKE))
-            drawn.add(math(r"\cdots", 34, colour).move_to((left + right) / 2))
+            drawn.add(squiggle(left, right, seed, color=colour, buff=0.16))
             for spot, index in ((left, first), (right, last)):
                 drawn.add(Dot(spot, radius=DOT_R, color=colour), math(index, 26, colour).move_to(spot + 0.38 * side))
         # The names of c and d are moved outwards, away from the arrows of the second path.

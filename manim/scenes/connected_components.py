@@ -19,7 +19,7 @@ from figure import Figure, fit, point
 from scenes.graphs import NAMES as FRIENDS
 from scenes.graphs import PEOPLE
 from scenes.walks_paths_cycles import HOUSES, house
-from shapes import CornerAxes, arrow, describe, enclosure, graph_of, guide, numbered
+from shapes import CornerAxes, arrow, describe, enclosure, graph_of, guide, numbered, squiggle
 from theme import ACCENT, DOT_R, INK, SECOND, SERIES, STROKE, STROKE_MID, STROKE_THIN, math, text
 
 #: The colours of the components, largest first.
@@ -89,20 +89,22 @@ class JoiningPaths(Figure):
         joined = first + second[1:]
         kept = joined[:joined.index("d")] + joined[joined.rindex("d"):]
         assert joined == "adbdc" and kept == "adc"
+        # The two parts between d and b bulge to different sides, so that they don't touch.
+        low, high = spots["d"][1], spots["b"][1]
+        up = [point(-0.17, low + 0.32), point(-0.42, low + 0.8), point(-0.42, high - 0.8), point(-0.17, high - 0.32)]
+        down = [spot * point(-1, 1) for spot in up[::-1]]
         panels = VGroup()
         for walk in (joined, kept):
-            drawn = VGroup()
-            for k, (x, y) in enumerate(zip(walk, walk[1:], strict=False)):
-                colour = ACCENT if (k < len(first) - 1 if walk == joined else x == "a") else SECOND
-                aside = 0.12 * RIGHT if walk == joined and {x, y} == {"b", "d"} else 0 * RIGHT
-                shift = -aside if (x, y) == ("d", "b") else aside
-                drawn.add(arrow(spots[x] + shift, spots[y] + shift, color=colour, width=STROKE, buff=0.36))
-            if walk == kept:
-                drawn.add(Line(spots["d"], spots["b"], buff=0.36).set_stroke(INK, width=STROKE_THIN, opacity=0.35))
+            full = walk == joined
+            drawn = VGroup(squiggle(spots["a"], spots["d"], 6, color=ACCENT, buff=0.36),
+                           squiggle(spots["d"], spots["c"], 19, color=SECOND, buff=0.36))
+            for (start, out, back, end), seed, colour in ((up, 4, ACCENT), (down, 23, SECOND)):
+                drawn.add(squiggle(start, end, seed, handles=(out, back), color=colour if full else INK,
+                                   width=STROKE if full else STROKE_THIN, head=full, opacity=1 if full else 0.35))
             for name, spot in spots.items():
                 colour = INK if name not in walk else SECOND if name == "c" else ACCENT
                 drawn.add(house(name, spot, colour))
-            words = math(r"(" + ",".join(walk) + r")", 30).move_to(point(0, -1.55))
+            words = math(r"(" + r", \ldots, ".join(walk) + r")", 30).move_to(point(0, -1.55))
             panels.add(VGroup(drawn, words))
         panels[1].shift(5.8 * RIGHT)
         self.add(fit(VGroup(panels, arrow(point(2.5, -0.7), point(3.3, -0.7))), self))

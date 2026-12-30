@@ -2,7 +2,7 @@
 title: Connectivity
 type: concept
 created: 2026-09-10
-updated: 2026-09-10
+updated: 2026-12-30
 tags: [theory, math]
 status: draft
 sources: ["src:32fee03245"]
@@ -83,7 +83,7 @@ The two conditions differ only in the equality, and the reason is precise. A bri
 
 The **root** needs its own rule, since it has no ancestors to be cut off from: the root is an articulation point exactly when it has more than one child in the DFS tree.
 
-![Worked pre and low values on a graph, showing which subtrees can reach back above their parent and which cannot.](../../../assets/connectivity/pre-and-low-values.png)
+![The possible back edges in the depth-first search tree and how they decide whether v is an articulation point. Only the subtree of c₁ has a back edge to an ancestor of v. If we remove v, then the subtrees of c₂ and c₃ are cut off, so v is an articulation point. The crossed out edges can't exist, because there are no edges between two different branches of the tree.|700](../../../assets/connectivity/pre-and-low-values.webp)
 
 ```java
 private int time;                          // shared, not a parameter

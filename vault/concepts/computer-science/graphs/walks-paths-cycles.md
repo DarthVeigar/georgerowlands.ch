@@ -67,7 +67,7 @@ If there is a walk from $a$ to $b$, then there is also a path from $a$ to $b$.
 :::proof
 If the walk doesn't visit any vertex twice, then it already is a path. Otherwise there is a vertex $c$ that we visit at least twice. Everything that we do between the first and the last time we are at $c$ is a detour, because in the end we are just back at $c$. So we can leave out the detour and still have a walk from $a$ to $b$, but now we only visit $c$ once.
 
-![On the walk from a to b we make a detour from c to d, and at d we make another detour. If we leave out everything between the first and the last time we are at c, then both detours are gone.|740](../../../assets/walks-paths-cycles/detours.webp)
+![On the walk from a to b we make a detour from c to d, and at d we make another detour. If we leave out everything between the first and the last time we are at c, then both detours are gone. A wavy line is a part of the walk where the vertices in between are not shown.|740](../../../assets/walks-paths-cycles/detours.webp)
 
 More formally, let $(v_1, v_2, \ldots, v_k)$ be the walk with $v_1 = a$ and $v_k = b$. Let $i$ be the first and $j$ the last position where we are at $c$, so $v_i = v_j = c$ and $i < j$. If we leave out everything after $v_i$ up to and including $v_j$, then we get the sequence:
 

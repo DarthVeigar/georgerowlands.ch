@@ -2,7 +2,7 @@
 title: Shortest Paths
 type: concept
 created: 2026-09-10
-updated: 2026-09-10
+updated: 2026-12-30
 tags: [theory, math, optimization]
 status: draft
 sources: ["src:d7033d7f20"]
@@ -82,7 +82,7 @@ $$
 
 Going from $u$ to $v$ via $w$ is one particular way of getting there, so the best route overall can be no worse. It is not a claim that the direct edge is the shortest route, which is often false; it is a claim about which of two options can win.
 
-![Three vertices with the direct route from u to v drawn against the two-leg route through w, the direct distance never exceeding the sum of the two legs.](../../../assets/shortest-path/triangle-inequality.png)
+![Three vertices with the direct route from u to v drawn against the two-leg route through w, the direct distance never exceeding the sum of the two legs.|480](../../../assets/shortest-path/triangle-inequality.webp)
 
 **Optimal substructure** follows from it. If $v_1, v_2, \ldots, v_k$ is a shortest path from $v_1$ to $v_k$, then every stretch of it is itself a shortest path between its own endpoints. Were some stretch $v_i, \ldots, v_j$ beatable, substituting the better route would beat the whole path, contradicting that it was shortest.
 
