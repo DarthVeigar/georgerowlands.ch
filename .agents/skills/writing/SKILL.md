@@ -81,6 +81,8 @@ Use only these tags (extend this list deliberately, not ad hoc):
 
 ## Callouts
 
+**A proof gives the intuition first and then the formal argument.** The intuition alone is not enough. After it, "More formally, ..." goes through the same argument again with tuples, sets and indices, in the same simple sentences, and also covers the special cases that the intuition skips. If a figure helps, then it uses the same names as the formal part (see `walks-paths-cycles`).
+
 Use callouts for examples, proofs, warnings, and other asides. Open with `:::type` and an optional title, write plain markdown, and close with `:::` (no `>` prefixes):
 
 **Examples always go in an `:::example` callout, never their own section.** Anything more than a brief in-line mention (a worked example, a traced input, a small case study) belongs in a callout, even when it is long and contains figures, tables, or display math (all of which render inside a `:::` callout). Headings (`##`/`###`) are for the main exposition; examples are asides, so they should read as visually separate boxes and stay out of the table of contents. Callouts cannot nest, so fold a sub-example into its parent rather than opening a second `:::` inside one.

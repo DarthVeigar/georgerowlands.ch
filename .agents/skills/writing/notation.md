@@ -27,6 +27,7 @@ Notes:
 - Element of a matrix: $A_{ij}$ (row $i$, column $j$).
 - Row $i$ of a matrix: $\mathbf{A}_{i,:}$; column $j$: $\mathbf{A}_{:,j}$.
 - The $i$-th training example: $\mathbf{x}^{(i)}$ (parenthesized superscript), distinct from a power $x^2$.
+- Indices and positions are plain letters: $i$, $j$, then $h$, with lengths such as $k$, $m$ and $n$. Don't use $\ell$ as an index, it is only the log-likelihood. Some older pages still do.
 
 ### Linear algebra operations
 

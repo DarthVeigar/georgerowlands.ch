@@ -407,7 +407,7 @@ Catalog of pages by topic. Append new pages here on ingest. Writing and math con
 ### Graphs
 
 - [[graphs]]: vertices, edges, order and degree, graphs versus networks, why connectivity but not adjacency is an equivalence relation, the handshaking lemma for undirected and directed graphs and what it says about average, odd and regular degrees, weighted graphs, complete graphs, density and sparse graphs, grid graphs, the moves of a knight and hypercubes, and storing a graph as a matrix, edge list or adjacency lists.
-- [[walks-paths-cycles]]: subgraphs and induced subgraphs, the walk/trail/circuit/path/cycle taxonomy, acyclic graphs, and trees as the connected acyclic case with unique paths.
+- [[walks-paths-cycles]]: the six kinds of walks on one example graph, why every walk contains a path, walks in directed graphs, subgraphs and induced subgraphs, acyclic graphs, and trees and forests with their unique paths, number of edges and leaves.
 - [[connected-components]]: reachability as an equivalence relation, counting components with a traversal, weak versus strong connectivity in directed graphs, condensation, and giant components.
 - [[breadth-first-search]]: the queue-driven level order, why it costs $O(n^2)$ on a matrix and $O(n+m)$ on lists, and shortest paths in unweighted graphs.
 - [[depth-first-search]]: recursive and iterative forms, the DFS tree, pre and post numbering, and classifying tree, back, forward and cross edges by interval nesting.

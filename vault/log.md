@@ -4187,3 +4187,15 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - `graphs`: applied a second round of review notes on the page
 - added: what the Petersen graph is and what a planar graph is, why not every regular graph has a symmetric drawing (Frucht graph), when a $k$-regular graph exists as a theorem with the arithmetic behind it, why a path between two vertices is no equivalence relation in a directed graph and how the strongly and weakly connected components fix this, Google as the origin of PageRank, why complete graphs have no self-loops, a mention of A*, the tesseract, and paths in a hypercube by flipping bits
 - new manim figures in `assets/graphs/`: `petersen-graph`, `moving-vertices`, `likes-components`, `tesseract` and `flipping-bits`
+
+## [2026-12-30] lint | Walks, paths and cycles in more depth
+- `walks-paths-cycles`: reviewed with the notes on the `graphs` page in mind. The section on subgraphs now comes after the walks, so that the introduction leads directly into them
+- added: examples in callouts (a walk through a village, the likes as a directed graph, cooking pasta as a DAG), definitions of subgraph, trail, circuit, tree and forest, and theorems with proofs that every walk contains a path, that a tree has $n - 1$ edges and that it has at least two leaves
+- corrected: in the table of the six types a walk and a trail can be open or closed, and a cycle does repeat its start
+- new manim figures in `assets/walks-paths-cycles/`: `first-walk`, `walk-to-path`, `directed-walks`, `cooking-pasta` and `growing-a-tree`
+
+## [2026-12-30] lint | Formal proofs for walks and trees
+- `walks-paths-cycles`: applied the review notes on the page. The houses are now in a town with streets between them, because a path and a neighbourhood already have their own meaning in a graph
+- the four proofs keep their intuition and then give the same argument formally with tuples, sets and indices
+- new manim figures in `assets/walks-paths-cycles/`: `detours` and `two-paths`
+- `writing` skill: a proof has an intuitive and a formal part, and $\ell$ is not used as an index
