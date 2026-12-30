@@ -14,6 +14,7 @@
 // without display-math support, so prefer `:::`.
 import { renderInlineMath } from './inline-math.js';
 import { calloutIconHtml } from './callout-icons.js';
+import { calloutLabel } from './callout-labels.js';
 
 const OPEN = /^[ \t]*(:{3,})[ \t]*([A-Za-z][\w-]*)[ \t]*(.*)$/;
 const CLOSE = /^[ \t]*:{3,}[ \t]*$/;
@@ -37,9 +38,12 @@ export function calloutSyntax() {
 			let inCallout = false;
 			let inFrontmatter = false;
 
-			const openCallout = (/** @type {string} */ type, /** @type {string} */ title) => {
+			const openCallout = (/** @type {string} */ type, /** @type {string} */ given) => {
+				const label = calloutLabel(type, given);
+				const labelHtml = label ? `<span class="callout-label">${label}</span> ` : '';
+				const title = renderInlineMath(given || titleCase(type));
 				out.push(`<div class="callout callout-${type}" data-callout="${type}">`);
-				out.push(`<div class="callout-title">${calloutIconHtml(type)}<span class="callout-title-text">${renderInlineMath(title)}</span></div>`);
+				out.push(`<div class="callout-title">${calloutIconHtml(type)}<span class="callout-title-text">${labelHtml}${title}</span></div>`);
 				out.push('<div class="callout-content">');
 				out.push(''); // blank line: body below parses as markdown
 				inCallout = true;
@@ -84,7 +88,7 @@ export function calloutSyntax() {
 
 				if (!inCallout) {
 					const m = line.match(OPEN);
-					if (m) openCallout(m[2].toLowerCase(), m[3].trim() || titleCase(m[2]));
+					if (m) openCallout(m[2].toLowerCase(), m[3].trim());
 					else out.push(line);
 				} else if (CLOSE.test(line)) {
 					closeCallout();

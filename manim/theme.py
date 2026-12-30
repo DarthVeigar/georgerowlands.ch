@@ -17,6 +17,10 @@ from manim import MathTex, Tex, VMobject
 # for both. Reserved for whatever a figure is about, usually the shaded region.
 ACCENT = "#8b5cf6"
 
+# The partner of the purple. The second thing a figure is about takes this colour,
+# and only a third or fourth one moves on to the blue and the green of SERIES.
+SECOND = "#ff7f0e"
+
 # Structure: outlines, labels, axes. Balanced between the two mattes.
 INK = "#83838a"
 
@@ -48,6 +52,9 @@ SERIES_SOFT = (
 
 # Sequential violet ramp, for ordered quantities rather than categories.
 VIOLET_RAMP = ("#ede9fe", "#c4b5fd", "#a78bfa", ACCENT, "#7c3aed", "#5b21b6")
+
+# Sequential ramp for the height of a surface: purple in the valleys, orange on the peaks.
+HEIGHT_RAMP = ("#7c3aed", ACCENT, "#e377c2", "#ff7f0e", "#ffbb78")
 
 FILL = 0.55
 

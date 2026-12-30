@@ -4174,3 +4174,16 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 
 ## [2026-12-15] lint | Long inline sets wrap on narrow screens
 - graphs, order-relations, sets: `\allowbreak` after the commas of four long inline sets (the two edge sets, the relation $R$, the rainbow colors), so on a phone they wrap instead of running past the page; unchanged where they fit on one line
+
+## [2026-12-30] lint | The graphs page in more depth
+- `graphs`: applied the review notes on the page. Vertices are now called $a$, $b$, $c$ and edges $e$, because $u$ and $v$ look too similar. A single vertex in a sum or a degree is still $v$
+- moved: graphs versus networks now follows the first example. The examples are in callouts
+- added: the three conditions of an equivalence relation for adjacency and for connectivity, the arithmetic of even and odd numbers behind the odd degrees, which regular graphs exist, the names source and sink, the handshaking lemma for directed graphs as a theorem, why no graph has more edges than the complete graph, sparse and dense graphs, and a section on grid graphs, the moves of a knight and hypercubes
+- storing a graph: the matrix is now $\mathbf{A}$ with the elements $A_{ij}$, with its diagonal, symmetry and row sums, sentinel values, one bit per entry, and how much memory a sparse network wastes. The edge list shows what it costs to find a degree
+- corrected: the distances between the cities are distances as the crow flies, so the edges are flights and not roads
+- new manim figures in `assets/graphs/`: `average-degree`, `more-regular-graphs`, `ancestor-tree`, `source-and-sink`, `image-as-graph`, `knight-moves`, `hypercubes` and `sparse-matrices`. `regular-graphs` also shows $k = 4$, `weighted-cities` has six cities, and `adjacency-matrix-weighted` has numbers instead of letters for its vertices
+
+## [2026-12-30] lint | More on regular graphs, reachability and hypercubes
+- `graphs`: applied a second round of review notes on the page
+- added: what the Petersen graph is and what a planar graph is, why not every regular graph has a symmetric drawing (Frucht graph), when a $k$-regular graph exists as a theorem with the arithmetic behind it, why a path between two vertices is no equivalence relation in a directed graph and how the strongly and weakly connected components fix this, Google as the origin of PageRank, why complete graphs have no self-loops, a mention of A*, the tesseract, and paths in a hypercube by flipping bits
+- new manim figures in `assets/graphs/`: `petersen-graph`, `moving-vertices`, `likes-components`, `tesseract` and `flipping-bits`

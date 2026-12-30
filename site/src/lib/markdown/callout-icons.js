@@ -29,6 +29,8 @@ const TYPE_TO_ICON = {
 	bug: 'octagon-x',
 	example: 'flask-conical',
 	todo: 'calendar-check',
+	definition: 'landmark',
+	theorem: 'sigma',
 	proof: 'scale',
 	quote: 'quote',
 	cite: 'quote',

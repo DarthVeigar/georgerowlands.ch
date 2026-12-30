@@ -40,6 +40,7 @@ detail); they run in the order configured in `svelte.config.js`:
 | `wikilinks.js` | `[[slug]]` to links; targets with no page render as dangling |
 | `vault-assets.js` | rewrites note-relative image paths to `/assets/<source>/…` |
 | `callout-syntax.js` + `callouts.js` | `:::type …` / `> [!type]` callout boxes |
+| `callout-labels.js` | the "Definition:", "Theorem:", "Proof:" or "Example:" in front of a callout title |
 | `codeplate.js` | wraps fenced code in a terminal-style plate (`$ vi <file>`) with a copy button (`src/lib/code-copy.ts` copies) |
 | `figures.js` | wraps standalone images in a captioned figure plate |
 | `headings.js` | heading ids (for the TOC) and drops the duplicate H1 |

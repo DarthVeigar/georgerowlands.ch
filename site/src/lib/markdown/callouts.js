@@ -6,6 +6,7 @@
 // wikilinks/math/code are already resolved.
 
 import { calloutIconNode } from './callout-icons.js';
+import { calloutLabel } from './callout-labels.js';
 
 /** @typedef {{ type: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[]; value?: string }} HastNode */
 
@@ -70,6 +71,21 @@ function toCallout(/** @type {HastNode} */ bq) {
 	if (bodyInline.length) content.push({ ...p, children: bodyInline });
 	content.push(...kids.slice(pIndex + 1));
 
+	const label = calloutLabel(type, title);
+	/** @type {HastNode[]} */
+	const titleNodes = [{ type: 'text', value: title || titleCase(type) }];
+	if (label) {
+		titleNodes.unshift(
+			{
+				type: 'element',
+				tagName: 'span',
+				properties: { className: ['callout-label'] },
+				children: [{ type: 'text', value: label }]
+			},
+			{ type: 'text', value: ' ' }
+		);
+	}
+
 	return div(`callout callout-${type}`, [
 		div('callout-title', [
 			calloutIconNode(type),
@@ -77,7 +93,7 @@ function toCallout(/** @type {HastNode} */ bq) {
 				type: 'element',
 				tagName: 'span',
 				properties: { className: ['callout-title-text'] },
-				children: [{ type: 'text', value: title || titleCase(type) }]
+				children: titleNodes
 			}
 		]),
 		div('callout-content', content)

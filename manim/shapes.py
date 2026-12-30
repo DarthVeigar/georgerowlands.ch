@@ -19,10 +19,11 @@ belong here.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 from manim import (
+    DEGREES,
     DOWN,
     LEFT,
     PI,
@@ -35,15 +36,21 @@ from manim import (
     Circle,
     ComplexPlane,
     DashedLine,
+    DashedVMobject,
     Dot,
     DoubleArrow,
     Ellipse,
     Line,
+    ManimColor,
     Matrix,
     NumberPlane,
+    Polygon,
+    Rectangle,
     RoundedRectangle,
+    Square,
     VGroup,
     VMobject,
+    interpolate_color,
 )
 
 from figure import Figure, fit, point
@@ -52,11 +59,13 @@ from theme import (
     DOT_R,
     GUIDE,
     HAIRLINE,
+    HEIGHT_RAMP,
     INK,
     STROKE,
     STROKE_MID,
     STROKE_THIN,
     TIP,
+    VIOLET_RAMP,
     math,
     name,
     outline,
@@ -185,6 +194,159 @@ def plot_axes(x_range: list[float], y_range: list[float], length: float = 4.2, h
 
 
 Span = tuple[float, float]
+
+
+class CornerAxes(Axes):
+    """L-shaped axes for a plot: they meet in the lower left corner, wherever zero is.
+
+    `plot_axes` crosses its axes at zero, which is right for a coordinate plane.
+    A density or a function on an interval has no use for that cross, and its
+    vertical axis would cut through the curve. `across` and `up` are the ranges
+    of the data, and both axes run a little further to make room for the tip.
+    There are no ticks: a tick needs a number, and `numbered` draws the two
+    together.
+    """
+
+    LEAD = 0.3
+
+    def __init__(self, across: Span, up: Span, length: float, height: float) -> None:
+        self.corner = (0.0, 0.0)
+        wide = (across[1] - across[0]) * (1 + self.LEAD / length)
+        tall = (up[1] - up[0]) * (1 + self.LEAD / height)
+        super().__init__(
+            x_range=[0, wide, 2 * wide], y_range=[0, tall, 2 * tall],
+            x_length=length + self.LEAD, y_length=height + self.LEAD,
+            axis_config=dict(AXIS_STYLE, include_ticks=False),
+        )
+        self.corner = (across[0], up[0])
+        self.set_color(INK)
+
+    def coords_to_point(self, x: float, y: float) -> np.ndarray:
+        return super().coords_to_point(x - self.corner[0], y - self.corner[1])
+
+
+def describe(axes: Axes, across: str = "", up: str = "", *, below: float = 0.2, beside: float = 0.2,
+             size: float = 26) -> VGroup:
+    """What the two axes show, centred along them, the vertical one rotated.
+
+    `below` and `beside` move a description out past labels that mark single
+    positions on its axis.
+    """
+    drawn = VGroup()
+    if across:
+        drawn.add(text(across, size).next_to(axes.x_axis, DOWN, buff=below))
+    if up:
+        drawn.add(text(up, size).rotate(90 * DEGREES).next_to(axes.y_axis, LEFT, buff=beside))
+    return drawn
+
+
+def numbered(axes: CornerAxes, across: Sequence[float] = (), up: Sequence[float] = (), size: float = 22) -> VGroup:
+    """Ticks with their numbers, for the few values that a reader should be able to read off."""
+    left, low = axes.corner
+    drawn = VGroup()
+    for spots, side, nudge in (([axes.c2p(x, low) for x in across], DOWN, UP), ([axes.c2p(left, y) for y in up], LEFT,
+                                                                               RIGHT)):
+        for value, spot in zip(across if side is DOWN else up, spots, strict=True):
+            tick = Line(spot - 0.06 * nudge, spot + 0.06 * nudge).set_stroke(INK, width=STROKE_THIN)
+            drawn.add(tick, math(f"{value:g}", size).next_to(tick, side, buff=0.1))
+    return drawn
+
+
+def legend(entries: Sequence[tuple[str, str, bool]], size: float = 24) -> VGroup:
+    """Line samples with their names: (words, colour, dashed). For curves that overlap too much to be labelled."""
+    rows = VGroup()
+    for words, colour, dashed in entries:
+        sample = (DashedLine if dashed else Line)(point(0, 0), point(0.55, 0)).set_stroke(colour, width=STROKE)
+        rows.add(VGroup(sample, text(words, size, colour).next_to(sample, RIGHT, buff=0.15)))
+    return rows.arrange(DOWN, buff=0.18, aligned_edge=LEFT)
+
+
+def patch(color: str, opacity: float) -> Rectangle:
+    """The sample of a shaded region in a legend."""
+    return Rectangle(width=0.5, height=0.24).set_stroke(width=0).set_fill(color, opacity=opacity)
+
+
+def keyed(entries: Sequence[tuple[VMobject, str, str]], size: float = 24, *, across: bool = False) -> VGroup:
+    """A legend whose samples can be anything, such as a dot or a `patch`: (sample, words, colour)."""
+    rows = VGroup()
+    for sample, words, colour in entries:
+        rows.add(VGroup(sample.move_to(point(0, 0)), text(words, size, colour).next_to(
+            point(max(sample.width / 2, 0 if across else 0.28), 0), RIGHT, buff=0.15)))
+    if across:
+        return rows.arrange(RIGHT, buff=0.55)
+    # Shifted instead of arranged, so the samples stay centred above each other and the words line up.
+    for k, row in enumerate(rows):
+        row.shift(k * 0.0165 * size * DOWN)
+    return rows
+
+
+def ramp_at(ramp: Sequence[str], level: float) -> ManimColor:
+    """A colour ramp read off continuously, from 0 at its start to 1 at its end."""
+    spot = min(max(level, 0), 1) * (len(ramp) - 1)
+    k = min(int(spot), len(ramp) - 2)
+    return interpolate_color(ManimColor(ramp[k]), ManimColor(ramp[k + 1]), spot - k)
+
+
+class Relief(VGroup):
+    """The graph of a function of two inputs, as a surface over a square floor.
+
+    Drawn as flat patches from back to front, so the front ones cover the back
+    ones and no 3D camera is needed. The first input runs along the front left
+    edge and the second one along the front right edge, which puts the diagonal
+    of the floor across the page, where a stretched surface is easy to see.
+
+    `mesh` holds the inputs of the patch corners, with shape (rows, columns, 2).
+    A mesh along the level sets gives a density a smooth outline and bands of
+    equal height. The colour shows the height, on `HEIGHT_RAMP`.
+    """
+
+    def __init__(self, function: Callable[[float, float], float], mesh: np.ndarray, span: Span, top: float, *,
+                 width: float = 2.8, depth: float = 0.95, height: float = 1.4) -> None:
+        super().__init__()
+        self.span, self.top, self.sizes = span, top, (width, depth, height)
+        low, high = span
+        floor = Polygon(*(self.place(a, b) for a, b in ((low, low), (high, low), (high, high), (low, high))))
+        self.add(outline(floor, HAIRLINE, INK))
+        values = np.array([[function(*spot) for spot in row] for row in mesh])
+        cells = [((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)) for i, j in np.ndindex(*np.subtract(values.shape, 1))]
+        # The far corner is where the first input is small and the second one large.
+        for corners in sorted(cells, key=lambda cell: sum(mesh[c][0] - mesh[c][1] for c in cell)):
+            colour = ramp_at(HEIGHT_RAMP, float(np.mean([values[c] for c in corners])) / top)
+            patch = Polygon(*(self.place(*mesh[c], values[c]) for c in corners))
+            self.add(patch.set_fill(colour, opacity=1).set_stroke(colour, width=0.6))
+
+    def place(self, first: float, second: float, value: float = 0.0) -> np.ndarray:
+        """Where a point of the graph lies on the page, before the drawing is moved."""
+        low, high = self.span
+        a, b = (first - low) / (high - low), (second - low) / (high - low)
+        width, depth, height = self.sizes
+        return point((a + b - 1) * width / 2, (b - a) * depth / 2 + value / self.top * height)
+
+    def described(self, first: str, second: str, up: str, size: float = 26) -> VGroup:
+        """The names of the two inputs at their edges, and the vertical axis with its description.
+
+        Call it before the surface is moved, and move both together.
+        """
+        low, high = self.span
+        middle = (low + high) / 2
+        foot = self.place(low, low)
+        axis = arrow(foot, foot + point(0, self.sizes[2] + 0.25), width=STROKE_THIN)
+        return VGroup(
+            axis, text(up, size).rotate(90 * DEGREES).next_to(axis, LEFT, buff=0.14),
+            text(first, size).move_to(self.place(middle, low) + point(-0.22, -0.2)),
+            text(second, size).move_to(self.place(high, middle) + point(0.22, -0.2)),
+        )
+
+
+def heatmap(values: np.ndarray, cell: float) -> VGroup:
+    """A matrix as coloured cells on the violet ramp, from its smallest to its largest entry."""
+    low, high = float(values.min()), float(values.max())
+    drawn = VGroup()
+    for (row, column), value in np.ndenumerate(values):
+        colour = ramp_at(VIOLET_RAMP[1:], (value - low) / (high - low))
+        spot = Square(cell).move_to(point(column * cell, -row * cell))
+        drawn.add(spot.set_fill(colour, opacity=1).set_stroke(colour, width=0.6))
+    return drawn
 
 
 def number_grid(across: Span, up: Span | None = None, unit: float = 1.0, grid_opacity: float = 0.3) -> NumberPlane:
@@ -381,13 +543,13 @@ def chain_mapping(
 # --- relations drawn as matrices and digraphs ---------------------------------
 
 
-def matrix_of(rows: list[list[int]], accents: set[Pair] = frozenset()) -> VGroup:
-    """A relation matrix with its row and column headers.
+def matrix_of(rows: list[list[int]], accents: set[Pair] = frozenset(), names: Sequence[str] | None = None) -> VGroup:
+    """A relation matrix with its row and column headers, numbered unless `names` are given.
 
     Accented cells are the ones the property under discussion constrains, which
     is what turns the matrix from a table into something to look *at*.
     """
-    labels = [str(k + 1) for k in range(len(rows))]
+    labels = names or [str(k + 1) for k in range(len(rows))]
     grid = Matrix(
         [[str(value) for value in row] for row in rows],
         h_buff=0.95,
@@ -560,6 +722,26 @@ def graph_of(
             graph.add(outline(Circle(radius=NODE_R).move_to(spot), STROKE_THIN, colour))
             graph.add(math(names[index], 30, colour).move_to(spot))
     return graph
+
+
+def enclosure(spots: Sequence[np.ndarray], colour: str, radius: float = 0.62) -> DashedVMobject:
+    """A dashed outline around some vertices: the convex hull of a circle around each of them."""
+    turns = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    cloud = sorted({(round(s[0] + radius * np.cos(t), 4), round(s[1] + radius * np.sin(t), 4))
+                    for s in spots for t in turns})
+
+    def half(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        kept: list[tuple[float, float]] = []
+        for p in points:
+            while len(kept) > 1 and ((kept[-1][0] - kept[-2][0]) * (p[1] - kept[-2][1])
+                                     - (kept[-1][1] - kept[-2][1]) * (p[0] - kept[-2][0])) <= 0:
+                kept.pop()
+            kept.append(p)
+        return kept[:-1]
+
+    shape = Polygon(*(point(x, y) for x, y in half(cloud) + half(cloud[::-1])))
+    shape.set_stroke(colour, width=GUIDE).set_fill(opacity=0)
+    return DashedVMobject(shape, num_dashes=max(12, int(shape.get_arc_length() / 0.2)))
 
 
 def hasse_of(

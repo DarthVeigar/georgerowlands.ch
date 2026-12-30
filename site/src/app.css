@@ -1315,6 +1315,9 @@ html[data-theme='light'] .note .nb-island-out {
 	font-size: 13px;
 	font-weight: 700;
 }
+.note .callout-label {
+	font-weight: 400;
+}
 .note .callout-icon {
 	display: inline-flex;
 	align-items: center;

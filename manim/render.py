@@ -18,6 +18,7 @@ import argparse
 import shutil
 from pathlib import Path
 
+import numpy as np
 from manim import tempconfig
 from PIL import Image
 
@@ -105,6 +106,20 @@ def settings(scene: type[Figure]) -> dict:
     }
 
 
+def straight(path: Path | str) -> Image.Image:
+    """Read a rendered frame with its real colours.
+
+    Cairo multiplies every colour by its alpha and manim writes those numbers
+    out unchanged, so a translucent fill comes out darker than the palette:
+    grey on the light background and close to invisible on the dark one.
+    Dividing by the alpha again gives back the colour the figure asked for.
+    """
+    pixels = np.asarray(Image.open(path).convert("RGBA")).astype(float)
+    alpha = np.maximum(pixels[..., 3:], 1.0)
+    pixels[..., :3] = np.minimum(pixels[..., :3] * 255 / alpha, 255)
+    return Image.fromarray(pixels.round().astype("uint8"), "RGBA")
+
+
 def frames(scene: type[Figure]) -> list[Image.Image]:
     """Render a figure and return its frames, one for a still."""
     config = settings(scene)
@@ -120,10 +135,10 @@ def frames(scene: type[Figure]) -> list[Image.Image]:
         instance = scene()
         instance.render()
         if not issubclass(scene, Animated):
-            return [Image.open(instance.renderer.file_writer.image_file_path).convert("RGBA")]
+            return [straight(instance.renderer.file_writer.image_file_path)]
 
     written = sorted((Path("media") / scene.file / "images").rglob("*.png"))
-    return [Image.open(path).convert("RGBA") for path in written]
+    return [straight(path) for path in written]
 
 
 def save(images: list[Image.Image], scene: type[Figure], destination: Path) -> Path:
