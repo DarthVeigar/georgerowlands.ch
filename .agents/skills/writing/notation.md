@@ -26,6 +26,7 @@ Notes:
 - Element of a vector: $x_i$ (italic scalar; the symbol drops bold once indexed to a scalar).
 - Element of a matrix: $A_{ij}$ (row $i$, column $j$).
 - Row $i$ of a matrix: $\mathbf{A}_{i,:}$; column $j$: $\mathbf{A}_{:,j}$.
+- A grid of values is written as a matrix with entries $X_{ij}$, and a row of values as a vector with entries $x_i$, not as a function on $\mathbb{Z}^d$. If it changes over time, the step is a parenthesized superscript: $X^{(t)}_{ij}$ (see `cellular-automata`).
 - The $i$-th training example: $\mathbf{x}^{(i)}$ (parenthesized superscript), distinct from a power $x^2$.
 - Indices and positions are plain letters: $i$, $j$, then $h$, with lengths such as $k$, $m$ and $n$. Don't use $\ell$ as an index, it is only the log-likelihood. Some older pages still do.
 

@@ -27,6 +27,7 @@ from scenes import (
     absolute_value,
     bipartite,
     breadth_first_search,
+    cellular_automata,
     centrality,
     communities,
     complex_numbers,
@@ -36,6 +37,7 @@ from scenes import (
     cryptography,
     depth_first_search,
     diffie_hellman,
+    diffusion,
     diffusion_models,
     elliptic_curves,
     equivalence,
@@ -88,6 +90,7 @@ MODULES = {
     multirelational: "multirelational-graphs",
     bipartite: "bipartite-graphs",
     network_reduction: "network-reduction",
+    cellular_automata: "cellular-automata",
     centrality: "centrality",
     communities: "communities",
     connectivity: "connectivity",
@@ -97,6 +100,7 @@ MODULES = {
     diffie_hellman: "diffie-hellman",
     elliptic_curves: "elliptic-curve-cryptography",
     diffusion_models: "diffusion-models",
+    diffusion: "diffusion",
 }
 
 

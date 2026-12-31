@@ -544,6 +544,7 @@
                 "pumping-lemma",
                 "context-free-languages",
                 "turing-machine",
+                "cellular-automata",
                 "undecidability",
                 "computational-complexity",
                 "np-completeness"

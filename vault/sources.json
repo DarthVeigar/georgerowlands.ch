@@ -389,6 +389,11 @@
 		"title": "ETH Zurich, Large Language Models",
 		"private": true
 	},
+	"3041ec3e03": {
+		"kind": "article",
+		"title": "Cellular Automata (Stanford Encyclopedia of Philosophy)",
+		"url": "https://plato.stanford.edu/entries/cellular-automata/"
+	},
 	"30444f69e2": {
 		"kind": "notes",
 		"title": "My earlier notes",
@@ -1114,6 +1119,11 @@
 		"kind": "paper",
 		"title": "ViLBERT: pretraining task-agnostic visiolinguistic representations",
 		"url": "https://arxiv.org/abs/1908.02265"
+	},
+	"7e26b088b6": {
+		"kind": "article",
+		"title": "The fantastic combinations of John Conway's new solitaire game \"life\" (Scientific American, 1970)",
+		"url": "https://www.ibiblio.org/lifepatterns/october1970.html"
 	},
 	"7ea266169e": {
 		"kind": "notes",

@@ -4239,3 +4239,31 @@ A new `cryptography/` track under computer science, four pages. The first plan w
 - redrawn: `detours` and `two-paths` on `walks-paths-cycles`, `joining-paths` on `connected-components` and `internally-disjoint-paths` on `connectivity`
 - new manim figures instead of older images: `pre-and-low-values` on `connectivity`, which now shows one child of each kind, `triangle-inequality` on `shortest-path`, which now shows distances in a graph instead of the sides of a triangle, and `pumping-loop` on `pumping-lemma`
 - `manim` skill: the rule for wavy lines
+
+## [2026-12-30] lint | Diffusion in more depth, with its own figures
+- `diffusion`: applied the review notes on the page. Added: how the name relates to diffusion in physics and to diffusion models, the similarity to cellular automata such as the Game of Life, a reason for each assumption of the cascade model, and formal definitions of the three models and of spread maximization
+- added theorems with proofs: spread maximization is NP-hard (from vertex cover), the expected spread is submodular (by drawing all random numbers in advance), and the voter model reaches consensus with probability 1, with the probability of each opinion. The first one answers the open question from `src:7c2af65529`, so the note about it is gone
+- corrected: the guarantee of the greedy algorithm is by Nemhauser, Wolsey and Fisher, and Kempe, Kleinberg and Tardos showed that it applies to the spread. In the linear threshold model an active vertex doesn't only get one chance
+- new manim figures in `assets/diffusion/` instead of older images: `rogers-curve`, `independent-cascade` and `linear-threshold`. The old image of the threshold model activated vertices 7 and 1 in the same step, but 1 only has two of five active neighbours at that point, so it now follows one step later
+- more new figures: `vertex-cover-network`, `live-edges`, `voter-step`, `voter-grid` and `voter-runs`
+
+## [2026-12-31] ingest | Cellular automata
+- captured `src:7e26b088b6` and `src:3041ec3e03`
+- new page `cellular-automata` in the theory of computation: the motivation, the formal definition, the elementary cellular automata with rules 90, 30 and 110, Conway's Game of Life with an example, typical patterns and Python code, why there is no algorithm that predicts it, and the step from grids to networks
+- new manim figures in `assets/cellular-automata/`: `row-update`, `rule-90-and-30` and `life-update`, and the animations `life-patterns` and `glider-gun`
+- `diffusion`: the comparison with cellular automata now links to the new page
+
+## [2026-12-31] lint | Diffusion without the submodularity proof
+- `diffusion`: the theorem and proof that the expected spread is submodular are gone again, because they were too much for this page. The greedy algorithm keeps its guarantee in one sentence, and the remark on greedy in the linear threshold model is shorter
+- the figure `live-edges` is no longer used on the page and stays in `assets/diffusion/`
+
+## [2026-12-31] lint | Matrix notation for cellular automata
+- `cellular-automata`: the grid is now a matrix with entries $X^{(t)}_{ij}$ and the rule looks at the $3 \times 3$ block around a cell, instead of a general grid $\mathbb{Z}^d$ with a list of neighbours. A row of cells is a vector, the living neighbours are counted with a sum over the block, and the example also shows the step as matrices
+- `notation`: a grid of values is written as a matrix
+
+## [2026-12-31] lint | Neighbourhoods of cellular automata
+- `cellular-automata`: the neighbourhood can be chosen freely, with the Moore and the von Neumann neighbourhood, their radius and the general form of the rule. The history of the Game of Life is shorter
+- new manim figure `neighbourhoods` in `assets/cellular-automata/`
+
+## [2026-12-31] lint | Consensus and Nash equilibria
+- `diffusion`: a short paragraph on how consensus in the voter model relates to a Nash equilibrium
